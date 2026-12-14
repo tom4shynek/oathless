@@ -68,6 +68,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet.gd
 # 3D forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world3d/forest_viewer.tscn -- --shots=/abs/dir
+# The hero (player model, Blender): → assets/source_models/hero/hero.glb; add -- preview for check renders → docs/hero
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero.py -- preview
 # its models: the 3D build of the Wildwood kit → assets/source_models/wildwood_3d
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- 3d models
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)

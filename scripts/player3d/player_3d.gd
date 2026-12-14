@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## The player in the 3D world: walks where the InputProvider says (camera-
 ## relative: up on screen = north), follows the terrain height, stops at
 ## cliffs, the pond and the map edge, and slides round trunks and rocks
-## (collision layer 1). The model turns to the walking direction and plays
+## (collision layer 1). The hero model (tools/blender/hero.py) turns to the walking direction and plays
 ## idle / walk. Mechanics (combat, harvesting, building) come later.
 
 ## Where movement intent comes from (an InputRouter).
@@ -17,6 +17,9 @@ extends CharacterBody3D
 @export var turn_speed: float = 12.0
 ## Camera yaw in degrees: input is turned by it so "up" always means "away from the camera".
 @export var view_yaw: float = 0.0
+
+## Ground speed (m/s) at which the walk animation's feet don't slide.
+const WALK_ANIM_SPEED: float = 2.7
 
 @onready var _visual: Node3D = $Visual
 var _anim: AnimationPlayer
@@ -65,7 +68,7 @@ func _update_visual(delta: float) -> void:
 		var want: StringName = &"walk" if speed > 0.6 else &"idle"
 		if _anim.current_animation != want:
 			_anim.play(want, 0.15)
-		_anim.speed_scale = clampf(speed / 2.6, 0.8, 1.8) if want == &"walk" else 1.0
+		_anim.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.6, 1.8) if want == &"walk" else 1.0
 
 
 func _exit_tree() -> void:

@@ -1,5 +1,20 @@
 # OATHLESS – Development Log
 
+## Hero 01 – new player model + loading screen (2026-12-14)
+
+- `tools/blender/hero.py` builds the hero procedurally in Blender: a ~1.8 m bearded man in a hooded
+  oxblood wool cloak, worn linen tunic, dark sleeves and trousers, tall leather boots with straps,
+  belt with buckle and pouch, chest strap. Painted numpy textures with normal maps (linen weave and
+  dirt, wool nap, leather creases, skin, hair). 19-bone rig, skinned by distance to the bones;
+  idle (breathing, 3 s) and walk (0.72 s stride) actions. → `assets/source_models/hero/hero.glb`
+  (19k tris), check renders in `docs/hero/`.
+- `Player3D` uses it instead of the Kenney archer; walk animation speed follows ground speed.
+- Main 3D scene shows a loading screen ("Growing the forest…") while the forest builds and the first
+  frames compile shaders, then fades it out.
+- Known: the face is simple (lofted, no sculpt) – fine at game distance, not for close-ups; the
+  cloak is skinned, not simulated; no run/attack animations yet.
+- Tests: world 3D 12/12, smoke 94/94.
+
 ## World 3D – the 3D forest is the main world, walking player (2026-12-14)
 
 - **Main scene is now 3D**: `scenes/main3d/main_3d.tscn` – the forest world + `Player3D` (Kenney

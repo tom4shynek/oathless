@@ -9,6 +9,7 @@ const MAIN_2D: String = "res://scenes/main/main.tscn"
 
 @onready var _input: InputRouter = $PlayerInput
 @onready var _hint: Label = $HUD/Hint
+@onready var _loading: Control = $Loading/Screen
 
 var world: ForestWorld
 var player: Player3D
@@ -21,6 +22,11 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(MAIN_2D)
 		return
 	ForestWorld.apply_render_settings(get_viewport(), args.has("--hq"))
+	# Building the forest blocks for a few seconds: show the loading screen first.
+	_loading.visible = true
+	_hint.visible = false
+	await get_tree().process_frame
+	await get_tree().process_frame
 	world = ForestWorld.new()
 	world.name = "World"
 	add_child(world)
@@ -38,6 +44,13 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.snap()
+	# Let the first frames compile shaders behind the loading screen, then fade it out.
+	for i: int in 3:
+		await get_tree().process_frame
+	_hint.visible = true
+	var fade: Tween = create_tween()
+	fade.tween_property(_loading, "modulate:a", 0.0, 0.6)
+	fade.tween_callback(_loading.hide)
 	for a: String in args:
 		if a.begins_with("--shots="):
 			_take_shots.call_deferred(a.substr(8))

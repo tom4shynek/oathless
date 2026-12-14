@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/player3d/player_3d.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/source_models/mini_forest/character-archer.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/source_models/hero/hero.glb" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="1_cap"]
 radius = 0.35
@@ -20,4 +20,3 @@ shape = SubResource("1_cap")
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="Model" parent="Visual" instance=ExtResource("2")]
-transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 0, 0, 0)
