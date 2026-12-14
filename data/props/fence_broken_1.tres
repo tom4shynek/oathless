@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_hqk2t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/fence_broken_1.png" id="2_njcfh"]
+
+[resource]
+script = ExtResource("1_hqk2t")
+display_name = "Fence Broken 1"
+texture = ExtResource("2_njcfh")
+pivot = Vector2(100, 94.5)
+footprint = Vector2(156.8, 27)
+cast_shadow = true

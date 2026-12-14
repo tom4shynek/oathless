@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_he2f3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/sprout.png" id="2_rdmyi"]
+
+[resource]
+script = ExtResource("1_he2f3")
+display_name = "Sprout"
+texture = ExtResource("2_rdmyi")
+pivot = Vector2(35, 33.5)
+sway_strength = 1.6

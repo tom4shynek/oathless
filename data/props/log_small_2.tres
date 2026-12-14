@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_61vdb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/log_small_2.png" id="2_pta3n"]
+
+[resource]
+script = ExtResource("1_61vdb")
+display_name = "Log Small 2"
+texture = ExtResource("2_pta3n")
+pivot = Vector2(79, 110.5)
+footprint = Vector2(126.4, 89.4)
+cast_shadow = true

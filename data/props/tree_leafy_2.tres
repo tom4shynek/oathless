@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_uhny5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_leafy_2.png" id="2_dlpuk"]
+
+[resource]
+script = ExtResource("1_uhny5")
+display_name = "Tree Leafy 2"
+texture = ExtResource("2_dlpuk")
+pivot = Vector2(86, 223)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(167, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-71.4, -221, 142.8, 193)

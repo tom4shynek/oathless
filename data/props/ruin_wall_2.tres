@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_htx1t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ruin_wall_2.png" id="2_3aa7u"]
+
+[resource]
+script = ExtResource("1_htx1t")
+display_name = "Ruin Wall 2"
+texture = ExtResource("2_3aa7u")
+pivot = Vector2(22, 170)
+footprint = Vector2(31.2, 87.6)
+cast_shadow = true

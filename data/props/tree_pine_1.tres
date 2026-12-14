@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_u3yy2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_pine_1.png" id="2_sjrb1"]
+
+[resource]
+script = ExtResource("1_u3yy2")
+display_name = "Tree Pine 1"
+texture = ExtResource("2_sjrb1")
+pivot = Vector2(102, 282.5)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(199, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-85, -280, 170, 252)

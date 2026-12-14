@@ -30,6 +30,7 @@ var _fade_tween: Tween
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _shadow: Sprite2D = $Shadow
+@onready var _cast_shadow: CastShadow = $CastShadow
 @onready var _body: StaticBody2D = $Body
 @onready var _collision: CollisionShape2D = $Body/Collision
 @onready var _occlusion: Area2D = $Occlusion
@@ -56,7 +57,13 @@ func _apply() -> void:
 	_sprite.texture = definition.texture
 	_sprite.centered = false
 	_sprite.flip_h = flip_h
-	_sprite.offset = Vector2(-size.x * 0.5, -size.y + definition.base_margin)
+	if definition.pivot != Vector2.ZERO:
+		_sprite.offset = -definition.pivot
+	else:
+		_sprite.offset = Vector2(-size.x * 0.5, -size.y + definition.base_margin)
+	_cast_shadow.visible = definition.cast_shadow
+	if definition.cast_shadow:
+		_cast_shadow.copy_from(_sprite)
 	_apply_shadow()
 	_apply_collision()
 	_apply_occlusion()

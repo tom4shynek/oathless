@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_1e1hb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/bush_leafy_1.png" id="2_nnm3c"]
+
+[resource]
+script = ExtResource("1_1e1hb")
+display_name = "Bush Leafy 1"
+texture = ExtResource("2_nnm3c")
+pivot = Vector2(66, 92.5)
+cast_shadow = true
+sway_strength = 1.4

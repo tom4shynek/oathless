@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_r6j7g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_pillar_1.png" id="2_e3tlp"]
+
+[resource]
+script = ExtResource("1_r6j7g")
+display_name = "Rock Pillar 1"
+texture = ExtResource("2_e3tlp")
+pivot = Vector2(97, 199)
+footprint = Vector2(136.08, 77)
+cast_shadow = true
+fades_when_occluding = true
+occlusion_rect = Rect2(-76, -197, 152, 157)

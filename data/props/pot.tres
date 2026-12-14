@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_m347w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/pot.png" id="2_2ye1d"]
+
+[resource]
+script = ExtResource("1_m347w")
+display_name = "Pot"
+texture = ExtResource("2_2ye1d")
+pivot = Vector2(44, 59)
+footprint = Vector2(67.2, 25.2)
+cast_shadow = true

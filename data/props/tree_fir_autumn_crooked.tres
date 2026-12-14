@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_0qabp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_fir_autumn_crooked.png" id="2_lkekr"]
+
+[resource]
+script = ExtResource("1_0qabp")
+display_name = "Tree Fir Autumn Crooked"
+texture = ExtResource("2_lkekr")
+pivot = Vector2(118, 292.5)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(200, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-98.6, -290, 197.2, 262)

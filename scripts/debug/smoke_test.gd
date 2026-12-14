@@ -141,6 +141,23 @@ func _sequence() -> void:
 	_check("camera never lags more than max_lag", _max_camera_lag <= _camera.max_lag + 1.0,
 		"max %.1f px (limit %.0f)" % [_max_camera_lag, _camera.max_lag])
 	_check("player never leaves the screen", _offscreen_frames == 0, "%d off-screen ticks" % _offscreen_frames)
+	await _tour()
+
+
+## With --shots: a screenshot at each marker under Level/PointsOfInterest
+## (the player stands there), plus a zoomed-out overview.
+func _tour() -> void:
+	if _shots_dir == "" or not _level.has_node("PointsOfInterest"):
+		return
+	for marker: Node in _level.get_node("PointsOfInterest").get_children():
+		_player.global_position = (marker as Node2D).global_position
+		_player.reset_physics_interpolation()
+		_camera.snap_to_target()
+		await _wait(0.4)
+		await _shot("tour_" + marker.name.to_snake_case())
+	_camera.set_zoom_level(_camera.zoom_min)
+	await _wait(1.0)
+	await _shot("tour_overview")
 
 
 func _nearest_fading_prop(from: Vector2) -> Prop:

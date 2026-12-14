@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_drv2v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/boulder_small.png" id="2_d28uv"]
+
+[resource]
+script = ExtResource("1_drv2v")
+display_name = "Boulder Small"
+texture = ExtResource("2_d28uv")
+pivot = Vector2(109, 177)
+footprint = Vector2(211.68, 123.2)
+cast_shadow = true
+fades_when_occluding = true
+occlusion_rect = Rect2(-87.2, -175, 174.4, 135)

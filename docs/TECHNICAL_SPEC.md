@@ -1,6 +1,6 @@
 # OATHLESS – Technical Specification
 
-_Last updated: Sprint 01 – World Foundation_
+_Last updated: Sprint 01.5 – Visual upgrade_
 
 ## 1. Platform & rendering
 
@@ -18,7 +18,8 @@ _Last updated: Sprint 01 – World Foundation_
 2. `Pond` (z −8) – `pond.gdshader` on a quad + lily pads.
 3. `GroundDecor` (z −5) – flat pebbles.
 4. Shadows (z −1 relative) – soft ellipse under every prop and the player, so a shadow never covers a character.
-5. `Entities` – **y-sorted**: trees, bushes, rocks, log, reeds, grass, flowers, player. Origin = ground contact point.
+5. `Entities` – **y-sorted**: trees, bushes, rocks, structures, plants, player, fire particles. Origin = ground contact point.
+   Cast shadows (`CastShadow`, z −1) sit under everything here.
 6. Lighting: `CanvasModulate` (slightly cool ambient) + 4 warm `PointLight2D` "sun patches".
 7. `PostFX` CanvasLayer – vignette.
 8. `HUD` CanvasLayer – controls hint, F3 debug readout.
@@ -67,7 +68,10 @@ Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 | `systems/input/scripted_input_provider.gd` | Intent set from code (tests; later cutscenes/AI) |
 | `systems/input/input_router.gd` | Merges child providers: strongest movement wins, zoom summed |
 | `scripts/player/player.gd` | Movement: acceleration, deceleration, turn boost, `move_and_slide`, 8-way `facing` + `facing_changed` signal |
-| `scripts/player/player_visual.gd` | Placeholder animation: picks down/up/side sprite, blends idle↔walk (bob, feet, lean) from velocity |
+| `scripts/player/player_visual.gd` | Plays 8-direction idle/walk sheets; walk frame = distance travelled; turn squash; drives the player's cast shadow |
+| `scripts/world/cast_shadow.gd` | Shared 2D cast shadow (flipped, slanted silhouette with flat-colour shader) |
+| `scripts/world/flicker_light.gd` | Fire light flicker (campfire, brazier, lantern) |
+| `tools/render/sprite_studio.gd`, `render_assets.gd` | 3D→2D sprite rendering, catalog of models, character sheets |
 | `scripts/camera/camera_rig.gd` | Exponential follow, look-ahead, max-lag cap, world limits, smooth zoom API |
 | `scripts/world/prop_definition.gd` | Data resource for a prop (texture, footprint, shadow, sway, occlusion) |
 | `scripts/world/prop.gd` | Builds a prop from its definition; fades out when the player is behind it |
@@ -104,8 +108,20 @@ virtual joystick give proportional speed for free. Actions: `move_left/right/up/
 
 ## 6. Test level – Forest Clearing
 
-World 3200×2400 px. Sunlit clearing (centre 1600,1180, r≈720) ringed by forest,
-a pond (1960,1330, radii 270×165) with reeds and lily pads, a dirt path to the
-south, 98 trees (3 variants), ~44 bushes (plain/berries/flowers), ~16 rocks
-(3 variants), a mossy log, ~260 grass tufts and flowers, pebbles. Layout is
-deterministic (seed 7041) from `tools/build_world.gd`.
+World 4800×3600 px, deterministic (seed 7041) from `tools/build_world.gd`.
+Zones: central clearing (2300,1850) with camp (1800,1650) and pond (2850,2050, radii 300×180);
+graveyard ruins (3550,950); rocky outcrop (3950,2950); autumn grove (950,2850); pine woods in the
+north. A dirt path (polyline) runs from the south edge through the camp to the ruins.
+Markers in `Level/PointsOfInterest` name these places (used by the smoke-test tour).
+
+## 7. Art pipeline
+
+```
+assets/source_models/<kit>/*.glb  ──tools/render/render_assets.gd──►  assets/sprites/env/<id>.png
+                                                                      assets/sprites/env/manifest.json
+                                  ──--character=kit/model──────────►  assets/sprites/characters/*_{idle,walk,sprint}.png + .json
+manifest.json ──tools/build_world.gd──► data/props/<id>.tres (PropDefinition) ──► scenes/levels/forest_clearing.tscn
+```
+One orthographic camera for everything: 48° pitch, 140 px per unit, per-kit scale (`KIT_SCALE`) so the
+packs agree. Key light from the camera side upper-left. Character sheets: rows = 8 directions
+(0 = right, clockwise in 45° steps), columns = frames; height normalised to 118 px.

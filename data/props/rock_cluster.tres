@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_kfxqu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_cluster.png" id="2_corxm"]
+
+[resource]
+script = ExtResource("1_kfxqu")
+display_name = "Rock Cluster"
+texture = ExtResource("2_corxm")
+pivot = Vector2(71, 92.5)
+footprint = Vector2(98.64, 56.65)
+cast_shadow = true

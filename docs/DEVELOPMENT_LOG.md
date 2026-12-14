@@ -1,5 +1,37 @@
 # OATHLESS – Development Log
 
+## Sprint 01.5 – Visual upgrade (2026-12-14)
+
+### What changed
+- **Art pipeline 3D → 2D**: `tools/render/` is an offscreen "photo studio" in Godot. It renders the
+  Kenney CC0 models (copied subset in `assets/source_models/`) with one fixed camera (orthographic,
+  48° pitch, 140 px/unit) and light rig into sprites plus `assets/sprites/env/manifest.json`
+  (ground-contact pivot, footprint, height). 119 sprites from 6 kits.
+- **Player**: the Mini Forest archer, pre-rendered in **8 directions** with idle (8 frames) and
+  walk (10 frames); sprint sheet is rendered too, not used yet. Walk frames advance with distance
+  travelled (no foot sliding). Old procedural doll removed.
+- **2D cast shadows** for props and the player (`CastShadow` + flat-colour shader): silhouette flipped
+  and slanted down-right, always under characters.
+- **World doubled** to 4800×3600: central clearing with pond and a camp (tents, campfire with flickering
+  light and flame particles, workbench, crates, archery targets), graveyard ruins with brazier and lantern
+  (NE), autumn grove (SW), pine woods (N), rocky outcrop (SE), joined by a winding dirt path.
+  ~1700 objects: 330+ trees of 16 types, ~120 bushes, rocks, stumps, logs, ~1100 grass/flowers/mushrooms.
+- Ground shader supports several sunlit clearings and a polyline path; recoloured to match the models.
+- `PropDefinition` gained `pivot` and `cast_shadow`. Prop data is generated from the manifest.
+- Smoke test: with `--shots` it also tours `Level/PointsOfInterest` and saves an overview.
+
+### Verified
+Smoke test 19/19 after every change; screenshots of spawn, camp, pond, ruins, outcrop, grove and
+overview checked by eye. 8 walk directions checked on the sheet.
+
+### Known limitations / notes
+- Style is now clean **low-poly** (Kenney), not the hand-painted target. Fine for a work-in-progress;
+  final art direction is still open.
+- The 3D shadow-catcher approach did not produce shadows in the Mobile renderer, hence 2D shadows.
+- Rendering needs a visible window; macOS throttles background windows, use `--always-on-top`.
+- Rebuilding the level overwrites manual edits to `forest_clearing.tscn`.
+- No performance budget measured yet with ~1700 props (smooth on an M1 in testing).
+
 ## Sprint 01 – World Foundation (2026-12-14)
 
 ### Implemented

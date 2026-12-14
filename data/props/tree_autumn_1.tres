@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_mdb26"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_autumn_1.png" id="2_8j3or"]
+
+[resource]
+script = ExtResource("1_mdb26")
+display_name = "Tree Autumn 1"
+texture = ExtResource("2_8j3or")
+pivot = Vector2(103, 353.5)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(200, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-85.85, -352, 171.7, 324)

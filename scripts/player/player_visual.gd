@@ -1,102 +1,81 @@
 class_name PlayerVisual
 extends Node2D
-## Placeholder animation for the player, fully procedural.
+## Plays the player's pre-rendered 8-direction animations.
 ##
-## Picks a directional body sprite (down / up / side) from the 8-way facing
-## and blends idle <-> walk motion (bob, foot cycle, lean) from the real
-## velocity, so transitions are always smooth and the feet never slide.
-## Final art will replace this with an AnimationTree; Player stays unchanged.
+## Sheets come from tools/render (rows = 8 directions, row 0 = right, then
+## clockwise in 45° steps like Vector2.angle(); columns = frames).
+## Walk frames advance with distance travelled, not time, so the feet never
+## slide and accelerating / slowing down blends naturally into idle.
 
-enum View { DOWN, UP, SIDE }
-
-@export var texture_down: Texture2D
-@export var texture_up: Texture2D
-@export var texture_side: Texture2D
+@export_group("Sheets")
+@export var idle_sheet: Texture2D
+@export var idle_frames: int = 8
+@export var walk_sheet: Texture2D
+@export var walk_frames: int = 10
+## Ground contact pixel inside one frame.
+@export var pivot: Vector2 = Vector2(61.0, 131.0)
 
 @export_group("Motion")
-## Pixels travelled per full step cycle (two steps).
-@export var stride_length: float = 58.0
-@export var bob_height: float = 3.5
-@export var foot_swing: float = 8.0
-@export var foot_lift: float = 4.0
-## How quickly the idle/walk blend follows actual speed.
-@export var blend_sharpness: float = 10.0
-@export var max_lean_degrees: float = 4.0
+@export var idle_fps: float = 6.0
+## Pixels travelled per full walk cycle (two steps).
+@export var walk_cycle_distance: float = 165.0
+## Below this speed the idle animation plays.
+@export var walk_threshold: float = 30.0
+## Brief squash when the direction changes, for a bit of life.
+@export var turn_squash: float = 0.05
 
 var _player: Player
-var _view: View = View.DOWN
-var _walk_blend: float = 0.0
-var _phase: float = 0.0
-var _time: float = 0.0
-var _turn_squash: float = 0.0
+var _walking: bool = false
+var _walk_phase: float = 0.0
+var _idle_time: float = 0.0
+var _direction: int = 2
+var _squash: float = 0.0
 
 @onready var _body: Sprite2D = $Body
-@onready var _foot_left: Sprite2D = $FootLeft
-@onready var _foot_right: Sprite2D = $FootRight
-@onready var _shadow: Sprite2D = $Shadow
+@onready var _cast_shadow: CastShadow = $CastShadow
 
 
 func _ready() -> void:
 	_player = get_parent() as Player
 	assert(_player != null, "PlayerVisual must be a child of Player")
 	_player.facing_changed.connect(_on_facing_changed)
-	_set_view_from_facing(_player.facing)
-	_turn_squash = 0.0
+	_direction = _direction_index(_player.facing)
+	_body.centered = false
+	_body.vframes = 8
+	_show(idle_sheet, idle_frames, 0)
 
 
 func _process(delta: float) -> void:
-	_time += delta
 	var speed: float = _player.velocity.length()
-	var ratio: float = clampf(speed / maxf(_player.max_speed, 1.0), 0.0, 1.0)
-	_walk_blend = lerpf(_walk_blend, ratio, 1.0 - exp(-blend_sharpness * delta))
-	_phase = fmod(_phase + speed * delta / stride_length * TAU, TAU)
-	_turn_squash = move_toward(_turn_squash, 0.0, delta * 5.0)
-	_animate_body()
-	_animate_feet()
-
-
-func _animate_body() -> void:
-	var bob: float = absf(sin(_phase)) * bob_height * _walk_blend
-	var breathe: float = sin(_time * 2.2) * (1.0 - _walk_blend)
-	_body.position.y = -bob
-	var stretch: float = 1.0 + breathe * 0.012 - _turn_squash * 0.05
-	_body.scale = Vector2(1.0 / stretch, stretch)
-	var lean: float = clampf(_player.velocity.x / maxf(_player.max_speed, 1.0), -1.0, 1.0)
-	_body.rotation = deg_to_rad(max_lean_degrees) * lean
-	_shadow.scale = Vector2(0.44, 0.36) * (1.0 - bob * 0.01)
-
-
-func _animate_feet() -> void:
-	var step: float = sin(_phase) * _walk_blend
-	var lift_a: float = maxf(0.0, cos(_phase)) * foot_lift * _walk_blend
-	var lift_b: float = maxf(0.0, -cos(_phase)) * foot_lift * _walk_blend
-	if _view == View.SIDE:
-		var dir: float = -1.0 if _body.flip_h else 1.0
-		_foot_left.position = Vector2(step * foot_swing * dir - 3.0 * dir, -4.0 - lift_a)
-		_foot_right.position = Vector2(-step * foot_swing * dir + 3.0 * dir, -2.0 - lift_b)
+	var walking: bool = speed > walk_threshold
+	if walking != _walking:
+		_walking = walking
+		_walk_phase = 0.0 if walking else _walk_phase
+		_idle_time = 0.0
+	if _walking:
+		_walk_phase = fmod(_walk_phase + speed * delta / walk_cycle_distance, 1.0)
+		_show(walk_sheet, walk_frames, int(_walk_phase * walk_frames) % walk_frames)
 	else:
-		_foot_left.position = Vector2(-7.0, -4.0 + step * foot_swing * 0.4 - lift_a)
-		_foot_right.position = Vector2(7.0, -4.0 - step * foot_swing * 0.4 - lift_b)
+		_idle_time += delta
+		_show(idle_sheet, idle_frames, int(_idle_time * idle_fps) % idle_frames)
+	_squash = move_toward(_squash, 0.0, delta * 6.0)
+	_body.scale = Vector2(1.0 + _squash * turn_squash, 1.0 - _squash * turn_squash)
+
+
+func _show(sheet: Texture2D, frames: int, frame_index: int) -> void:
+	if _body.texture != sheet:
+		_body.texture = sheet
+		_body.hframes = frames
+		_body.offset = -pivot
+	_body.frame = _direction * frames + frame_index
+	_cast_shadow.copy_from(_body)
 
 
 func _on_facing_changed(facing: Vector2) -> void:
-	_set_view_from_facing(facing)
-	_turn_squash = 1.0
+	_direction = _direction_index(facing)
+	_squash = 1.0
 
 
-## N -> back view, S -> front view, everything with a horizontal part -> profile.
-func _set_view_from_facing(facing: Vector2) -> void:
-	if absf(facing.x) < 0.1:
-		_view = View.UP if facing.y < 0.0 else View.DOWN
-	else:
-		_view = View.SIDE
-	match _view:
-		View.DOWN:
-			_body.texture = texture_down
-			_body.flip_h = false
-		View.UP:
-			_body.texture = texture_up
-			_body.flip_h = false
-		View.SIDE:
-			_body.texture = texture_side
-			_body.flip_h = facing.x < 0.0
+## 0 = right, 1 = down-right, 2 = down … 7 = up-right.
+static func _direction_index(facing: Vector2) -> int:
+	return posmod(roundi(facing.angle() / (PI / 4.0)), 8)

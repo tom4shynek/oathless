@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_l3vc1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/chest.png" id="2_6fdmd"]
+
+[resource]
+script = ExtResource("1_l3vc1")
+display_name = "Chest"
+texture = ExtResource("2_6fdmd")
+pivot = Vector2(40, 68.5)
+footprint = Vector2(64, 34.8)
+cast_shadow = true

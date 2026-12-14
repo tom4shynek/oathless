@@ -1,0 +1,2025 @@
+{
+	"barrel": {
+		"category": "structure",
+		"footprint": [
+			60.0,
+			45.0
+		],
+		"half_width": 31.0,
+		"height": 81.0,
+		"pivot": [
+			33.0,
+			83.5
+		],
+		"size": [
+			66,
+			108
+		]
+	},
+	"barrel_old": {
+		"category": "structure",
+		"footprint": [
+			72.0,
+			54.0
+		],
+		"half_width": 37.0,
+		"height": 65.0,
+		"pivot": [
+			39.0,
+			67.0
+		],
+		"size": [
+			78,
+			90
+		]
+	},
+	"bedroll": {
+		"category": "ground",
+		"footprint": [
+			192.0,
+			100.0
+		],
+		"half_width": 93.0,
+		"height": 66.0,
+		"pivot": [
+			95.0,
+			68.0
+		],
+		"size": [
+			190,
+			111
+		]
+	},
+	"bedroll_packed": {
+		"category": "decor",
+		"footprint": [
+			79.0,
+			45.0
+		],
+		"half_width": 40.0,
+		"height": 35.0,
+		"pivot": [
+			42.0,
+			37.0
+		],
+		"size": [
+			84,
+			56
+		]
+	},
+	"boulder_large_1": {
+		"category": "rock",
+		"footprint": [
+			304.0,
+			209.0
+		],
+		"half_width": 152.0,
+		"height": 186.0,
+		"pivot": [
+			154.0,
+			187.5
+		],
+		"size": [
+			308,
+			295
+		]
+	},
+	"boulder_large_2": {
+		"category": "rock",
+		"footprint": [
+			382.0,
+			274.0
+		],
+		"half_width": 151.0,
+		"height": 163.0,
+		"pivot": [
+			153.0,
+			164.5
+		],
+		"size": [
+			306,
+			286
+		]
+	},
+	"boulder_small": {
+		"category": "rock",
+		"footprint": [
+			294.0,
+			224.0
+		],
+		"half_width": 109.0,
+		"height": 175.0,
+		"pivot": [
+			109.0,
+			177.0
+		],
+		"size": [
+			221,
+			256
+		]
+	},
+	"boulder_wide": {
+		"category": "rock",
+		"footprint": [
+			285.0,
+			148.0
+		],
+		"half_width": 143.0,
+		"height": 151.0,
+		"pivot": [
+			145.0,
+			153.0
+		],
+		"size": [
+			290,
+			229
+		]
+	},
+	"bucket": {
+		"category": "decor",
+		"footprint": [
+			37.0,
+			27.0
+		],
+		"half_width": 19.0,
+		"height": 39.0,
+		"pivot": [
+			21.0,
+			40.5
+		],
+		"size": [
+			42,
+			54
+		]
+	},
+	"bush_leafy_1": {
+		"category": "bush",
+		"footprint": [
+			127.0,
+			103.0
+		],
+		"half_width": 64.0,
+		"height": 91.0,
+		"pivot": [
+			66.0,
+			92.5
+		],
+		"size": [
+			132,
+			125
+		]
+	},
+	"bush_leafy_2": {
+		"category": "bush",
+		"footprint": [
+			188.0,
+			139.0
+		],
+		"half_width": 67.0,
+		"height": 69.0,
+		"pivot": [
+			47.0,
+			70.5
+		],
+		"size": [
+			138,
+			108
+		]
+	},
+	"bush_leafy_3": {
+		"category": "bush",
+		"footprint": [
+			174.0,
+			124.0
+		],
+		"half_width": 68.0,
+		"height": 86.0,
+		"pivot": [
+			52.0,
+			87.5
+		],
+		"size": [
+			139,
+			110
+		]
+	},
+	"bush_round_1": {
+		"category": "bush",
+		"footprint": [
+			145.0,
+			93.0
+		],
+		"half_width": 73.0,
+		"height": 71.0,
+		"pivot": [
+			75.0,
+			72.5
+		],
+		"size": [
+			150,
+			103
+		]
+	},
+	"bush_round_2": {
+		"category": "bush",
+		"footprint": [
+			179.0,
+			124.0
+		],
+		"half_width": 68.0,
+		"height": 87.0,
+		"pivot": [
+			52.0,
+			88.5
+		],
+		"size": [
+			140,
+			116
+		]
+	},
+	"campfire": {
+		"category": "ground",
+		"footprint": [
+			101.0,
+			73.0
+		],
+		"half_width": 51.0,
+		"height": 47.0,
+		"pivot": [
+			53.0,
+			49.0
+		],
+		"size": [
+			106,
+			87
+		]
+	},
+	"campfire_stand": {
+		"category": "decor",
+		"footprint": [
+			149.0,
+			34.0
+		],
+		"half_width": 75.0,
+		"height": 79.0,
+		"pivot": [
+			77.0,
+			81.0
+		],
+		"size": [
+			154,
+			87
+		]
+	},
+	"cart": {
+		"category": "structure",
+		"footprint": [
+			270.0,
+			167.0
+		],
+		"half_width": 133.0,
+		"height": 126.0,
+		"pivot": [
+			131.0,
+			128.5
+		],
+		"size": [
+			269,
+			197
+		]
+	},
+	"chest": {
+		"category": "structure",
+		"footprint": [
+			80.0,
+			58.0
+		],
+		"half_width": 39.0,
+		"height": 67.0,
+		"pivot": [
+			40.0,
+			68.5
+		],
+		"size": [
+			82,
+			100
+		]
+	},
+	"crate": {
+		"category": "structure",
+		"footprint": [
+			78.0,
+			58.0
+		],
+		"half_width": 39.0,
+		"height": 69.0,
+		"pivot": [
+			41.0,
+			71.0
+		],
+		"size": [
+			82,
+			100
+		]
+	},
+	"crate_long": {
+		"category": "structure",
+		"footprint": [
+			137.0,
+			63.0
+		],
+		"half_width": 68.0,
+		"height": 72.0,
+		"pivot": [
+			70.0,
+			74.0
+		],
+		"size": [
+			140,
+			105
+		]
+	},
+	"cross_wood": {
+		"category": "structure",
+		"footprint": [
+			98.0,
+			73.0
+		],
+		"half_width": 48.0,
+		"height": 143.0,
+		"pivot": [
+			50.0,
+			144.5
+		],
+		"size": [
+			100,
+			182
+		]
+	},
+	"debris": {
+		"category": "ground",
+		"footprint": [
+			90.0,
+			73.0
+		],
+		"half_width": 45.0,
+		"height": 44.0,
+		"pivot": [
+			47.0,
+			46.0
+		],
+		"size": [
+			94,
+			81
+		]
+	},
+	"fence_1": {
+		"category": "structure",
+		"footprint": [
+			182.0,
+			12.0
+		],
+		"half_width": 91.0,
+		"height": 131.0,
+		"pivot": [
+			93.0,
+			132.5
+		],
+		"size": [
+			186,
+			141
+		]
+	},
+	"fence_2": {
+		"category": "structure",
+		"footprint": [
+			16.0,
+			135.0
+		],
+		"half_width": 8.0,
+		"height": 193.0,
+		"pivot": [
+			10.0,
+			194.5
+		],
+		"size": [
+			20,
+			265
+		]
+	},
+	"fence_broken_1": {
+		"category": "structure",
+		"footprint": [
+			196.0,
+			45.0
+		],
+		"half_width": 98.0,
+		"height": 93.0,
+		"pivot": [
+			100.0,
+			94.5
+		],
+		"size": [
+			200,
+			120
+		]
+	},
+	"fence_broken_2": {
+		"category": "structure",
+		"footprint": [
+			61.0,
+			146.0
+		],
+		"half_width": 31.0,
+		"height": 150.0,
+		"pivot": [
+			33.0,
+			151.5
+		],
+		"size": [
+			66,
+			227
+		]
+	},
+	"fire_basket": {
+		"category": "decor",
+		"footprint": [
+			82.0,
+			61.0
+		],
+		"half_width": 41.0,
+		"height": 51.0,
+		"pivot": [
+			43.0,
+			53.0
+		],
+		"size": [
+			86,
+			76
+		]
+	},
+	"firewood": {
+		"category": "decor",
+		"footprint": [
+			65.0,
+			33.0
+		],
+		"half_width": 31.0,
+		"height": 15.0,
+		"pivot": [
+			33.0,
+			17.5
+		],
+		"size": [
+			65,
+			35
+		]
+	},
+	"flag": {
+		"category": "structure",
+		"footprint": [
+			82.0,
+			22.0
+		],
+		"half_width": 41.0,
+		"height": 99.0,
+		"pivot": [
+			43.0,
+			100.5
+		],
+		"size": [
+			86,
+			113
+		]
+	},
+	"flowers_1": {
+		"category": "plant",
+		"footprint": [
+			68.0,
+			51.0
+		],
+		"half_width": 35.0,
+		"height": 32.0,
+		"pivot": [
+			37.0,
+			33.5
+		],
+		"size": [
+			73,
+			58
+		]
+	},
+	"flowers_2": {
+		"category": "plant",
+		"footprint": [
+			94.0,
+			70.0
+		],
+		"half_width": 35.0,
+		"height": 31.0,
+		"pivot": [
+			42.0,
+			32.5
+		],
+		"size": [
+			74,
+			59
+		]
+	},
+	"flowers_tall_1": {
+		"category": "plant",
+		"footprint": [
+			57.0,
+			48.0
+		],
+		"half_width": 29.0,
+		"height": 55.0,
+		"pivot": [
+			31.0,
+			56.5
+		],
+		"size": [
+			62,
+			74
+		]
+	},
+	"flowers_tall_2": {
+		"category": "plant",
+		"footprint": [
+			82.0,
+			63.0
+		],
+		"half_width": 31.0,
+		"height": 40.0,
+		"pivot": [
+			31.0,
+			41.5
+		],
+		"size": [
+			65,
+			62
+		]
+	},
+	"grass_1": {
+		"category": "plant",
+		"footprint": [
+			54.0,
+			42.0
+		],
+		"half_width": 28.0,
+		"height": 30.0,
+		"pivot": [
+			30.0,
+			32.0
+		],
+		"size": [
+			60,
+			50
+		]
+	},
+	"grass_2": {
+		"category": "plant",
+		"footprint": [
+			57.0,
+			40.0
+		],
+		"half_width": 29.0,
+		"height": 41.0,
+		"pivot": [
+			31.0,
+			43.0
+		],
+		"size": [
+			62,
+			62
+		]
+	},
+	"grass_3": {
+		"category": "plant",
+		"footprint": [
+			71.0,
+			54.0
+		],
+		"half_width": 27.0,
+		"height": 43.0,
+		"pivot": [
+			31.0,
+			45.0
+		],
+		"size": [
+			58,
+			65
+		]
+	},
+	"grass_large_1": {
+		"category": "plant",
+		"footprint": [
+			87.0,
+			66.0
+		],
+		"half_width": 44.0,
+		"height": 49.0,
+		"pivot": [
+			46.0,
+			51.0
+		],
+		"size": [
+			92,
+			85
+		]
+	},
+	"grass_large_2": {
+		"category": "plant",
+		"footprint": [
+			112.0,
+			84.0
+		],
+		"half_width": 47.0,
+		"height": 55.0,
+		"pivot": [
+			49.0,
+			57.0
+		],
+		"size": [
+			97,
+			95
+		]
+	},
+	"grass_patch_1": {
+		"category": "ground",
+		"footprint": [
+			437.0,
+			325.0
+		],
+		"half_width": 219.0,
+		"height": 163.0,
+		"pivot": [
+			221.0,
+			165.0
+		],
+		"size": [
+			442,
+			330
+		]
+	},
+	"grass_patch_2": {
+		"category": "ground",
+		"footprint": [
+			597.0,
+			443.0
+		],
+		"half_width": 218.0,
+		"height": 148.0,
+		"pivot": [
+			238.0,
+			150.0
+		],
+		"size": [
+			439,
+			300
+		]
+	},
+	"grass_patch_large": {
+		"category": "ground",
+		"footprint": [
+			510.0,
+			325.0
+		],
+		"half_width": 255.0,
+		"height": 163.0,
+		"pivot": [
+			257.0,
+			165.0
+		],
+		"size": [
+			514,
+			330
+		]
+	},
+	"grass_small_1": {
+		"category": "plant",
+		"footprint": [
+			51.0,
+			42.0
+		],
+		"half_width": 26.0,
+		"height": 28.0,
+		"pivot": [
+			28.0,
+			30.5
+		],
+		"size": [
+			56,
+			52
+		]
+	},
+	"grass_small_2": {
+		"category": "plant",
+		"footprint": [
+			74.0,
+			54.0
+		],
+		"half_width": 28.0,
+		"height": 38.0,
+		"pivot": [
+			26.0,
+			40.5
+		],
+		"size": [
+			59,
+			56
+		]
+	},
+	"gravestone_broken": {
+		"category": "structure",
+		"footprint": [
+			100.0,
+			57.0
+		],
+		"half_width": 50.0,
+		"height": 66.0,
+		"pivot": [
+			52.0,
+			68.0
+		],
+		"size": [
+			104,
+			99
+		]
+	},
+	"gravestone_cross": {
+		"category": "structure",
+		"footprint": [
+			98.0,
+			59.0
+		],
+		"half_width": 48.0,
+		"height": 126.0,
+		"pivot": [
+			50.0,
+			128.0
+		],
+		"size": [
+			100,
+			158
+		]
+	},
+	"gravestone_round_1": {
+		"category": "structure",
+		"footprint": [
+			88.0,
+			36.0
+		],
+		"half_width": 44.0,
+		"height": 87.0,
+		"pivot": [
+			46.0,
+			89.0
+		],
+		"size": [
+			92,
+			110
+		]
+	},
+	"gravestone_round_2": {
+		"category": "structure",
+		"footprint": [
+			98.0,
+			52.0
+		],
+		"half_width": 47.0,
+		"height": 87.0,
+		"pivot": [
+			49.0,
+			89.0
+		],
+		"size": [
+			98,
+			115
+		]
+	},
+	"hay_bale": {
+		"category": "structure",
+		"footprint": [
+			142.0,
+			95.0
+		],
+		"half_width": 72.0,
+		"height": 86.0,
+		"pivot": [
+			74.0,
+			88.0
+		],
+		"size": [
+			148,
+			129
+		]
+	},
+	"lantern": {
+		"category": "structure",
+		"footprint": [
+			39.0,
+			30.0
+		],
+		"half_width": 20.0,
+		"height": 201.0,
+		"pivot": [
+			22.0,
+			203.5
+		],
+		"size": [
+			44,
+			219
+		]
+	},
+	"log_1": {
+		"category": "structure",
+		"footprint": [
+			280.0,
+			117.0
+		],
+		"half_width": 140.0,
+		"height": 85.0,
+		"pivot": [
+			142.0,
+			87.0
+		],
+		"size": [
+			284,
+			136
+		]
+	},
+	"log_2": {
+		"category": "structure",
+		"footprint": [
+			280.0,
+			117.0
+		],
+		"half_width": 140.0,
+		"height": 90.0,
+		"pivot": [
+			142.0,
+			92.0
+		],
+		"size": [
+			284,
+			141
+		]
+	},
+	"log_small_1": {
+		"category": "structure",
+		"footprint": [
+			133.0,
+			151.0
+		],
+		"half_width": 66.0,
+		"height": 112.0,
+		"pivot": [
+			69.0,
+			114.5
+		],
+		"size": [
+			136,
+			187
+		]
+	},
+	"log_small_2": {
+		"category": "structure",
+		"footprint": [
+			158.0,
+			149.0
+		],
+		"half_width": 78.0,
+		"height": 108.0,
+		"pivot": [
+			79.0,
+			110.5
+		],
+		"size": [
+			160,
+			180
+		]
+	},
+	"mushrooms_1": {
+		"category": "decor",
+		"footprint": [
+			66.0,
+			48.0
+		],
+		"half_width": 33.0,
+		"height": 38.0,
+		"pivot": [
+			35.0,
+			40.0
+		],
+		"size": [
+			70,
+			61
+		]
+	},
+	"mushrooms_2": {
+		"category": "decor",
+		"footprint": [
+			75.0,
+			56.0
+		],
+		"half_width": 32.0,
+		"height": 43.0,
+		"pivot": [
+			32.0,
+			45.0
+		],
+		"size": [
+			68,
+			69
+		]
+	},
+	"pebbles_1": {
+		"category": "ground",
+		"footprint": [
+			149.0,
+			123.0
+		],
+		"half_width": 75.0,
+		"height": 63.0,
+		"pivot": [
+			77.0,
+			65.0
+		],
+		"size": [
+			154,
+			129
+		]
+	},
+	"pebbles_2": {
+		"category": "ground",
+		"footprint": [
+			166.0,
+			111.0
+		],
+		"half_width": 83.0,
+		"height": 58.0,
+		"pivot": [
+			85.0,
+			60.0
+		],
+		"size": [
+			170,
+			118
+		]
+	},
+	"pillar_large": {
+		"category": "structure",
+		"footprint": [
+			43.0,
+			32.0
+		],
+		"half_width": 22.0,
+		"height": 153.0,
+		"pivot": [
+			24.0,
+			155.5
+		],
+		"size": [
+			48,
+			174
+		]
+	},
+	"pillar_small": {
+		"category": "structure",
+		"footprint": [
+			36.0,
+			26.0
+		],
+		"half_width": 18.0,
+		"height": 100.0,
+		"pivot": [
+			20.0,
+			101.5
+		],
+		"size": [
+			40,
+			117
+		]
+	},
+	"pot": {
+		"category": "structure",
+		"footprint": [
+			84.0,
+			42.0
+		],
+		"half_width": 42.0,
+		"height": 57.0,
+		"pivot": [
+			44.0,
+			59.0
+		],
+		"size": [
+			88,
+			77
+		]
+	},
+	"pumpkin": {
+		"category": "decor",
+		"footprint": [
+			95.0,
+			70.0
+		],
+		"half_width": 35.0,
+		"height": 49.0,
+		"pivot": [
+			37.0,
+			51.0
+		],
+		"size": [
+			74,
+			72
+		]
+	},
+	"rock_a_1": {
+		"category": "rock",
+		"footprint": [
+			202.0,
+			168.0
+		],
+		"half_width": 101.0,
+		"height": 135.0,
+		"pivot": [
+			103.0,
+			137.0
+		],
+		"size": [
+			206,
+			223
+		]
+	},
+	"rock_a_2": {
+		"category": "rock",
+		"footprint": [
+			300.0,
+			225.0
+		],
+		"half_width": 98.0,
+		"height": 95.0,
+		"pivot": [
+			94.0,
+			97.0
+		],
+		"size": [
+			200,
+			178
+		]
+	},
+	"rock_b_1": {
+		"category": "rock",
+		"footprint": [
+			304.0,
+			196.0
+		],
+		"half_width": 152.0,
+		"height": 138.0,
+		"pivot": [
+			154.0,
+			140.0
+		],
+		"size": [
+			308,
+			240
+		]
+	},
+	"rock_b_2": {
+		"category": "rock",
+		"footprint": [
+			376.0,
+			261.0
+		],
+		"half_width": 153.0,
+		"height": 145.0,
+		"pivot": [
+			165.0,
+			147.0
+		],
+		"size": [
+			310,
+			255
+		]
+	},
+	"rock_c": {
+		"category": "rock",
+		"footprint": [
+			350.0,
+			239.0
+		],
+		"half_width": 128.0,
+		"height": 122.0,
+		"pivot": [
+			145.0,
+			124.0
+		],
+		"size": [
+			260,
+			214
+		]
+	},
+	"rock_cluster": {
+		"category": "rock",
+		"footprint": [
+			137.0,
+			103.0
+		],
+		"half_width": 69.0,
+		"height": 90.0,
+		"pivot": [
+			71.0,
+			92.5
+		],
+		"size": [
+			142,
+			146
+		]
+	},
+	"rock_ledge": {
+		"category": "rock",
+		"footprint": [
+			189.0,
+			140.0
+		],
+		"half_width": 95.0,
+		"height": 134.0,
+		"pivot": [
+			97.0,
+			136.0
+		],
+		"size": [
+			194,
+			208
+		]
+	},
+	"rock_pile": {
+		"category": "rock",
+		"footprint": [
+			211.0,
+			140.0
+		],
+		"half_width": 106.0,
+		"height": 84.0,
+		"pivot": [
+			108.0,
+			86.5
+		],
+		"size": [
+			216,
+			159
+		]
+	},
+	"rock_pile_tall_1": {
+		"category": "rock",
+		"footprint": [
+			202.0,
+			149.0
+		],
+		"half_width": 102.0,
+		"height": 95.0,
+		"pivot": [
+			104.0,
+			96.5
+		],
+		"size": [
+			208,
+			173
+		]
+	},
+	"rock_pile_tall_2": {
+		"category": "rock",
+		"footprint": [
+			274.0,
+			205.0
+		],
+		"half_width": 97.0,
+		"height": 94.0,
+		"pivot": [
+			93.0,
+			95.5
+		],
+		"size": [
+			197,
+			168
+		]
+	},
+	"rock_pillar_1": {
+		"category": "rock",
+		"footprint": [
+			189.0,
+			140.0
+		],
+		"half_width": 95.0,
+		"height": 197.0,
+		"pivot": [
+			97.0,
+			199.0
+		],
+		"size": [
+			194,
+			272
+		]
+	},
+	"rock_pillar_2": {
+		"category": "rock",
+		"footprint": [
+			189.0,
+			140.0
+		],
+		"half_width": 95.0,
+		"height": 197.0,
+		"pivot": [
+			97.0,
+			199.0
+		],
+		"size": [
+			194,
+			272
+		]
+	},
+	"rock_slab": {
+		"category": "rock",
+		"footprint": [
+			455.0,
+			274.0
+		],
+		"half_width": 228.0,
+		"height": 142.0,
+		"pivot": [
+			230.0,
+			144.0
+		],
+		"size": [
+			460,
+			283
+		]
+	},
+	"rock_slab_grass": {
+		"category": "rock",
+		"footprint": [
+			369.0,
+			338.0
+		],
+		"half_width": 185.0,
+		"height": 169.0,
+		"pivot": [
+			187.0,
+			171.5
+		],
+		"size": [
+			374,
+			343
+		]
+	},
+	"ruin_wall_1": {
+		"category": "structure",
+		"footprint": [
+			196.0,
+			29.0
+		],
+		"half_width": 98.0,
+		"height": 104.0,
+		"pivot": [
+			100.0,
+			106.0
+		],
+		"size": [
+			200,
+			123
+		]
+	},
+	"ruin_wall_2": {
+		"category": "structure",
+		"footprint": [
+			39.0,
+			146.0
+		],
+		"half_width": 20.0,
+		"height": 168.0,
+		"pivot": [
+			22.0,
+			170.0
+		],
+		"size": [
+			44,
+			245
+		]
+	},
+	"ruin_wall_broken_1": {
+		"category": "structure",
+		"footprint": [
+			196.0,
+			29.0
+		],
+		"half_width": 98.0,
+		"height": 104.0,
+		"pivot": [
+			100.0,
+			106.0
+		],
+		"size": [
+			200,
+			123
+		]
+	},
+	"ruin_wall_broken_2": {
+		"category": "structure",
+		"footprint": [
+			39.0,
+			146.0
+		],
+		"half_width": 20.0,
+		"height": 168.0,
+		"pivot": [
+			22.0,
+			170.0
+		],
+		"size": [
+			44,
+			245
+		]
+	},
+	"ruin_wall_column": {
+		"category": "structure",
+		"footprint": [
+			196.0,
+			51.0
+		],
+		"half_width": 98.0,
+		"height": 137.0,
+		"pivot": [
+			100.0,
+			139.0
+		],
+		"size": [
+			200,
+			167
+		]
+	},
+	"signpost": {
+		"category": "structure",
+		"footprint": [
+			68.0,
+			18.0
+		],
+		"half_width": 34.0,
+		"height": 100.0,
+		"pivot": [
+			35.0,
+			102.0
+		],
+		"size": [
+			71,
+			108
+		]
+	},
+	"sprout": {
+		"category": "plant",
+		"footprint": [
+			64.0,
+			41.0
+		],
+		"half_width": 33.0,
+		"height": 32.0,
+		"pivot": [
+			35.0,
+			33.5
+		],
+		"size": [
+			69,
+			48
+		]
+	},
+	"stone_chunk": {
+		"category": "decor",
+		"footprint": [
+			60.0,
+			38.0
+		],
+		"half_width": 30.0,
+		"height": 32.0,
+		"pivot": [
+			32.0,
+			33.5
+		],
+		"size": [
+			64,
+			55
+		]
+	},
+	"stones_1": {
+		"category": "decor",
+		"footprint": [
+			171.0,
+			120.0
+		],
+		"half_width": 86.0,
+		"height": 70.0,
+		"pivot": [
+			88.0,
+			72.0
+		],
+		"size": [
+			176,
+			134
+		]
+	},
+	"stones_2": {
+		"category": "decor",
+		"footprint": [
+			225.0,
+			170.0
+		],
+		"half_width": 95.0,
+		"height": 86.0,
+		"pivot": [
+			105.0,
+			88.0
+		],
+		"size": [
+			194,
+			146
+		]
+	},
+	"stump_1": {
+		"category": "structure",
+		"footprint": [
+			73.0,
+			54.0
+		],
+		"half_width": 37.0,
+		"height": 81.0,
+		"pivot": [
+			39.0,
+			82.5
+		],
+		"size": [
+			78,
+			112
+		]
+	},
+	"stump_2": {
+		"category": "structure",
+		"footprint": [
+			73.0,
+			54.0
+		],
+		"half_width": 37.0,
+		"height": 80.0,
+		"pivot": [
+			39.0,
+			81.5
+		],
+		"size": [
+			78,
+			111
+		]
+	},
+	"stump_autumn": {
+		"category": "structure",
+		"footprint": [
+			103.0,
+			77.0
+		],
+		"half_width": 39.0,
+		"height": 76.0,
+		"pivot": [
+			41.0,
+			77.5
+		],
+		"size": [
+			82,
+			109
+		]
+	},
+	"stump_big": {
+		"category": "structure",
+		"footprint": [
+			106.0,
+			81.0
+		],
+		"half_width": 53.0,
+		"height": 83.0,
+		"pivot": [
+			55.0,
+			84.5
+		],
+		"size": [
+			110,
+			125
+		]
+	},
+	"stump_tall": {
+		"category": "structure",
+		"footprint": [
+			145.0,
+			108.0
+		],
+		"half_width": 52.0,
+		"height": 159.0,
+		"pivot": [
+			55.0,
+			161.0
+		],
+		"size": [
+			108,
+			201
+		]
+	},
+	"target": {
+		"category": "structure",
+		"footprint": [
+			118.0,
+			79.0
+		],
+		"half_width": 53.0,
+		"height": 71.0,
+		"pivot": [
+			50.0,
+			73.0
+		],
+		"size": [
+			109,
+			106
+		]
+	},
+	"tent_blue": {
+		"category": "structure",
+		"footprint": [
+			270.0,
+			179.0
+		],
+		"half_width": 133.0,
+		"height": 198.0,
+		"pivot": [
+			135.0,
+			200.0
+		],
+		"size": [
+			270,
+			285
+		]
+	},
+	"tent_canvas": {
+		"category": "structure",
+		"footprint": [
+			271.0,
+			202.0
+		],
+		"half_width": 131.0,
+		"height": 186.0,
+		"pivot": [
+			132.0,
+			188.0
+		],
+		"size": [
+			266,
+			279
+		]
+	},
+	"tree_autumn_1": {
+		"category": "tree",
+		"footprint": [
+			201.0,
+			142.0
+		],
+		"half_width": 101.0,
+		"height": 352.0,
+		"pivot": [
+			103.0,
+			353.5
+		],
+		"size": [
+			206,
+			383
+		]
+	},
+	"tree_autumn_2": {
+		"category": "tree",
+		"footprint": [
+			255.0,
+			185.0
+		],
+		"half_width": 95.0,
+		"height": 353.0,
+		"pivot": [
+			97.0,
+			354.5
+		],
+		"size": [
+			194,
+			387
+		]
+	},
+	"tree_autumn_tall": {
+		"category": "tree",
+		"footprint": [
+			267.0,
+			201.0
+		],
+		"half_width": 101.0,
+		"height": 425.0,
+		"pivot": [
+			103.0,
+			426.5
+		],
+		"size": [
+			206,
+			458
+		]
+	},
+	"tree_crooked": {
+		"category": "tree",
+		"footprint": [
+			186.0,
+			138.0
+		],
+		"half_width": 93.0,
+		"height": 295.0,
+		"pivot": [
+			95.0,
+			297.0
+		],
+		"size": [
+			190,
+			319
+		]
+	},
+	"tree_crooked_high": {
+		"category": "tree",
+		"footprint": [
+			186.0,
+			138.0
+		],
+		"half_width": 93.0,
+		"height": 362.0,
+		"pivot": [
+			95.0,
+			364.0
+		],
+		"size": [
+			190,
+			386
+		]
+	},
+	"tree_fir_1": {
+		"category": "tree",
+		"footprint": [
+			231.0,
+			194.0
+		],
+		"half_width": 116.0,
+		"height": 311.0,
+		"pivot": [
+			118.0,
+			313.0
+		],
+		"size": [
+			236,
+			346
+		]
+	},
+	"tree_fir_2": {
+		"category": "tree",
+		"footprint": [
+			298.0,
+			203.0
+		],
+		"half_width": 129.0,
+		"height": 312.0,
+		"pivot": [
+			131.0,
+			314.0
+		],
+		"size": [
+			262,
+			347
+		]
+	},
+	"tree_fir_autumn_1": {
+		"category": "tree",
+		"footprint": [
+			231.0,
+			194.0
+		],
+		"half_width": 116.0,
+		"height": 311.0,
+		"pivot": [
+			118.0,
+			313.0
+		],
+		"size": [
+			236,
+			346
+		]
+	},
+	"tree_fir_autumn_2": {
+		"category": "tree",
+		"footprint": [
+			325.0,
+			228.0
+		],
+		"half_width": 123.0,
+		"height": 312.0,
+		"pivot": [
+			125.0,
+			314.0
+		],
+		"size": [
+			250,
+			346
+		]
+	},
+	"tree_fir_autumn_crooked": {
+		"category": "tree",
+		"footprint": [
+			342.0,
+			246.0
+		],
+		"half_width": 116.0,
+		"height": 290.0,
+		"pivot": [
+			118.0,
+			292.5
+		],
+		"size": [
+			236,
+			325
+		]
+	},
+	"tree_fir_crooked": {
+		"category": "tree",
+		"footprint": [
+			231.0,
+			194.0
+		],
+		"half_width": 116.0,
+		"height": 285.0,
+		"pivot": [
+			118.0,
+			287.5
+		],
+		"size": [
+			236,
+			320
+		]
+	},
+	"tree_leafy_1": {
+		"category": "tree",
+		"footprint": [
+			175.0,
+			124.0
+		],
+		"half_width": 88.0,
+		"height": 220.0,
+		"pivot": [
+			90.0,
+			222.0
+		],
+		"size": [
+			180,
+			251
+		]
+	},
+	"tree_leafy_2": {
+		"category": "tree",
+		"footprint": [
+			167.0,
+			130.0
+		],
+		"half_width": 84.0,
+		"height": 221.0,
+		"pivot": [
+			86.0,
+			223.0
+		],
+		"size": [
+			172,
+			249
+		]
+	},
+	"tree_leafy_high_1": {
+		"category": "tree",
+		"footprint": [
+			175.0,
+			124.0
+		],
+		"half_width": 88.0,
+		"height": 296.0,
+		"pivot": [
+			90.0,
+			298.0
+		],
+		"size": [
+			180,
+			322
+		]
+	},
+	"tree_leafy_high_2": {
+		"category": "tree",
+		"footprint": [
+			175.0,
+			124.0
+		],
+		"half_width": 88.0,
+		"height": 296.0,
+		"pivot": [
+			90.0,
+			298.0
+		],
+		"size": [
+			180,
+			322
+		]
+	},
+	"tree_oak_1": {
+		"category": "tree",
+		"footprint": [
+			229.0,
+			173.0
+		],
+		"half_width": 115.0,
+		"height": 326.0,
+		"pivot": [
+			117.0,
+			328.0
+		],
+		"size": [
+			234,
+			370
+		]
+	},
+	"tree_oak_2": {
+		"category": "tree",
+		"footprint": [
+			325.0,
+			242.0
+		],
+		"half_width": 128.0,
+		"height": 341.0,
+		"pivot": [
+			129.0,
+			343.0
+		],
+		"size": [
+			259,
+			392
+		]
+	},
+	"tree_pine_1": {
+		"category": "tree",
+		"footprint": [
+			199.0,
+			148.0
+		],
+		"half_width": 100.0,
+		"height": 280.0,
+		"pivot": [
+			102.0,
+			282.5
+		],
+		"size": [
+			204,
+			325
+		]
+	},
+	"tree_pine_2": {
+		"category": "tree",
+		"footprint": [
+			282.0,
+			209.0
+		],
+		"half_width": 97.0,
+		"height": 280.0,
+		"pivot": [
+			99.0,
+			282.5
+		],
+		"size": [
+			198,
+			330
+		]
+	},
+	"tree_pine_small": {
+		"category": "tree",
+		"footprint": [
+			139.0,
+			104.0
+		],
+		"half_width": 70.0,
+		"height": 196.0,
+		"pivot": [
+			72.0,
+			198.5
+		],
+		"size": [
+			144,
+			229
+		]
+	},
+	"tree_poplar": {
+		"category": "tree",
+		"footprint": [
+			185.0,
+			138.0
+		],
+		"half_width": 93.0,
+		"height": 350.0,
+		"pivot": [
+			95.0,
+			351.5
+		],
+		"size": [
+			190,
+			374
+		]
+	},
+	"tree_round_1": {
+		"category": "tree",
+		"footprint": [
+			201.0,
+			142.0
+		],
+		"half_width": 101.0,
+		"height": 352.0,
+		"pivot": [
+			103.0,
+			353.5
+		],
+		"size": [
+			206,
+			383
+		]
+	},
+	"tree_round_2": {
+		"category": "tree",
+		"footprint": [
+			267.0,
+			201.0
+		],
+		"half_width": 101.0,
+		"height": 352.0,
+		"pivot": [
+			103.0,
+			353.5
+		],
+		"size": [
+			206,
+			385
+		]
+	},
+	"tree_round_tall_1": {
+		"category": "tree",
+		"footprint": [
+			270.0,
+			198.0
+		],
+		"half_width": 96.0,
+		"height": 426.0,
+		"pivot": [
+			98.0,
+			427.5
+		],
+		"size": [
+			196,
+			459
+		]
+	},
+	"tree_round_tall_2": {
+		"category": "tree",
+		"footprint": [
+			270.0,
+			198.0
+		],
+		"half_width": 96.0,
+		"height": 426.0,
+		"pivot": [
+			98.0,
+			427.5
+		],
+		"size": [
+			196,
+			461
+		]
+	},
+	"workbench": {
+		"category": "structure",
+		"footprint": [
+			104.0,
+			74.0
+		],
+		"half_width": 52.0,
+		"height": 82.0,
+		"pivot": [
+			53.0,
+			84.0
+		],
+		"size": [
+			107,
+			119
+		]
+	}
+}

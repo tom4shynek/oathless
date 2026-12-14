@@ -1,0 +1,28 @@
+{
+	"anims": {
+		"idle": {
+			"frames": 8,
+			"length": 1.33333337306976,
+			"sheet": "res://assets/sprites/characters/character_archer_idle.png"
+		},
+		"sprint": {
+			"frames": 10,
+			"length": 0.5,
+			"sheet": "res://assets/sprites/characters/character_archer_sprint.png"
+		},
+		"walk": {
+			"frames": 10,
+			"length": 0.666666686534882,
+			"sheet": "res://assets/sprites/characters/character_archer_walk.png"
+		}
+	},
+	"frame_size": [
+		122,
+		161
+	],
+	"model": "mini_forest/character-archer",
+	"pivot": [
+		61.0,
+		131.141784667969
+	]
+}

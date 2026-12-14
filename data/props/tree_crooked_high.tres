@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_ek6w2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_crooked_high.png" id="2_7qmmi"]
+
+[resource]
+script = ExtResource("1_ek6w2")
+display_name = "Tree Crooked High"
+texture = ExtResource("2_7qmmi")
+pivot = Vector2(95, 364)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(186, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-79.05, -362, 158.1, 334)

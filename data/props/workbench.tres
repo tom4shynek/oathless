@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_lhxnb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/workbench.png" id="2_5owaf"]
+
+[resource]
+script = ExtResource("1_lhxnb")
+display_name = "Workbench"
+texture = ExtResource("2_5owaf")
+pivot = Vector2(53, 84)
+footprint = Vector2(83.2, 44.4)
+cast_shadow = true

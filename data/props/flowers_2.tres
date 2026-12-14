@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_n5ub2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/flowers_2.png" id="2_em0v8"]
+
+[resource]
+script = ExtResource("1_n5ub2")
+display_name = "Flowers 2"
+texture = ExtResource("2_em0v8")
+pivot = Vector2(42, 32.5)
+sway_strength = 1.6

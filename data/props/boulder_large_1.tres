@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_tlxnv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/boulder_large_1.png" id="2_cescn"]
+
+[resource]
+script = ExtResource("1_tlxnv")
+display_name = "Boulder Large 1"
+texture = ExtResource("2_cescn")
+pivot = Vector2(154, 187.5)
+footprint = Vector2(218.88, 114.95)
+cast_shadow = true
+fades_when_occluding = true
+occlusion_rect = Rect2(-121.6, -186, 243.2, 146)

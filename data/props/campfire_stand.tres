@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_5iyhn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/campfire_stand.png" id="2_u7hb1"]
+
+[resource]
+script = ExtResource("1_5iyhn")
+display_name = "Campfire Stand"
+texture = ExtResource("2_u7hb1")
+pivot = Vector2(77, 81)
+cast_shadow = true

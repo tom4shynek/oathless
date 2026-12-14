@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_8qbyv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_poplar.png" id="2_c1va6"]
+
+[resource]
+script = ExtResource("1_8qbyv")
+display_name = "Tree Poplar"
+texture = ExtResource("2_c1va6")
+pivot = Vector2(95, 351.5)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(185, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-79.05, -350, 158.1, 322)

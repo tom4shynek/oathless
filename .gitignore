@@ -6,3 +6,6 @@ export_credentials.cfg
 
 # OS
 .DS_Store
+
+# Raw downloaded asset packs (source only; used subset lives in assets/source_models)
+/game-assets-test/

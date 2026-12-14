@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_iehp0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/lantern.png" id="2_w5cbo"]
+
+[resource]
+script = ExtResource("1_iehp0")
+display_name = "Lantern"
+texture = ExtResource("2_w5cbo")
+pivot = Vector2(22, 203.5)
+footprint = Vector2(31.2, 18)
+cast_shadow = true
+fades_when_occluding = true
+occlusion_rect = Rect2(-17, -201, 34, 171)

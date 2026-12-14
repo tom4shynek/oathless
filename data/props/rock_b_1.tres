@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_4mr5u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_b_1.png" id="2_ee3vw"]
+
+[resource]
+script = ExtResource("1_4mr5u")
+display_name = "Rock B 1"
+texture = ExtResource("2_ee3vw")
+pivot = Vector2(154, 140)
+footprint = Vector2(218.88, 107.8)
+cast_shadow = true

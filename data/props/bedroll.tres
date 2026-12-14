@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_52h31"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/bedroll.png" id="2_7fo5f"]
+
+[resource]
+script = ExtResource("1_52h31")
+display_name = "Bedroll"
+texture = ExtResource("2_7fo5f")
+pivot = Vector2(95, 68)

@@ -10,6 +10,9 @@ extends Resource
 ## Pixels between the bottom edge of the texture and the ground contact point.
 ## The prop's origin (and y-sort point) sits on that contact point.
 @export var base_margin: float = 8.0
+## Ground contact pixel inside the texture. Zero = use base_margin convention
+## (horizontal centre, base_margin above the bottom edge).
+@export var pivot: Vector2 = Vector2.ZERO
 
 @export_group("Physics")
 ## Size of the solid ground footprint (capsule). Zero = walk-through decor.
@@ -17,7 +20,9 @@ extends Resource
 @export var footprint_offset: Vector2 = Vector2.ZERO
 
 @export_group("Visuals")
-## Ground shadow size in pixels. Zero = no shadow.
+## Squashed, skewed silhouette falling away from the light (behind the prop).
+@export var cast_shadow: bool = false
+## Soft contact blob under the prop, in pixels. Zero = none.
 @export var shadow_size: Vector2 = Vector2.ZERO
 @export var shadow_offset: Vector2 = Vector2.ZERO
 ## Wind sway at the top of the sprite, in pixels. Zero = static.

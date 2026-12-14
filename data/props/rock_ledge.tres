@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_yklso"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_ledge.png" id="2_yr842"]
+
+[resource]
+script = ExtResource("1_yklso")
+display_name = "Rock Ledge"
+texture = ExtResource("2_yr842")
+pivot = Vector2(97, 136)
+footprint = Vector2(136.08, 77)
+cast_shadow = true

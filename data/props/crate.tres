@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_jbtgo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/crate.png" id="2_myyl7"]
+
+[resource]
+script = ExtResource("1_jbtgo")
+display_name = "Crate"
+texture = ExtResource("2_myyl7")
+pivot = Vector2(41, 71)
+footprint = Vector2(62.4, 34.8)
+cast_shadow = true

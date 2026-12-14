@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_6xrqf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/cart.png" id="2_nr25b"]
+
+[resource]
+script = ExtResource("1_6xrqf")
+display_name = "Cart"
+texture = ExtResource("2_nr25b")
+pivot = Vector2(131, 128.5)
+footprint = Vector2(216, 100.2)
+cast_shadow = true

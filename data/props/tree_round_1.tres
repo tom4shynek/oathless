@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_uhlne"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_round_1.png" id="2_kjwlr"]
+
+[resource]
+script = ExtResource("1_uhlne")
+display_name = "Tree Round 1"
+texture = ExtResource("2_kjwlr")
+pivot = Vector2(103, 353.5)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(200, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-85.85, -352, 171.7, 324)

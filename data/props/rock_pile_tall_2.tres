@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_x02wo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_pile_tall_2.png" id="2_4ir08"]
+
+[resource]
+script = ExtResource("1_x02wo")
+display_name = "Rock Pile Tall 2"
+texture = ExtResource("2_4ir08")
+pivot = Vector2(93, 95.5)
+footprint = Vector2(197.28, 112.75)
+cast_shadow = true

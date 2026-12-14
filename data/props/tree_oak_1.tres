@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_7dphv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_oak_1.png" id="2_kpe42"]
+
+[resource]
+script = ExtResource("1_7dphv")
+display_name = "Tree Oak 1"
+texture = ExtResource("2_kpe42")
+pivot = Vector2(117, 328)
+footprint = Vector2(46, 22)
+cast_shadow = true
+shadow_size = Vector2(200, 90)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-97.75, -326, 195.5, 298)
