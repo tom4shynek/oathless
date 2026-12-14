@@ -16,6 +16,7 @@ func _initialize() -> void:
 func _run() -> void:
 	print("COMBAT TEST")
 	_test_health()
+	await _test_hit_stop()
 	await _test_melee_arc()
 	await _test_enemy_lifecycle()
 	print("COMBAT TEST: %d passed, %d failed" % [_passed, _failed])
@@ -39,6 +40,31 @@ func _test_health() -> void:
 	h.reset()
 	_check("reset restores health", h.current == 3 and not h.is_dead())
 	h.queue_free()
+
+
+func _test_hit_stop() -> void:
+	var hs: HitStop = HitStop.new()
+	root.add_child(hs)
+	hs.freeze(0.05)
+	_check("hitstop slows the game", Engine.time_scale < 1.0)
+	await _real_wait(0.2)
+	_check("hitstop restores full speed", Engine.time_scale == 1.0, "time_scale %.2f" % Engine.time_scale)
+	hs.freeze(0.05)
+	await _real_wait(0.02)
+	hs.freeze(0.08)  # overlapping hits
+	await _real_wait(0.25)
+	_check("overlapping hitstops restore full speed", Engine.time_scale == 1.0, "time_scale %.2f" % Engine.time_scale)
+	hs.freeze(5.0)  # absurd request
+	await _real_wait(0.5)
+	_check("hitstop never lasts longer than max_freeze", Engine.time_scale == 1.0, "time_scale %.2f" % Engine.time_scale)
+	hs.queue_free()
+
+
+## Waits real (wall-clock) time, unaffected by Engine.time_scale.
+func _real_wait(seconds: float) -> void:
+	var end: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
 
 
 func _test_melee_arc() -> void:

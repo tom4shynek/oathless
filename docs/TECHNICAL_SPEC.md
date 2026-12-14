@@ -146,10 +146,10 @@ Player body mask = world + enemies (it can't walk through goblins, except while 
 
 | Step | What happens |
 |---|---|
-| Attack pressed (buffered 0.18 s) | face input direction, small lunge, slowed movement |
-| windup 0.11 s → strike | `MeleeQuery` circle r=84 at chest, arc 130°, mask enemy_hurtbox → `Hurtbox.receive_hit(HitInfo)` |
-| active 0.08 s + recovery 0.2 s | recovery can be cancelled by a dodge |
-| Hit landed | `PlayerCombat.attack_hit` → Main: HitStop 0.06 s + camera shake; enemy flashes, knockback 430 px/s, damage number, health bar |
+| Attack pressed (buffered 0.18 s) | face input direction, small lunge, movement at 80 % speed |
+| windup 0.07 s → strike | `MeleeQuery` circle r=84 at chest, arc 130°, mask enemy_hurtbox → `Hurtbox.receive_hit(HitInfo)` |
+| active 0.06 s + recovery 0.12 s (whole swing 0.25 s) | recovery can be cancelled by a dodge |
+| Hit landed | `PlayerCombat.attack_hit` → Main: HitStop 0.045 s (watchdog max 0.25 s) + camera shake; enemy flashes, knockback 430 px/s, damage number, health bar |
 | Dodge | 0.22 s dash at 760 px/s (eased), invulnerable, passes through enemies; 0.35 s cooldown |
 
 Goblin minion (`data/enemies/goblin_minion.tres`): 3 HP, walks 62 px/s inside its spawner radius,

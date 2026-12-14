@@ -1,5 +1,16 @@
 # OATHLESS – Development Log
 
+## Sprint 02.1 – Combat fixes (2026-12-14)
+
+- **Bug:** after the first landed hit the game stayed at 5 % speed for good (movement and
+  attacks looked frozen / extremely slow). `HitStop` restored `Engine.time_scale` only if the
+  wall clock had passed its end time, but the real-time timer can fire a few ms earlier, so it
+  never restored. Now the latest request always restores, plus a watchdog (max 0.25 s).
+- **Faster, freer swing:** whole attack 0.39 → 0.25 s (windup 0.07, active 0.06, recovery 0.12),
+  80 % movement speed while swinging (was 30 %), smaller lunge, hitstop 0.045 s.
+- Tests: 4 new hitstop checks in `tools/tests/test_combat.gd` (verified they fail on the old code),
+  3 new smoke checks (game speed restored, moving during and after an attack). Smoke 33/33, combat 24/24.
+
 ## Sprint 02 – Basic combat, bigger world (2026-12-14)
 
 ### What changed

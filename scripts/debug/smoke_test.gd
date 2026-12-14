@@ -183,9 +183,26 @@ func _combat() -> void:
 		_script_input.press(InputProvider.ATTACK)
 		await _wait(0.45)
 	_check("goblin dies after 3 sword hits", front.is_dead())
+	_check("game runs at full speed after hits (hitstop released)", Engine.time_scale == 1.0,
+		"time_scale %.2f" % Engine.time_scale)
 	await _shot("07_goblin_down")
 	await _wait(2.0)
 	_check("dead goblin is removed", not is_instance_valid(front))
+
+	# --- Moving during and after an attack ----------------------------------------
+	_script_input.set_move_vector(Vector2.LEFT)
+	await _wait(0.4)
+	_script_input.press(InputProvider.ATTACK)
+	await _physics_frames(6)
+	var swing_speed: float = _player.velocity.length()
+	_check("player keeps moving while attacking", _player.combat.is_attacking()
+		and swing_speed > _player.max_speed * 0.6, "%.0f px/s" % swing_speed)
+	await _wait(0.4)
+	var after_speed: float = _player.velocity.length()
+	_check("player moves at full speed after attacking", not _player.combat.is_attacking()
+		and absf(after_speed - _player.max_speed) < 1.0, "%.0f px/s" % after_speed)
+	_script_input.set_move_vector(Vector2.ZERO)
+	await _wait(0.4)
 
 	# --- Dodge -------------------------------------------------------------------
 	var hurtbox: Hurtbox = _player.get_node("Hurtbox") as Hurtbox
