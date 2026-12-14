@@ -9,3 +9,5 @@ export_credentials.cfg
 
 # Raw downloaded asset packs (source only; used subset lives in assets/source_models)
 /game-assets-test/
+*.blend1
+__pycache__/

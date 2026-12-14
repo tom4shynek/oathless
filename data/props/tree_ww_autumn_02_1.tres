@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_vr8de"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_cjkcq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_autumn_02_1.png" id="3_k6q5a"]
+
+[resource]
+script = ExtResource("2_cjkcq")
+display_name = "Tree Ww Autumn 02 1"
+texture = ExtResource("3_k6q5a")
+pivot = Vector2(377.5, 567)
+footprint = Vector2(56, 28)
+cast_shadow = true
+shadow_size = Vector2(380, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-301.75, -565, 603.5, 537)
+harvest = ExtResource("1_vr8de")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_64y6q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_fern_05_1.png" id="2_augss"]
+
+[resource]
+script = ExtResource("1_64y6q")
+display_name = "Ww Fern 05 1"
+texture = ExtResource("2_augss")
+pivot = Vector2(58, 45.5)
+cast_shadow = true
+sway_strength = 1.4

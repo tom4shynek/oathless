@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_beyde"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_branch_03_2.png" id="2_yihla"]
+
+[resource]
+script = ExtResource("1_beyde")
+display_name = "Ww Branch 03 2"
+texture = ExtResource("2_yihla")
+pivot = Vector2(46.5, 101.5)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_47txv"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_6v6wg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_fir_05_2.png" id="3_ultiw"]
+
+[resource]
+script = ExtResource("2_6v6wg")
+display_name = "Tree Ww Fir 05 2"
+texture = ExtResource("3_ultiw")
+pivot = Vector2(267, 555)
+footprint = Vector2(56, 28)
+cast_shadow = true
+shadow_size = Vector2(380, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-232.9, -553, 465.8, 525)
+harvest = ExtResource("1_47txv")

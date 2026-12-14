@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_y1qo3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_stump_01_1.png" id="2_1lna5"]
+
+[resource]
+script = ExtResource("1_y1qo3")
+display_name = "Ww Stump 01 1"
+texture = ExtResource("2_1lna5")
+pivot = Vector2(71.5, 41)
+footprint = Vector2(120.8, 75)
+cast_shadow = true

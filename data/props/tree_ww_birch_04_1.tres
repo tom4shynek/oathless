@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_48oh5"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_i5x4o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_birch_04_1.png" id="3_mnprh"]
+
+[resource]
+script = ExtResource("2_i5x4o")
+display_name = "Tree Ww Birch 04 1"
+texture = ExtResource("3_mnprh")
+pivot = Vector2(170.5, 459.5)
+footprint = Vector2(32.34, 16.17)
+cast_shadow = true
+shadow_size = Vector2(300.6, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-124.95, -458, 249.9, 430)
+harvest = ExtResource("1_48oh5")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/boulder.tres" id="1_l5odu"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_xk5s5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_ww_boulder_large_01_1.png" id="3_ee7fw"]
+
+[resource]
+script = ExtResource("2_xk5s5")
+display_name = "Rock Ww Boulder Large 01 1"
+texture = ExtResource("3_ee7fw")
+pivot = Vector2(96, 157.5)
+footprint = Vector2(130.32, 108.35)
+cast_shadow = true
+harvest = ExtResource("1_l5odu")

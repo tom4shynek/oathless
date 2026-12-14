@@ -1,5 +1,38 @@
 # OATHLESS – Development Log
 
+## Art 02 + World 02 – Wildwood kit (realistic forest, V Rising-like mood) and the big map (2026-12-14)
+
+- The old procedural kits (classic `forest_kit` from Art 01 and its lush restyle) are **deleted**
+  (sources, models, sprites, prop defs, sheets, `tree_fk` harvestable). Replaced by **Wildwood**.
+- `tools/blender/wildwood_tex.py`: procedural, tileable numpy textures. Bark (pine, oak, birch,
+  dead), wood end grain, granite with lichen, a detail sheet, a 2048 px foliage atlas
+  (16 cells: broadleaf, birch, spruce/fir/pine/cedar needles, ferns, grasses, twigs, clover,
+  plant leaves, ivy), and 7 ground textures: grass, dry grass, forest floor, moss, dirt, mud, gravel.
+- `tools/blender/wildwood.py`: 178 original procedural models in 29 families (spruce, fir, pine,
+  oak, beech, autumn, birch, snag, twisted; saplings, bushes, berry/dead bushes, juniper, ferns,
+  grasses, dock, clover, ivy, flowers; boulders, large boulders, tall rocks, rock clusters, slabs,
+  stones, mossy stones; logs, stumps, broken stumps, roots, branches; mushrooms). Textured
+  meshes + alpha-tested foliage cards with outward custom normals and baked AO; one glTF per asset
+  (shared textures) + `catalog.json` → `assets/source_models/wildwood`. Kit ids: `tree_ww_*`,
+  `rock_ww_*`, `ww_*` (356 sprites with yaw variants). Contact sheets: `docs/wildwood/`
+  (`tools/render/kit_sheet.gd`).
+- Render tool: `_ww_catalog()`, `--only=` partial renders merged into the manifest, foliage gets
+  alpha-to-coverage, own-kit pivot = model origin.
+- Ground: `ground.gdshader` now blends the 7 textures (height-blend, two scales against tiling) by
+  two splat maps the builder bakes from what it placed (`scenes/levels/forest_clearing_splat_*.res`):
+  forest floor and shade under every crown, moss round rocks and logs, dirt on paths and the camp,
+  gravel + dry grass on the outcrop, mud on the lake shore. The ground now follows the objects.
+- `build_world.gd`: map 12800×9600, lake, 11 clearings, winding paths, regions (conifer north,
+  autumn grove, wetland, granite outcrop, meadow, mixed woods in stands). Things come in natural
+  groups: undergrowth round trunks, roots and mushrooms at tree feet, moss/stones/grass/ferns round
+  rocks, mushrooms and grass round logs, roots and stones across paths. ~1,430 trees, ~4,100
+  entities, ~11,500 grass/flower instances. Kit trees: `data/harvestables/tree_ww.tres` (leaves
+  kit stumps); kit rocks bigger than a small boulder give stone like a boulder.
+- Smoke test: the build plot search wants one free cell round the plot. Archery targets moved.
+- `tools/render/map_overview.gd` → `docs/map_overview.png`.
+- Tests: smoke 94/94, combat 24/24, harvest 28/28, inventory 24/24, building 63/63.
+- Known: the kit still has room to grow (more broadleaf crown shapes, ivy on rocks, a fog/mood pass).
+
 ## Art 01 – Own procedural forest kit (2026-12-14)
 
 - New `tools/blender/forest_kit.py` (Blender 5.x, folder hidden from Godot by `.gdignore`)

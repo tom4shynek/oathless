@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_gidl3"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_17pth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_snag_03_2.png" id="3_hp5sd"]
+
+[resource]
+script = ExtResource("2_17pth")
+display_name = "Tree Ww Snag 03 2"
+texture = ExtResource("3_hp5sd")
+pivot = Vector2(77.5, 256)
+footprint = Vector2(22, 11)
+cast_shadow = true
+shadow_size = Vector2(248.4, 142.4)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-80.75, -254, 161.5, 226)
+harvest = ExtResource("1_gidl3")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_qjs86"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_mushrooms_02_2.png" id="2_yijfu"]
+
+[resource]
+script = ExtResource("1_qjs86")
+display_name = "Ww Mushrooms 02 2"
+texture = ExtResource("2_yijfu")
+pivot = Vector2(16.5, 15)
+cast_shadow = true

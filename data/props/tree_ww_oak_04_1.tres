@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_l6rqh"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_pqobk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_oak_04_1.png" id="3_hrh6g"]
+
+[resource]
+script = ExtResource("2_pqobk")
+display_name = "Tree Ww Oak 04 1"
+texture = ExtResource("3_hrh6g")
+pivot = Vector2(313, 508.5)
+footprint = Vector2(56, 28)
+cast_shadow = true
+shadow_size = Vector2(380, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-255.85, -507, 511.7, 479)
+harvest = ExtResource("1_l6rqh")

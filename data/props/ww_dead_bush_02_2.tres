@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_vx8gw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_dead_bush_02_2.png" id="2_dr566"]
+
+[resource]
+script = ExtResource("1_vx8gw")
+display_name = "Ww Dead Bush 02 2"
+texture = ExtResource("2_dr566")
+pivot = Vector2(31.5, 58)
+cast_shadow = true
+sway_strength = 1.4

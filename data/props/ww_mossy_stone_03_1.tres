@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_fa5ck"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_mossy_stone_03_1.png" id="2_xwryi"]
+
+[resource]
+script = ExtResource("1_fa5ck")
+display_name = "Ww Mossy Stone 03 1"
+texture = ExtResource("2_xwryi")
+pivot = Vector2(30, 43)
+cast_shadow = true

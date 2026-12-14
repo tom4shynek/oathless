@@ -17,6 +17,7 @@ const VIEW_SIZE: int = 1024
 
 var viewport: SubViewport
 var camera: Camera3D
+var key_light: DirectionalLight3D
 var _stage: Node3D
 var _catcher: MeshInstance3D
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 80.0
 	viewport.add_child(key)
+	key_light = key
 	# Light from the camera side, upper-left: shadows fall back and to the right.
 	key.look_at_from_position(Vector3(-0.55, 1.0, 0.6) * 10.0, Vector3.ZERO, Vector3.UP)
 
@@ -80,6 +82,28 @@ func _ready() -> void:
 
 	_stage = Node3D.new()
 	viewport.add_child(_stage)
+
+
+## Leaf-heavy models self-shadow into acne with the default bias; they raise it.
+func set_shadow_bias(raised: bool) -> void:
+	if not key_light.has_meta("bias"):
+		key_light.set_meta("bias", Vector2(key_light.shadow_bias, key_light.shadow_normal_bias))
+	var normal: Vector2 = key_light.get_meta("bias")
+	key_light.shadow_bias = 0.6 if raised else normal.x
+	key_light.shadow_normal_bias = 3.0 if raised else normal.y
+
+
+## Alpha-scissored leaf cards get alpha-to-coverage (soft edges with MSAA).
+func smooth_foliage(model: Node) -> void:
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node: MeshInstance3D = node as MeshInstance3D
+		for s: int in mesh_node.mesh.get_surface_count():
+			var mat: BaseMaterial3D = mesh_node.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+				var copy: BaseMaterial3D = mat.duplicate() as BaseMaterial3D
+				copy.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+				copy.alpha_scissor_threshold = 0.45
+				mesh_node.set_surface_override_material(s, copy)
 
 
 ## Points the camera at `focus` (world units) from the fixed pitch.

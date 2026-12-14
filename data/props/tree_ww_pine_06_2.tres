@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_inmsd"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_1wc7t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_pine_06_2.png" id="3_6685a"]
+
+[resource]
+script = ExtResource("2_1wc7t")
+display_name = "Tree Ww Pine 06 2"
+texture = ExtResource("3_6685a")
+pivot = Vector2(264.5, 729)
+footprint = Vector2(54.78, 27.39)
+cast_shadow = true
+shadow_size = Vector2(380, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-211.65, -727, 423.3, 699)
+harvest = ExtResource("1_inmsd")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_oacli"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_stones_01_1.png" id="2_5hl2t"]
+
+[resource]
+script = ExtResource("1_oacli")
+display_name = "Ww Stones 01 1"
+texture = ExtResource("2_5hl2t")
+pivot = Vector2(36, 28)

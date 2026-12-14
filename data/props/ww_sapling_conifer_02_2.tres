@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_vkvqx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_sapling_conifer_02_2.png" id="2_ur233"]
+
+[resource]
+script = ExtResource("1_vkvqx")
+display_name = "Ww Sapling Conifer 02 2"
+texture = ExtResource("2_ur233")
+pivot = Vector2(73, 142)
+cast_shadow = true
+sway_strength = 1.4

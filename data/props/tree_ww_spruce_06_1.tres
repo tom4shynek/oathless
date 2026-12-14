@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_rxgwh"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_t555h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_spruce_06_1.png" id="3_ifff8"]
+
+[resource]
+script = ExtResource("2_t555h")
+display_name = "Tree Ww Spruce 06 1"
+texture = ExtResource("3_ifff8")
+pivot = Vector2(209, 480.5)
+footprint = Vector2(44, 22)
+cast_shadow = true
+shadow_size = Vector2(379.8, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-170, -478, 340, 450)
+harvest = ExtResource("1_rxgwh")

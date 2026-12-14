@@ -21,7 +21,11 @@ const CHAR_OUT: String = "res://assets/sprites/characters/"
 const KIT_SCALE: Dictionary = {
 	"survival": 2.6, "mini_forest": 1.35, "platformer": 1.5, "graveyard": 1.4,
 	"fantasy_town": 1.3, "mini_dungeon": 1.0,
+	# Own procedural kit (tools/blender/wildwood.py), modelled in metres:
+	# 0.48 -> ~67 px per metre, the archer (118 px) is ~1.75 m tall.
+	"wildwood": 0.48,
 }
+const WW_KIT: String = "wildwood"
 
 ## [id, kit, model, scale multiplier, yaw variants, category]
 ## category: tree | rock | bush | plant | decor | structure | ground
@@ -142,17 +146,53 @@ func _run() -> void:
 	elif character != "":
 		await _render_character(character, args.has("--preview"))
 	else:
-		await _render_props()
+		await _render_props(only)
 	quit()
 
 
 # ------------------------------------------------------------------ props
 
-func _render_props() -> void:
+## CATALOG entries for every model of the own Wildwood kit (tools/blender/wildwood.py),
+## from its catalog.json (model -> category). Ids: trees "tree_ww_*", big rocks
+## "rock_ww_*" (harvestable), everything else "ww_*".
+func _ww_catalog() -> Array:
+	var out: Array = []
+	var path: String = SRC + WW_KIT + "/catalog.json"
+	if not FileAccess.file_exists(path):
+		return out
+	var cat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var models: Array = cat.keys()
+	models.sort()
+	for model: String in models:
+		var category: String = cat[model]
+		var id: String = "ww_" + model
+		var yaws: Array = [0, 150]
+		match category:
+			"tree":
+				id = "tree_ww_" + model
+			"rock":
+				id = "rock_ww_" + model
+				yaws = [0, 120]
+			"ground", "decor":
+				yaws = [0, 140]
+		out.append([id, WW_KIT, model, 1.0, yaws, category])
+	return out
+
+
+## only: id substrings; when given, just those props are rendered and merged
+## into the existing manifest (fast iteration on a few models).
+func _render_props(only: PackedStringArray = []) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	for entry: Array in CATALOG:
+	if not only.is_empty() and FileAccess.file_exists(OUT + "manifest.json"):
+		manifest = JSON.parse_string(FileAccess.get_file_as_string(OUT + "manifest.json"))
+	for entry: Array in CATALOG + _ww_catalog():
 		var id: String = entry[0]
-		var scene: PackedScene = load(SRC + "%s/%s.glb" % [entry[1], entry[2]]) as PackedScene
+		if not only.is_empty() and not Array(only).any(func(o: String) -> bool: return id.contains(o)):
+			continue
+		var file: String = SRC + "%s/%s.glb" % [entry[1], entry[2]]
+		if not ResourceLoader.exists(file):
+			file = file.get_basename() + ".gltf"
+		var scene: PackedScene = load(file) as PackedScene
 		var scale_factor: float = float(KIT_SCALE[entry[1]]) * float(entry[3])
 		var yaws: Array = entry[4]
 		for v: int in yaws.size():
@@ -166,9 +206,14 @@ func _render_props() -> void:
 
 
 func _render_prop(id: String, scene: PackedScene, scale_factor: float, yaw: float, category: String) -> void:
+	var own_kit: bool = id.contains("ww_")
+	studio.set_shadow_bias(own_kit)
 	var model: Node3D = studio.place(scene, scale_factor, yaw)
 	var box: AABB = U.world_aabb(model)
-	model.position.y -= box.position.y  # sit exactly on the ground
+	if own_kit:
+		studio.smooth_foliage(model)  # alpha-to-coverage on leaf cards
+	else:
+		model.position.y -= box.position.y  # sit exactly on the ground
 	box = U.world_aabb(model)
 	studio.aim(Vector3(box.get_center().x, box.size.y * 0.45, box.get_center().z))
 	var color: Image = await studio.capture(model, false)
@@ -178,7 +223,9 @@ func _render_prop(id: String, scene: PackedScene, scale_factor: float, yaw: floa
 	if not rect.has_area():
 		push_warning("Empty render: " + id)
 		return
-	var ground_center: Vector3 = Vector3(box.get_center().x, 0.0, box.get_center().z)
+	# Own kit: the model origin is the ground contact (trunk foot); others: box centre.
+	var ground_center: Vector3 = Vector3(box.get_center().x, 0.0, box.get_center().z) if not own_kit \
+		else Vector3(model.global_position.x, 0.0, model.global_position.z)
 	var pivot: Vector2 = studio.project(ground_center) - Vector2(rect.position)
 	color.get_region(rect).save_png(OUT + id + ".png")
 	manifest[id] = {

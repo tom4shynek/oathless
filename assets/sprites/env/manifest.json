@@ -1274,6 +1274,754 @@
 			343
 		]
 	},
+	"rock_ww_boulder_01_1": {
+		"category": "rock",
+		"footprint": [
+			162.0,
+			113.0
+		],
+		"half_width": 81.0,
+		"height": 105.0,
+		"pivot": [
+			67.0,
+			107.5
+		],
+		"size": [
+			166,
+			141
+		]
+	},
+	"rock_ww_boulder_01_2": {
+		"category": "rock",
+		"footprint": [
+			213.0,
+			161.0
+		],
+		"half_width": 72.0,
+		"height": 103.0,
+		"pivot": [
+			66.0,
+			105.0
+		],
+		"size": [
+			148,
+			151
+		]
+	},
+	"rock_ww_boulder_02_1": {
+		"category": "rock",
+		"footprint": [
+			125.0,
+			93.0
+		],
+		"half_width": 63.0,
+		"height": 66.0,
+		"pivot": [
+			66.0,
+			68.5
+		],
+		"size": [
+			129,
+			114
+		]
+	},
+	"rock_ww_boulder_02_2": {
+		"category": "rock",
+		"footprint": [
+			171.0,
+			127.0
+		],
+		"half_width": 56.0,
+		"height": 79.0,
+		"pivot": [
+			60.0,
+			80.5
+		],
+		"size": [
+			116,
+			119
+		]
+	},
+	"rock_ww_boulder_03_1": {
+		"category": "rock",
+		"footprint": [
+			160.0,
+			168.0
+		],
+		"half_width": 81.0,
+		"height": 121.0,
+		"pivot": [
+			76.5,
+			123.5
+		],
+		"size": [
+			165,
+			192
+		]
+	},
+	"rock_ww_boulder_03_2": {
+		"category": "rock",
+		"footprint": [
+			276.0,
+			187.0
+		],
+		"half_width": 123.0,
+		"height": 74.0,
+		"pivot": [
+			127.0,
+			76.0
+		],
+		"size": [
+			249,
+			99
+		]
+	},
+	"rock_ww_boulder_04_1": {
+		"category": "rock",
+		"footprint": [
+			165.0,
+			131.0
+		],
+		"half_width": 83.0,
+		"height": 98.0,
+		"pivot": [
+			88.0,
+			100.5
+		],
+		"size": [
+			170,
+			152
+		]
+	},
+	"rock_ww_boulder_04_2": {
+		"category": "rock",
+		"footprint": [
+			235.0,
+			172.0
+		],
+		"half_width": 64.0,
+		"height": 115.0,
+		"pivot": [
+			66.0,
+			116.5
+		],
+		"size": [
+			132,
+			173
+		]
+	},
+	"rock_ww_boulder_05_1": {
+		"category": "rock",
+		"footprint": [
+			171.0,
+			139.0
+		],
+		"half_width": 86.0,
+		"height": 136.0,
+		"pivot": [
+			85.0,
+			138.0
+		],
+		"size": [
+			176,
+			194
+		]
+	},
+	"rock_ww_boulder_05_2": {
+		"category": "rock",
+		"footprint": [
+			247.0,
+			179.0
+		],
+		"half_width": 96.0,
+		"height": 114.0,
+		"pivot": [
+			97.5,
+			116.5
+		],
+		"size": [
+			196,
+			182
+		]
+	},
+	"rock_ww_boulder_06_1": {
+		"category": "rock",
+		"footprint": [
+			112.0,
+			90.0
+		],
+		"half_width": 56.0,
+		"height": 111.0,
+		"pivot": [
+			53.5,
+			113.0
+		],
+		"size": [
+			116,
+			150
+		]
+	},
+	"rock_ww_boulder_06_2": {
+		"category": "rock",
+		"footprint": [
+			160.0,
+			117.0
+		],
+		"half_width": 69.0,
+		"height": 110.0,
+		"pivot": [
+			70.5,
+			112.0
+		],
+		"size": [
+			142,
+			142
+		]
+	},
+	"rock_ww_boulder_07_1": {
+		"category": "rock",
+		"footprint": [
+			147.0,
+			83.0
+		],
+		"half_width": 74.0,
+		"height": 67.0,
+		"pivot": [
+			83.0,
+			69.0
+		],
+		"size": [
+			152,
+			103
+		]
+	},
+	"rock_ww_boulder_07_2": {
+		"category": "rock",
+		"footprint": [
+			171.0,
+			136.0
+		],
+		"half_width": 68.0,
+		"height": 77.0,
+		"pivot": [
+			65.0,
+			78.5
+		],
+		"size": [
+			140,
+			127
+		]
+	},
+	"rock_ww_boulder_08_1": {
+		"category": "rock",
+		"footprint": [
+			175.0,
+			129.0
+		],
+		"half_width": 88.0,
+		"height": 94.0,
+		"pivot": [
+			101.0,
+			95.5
+		],
+		"size": [
+			180,
+			150
+		]
+	},
+	"rock_ww_boulder_08_2": {
+		"category": "rock",
+		"footprint": [
+			238.0,
+			177.0
+		],
+		"half_width": 67.0,
+		"height": 91.0,
+		"pivot": [
+			71.0,
+			93.0
+		],
+		"size": [
+			138,
+			156
+		]
+	},
+	"rock_ww_boulder_large_01_1": {
+		"category": "rock",
+		"footprint": [
+			181.0,
+			197.0
+		],
+		"half_width": 91.0,
+		"height": 156.0,
+		"pivot": [
+			96.0,
+			157.5
+		],
+		"size": [
+			186,
+			196
+		]
+	},
+	"rock_ww_boulder_large_01_2": {
+		"category": "rock",
+		"footprint": [
+			320.0,
+			215.0
+		],
+		"half_width": 103.0,
+		"height": 149.0,
+		"pivot": [
+			123.0,
+			151.0
+		],
+		"size": [
+			210,
+			212
+		]
+	},
+	"rock_ww_boulder_large_02_1": {
+		"category": "rock",
+		"footprint": [
+			317.0,
+			189.0
+		],
+		"half_width": 159.0,
+		"height": 173.0,
+		"pivot": [
+			168.0,
+			174.5
+		],
+		"size": [
+			322,
+			257
+		]
+	},
+	"rock_ww_boulder_large_02_2": {
+		"category": "rock",
+		"footprint": [
+			379.0,
+			299.0
+		],
+		"half_width": 115.0,
+		"height": 175.0,
+		"pivot": [
+			114.5,
+			177.0
+		],
+		"size": [
+			234,
+			281
+		]
+	},
+	"rock_ww_boulder_large_03_1": {
+		"category": "rock",
+		"footprint": [
+			221.0,
+			178.0
+		],
+		"half_width": 111.0,
+		"height": 140.0,
+		"pivot": [
+			117.5,
+			142.0
+		],
+		"size": [
+			226,
+			198
+		]
+	},
+	"rock_ww_boulder_large_03_2": {
+		"category": "rock",
+		"footprint": [
+			318.0,
+			232.0
+		],
+		"half_width": 114.0,
+		"height": 100.0,
+		"pivot": [
+			116.0,
+			102.0
+		],
+		"size": [
+			232,
+			156
+		]
+	},
+	"rock_ww_boulder_large_04_1": {
+		"category": "rock",
+		"footprint": [
+			238.0,
+			251.0
+		],
+		"half_width": 119.0,
+		"height": 164.0,
+		"pivot": [
+			124.0,
+			165.5
+		],
+		"size": [
+			242,
+			286
+		]
+	},
+	"rock_ww_boulder_large_04_2": {
+		"category": "rock",
+		"footprint": [
+			412.0,
+			279.0
+		],
+		"half_width": 154.0,
+		"height": 168.0,
+		"pivot": [
+			141.5,
+			170.5
+		],
+		"size": [
+			311,
+			249
+		]
+	},
+	"rock_ww_boulder_large_05_1": {
+		"category": "rock",
+		"footprint": [
+			232.0,
+			173.0
+		],
+		"half_width": 116.0,
+		"height": 148.0,
+		"pivot": [
+			147.0,
+			150.0
+		],
+		"size": [
+			236,
+			236
+		]
+	},
+	"rock_ww_boulder_large_05_2": {
+		"category": "rock",
+		"footprint": [
+			318.0,
+			236.0
+		],
+		"half_width": 122.0,
+		"height": 131.0,
+		"pivot": [
+			117.5,
+			133.0
+		],
+		"size": [
+			247,
+			225
+		]
+	},
+	"rock_ww_rock_cluster_01_1": {
+		"category": "rock",
+		"footprint": [
+			200.0,
+			167.0
+		],
+		"half_width": 100.0,
+		"height": 115.0,
+		"pivot": [
+			125.0,
+			117.0
+		],
+		"size": [
+			204,
+			203
+		]
+	},
+	"rock_ww_rock_cluster_01_2": {
+		"category": "rock",
+		"footprint": [
+			294.0,
+			212.0
+		],
+		"half_width": 86.0,
+		"height": 100.0,
+		"pivot": [
+			79.5,
+			102.0
+		],
+		"size": [
+			175,
+			209
+		]
+	},
+	"rock_ww_rock_cluster_02_1": {
+		"category": "rock",
+		"footprint": [
+			285.0,
+			268.0
+		],
+		"half_width": 143.0,
+		"height": 183.0,
+		"pivot": [
+			139.0,
+			185.0
+		],
+		"size": [
+			290,
+			294
+		]
+	},
+	"rock_ww_rock_cluster_02_2": {
+		"category": "rock",
+		"footprint": [
+			454.0,
+			317.0
+		],
+		"half_width": 192.0,
+		"height": 143.0,
+		"pivot": [
+			199.0,
+			145.0
+		],
+		"size": [
+			388,
+			215
+		]
+	},
+	"rock_ww_rock_cluster_03_1": {
+		"category": "rock",
+		"footprint": [
+			317.0,
+			192.0
+		],
+		"half_width": 159.0,
+		"height": 156.0,
+		"pivot": [
+			116.5,
+			157.5
+		],
+		"size": [
+			322,
+			219
+		]
+	},
+	"rock_ww_rock_cluster_03_2": {
+		"category": "rock",
+		"footprint": [
+			382.0,
+			300.0
+		],
+		"half_width": 143.0,
+		"height": 171.0,
+		"pivot": [
+			156.0,
+			172.5
+		],
+		"size": [
+			290,
+			231
+		]
+	},
+	"rock_ww_rock_cluster_04_1": {
+		"category": "rock",
+		"footprint": [
+			205.0,
+			196.0
+		],
+		"half_width": 103.0,
+		"height": 144.0,
+		"pivot": [
+			103.5,
+			146.0
+		],
+		"size": [
+			210,
+			198
+		]
+	},
+	"rock_ww_rock_cluster_04_2": {
+		"category": "rock",
+		"footprint": [
+			331.0,
+			230.0
+		],
+		"half_width": 137.0,
+		"height": 100.0,
+		"pivot": [
+			173.0,
+			102.0
+		],
+		"size": [
+			277,
+			190
+		]
+	},
+	"rock_ww_rock_cluster_05_1": {
+		"category": "rock",
+		"footprint": [
+			225.0,
+			201.0
+		],
+		"half_width": 113.0,
+		"height": 126.0,
+		"pivot": [
+			104.5,
+			128.5
+		],
+		"size": [
+			230,
+			207
+		]
+	},
+	"rock_ww_rock_cluster_05_2": {
+		"category": "rock",
+		"footprint": [
+			346.0,
+			245.0
+		],
+		"half_width": 106.0,
+		"height": 143.0,
+		"pivot": [
+			121.0,
+			144.5
+		],
+		"size": [
+			215,
+			231
+		]
+	},
+	"rock_ww_rock_tall_01_1": {
+		"category": "rock",
+		"footprint": [
+			112.0,
+			88.0
+		],
+		"half_width": 57.0,
+		"height": 175.0,
+		"pivot": [
+			63.5,
+			176.5
+		],
+		"size": [
+			118,
+			192
+		]
+	},
+	"rock_ww_rock_tall_01_2": {
+		"category": "rock",
+		"footprint": [
+			159.0,
+			116.0
+		],
+		"half_width": 62.0,
+		"height": 184.0,
+		"pivot": [
+			58.0,
+			186.5
+		],
+		"size": [
+			128,
+			217
+		]
+	},
+	"rock_ww_rock_tall_02_1": {
+		"category": "rock",
+		"footprint": [
+			99.0,
+			79.0
+		],
+		"half_width": 50.0,
+		"height": 184.0,
+		"pivot": [
+			54.0,
+			186.0
+		],
+		"size": [
+			104,
+			216
+		]
+	},
+	"rock_ww_rock_tall_02_2": {
+		"category": "rock",
+		"footprint": [
+			142.0,
+			103.0
+		],
+		"half_width": 48.0,
+		"height": 195.0,
+		"pivot": [
+			50.0,
+			196.5
+		],
+		"size": [
+			100,
+			228
+		]
+	},
+	"rock_ww_rock_tall_03_1": {
+		"category": "rock",
+		"footprint": [
+			71.0,
+			52.0
+		],
+		"half_width": 36.0,
+		"height": 106.0,
+		"pivot": [
+			40.0,
+			108.0
+		],
+		"size": [
+			76,
+			125
+		]
+	},
+	"rock_ww_rock_tall_03_2": {
+		"category": "rock",
+		"footprint": [
+			96.0,
+			72.0
+		],
+		"half_width": 33.0,
+		"height": 99.0,
+		"pivot": [
+			37.5,
+			101.0
+		],
+		"size": [
+			70,
+			123
+		]
+	},
+	"rock_ww_rock_tall_04_1": {
+		"category": "rock",
+		"footprint": [
+			96.0,
+			92.0
+		],
+		"half_width": 48.0,
+		"height": 147.0,
+		"pivot": [
+			57.0,
+			148.5
+		],
+		"size": [
+			100,
+			191
+		]
+	},
+	"rock_ww_rock_tall_04_2": {
+		"category": "rock",
+		"footprint": [
+			155.0,
+			108.0
+		],
+		"half_width": 58.0,
+		"height": 144.0,
+		"pivot": [
+			63.5,
+			146.0
+		],
+		"size": [
+			120,
+			175
+		]
+	},
 	"ruin_wall_1": {
 		"category": "structure",
 		"footprint": [
@@ -2005,6 +2753,1638 @@
 			461
 		]
 	},
+	"tree_ww_autumn_01_1": {
+		"category": "tree",
+		"footprint": [
+			754.0,
+			458.0
+		],
+		"half_width": 359.0,
+		"height": 568.0,
+		"pivot": [
+			372.0,
+			569.5
+		],
+		"size": [
+			721,
+			609
+		]
+	},
+	"tree_ww_autumn_01_2": {
+		"category": "tree",
+		"footprint": [
+			961.0,
+			677.0
+		],
+		"half_width": 333.0,
+		"height": 589.0,
+		"pivot": [
+			297.0,
+			591.5
+		],
+		"size": [
+			670,
+			636
+		]
+	},
+	"tree_ww_autumn_02_1": {
+		"category": "tree",
+		"footprint": [
+			747.0,
+			505.0
+		],
+		"half_width": 355.0,
+		"height": 565.0,
+		"pivot": [
+			377.5,
+			567.0
+		],
+		"size": [
+			713,
+			637
+		]
+	},
+	"tree_ww_autumn_02_2": {
+		"category": "tree",
+		"footprint": [
+			987.0,
+			715.0
+		],
+		"half_width": 328.0,
+		"height": 585.0,
+		"pivot": [
+			285.5,
+			587.5
+		],
+		"size": [
+			660,
+			634
+		]
+	},
+	"tree_ww_autumn_03_1": {
+		"category": "tree",
+		"footprint": [
+			704.0,
+			548.0
+		],
+		"half_width": 333.0,
+		"height": 621.0,
+		"pivot": [
+			319.0,
+			623.0
+		],
+		"size": [
+			669,
+			676
+		]
+	},
+	"tree_ww_autumn_03_2": {
+		"category": "tree",
+		"footprint": [
+			978.0,
+			736.0
+		],
+		"half_width": 366.0,
+		"height": 583.0,
+		"pivot": [
+			435.0,
+			585.0
+		],
+		"size": [
+			736,
+			638
+		]
+	},
+	"tree_ww_autumn_04_1": {
+		"category": "tree",
+		"footprint": [
+			737.0,
+			526.0
+		],
+		"half_width": 360.0,
+		"height": 577.0,
+		"pivot": [
+			353.5,
+			579.0
+		],
+		"size": [
+			724,
+			628
+		]
+	},
+	"tree_ww_autumn_04_2": {
+		"category": "tree",
+		"footprint": [
+			993.0,
+			730.0
+		],
+		"half_width": 314.0,
+		"height": 597.0,
+		"pivot": [
+			330.5,
+			598.5
+		],
+		"size": [
+			632,
+			648
+		]
+	},
+	"tree_ww_beech_01_1": {
+		"category": "tree",
+		"footprint": [
+			543.0,
+			427.0
+		],
+		"half_width": 259.0,
+		"height": 469.0,
+		"pivot": [
+			256.0,
+			471.5
+		],
+		"size": [
+			522,
+			507
+		]
+	},
+	"tree_ww_beech_01_2": {
+		"category": "tree",
+		"footprint": [
+			758.0,
+			572.0
+		],
+		"half_width": 260.0,
+		"height": 524.0,
+		"pivot": [
+			267.0,
+			526.5
+		],
+		"size": [
+			523,
+			589
+		]
+	},
+	"tree_ww_beech_02_1": {
+		"category": "tree",
+		"footprint": [
+			612.0,
+			414.0
+		],
+		"half_width": 283.0,
+		"height": 491.0,
+		"pivot": [
+			254.0,
+			493.0
+		],
+		"size": [
+			569,
+			543
+		]
+	},
+	"tree_ww_beech_02_2": {
+		"category": "tree",
+		"footprint": [
+			808.0,
+			586.0
+		],
+		"half_width": 278.0,
+		"height": 472.0,
+		"pivot": [
+			301.5,
+			474.0
+		],
+		"size": [
+			559,
+			525
+		]
+	},
+	"tree_ww_beech_03_1": {
+		"category": "tree",
+		"footprint": [
+			602.0,
+			458.0
+		],
+		"half_width": 283.0,
+		"height": 547.0,
+		"pivot": [
+			298.0,
+			549.0
+		],
+		"size": [
+			570,
+			592
+		]
+	},
+	"tree_ww_beech_03_2": {
+		"category": "tree",
+		"footprint": [
+			830.0,
+			620.0
+		],
+		"half_width": 304.0,
+		"height": 544.0,
+		"pivot": [
+			336.0,
+			545.5
+		],
+		"size": [
+			612,
+			584
+		]
+	},
+	"tree_ww_beech_04_1": {
+		"category": "tree",
+		"footprint": [
+			799.0,
+			572.0
+		],
+		"half_width": 381.0,
+		"height": 695.0,
+		"pivot": [
+			375.5,
+			697.0
+		],
+		"size": [
+			766,
+			757
+		]
+	},
+	"tree_ww_beech_04_2": {
+		"category": "tree",
+		"footprint": [
+			1077.0,
+			792.0
+		],
+		"half_width": 398.0,
+		"height": 628.0,
+		"pivot": [
+			451.5,
+			629.5
+		],
+		"size": [
+			800,
+			689
+		]
+	},
+	"tree_ww_birch_01_1": {
+		"category": "tree",
+		"footprint": [
+			359.0,
+			269.0
+		],
+		"half_width": 175.0,
+		"height": 398.0,
+		"pivot": [
+			205.5,
+			399.5
+		],
+		"size": [
+			353,
+			425
+		]
+	},
+	"tree_ww_birch_01_2": {
+		"category": "tree",
+		"footprint": [
+			492.0,
+			366.0
+		],
+		"half_width": 175.0,
+		"height": 516.0,
+		"pivot": [
+			147.0,
+			518.5
+		],
+		"size": [
+			353,
+			539
+		]
+	},
+	"tree_ww_birch_02_1": {
+		"category": "tree",
+		"footprint": [
+			386.0,
+			257.0
+		],
+		"half_width": 174.0,
+		"height": 536.0,
+		"pivot": [
+			159.0,
+			538.0
+		],
+		"size": [
+			351,
+			562
+		]
+	},
+	"tree_ww_birch_02_2": {
+		"category": "tree",
+		"footprint": [
+			507.0,
+			366.0
+		],
+		"half_width": 183.0,
+		"height": 435.0,
+		"pivot": [
+			222.0,
+			437.5
+		],
+		"size": [
+			369,
+			460
+		]
+	},
+	"tree_ww_birch_03_1": {
+		"category": "tree",
+		"footprint": [
+			368.0,
+			259.0
+		],
+		"half_width": 175.0,
+		"height": 506.0,
+		"pivot": [
+			213.0,
+			507.5
+		],
+		"size": [
+			353,
+			534
+		]
+	},
+	"tree_ww_birch_03_2": {
+		"category": "tree",
+		"footprint": [
+			493.0,
+			361.0
+		],
+		"half_width": 205.0,
+		"height": 567.0,
+		"pivot": [
+			147.5,
+			568.5
+		],
+		"size": [
+			414,
+			593
+		]
+	},
+	"tree_ww_birch_04_1": {
+		"category": "tree",
+		"footprint": [
+			334.0,
+			267.0
+		],
+		"half_width": 147.0,
+		"height": 458.0,
+		"pivot": [
+			170.5,
+			459.5
+		],
+		"size": [
+			298,
+			483
+		]
+	},
+	"tree_ww_birch_04_2": {
+		"category": "tree",
+		"footprint": [
+			468.0,
+			355.0
+		],
+		"half_width": 164.0,
+		"height": 424.0,
+		"pivot": [
+			138.5,
+			426.5
+		],
+		"size": [
+			332,
+			449
+		]
+	},
+	"tree_ww_birch_05_1": {
+		"category": "tree",
+		"footprint": [
+			430.0,
+			280.0
+		],
+		"half_width": 183.0,
+		"height": 560.0,
+		"pivot": [
+			158.0,
+			562.0
+		],
+		"size": [
+			369,
+			587
+		]
+	},
+	"tree_ww_birch_05_2": {
+		"category": "tree",
+		"footprint": [
+			561.0,
+			403.0
+		],
+		"half_width": 185.0,
+		"height": 602.0,
+		"pivot": [
+			156.5,
+			604.0
+		],
+		"size": [
+			373,
+			629
+		]
+	},
+	"tree_ww_fir_01_1": {
+		"category": "tree",
+		"footprint": [
+			487.0,
+			378.0
+		],
+		"half_width": 233.0,
+		"height": 454.0,
+		"pivot": [
+			241.5,
+			455.5
+		],
+		"size": [
+			470,
+			618
+		]
+	},
+	"tree_ww_fir_01_2": {
+		"category": "tree",
+		"footprint": [
+			676.0,
+			509.0
+		],
+		"half_width": 248.0,
+		"height": 437.0,
+		"pivot": [
+			232.0,
+			438.5
+		],
+		"size": [
+			499,
+			607
+		]
+	},
+	"tree_ww_fir_02_1": {
+		"category": "tree",
+		"footprint": [
+			644.0,
+			476.0
+		],
+		"half_width": 309.0,
+		"height": 588.0,
+		"pivot": [
+			320.0,
+			590.5
+		],
+		"size": [
+			622,
+			796
+		]
+	},
+	"tree_ww_fir_02_2": {
+		"category": "tree",
+		"footprint": [
+			878.0,
+			652.0
+		],
+		"half_width": 336.0,
+		"height": 615.0,
+		"pivot": [
+			313.5,
+			617.0
+		],
+		"size": [
+			675,
+			824
+		]
+	},
+	"tree_ww_fir_03_1": {
+		"category": "tree",
+		"footprint": [
+			552.0,
+			395.0
+		],
+		"half_width": 263.0,
+		"height": 531.0,
+		"pivot": [
+			250.0,
+			533.5
+		],
+		"size": [
+			530,
+			676
+		]
+	},
+	"tree_ww_fir_03_2": {
+		"category": "tree",
+		"footprint": [
+			744.0,
+			547.0
+		],
+		"half_width": 270.0,
+		"height": 536.0,
+		"pivot": [
+			257.0,
+			538.0
+		],
+		"size": [
+			543,
+			703
+		]
+	},
+	"tree_ww_fir_04_1": {
+		"category": "tree",
+		"footprint": [
+			540.0,
+			402.0
+		],
+		"half_width": 254.0,
+		"height": 541.0,
+		"pivot": [
+			263.5,
+			543.5
+		],
+		"size": [
+			511,
+			681
+		]
+	},
+	"tree_ww_fir_04_2": {
+		"category": "tree",
+		"footprint": [
+			739.0,
+			549.0
+		],
+		"half_width": 272.0,
+		"height": 509.0,
+		"pivot": [
+			253.0,
+			511.0
+		],
+		"size": [
+			547,
+			663
+		]
+	},
+	"tree_ww_fir_05_1": {
+		"category": "tree",
+		"footprint": [
+			565.0,
+			438.0
+		],
+		"half_width": 273.0,
+		"height": 554.0,
+		"pivot": [
+			283.5,
+			556.0
+		],
+		"size": [
+			550,
+			767
+		]
+	},
+	"tree_ww_fir_05_2": {
+		"category": "tree",
+		"footprint": [
+			784.0,
+			589.0
+		],
+		"half_width": 274.0,
+		"height": 553.0,
+		"pivot": [
+			267.0,
+			555.0
+		],
+		"size": [
+			552,
+			762
+		]
+	},
+	"tree_ww_oak_01_1": {
+		"category": "tree",
+		"footprint": [
+			671.0,
+			522.0
+		],
+		"half_width": 322.0,
+		"height": 625.0,
+		"pivot": [
+			277.5,
+			627.0
+		],
+		"size": [
+			648,
+			698
+		]
+	},
+	"tree_ww_oak_01_2": {
+		"category": "tree",
+		"footprint": [
+			932.0,
+			702.0
+		],
+		"half_width": 378.0,
+		"height": 612.0,
+		"pivot": [
+			358.0,
+			613.5
+		],
+		"size": [
+			759,
+			662
+		]
+	},
+	"tree_ww_oak_02_1": {
+		"category": "tree",
+		"footprint": [
+			674.0,
+			564.0
+		],
+		"half_width": 334.0,
+		"height": 675.0,
+		"pivot": [
+			355.5,
+			677.0
+		],
+		"size": [
+			671,
+			738
+		]
+	},
+	"tree_ww_oak_02_2": {
+		"category": "tree",
+		"footprint": [
+			963.0,
+			739.0
+		],
+		"half_width": 401.0,
+		"height": 651.0,
+		"pivot": [
+			423.0,
+			653.5
+		],
+		"size": [
+			806,
+			709
+		]
+	},
+	"tree_ww_oak_03_1": {
+		"category": "tree",
+		"footprint": [
+			616.0,
+			409.0
+		],
+		"half_width": 291.0,
+		"height": 502.0,
+		"pivot": [
+			303.5,
+			504.0
+		],
+		"size": [
+			585,
+			542
+		]
+	},
+	"tree_ww_oak_03_2": {
+		"category": "tree",
+		"footprint": [
+			809.0,
+			583.0
+		],
+		"half_width": 291.0,
+		"height": 474.0,
+		"pivot": [
+			283.5,
+			476.5
+		],
+		"size": [
+			585,
+			525
+		]
+	},
+	"tree_ww_oak_04_1": {
+		"category": "tree",
+		"footprint": [
+			629.0,
+			454.0
+		],
+		"half_width": 301.0,
+		"height": 507.0,
+		"pivot": [
+			313.0,
+			508.5
+		],
+		"size": [
+			606,
+			556
+		]
+	},
+	"tree_ww_oak_04_2": {
+		"category": "tree",
+		"footprint": [
+			850.0,
+			627.0
+		],
+		"half_width": 314.0,
+		"height": 546.0,
+		"pivot": [
+			303.5,
+			547.5
+		],
+		"size": [
+			631,
+			590
+		]
+	},
+	"tree_ww_oak_05_1": {
+		"category": "tree",
+		"footprint": [
+			565.0,
+			457.0
+		],
+		"half_width": 257.0,
+		"height": 523.0,
+		"pivot": [
+			259.5,
+			525.0
+		],
+		"size": [
+			517,
+			567
+		]
+	},
+	"tree_ww_oak_05_2": {
+		"category": "tree",
+		"footprint": [
+			797.0,
+			605.0
+		],
+		"half_width": 258.0,
+		"height": 496.0,
+		"pivot": [
+			247.5,
+			498.0
+		],
+		"size": [
+			519,
+			535
+		]
+	},
+	"tree_ww_oak_06_1": {
+		"category": "tree",
+		"footprint": [
+			661.0,
+			483.0
+		],
+		"half_width": 323.0,
+		"height": 541.0,
+		"pivot": [
+			317.5,
+			543.5
+		],
+		"size": [
+			650,
+			582
+		]
+	},
+	"tree_ww_oak_06_2": {
+		"category": "tree",
+		"footprint": [
+			897.0,
+			664.0
+		],
+		"half_width": 342.0,
+		"height": 619.0,
+		"pivot": [
+			322.0,
+			621.0
+		],
+		"size": [
+			688,
+			672
+		]
+	},
+	"tree_ww_pine_01_1": {
+		"category": "tree",
+		"footprint": [
+			542.0,
+			324.0
+		],
+		"half_width": 253.0,
+		"height": 713.0,
+		"pivot": [
+			228.0,
+			715.0
+		],
+		"size": [
+			509,
+			748
+		]
+	},
+	"tree_ww_pine_01_2": {
+		"category": "tree",
+		"footprint": [
+			687.0,
+			482.0
+		],
+		"half_width": 223.0,
+		"height": 597.0,
+		"pivot": [
+			286.0,
+			599.5
+		],
+		"size": [
+			449,
+			631
+		]
+	},
+	"tree_ww_pine_02_1": {
+		"category": "tree",
+		"footprint": [
+			472.0,
+			365.0
+		],
+		"half_width": 217.0,
+		"height": 753.0,
+		"pivot": [
+			214.5,
+			755.0
+		],
+		"size": [
+			437,
+			788
+		]
+	},
+	"tree_ww_pine_02_2": {
+		"category": "tree",
+		"footprint": [
+			654.0,
+			491.0
+		],
+		"half_width": 234.0,
+		"height": 722.0,
+		"pivot": [
+			250.5,
+			724.0
+		],
+		"size": [
+			471,
+			763
+		]
+	},
+	"tree_ww_pine_03_1": {
+		"category": "tree",
+		"footprint": [
+			498.0,
+			318.0
+		],
+		"half_width": 223.0,
+		"height": 672.0,
+		"pivot": [
+			154.5,
+			674.0
+		],
+		"size": [
+			449,
+			708
+		]
+	},
+	"tree_ww_pine_03_2": {
+		"category": "tree",
+		"footprint": [
+			645.0,
+			460.0
+		],
+		"half_width": 218.0,
+		"height": 672.0,
+		"pivot": [
+			318.0,
+			674.0
+		],
+		"size": [
+			439,
+			706
+		]
+	},
+	"tree_ww_pine_04_1": {
+		"category": "tree",
+		"footprint": [
+			521.0,
+			316.0
+		],
+		"half_width": 243.0,
+		"height": 642.0,
+		"pivot": [
+			285.0,
+			644.0
+		],
+		"size": [
+			490,
+			674
+		]
+	},
+	"tree_ww_pine_04_2": {
+		"category": "tree",
+		"footprint": [
+			664.0,
+			467.0
+		],
+		"half_width": 262.0,
+		"height": 592.0,
+		"pivot": [
+			251.0,
+			594.5
+		],
+		"size": [
+			528,
+			629
+		]
+	},
+	"tree_ww_pine_05_1": {
+		"category": "tree",
+		"footprint": [
+			593.0,
+			367.0
+		],
+		"half_width": 280.0,
+		"height": 692.0,
+		"pivot": [
+			261.5,
+			694.0
+		],
+		"size": [
+			564,
+			728
+		]
+	},
+	"tree_ww_pine_05_2": {
+		"category": "tree",
+		"footprint": [
+			761.0,
+			538.0
+		],
+		"half_width": 204.0,
+		"height": 616.0,
+		"pivot": [
+			187.0,
+			618.0
+		],
+		"size": [
+			411,
+			649
+		]
+	},
+	"tree_ww_pine_06_1": {
+		"category": "tree",
+		"footprint": [
+			565.0,
+			422.0
+		],
+		"half_width": 270.0,
+		"height": 660.0,
+		"pivot": [
+			255.5,
+			662.0
+		],
+		"size": [
+			544,
+			696
+		]
+	},
+	"tree_ww_pine_06_2": {
+		"category": "tree",
+		"footprint": [
+			773.0,
+			575.0
+		],
+		"half_width": 249.0,
+		"height": 727.0,
+		"pivot": [
+			264.5,
+			729.0
+		],
+		"size": [
+			502,
+			760
+		]
+	},
+	"tree_ww_snag_01_1": {
+		"category": "tree",
+		"footprint": [
+			75.0,
+			73.0
+		],
+		"half_width": 38.0,
+		"height": 395.0,
+		"pivot": [
+			43.0,
+			397.5
+		],
+		"size": [
+			80,
+			438
+		]
+	},
+	"tree_ww_snag_01_2": {
+		"category": "tree",
+		"footprint": [
+			115.0,
+			92.0
+		],
+		"half_width": 39.0,
+		"height": 402.0,
+		"pivot": [
+			44.5,
+			404.0
+		],
+		"size": [
+			82,
+			450
+		]
+	},
+	"tree_ww_snag_02_1": {
+		"category": "tree",
+		"footprint": [
+			131.0,
+			139.0
+		],
+		"half_width": 66.0,
+		"height": 427.0,
+		"pivot": [
+			81.5,
+			429.0
+		],
+		"size": [
+			136,
+			478
+		]
+	},
+	"tree_ww_snag_02_2": {
+		"category": "tree",
+		"footprint": [
+			207.0,
+			169.0
+		],
+		"half_width": 70.0,
+		"height": 456.0,
+		"pivot": [
+			47.0,
+			458.0
+		],
+		"size": [
+			144,
+			513
+		]
+	},
+	"tree_ww_snag_03_1": {
+		"category": "tree",
+		"footprint": [
+			239.0,
+			103.0
+		],
+		"half_width": 119.0,
+		"height": 281.0,
+		"pivot": [
+			145.5,
+			283.5
+		],
+		"size": [
+			242,
+			322
+		]
+	},
+	"tree_ww_snag_03_2": {
+		"category": "tree",
+		"footprint": [
+			276.0,
+			178.0
+		],
+		"half_width": 95.0,
+		"height": 254.0,
+		"pivot": [
+			77.5,
+			256.0
+		],
+		"size": [
+			193,
+			303
+		]
+	},
+	"tree_ww_snag_04_1": {
+		"category": "tree",
+		"footprint": [
+			165.0,
+			92.0
+		],
+		"half_width": 83.0,
+		"height": 328.0,
+		"pivot": [
+			112.0,
+			330.0
+		],
+		"size": [
+			170,
+			384
+		]
+	},
+	"tree_ww_snag_04_2": {
+		"category": "tree",
+		"footprint": [
+			205.0,
+			141.0
+		],
+		"half_width": 69.0,
+		"height": 360.0,
+		"pivot": [
+			67.5,
+			362.0
+		],
+		"size": [
+			141,
+			429
+		]
+	},
+	"tree_ww_snag_05_1": {
+		"category": "tree",
+		"footprint": [
+			78.0,
+			70.0
+		],
+		"half_width": 39.0,
+		"height": 321.0,
+		"pivot": [
+			32.5,
+			322.5
+		],
+		"size": [
+			82,
+			360
+		]
+	},
+	"tree_ww_snag_05_2": {
+		"category": "tree",
+		"footprint": [
+			114.0,
+			89.0
+		],
+		"half_width": 48.0,
+		"height": 269.0,
+		"pivot": [
+			64.5,
+			271.0
+		],
+		"size": [
+			99,
+			307
+		]
+	},
+	"tree_ww_snag_06_1": {
+		"category": "tree",
+		"footprint": [
+			149.0,
+			111.0
+		],
+		"half_width": 75.0,
+		"height": 286.0,
+		"pivot": [
+			48.0,
+			288.5
+		],
+		"size": [
+			153,
+			333
+		]
+	},
+	"tree_ww_snag_06_2": {
+		"category": "tree",
+		"footprint": [
+			204.0,
+			152.0
+		],
+		"half_width": 71.0,
+		"height": 302.0,
+		"pivot": [
+			96.0,
+			304.5
+		],
+		"size": [
+			146,
+			350
+		]
+	},
+	"tree_ww_spruce_01_1": {
+		"category": "tree",
+		"footprint": [
+			379.0,
+			280.0
+		],
+		"half_width": 180.0,
+		"height": 430.0,
+		"pivot": [
+			192.5,
+			432.0
+		],
+		"size": [
+			364,
+			618
+		]
+	},
+	"tree_ww_spruce_01_2": {
+		"category": "tree",
+		"footprint": [
+			517.0,
+			384.0
+		],
+		"half_width": 175.0,
+		"height": 445.0,
+		"pivot": [
+			169.0,
+			447.0
+		],
+		"size": [
+			353,
+			645
+		]
+	},
+	"tree_ww_spruce_02_1": {
+		"category": "tree",
+		"footprint": [
+			444.0,
+			350.0
+		],
+		"half_width": 213.0,
+		"height": 608.0,
+		"pivot": [
+			188.0,
+			610.0
+		],
+		"size": [
+			430,
+			814
+		]
+	},
+	"tree_ww_spruce_02_2": {
+		"category": "tree",
+		"footprint": [
+			620.0,
+			468.0
+		],
+		"half_width": 209.0,
+		"height": 603.0,
+		"pivot": [
+			231.5,
+			605.0
+		],
+		"size": [
+			422,
+			798
+		]
+	},
+	"tree_ww_spruce_03_1": {
+		"category": "tree",
+		"footprint": [
+			445.0,
+			325.0
+		],
+		"half_width": 213.0,
+		"height": 571.0,
+		"pivot": [
+			213.5,
+			573.0
+		],
+		"size": [
+			430,
+			784
+		]
+	},
+	"tree_ww_spruce_03_2": {
+		"category": "tree",
+		"footprint": [
+			604.0,
+			447.0
+		],
+		"half_width": 214.0,
+		"height": 577.0,
+		"pivot": [
+			212.0,
+			578.5
+		],
+		"size": [
+			431,
+			772
+		]
+	},
+	"tree_ww_spruce_04_1": {
+		"category": "tree",
+		"footprint": [
+			383.0,
+			294.0
+		],
+		"half_width": 181.0,
+		"height": 447.0,
+		"pivot": [
+			179.5,
+			448.5
+		],
+		"size": [
+			366,
+			656
+		]
+	},
+	"tree_ww_spruce_04_2": {
+		"category": "tree",
+		"footprint": [
+			529.0,
+			397.0
+		],
+		"half_width": 190.0,
+		"height": 471.0,
+		"pivot": [
+			214.0,
+			473.0
+		],
+		"size": [
+			383,
+			676
+		]
+	},
+	"tree_ww_spruce_05_1": {
+		"category": "tree",
+		"footprint": [
+			449.0,
+			336.0
+		],
+		"half_width": 218.0,
+		"height": 578.0,
+		"pivot": [
+			229.5,
+			580.5
+		],
+		"size": [
+			440,
+			798
+		]
+	},
+	"tree_ww_spruce_05_2": {
+		"category": "tree",
+		"footprint": [
+			615.0,
+			458.0
+		],
+		"half_width": 212.0,
+		"height": 583.0,
+		"pivot": [
+			207.5,
+			584.5
+		],
+		"size": [
+			427,
+			794
+		]
+	},
+	"tree_ww_spruce_06_1": {
+		"category": "tree",
+		"footprint": [
+			422.0,
+			313.0
+		],
+		"half_width": 200.0,
+		"height": 478.0,
+		"pivot": [
+			209.0,
+			480.5
+		],
+		"size": [
+			403,
+			708
+		]
+	},
+	"tree_ww_spruce_06_2": {
+		"category": "tree",
+		"footprint": [
+			575.0,
+			427.0
+		],
+		"half_width": 213.0,
+		"height": 468.0,
+		"pivot": [
+			215.5,
+			470.0
+		],
+		"size": [
+			429,
+			674
+		]
+	},
+	"tree_ww_spruce_07_1": {
+		"category": "tree",
+		"footprint": [
+			425.0,
+			308.0
+		],
+		"half_width": 200.0,
+		"height": 508.0,
+		"pivot": [
+			211.5,
+			510.5
+		],
+		"size": [
+			403,
+			697
+		]
+	},
+	"tree_ww_spruce_07_2": {
+		"category": "tree",
+		"footprint": [
+			576.0,
+			425.0
+		],
+		"half_width": 214.0,
+		"height": 514.0,
+		"pivot": [
+			206.5,
+			516.0
+		],
+		"size": [
+			432,
+			728
+		]
+	},
+	"tree_ww_twisted_01_1": {
+		"category": "tree",
+		"footprint": [
+			429.0,
+			238.0
+		],
+		"half_width": 207.0,
+		"height": 385.0,
+		"pivot": [
+			90.0,
+			387.5
+		],
+		"size": [
+			418,
+			426
+		]
+	},
+	"tree_ww_twisted_01_2": {
+		"category": "tree",
+		"footprint": [
+			531.0,
+			365.0
+		],
+		"half_width": 201.0,
+		"height": 458.0,
+		"pivot": [
+			303.5,
+			459.5
+		],
+		"size": [
+			405,
+			486
+		]
+	},
+	"tree_ww_twisted_02_1": {
+		"category": "tree",
+		"footprint": [
+			372.0,
+			183.0
+		],
+		"half_width": 173.0,
+		"height": 336.0,
+		"pivot": [
+			93.5,
+			338.5
+		],
+		"size": [
+			350,
+			381
+		]
+	},
+	"tree_ww_twisted_02_2": {
+		"category": "tree",
+		"footprint": [
+			445.0,
+			297.0
+		],
+		"half_width": 188.0,
+		"height": 314.0,
+		"pivot": [
+			275.5,
+			316.5
+		],
+		"size": [
+			380,
+			348
+		]
+	},
+	"tree_ww_twisted_03_1": {
+		"category": "tree",
+		"footprint": [
+			240.0,
+			277.0
+		],
+		"half_width": 113.0,
+		"height": 236.0,
+		"pivot": [
+			204.0,
+			238.0
+		],
+		"size": [
+			230,
+			281
+		]
+	},
+	"tree_ww_twisted_03_2": {
+		"category": "tree",
+		"footprint": [
+			394.0,
+			329.0
+		],
+		"half_width": 146.0,
+		"height": 349.0,
+		"pivot": [
+			29.5,
+			351.0
+		],
+		"size": [
+			296,
+			381
+		]
+	},
+	"tree_ww_twisted_04_1": {
+		"category": "tree",
+		"footprint": [
+			406.0,
+			379.0
+		],
+		"half_width": 195.0,
+		"height": 420.0,
+		"pivot": [
+			166.5,
+			422.0
+		],
+		"size": [
+			393,
+			465
+		]
+	},
+	"tree_ww_twisted_04_2": {
+		"category": "tree",
+		"footprint": [
+			607.0,
+			480.0
+		],
+		"half_width": 212.0,
+		"height": 523.0,
+		"pivot": [
+			241.5,
+			525.0
+		],
+		"size": [
+			428,
+			578
+		]
+	},
+	"tree_ww_twisted_05_1": {
+		"category": "tree",
+		"footprint": [
+			493.0,
+			380.0
+		],
+		"half_width": 236.0,
+		"height": 470.0,
+		"pivot": [
+			302.0,
+			472.5
+		],
+		"size": [
+			475,
+			545
+		]
+	},
+	"tree_ww_twisted_05_2": {
+		"category": "tree",
+		"footprint": [
+			682.0,
+			512.0
+		],
+		"half_width": 267.0,
+		"height": 516.0,
+		"pivot": [
+			245.5,
+			518.0
+		],
+		"size": [
+			538,
+			587
+		]
+	},
 	"workbench": {
 		"category": "structure",
 		"footprint": [
@@ -2020,6 +4400,3678 @@
 		"size": [
 			107,
 			119
+		]
+	},
+	"ww_berry_bush_01_1": {
+		"category": "bush",
+		"footprint": [
+			171.0,
+			134.0
+		],
+		"half_width": 74.0,
+		"height": 92.0,
+		"pivot": [
+			67.0,
+			94.0
+		],
+		"size": [
+			151,
+			136
+		]
+	},
+	"ww_berry_bush_01_2": {
+		"category": "bush",
+		"footprint": [
+			238.0,
+			180.0
+		],
+		"half_width": 66.0,
+		"height": 95.0,
+		"pivot": [
+			64.0,
+			97.0
+		],
+		"size": [
+			136,
+			137
+		]
+	},
+	"ww_berry_bush_02_1": {
+		"category": "bush",
+		"footprint": [
+			171.0,
+			143.0
+		],
+		"half_width": 73.0,
+		"height": 110.0,
+		"pivot": [
+			70.5,
+			112.5
+		],
+		"size": [
+			150,
+			142
+		]
+	},
+	"ww_berry_bush_02_2": {
+		"category": "bush",
+		"footprint": [
+			244.0,
+			187.0
+		],
+		"half_width": 87.0,
+		"height": 106.0,
+		"pivot": [
+			96.0,
+			108.0
+		],
+		"size": [
+			177,
+			139
+		]
+	},
+	"ww_berry_bush_03_1": {
+		"category": "bush",
+		"footprint": [
+			170.0,
+			117.0
+		],
+		"half_width": 80.0,
+		"height": 99.0,
+		"pivot": [
+			78.5,
+			100.5
+		],
+		"size": [
+			164,
+			137
+		]
+	},
+	"ww_berry_bush_03_2": {
+		"category": "bush",
+		"footprint": [
+			225.0,
+			164.0
+		],
+		"half_width": 76.0,
+		"height": 105.0,
+		"pivot": [
+			79.5,
+			107.0
+		],
+		"size": [
+			156,
+			138
+		]
+	},
+	"ww_branch_01_1": {
+		"category": "ground",
+		"footprint": [
+			32.0,
+			106.0
+		],
+		"half_width": 16.0,
+		"height": 111.0,
+		"pivot": [
+			5.5,
+			113.0
+		],
+		"size": [
+			36,
+			123
+		]
+	},
+	"ww_branch_01_2": {
+		"category": "ground",
+		"footprint": [
+			116.0,
+			96.0
+		],
+		"half_width": 58.0,
+		"height": 9.0,
+		"pivot": [
+			107.0,
+			10.5
+		],
+		"size": [
+			120,
+			71
+		]
+	},
+	"ww_branch_02_1": {
+		"category": "ground",
+		"footprint": [
+			56.0,
+			52.0
+		],
+		"half_width": 28.0,
+		"height": 46.0,
+		"pivot": [
+			9.0,
+			47.5
+		],
+		"size": [
+			60,
+			56
+		]
+	},
+	"ww_branch_02_2": {
+		"category": "ground",
+		"footprint": [
+			88.0,
+			67.0
+		],
+		"half_width": 44.0,
+		"height": 9.0,
+		"pivot": [
+			77.0,
+			10.5
+		],
+		"size": [
+			91,
+			26
+		]
+	},
+	"ww_branch_03_1": {
+		"category": "ground",
+		"footprint": [
+			116.0,
+			52.0
+		],
+		"half_width": 58.0,
+		"height": 8.0,
+		"pivot": [
+			19.0,
+			9.5
+		],
+		"size": [
+			119,
+			56
+		]
+	},
+	"ww_branch_03_2": {
+		"category": "ground",
+		"footprint": [
+			134.0,
+			95.0
+		],
+		"half_width": 28.0,
+		"height": 100.0,
+		"pivot": [
+			46.5,
+			101.5
+		],
+		"size": [
+			59,
+			115
+		]
+	},
+	"ww_branch_04_1": {
+		"category": "ground",
+		"footprint": [
+			178.0,
+			57.0
+		],
+		"half_width": 89.0,
+		"height": 50.0,
+		"pivot": [
+			166.0,
+			52.5
+		],
+		"size": [
+			182,
+			83
+		]
+	},
+	"ww_branch_04_2": {
+		"category": "ground",
+		"footprint": [
+			185.0,
+			128.0
+		],
+		"half_width": 73.0,
+		"height": 11.0,
+		"pivot": [
+			8.5,
+			13.5
+		],
+		"size": [
+			150,
+			87
+		]
+	},
+	"ww_branch_05_1": {
+		"category": "ground",
+		"footprint": [
+			129.0,
+			103.0
+		],
+		"half_width": 65.0,
+		"height": 12.0,
+		"pivot": [
+			14.0,
+			14.0
+		],
+		"size": [
+			133,
+			104
+		]
+	},
+	"ww_branch_05_2": {
+		"category": "ground",
+		"footprint": [
+			187.0,
+			140.0
+		],
+		"half_width": 23.0,
+		"height": 125.0,
+		"pivot": [
+			18.0,
+			127.0
+		],
+		"size": [
+			49,
+			137
+		]
+	},
+	"ww_bush_01_1": {
+		"category": "bush",
+		"footprint": [
+			237.0,
+			158.0
+		],
+		"half_width": 100.0,
+		"height": 129.0,
+		"pivot": [
+			90.5,
+			131.0
+		],
+		"size": [
+			204,
+			169
+		]
+	},
+	"ww_bush_01_2": {
+		"category": "bush",
+		"footprint": [
+			311.0,
+			225.0
+		],
+		"half_width": 103.0,
+		"height": 128.0,
+		"pivot": [
+			110.0,
+			130.5
+		],
+		"size": [
+			210,
+			158
+		]
+	},
+	"ww_bush_02_1": {
+		"category": "bush",
+		"footprint": [
+			118.0,
+			91.0
+		],
+		"half_width": 52.0,
+		"height": 79.0,
+		"pivot": [
+			49.0,
+			81.5
+		],
+		"size": [
+			108,
+			100
+		]
+	},
+	"ww_bush_02_2": {
+		"category": "bush",
+		"footprint": [
+			163.0,
+			122.0
+		],
+		"half_width": 60.0,
+		"height": 68.0,
+		"pivot": [
+			66.5,
+			69.5
+		],
+		"size": [
+			124,
+			82
+		]
+	},
+	"ww_bush_03_1": {
+		"category": "bush",
+		"footprint": [
+			167.0,
+			112.0
+		],
+		"half_width": 77.0,
+		"height": 88.0,
+		"pivot": [
+			82.5,
+			90.5
+		],
+		"size": [
+			157,
+			120
+		]
+	},
+	"ww_bush_03_2": {
+		"category": "bush",
+		"footprint": [
+			221.0,
+			160.0
+		],
+		"half_width": 72.0,
+		"height": 91.0,
+		"pivot": [
+			70.0,
+			93.0
+		],
+		"size": [
+			148,
+			110
+		]
+	},
+	"ww_bush_04_1": {
+		"category": "bush",
+		"footprint": [
+			169.0,
+			110.0
+		],
+		"half_width": 76.0,
+		"height": 76.0,
+		"pivot": [
+			70.0,
+			78.5
+		],
+		"size": [
+			156,
+			111
+		]
+	},
+	"ww_bush_04_2": {
+		"category": "bush",
+		"footprint": [
+			220.0,
+			158.0
+		],
+		"half_width": 63.0,
+		"height": 94.0,
+		"pivot": [
+			78.0,
+			96.0
+		],
+		"size": [
+			130,
+			120
+		]
+	},
+	"ww_bush_05_1": {
+		"category": "bush",
+		"footprint": [
+			131.0,
+			99.0
+		],
+		"half_width": 59.0,
+		"height": 75.0,
+		"pivot": [
+			62.0,
+			77.5
+		],
+		"size": [
+			121,
+			113
+		]
+	},
+	"ww_bush_05_2": {
+		"category": "bush",
+		"footprint": [
+			180.0,
+			135.0
+		],
+		"half_width": 61.0,
+		"height": 74.0,
+		"pivot": [
+			61.5,
+			75.5
+		],
+		"size": [
+			126,
+			95
+		]
+	},
+	"ww_bush_06_1": {
+		"category": "bush",
+		"footprint": [
+			113.0,
+			92.0
+		],
+		"half_width": 48.0,
+		"height": 72.0,
+		"pivot": [
+			53.5,
+			74.0
+		],
+		"size": [
+			99,
+			91
+		]
+	},
+	"ww_bush_06_2": {
+		"category": "bush",
+		"footprint": [
+			160.0,
+			122.0
+		],
+		"half_width": 55.0,
+		"height": 72.0,
+		"pivot": [
+			54.0,
+			74.0
+		],
+		"size": [
+			114,
+			92
+		]
+	},
+	"ww_bush_07_1": {
+		"category": "bush",
+		"footprint": [
+			230.0,
+			165.0
+		],
+		"half_width": 97.0,
+		"height": 128.0,
+		"pivot": [
+			92.5,
+			129.5
+		],
+		"size": [
+			197,
+			167
+		]
+	},
+	"ww_bush_07_2": {
+		"category": "bush",
+		"footprint": [
+			311.0,
+			228.0
+		],
+		"half_width": 99.0,
+		"height": 115.0,
+		"pivot": [
+			95.5,
+			116.5
+		],
+		"size": [
+			201,
+			147
+		]
+	},
+	"ww_clover_01_1": {
+		"category": "plant",
+		"footprint": [
+			60.0,
+			34.0
+		],
+		"half_width": 24.0,
+		"height": 6.0,
+		"pivot": [
+			22.5,
+			7.5
+		],
+		"size": [
+			52,
+			30
+		]
+	},
+	"ww_clover_01_2": {
+		"category": "plant",
+		"footprint": [
+			74.0,
+			51.0
+		],
+		"half_width": 27.0,
+		"height": 21.0,
+		"pivot": [
+			27.0,
+			23.5
+		],
+		"size": [
+			57,
+			28
+		]
+	},
+	"ww_clover_02_1": {
+		"category": "plant",
+		"footprint": [
+			67.0,
+			50.0
+		],
+		"half_width": 27.0,
+		"height": 21.0,
+		"pivot": [
+			32.5,
+			22.5
+		],
+		"size": [
+			58,
+			45
+		]
+	},
+	"ww_clover_02_2": {
+		"category": "plant",
+		"footprint": [
+			91.0,
+			68.0
+		],
+		"half_width": 28.0,
+		"height": 17.0,
+		"pivot": [
+			33.5,
+			19.0
+		],
+		"size": [
+			59,
+			46
+		]
+	},
+	"ww_clover_03_1": {
+		"category": "plant",
+		"footprint": [
+			44.0,
+			39.0
+		],
+		"half_width": 17.0,
+		"height": 12.0,
+		"pivot": [
+			31.5,
+			14.5
+		],
+		"size": [
+			38,
+			37
+		]
+	},
+	"ww_clover_03_2": {
+		"category": "plant",
+		"footprint": [
+			64.0,
+			50.0
+		],
+		"half_width": 17.0,
+		"height": 18.0,
+		"pivot": [
+			8.5,
+			20.5
+		],
+		"size": [
+			37,
+			43
+		]
+	},
+	"ww_dead_bush_01_1": {
+		"category": "bush",
+		"footprint": [
+			91.0,
+			55.0
+		],
+		"half_width": 36.0,
+		"height": 48.0,
+		"pivot": [
+			37.5,
+			49.5
+		],
+		"size": [
+			75,
+			68
+		]
+	},
+	"ww_dead_bush_01_2": {
+		"category": "bush",
+		"footprint": [
+			116.0,
+			82.0
+		],
+		"half_width": 29.0,
+		"height": 39.0,
+		"pivot": [
+			26.0,
+			41.0
+		],
+		"size": [
+			62,
+			55
+		]
+	},
+	"ww_dead_bush_02_1": {
+		"category": "bush",
+		"footprint": [
+			102.0,
+			70.0
+		],
+		"half_width": 38.0,
+		"height": 42.0,
+		"pivot": [
+			42.5,
+			44.0
+		],
+		"size": [
+			80,
+			62
+		]
+	},
+	"ww_dead_bush_02_2": {
+		"category": "bush",
+		"footprint": [
+			135.0,
+			98.0
+		],
+		"half_width": 36.0,
+		"height": 56.0,
+		"pivot": [
+			31.5,
+			58.0
+		],
+		"size": [
+			75,
+			80
+		]
+	},
+	"ww_dead_bush_03_1": {
+		"category": "bush",
+		"footprint": [
+			86.0,
+			72.0
+		],
+		"half_width": 33.0,
+		"height": 49.0,
+		"pivot": [
+			33.0,
+			51.5
+		],
+		"size": [
+			69,
+			72
+		]
+	},
+	"ww_dead_bush_03_2": {
+		"category": "bush",
+		"footprint": [
+			123.0,
+			94.0
+		],
+		"half_width": 31.0,
+		"height": 48.0,
+		"pivot": [
+			32.0,
+			50.0
+		],
+		"size": [
+			65,
+			74
+		]
+	},
+	"ww_dock_01_1": {
+		"category": "plant",
+		"footprint": [
+			88.0,
+			55.0
+		],
+		"half_width": 38.0,
+		"height": 29.0,
+		"pivot": [
+			46.5,
+			31.0
+		],
+		"size": [
+			80,
+			49
+		]
+	},
+	"ww_dock_01_2": {
+		"category": "plant",
+		"footprint": [
+			113.0,
+			80.0
+		],
+		"half_width": 41.0,
+		"height": 16.0,
+		"pivot": [
+			42.5,
+			18.0
+		],
+		"size": [
+			86,
+			39
+		]
+	},
+	"ww_dock_02_1": {
+		"category": "plant",
+		"footprint": [
+			73.0,
+			51.0
+		],
+		"half_width": 32.0,
+		"height": 37.0,
+		"pivot": [
+			36.0,
+			39.0
+		],
+		"size": [
+			68,
+			56
+		]
+	},
+	"ww_dock_02_2": {
+		"category": "plant",
+		"footprint": [
+			97.0,
+			71.0
+		],
+		"half_width": 29.0,
+		"height": 25.0,
+		"pivot": [
+			26.5,
+			27.0
+		],
+		"size": [
+			62,
+			46
+		]
+	},
+	"ww_dock_03_1": {
+		"category": "plant",
+		"footprint": [
+			67.0,
+			43.0
+		],
+		"half_width": 28.0,
+		"height": 25.0,
+		"pivot": [
+			32.0,
+			27.0
+		],
+		"size": [
+			59,
+			39
+		]
+	},
+	"ww_dock_03_2": {
+		"category": "plant",
+		"footprint": [
+			86.0,
+			62.0
+		],
+		"half_width": 33.0,
+		"height": 11.0,
+		"pivot": [
+			36.0,
+			13.0
+		],
+		"size": [
+			69,
+			40
+		]
+	},
+	"ww_fern_01_1": {
+		"category": "bush",
+		"footprint": [
+			155.0,
+			115.0
+		],
+		"half_width": 72.0,
+		"height": 41.0,
+		"pivot": [
+			65.0,
+			43.5
+		],
+		"size": [
+			147,
+			104
+		]
+	},
+	"ww_fern_01_2": {
+		"category": "bush",
+		"footprint": [
+			212.0,
+			157.0
+		],
+		"half_width": 69.0,
+		"height": 52.0,
+		"pivot": [
+			78.0,
+			54.0
+		],
+		"size": [
+			141,
+			112
+		]
+	},
+	"ww_fern_02_1": {
+		"category": "bush",
+		"footprint": [
+			135.0,
+			92.0
+		],
+		"half_width": 60.0,
+		"height": 40.0,
+		"pivot": [
+			61.5,
+			42.0
+		],
+		"size": [
+			124,
+			88
+		]
+	},
+	"ww_fern_02_2": {
+		"category": "bush",
+		"footprint": [
+			179.0,
+			130.0
+		],
+		"half_width": 61.0,
+		"height": 45.0,
+		"pivot": [
+			64.0,
+			47.5
+		],
+		"size": [
+			126,
+			91
+		]
+	},
+	"ww_fern_03_1": {
+		"category": "bush",
+		"footprint": [
+			170.0,
+			124.0
+		],
+		"half_width": 78.0,
+		"height": 49.0,
+		"pivot": [
+			75.5,
+			51.0
+		],
+		"size": [
+			160,
+			116
+		]
+	},
+	"ww_fern_03_2": {
+		"category": "bush",
+		"footprint": [
+			230.0,
+			170.0
+		],
+		"half_width": 81.0,
+		"height": 46.0,
+		"pivot": [
+			83.5,
+			48.5
+		],
+		"size": [
+			166,
+			106
+		]
+	},
+	"ww_fern_04_1": {
+		"category": "bush",
+		"footprint": [
+			188.0,
+			126.0
+		],
+		"half_width": 83.0,
+		"height": 41.0,
+		"pivot": [
+			78.5,
+			42.5
+		],
+		"size": [
+			170,
+			103
+		]
+	},
+	"ww_fern_04_2": {
+		"category": "bush",
+		"footprint": [
+			248.0,
+			179.0
+		],
+		"half_width": 80.0,
+		"height": 65.0,
+		"pivot": [
+			81.0,
+			67.5
+		],
+		"size": [
+			164,
+			138
+		]
+	},
+	"ww_fern_05_1": {
+		"category": "bush",
+		"footprint": [
+			123.0,
+			100.0
+		],
+		"half_width": 56.0,
+		"height": 44.0,
+		"pivot": [
+			58.0,
+			45.5
+		],
+		"size": [
+			115,
+			92
+		]
+	},
+	"ww_fern_05_2": {
+		"category": "bush",
+		"footprint": [
+			174.0,
+			132.0
+		],
+		"half_width": 58.0,
+		"height": 34.0,
+		"pivot": [
+			52.0,
+			36.0
+		],
+		"size": [
+			119,
+			83
+		]
+	},
+	"ww_fern_06_1": {
+		"category": "bush",
+		"footprint": [
+			97.0,
+			84.0
+		],
+		"half_width": 45.0,
+		"height": 29.0,
+		"pivot": [
+			45.0,
+			31.0
+		],
+		"size": [
+			94,
+			73
+		]
+	},
+	"ww_fern_06_2": {
+		"category": "bush",
+		"footprint": [
+			140.0,
+			109.0
+		],
+		"half_width": 41.0,
+		"height": 43.0,
+		"pivot": [
+			44.5,
+			45.5
+		],
+		"size": [
+			85,
+			80
+		]
+	},
+	"ww_fern_07_1": {
+		"category": "bush",
+		"footprint": [
+			116.0,
+			71.0
+		],
+		"half_width": 52.0,
+		"height": 31.0,
+		"pivot": [
+			60.0,
+			33.5
+		],
+		"size": [
+			107,
+			70
+		]
+	},
+	"ww_fern_07_2": {
+		"category": "bush",
+		"footprint": [
+			148.0,
+			105.0
+		],
+		"half_width": 49.0,
+		"height": 32.0,
+		"pivot": [
+			54.5,
+			33.5
+		],
+		"size": [
+			102,
+			70
+		]
+	},
+	"ww_flowers_01_1": {
+		"category": "plant",
+		"footprint": [
+			59.0,
+			40.0
+		],
+		"half_width": 29.0,
+		"height": 27.0,
+		"pivot": [
+			39.5,
+			29.0
+		],
+		"size": [
+			62,
+			53
+		]
+	},
+	"ww_flowers_01_2": {
+		"category": "plant",
+		"footprint": [
+			77.0,
+			56.0
+		],
+		"half_width": 30.0,
+		"height": 36.0,
+		"pivot": [
+			27.0,
+			37.5
+		],
+		"size": [
+			64,
+			51
+		]
+	},
+	"ww_flowers_02_1": {
+		"category": "plant",
+		"footprint": [
+			45.0,
+			44.0
+		],
+		"half_width": 22.0,
+		"height": 21.0,
+		"pivot": [
+			19.5,
+			23.0
+		],
+		"size": [
+			47,
+			53
+		]
+	},
+	"ww_flowers_02_2": {
+		"category": "plant",
+		"footprint": [
+			68.0,
+			54.0
+		],
+		"half_width": 30.0,
+		"height": 35.0,
+		"pivot": [
+			27.5,
+			37.5
+		],
+		"size": [
+			64,
+			50
+		]
+	},
+	"ww_flowers_03_1": {
+		"category": "plant",
+		"footprint": [
+			44.0,
+			41.0
+		],
+		"half_width": 19.0,
+		"height": 42.0,
+		"pivot": [
+			16.0,
+			44.0
+		],
+		"size": [
+			41,
+			64
+		]
+	},
+	"ww_flowers_03_2": {
+		"category": "plant",
+		"footprint": [
+			66.0,
+			52.0
+		],
+		"half_width": 23.0,
+		"height": 42.0,
+		"pivot": [
+			37.0,
+			44.0
+		],
+		"size": [
+			50,
+			57
+		]
+	},
+	"ww_flowers_04_1": {
+		"category": "plant",
+		"footprint": [
+			46.0,
+			43.0
+		],
+		"half_width": 23.0,
+		"height": 17.0,
+		"pivot": [
+			24.0,
+			19.0
+		],
+		"size": [
+			49,
+			36
+		]
+	},
+	"ww_flowers_04_2": {
+		"category": "plant",
+		"footprint": [
+			69.0,
+			54.0
+		],
+		"half_width": 21.0,
+		"height": 48.0,
+		"pivot": [
+			19.0,
+			50.0
+		],
+		"size": [
+			46,
+			59
+		]
+	},
+	"ww_flowers_05_1": {
+		"category": "plant",
+		"footprint": [
+			41.0,
+			39.0
+		],
+		"half_width": 15.0,
+		"height": 25.0,
+		"pivot": [
+			19.0,
+			26.5
+		],
+		"size": [
+			34,
+			44
+		]
+	},
+	"ww_flowers_05_2": {
+		"category": "plant",
+		"footprint": [
+			62.0,
+			49.0
+		],
+		"half_width": 12.0,
+		"height": 36.0,
+		"pivot": [
+			13.5,
+			38.0
+		],
+		"size": [
+			27,
+			54
+		]
+	},
+	"ww_flowers_06_1": {
+		"category": "plant",
+		"footprint": [
+			53.0,
+			29.0
+		],
+		"half_width": 23.0,
+		"height": 32.0,
+		"pivot": [
+			34.0,
+			34.0
+		],
+		"size": [
+			50,
+			48
+		]
+	},
+	"ww_flowers_06_2": {
+		"category": "plant",
+		"footprint": [
+			65.0,
+			45.0
+		],
+		"half_width": 22.0,
+		"height": 31.0,
+		"pivot": [
+			13.0,
+			32.5
+		],
+		"size": [
+			47,
+			45
+		]
+	},
+	"ww_flowers_07_1": {
+		"category": "plant",
+		"footprint": [
+			48.0,
+			32.0
+		],
+		"half_width": 21.0,
+		"height": 35.0,
+		"pivot": [
+			29.5,
+			37.0
+		],
+		"size": [
+			46,
+			44
+		]
+	},
+	"ww_flowers_07_2": {
+		"category": "plant",
+		"footprint": [
+			63.0,
+			45.0
+		],
+		"half_width": 21.0,
+		"height": 31.0,
+		"pivot": [
+			19.5,
+			33.0
+		],
+		"size": [
+			45,
+			56
+		]
+	},
+	"ww_flowers_08_1": {
+		"category": "plant",
+		"footprint": [
+			44.0,
+			44.0
+		],
+		"half_width": 22.0,
+		"height": 22.0,
+		"pivot": [
+			23.0,
+			24.5
+		],
+		"size": [
+			48,
+			54
+		]
+	},
+	"ww_flowers_08_2": {
+		"category": "plant",
+		"footprint": [
+			68.0,
+			55.0
+		],
+		"half_width": 24.0,
+		"height": 40.0,
+		"pivot": [
+			26.5,
+			42.5
+		],
+		"size": [
+			51,
+			57
+		]
+	},
+	"ww_grass_01_1": {
+		"category": "plant",
+		"footprint": [
+			41.0,
+			47.0
+		],
+		"half_width": 20.0,
+		"height": 35.0,
+		"pivot": [
+			16.0,
+			37.0
+		],
+		"size": [
+			44,
+			57
+		]
+	},
+	"ww_grass_01_2": {
+		"category": "plant",
+		"footprint": [
+			67.0,
+			56.0
+		],
+		"half_width": 20.0,
+		"height": 24.0,
+		"pivot": [
+			28.5,
+			26.5
+		],
+		"size": [
+			44,
+			49
+		]
+	},
+	"ww_grass_02_1": {
+		"category": "plant",
+		"footprint": [
+			39.0,
+			40.0
+		],
+		"half_width": 19.0,
+		"height": 26.0,
+		"pivot": [
+			21.0,
+			27.5
+		],
+		"size": [
+			41,
+			43
+		]
+	},
+	"ww_grass_02_2": {
+		"category": "plant",
+		"footprint": [
+			61.0,
+			49.0
+		],
+		"half_width": 21.0,
+		"height": 21.0,
+		"pivot": [
+			15.5,
+			23.5
+		],
+		"size": [
+			46,
+			46
+		]
+	},
+	"ww_grass_03_1": {
+		"category": "plant",
+		"footprint": [
+			31.0,
+			23.0
+		],
+		"half_width": 15.0,
+		"height": 9.0,
+		"pivot": [
+			12.0,
+			11.0
+		],
+		"size": [
+			33,
+			26
+		]
+	},
+	"ww_grass_03_2": {
+		"category": "plant",
+		"footprint": [
+			43.0,
+			32.0
+		],
+		"half_width": 13.0,
+		"height": 25.0,
+		"pivot": [
+			14.5,
+			27.0
+		],
+		"size": [
+			30,
+			34
+		]
+	},
+	"ww_grass_04_1": {
+		"category": "plant",
+		"footprint": [
+			51.0,
+			43.0
+		],
+		"half_width": 24.0,
+		"height": 24.0,
+		"pivot": [
+			28.5,
+			26.5
+		],
+		"size": [
+			52,
+			52
+		]
+	},
+	"ww_grass_04_2": {
+		"category": "plant",
+		"footprint": [
+			73.0,
+			56.0
+		],
+		"half_width": 25.0,
+		"height": 25.0,
+		"pivot": [
+			31.0,
+			27.5
+		],
+		"size": [
+			54,
+			43
+		]
+	},
+	"ww_grass_dry_01_1": {
+		"category": "plant",
+		"footprint": [
+			68.0,
+			56.0
+		],
+		"half_width": 32.0,
+		"height": 60.0,
+		"pivot": [
+			30.0,
+			62.0
+		],
+		"size": [
+			67,
+			82
+		]
+	},
+	"ww_grass_dry_01_2": {
+		"category": "plant",
+		"footprint": [
+			96.0,
+			74.0
+		],
+		"half_width": 37.0,
+		"height": 60.0,
+		"pivot": [
+			44.0,
+			62.0
+		],
+		"size": [
+			77,
+			85
+		]
+	},
+	"ww_grass_dry_02_1": {
+		"category": "plant",
+		"footprint": [
+			64.0,
+			42.0
+		],
+		"half_width": 31.0,
+		"height": 50.0,
+		"pivot": [
+			29.5,
+			52.5
+		],
+		"size": [
+			65,
+			69
+		]
+	},
+	"ww_grass_dry_02_2": {
+		"category": "plant",
+		"footprint": [
+			84.0,
+			61.0
+		],
+		"half_width": 32.0,
+		"height": 48.0,
+		"pivot": [
+			30.0,
+			50.5
+		],
+		"size": [
+			67,
+			62
+		]
+	},
+	"ww_grass_dry_03_1": {
+		"category": "plant",
+		"footprint": [
+			72.0,
+			49.0
+		],
+		"half_width": 36.0,
+		"height": 58.0,
+		"pivot": [
+			35.5,
+			60.0
+		],
+		"size": [
+			75,
+			74
+		]
+	},
+	"ww_grass_dry_03_2": {
+		"category": "plant",
+		"footprint": [
+			96.0,
+			69.0
+		],
+		"half_width": 36.0,
+		"height": 42.0,
+		"pivot": [
+			40.0,
+			44.0
+		],
+		"size": [
+			75,
+			65
+		]
+	},
+	"ww_grass_tall_01_1": {
+		"category": "plant",
+		"footprint": [
+			63.0,
+			34.0
+		],
+		"half_width": 31.0,
+		"height": 34.0,
+		"pivot": [
+			35.5,
+			36.0
+		],
+		"size": [
+			66,
+			46
+		]
+	},
+	"ww_grass_tall_01_2": {
+		"category": "plant",
+		"footprint": [
+			77.0,
+			52.0
+		],
+		"half_width": 28.0,
+		"height": 32.0,
+		"pivot": [
+			29.0,
+			34.0
+		],
+		"size": [
+			59,
+			46
+		]
+	},
+	"ww_grass_tall_02_1": {
+		"category": "plant",
+		"footprint": [
+			65.0,
+			42.0
+		],
+		"half_width": 32.0,
+		"height": 36.0,
+		"pivot": [
+			38.0,
+			38.0
+		],
+		"size": [
+			68,
+			56
+		]
+	},
+	"ww_grass_tall_02_2": {
+		"category": "plant",
+		"footprint": [
+			84.0,
+			61.0
+		],
+		"half_width": 27.0,
+		"height": 50.0,
+		"pivot": [
+			27.5,
+			52.0
+		],
+		"size": [
+			57,
+			71
+		]
+	},
+	"ww_grass_tall_03_1": {
+		"category": "plant",
+		"footprint": [
+			56.0,
+			42.0
+		],
+		"half_width": 28.0,
+		"height": 30.0,
+		"pivot": [
+			32.0,
+			32.0
+		],
+		"size": [
+			59,
+			52
+		]
+	},
+	"ww_grass_tall_03_2": {
+		"category": "plant",
+		"footprint": [
+			76.0,
+			57.0
+		],
+		"half_width": 23.0,
+		"height": 39.0,
+		"pivot": [
+			22.0,
+			41.0
+		],
+		"size": [
+			50,
+			51
+		]
+	},
+	"ww_grass_tall_04_1": {
+		"category": "plant",
+		"footprint": [
+			62.0,
+			36.0
+		],
+		"half_width": 29.0,
+		"height": 36.0,
+		"pivot": [
+			20.5,
+			38.0
+		],
+		"size": [
+			62,
+			50
+		]
+	},
+	"ww_grass_tall_04_2": {
+		"category": "plant",
+		"footprint": [
+			78.0,
+			54.0
+		],
+		"half_width": 21.0,
+		"height": 36.0,
+		"pivot": [
+			33.5,
+			38.0
+		],
+		"size": [
+			46,
+			54
+		]
+	},
+	"ww_grass_tall_05_1": {
+		"category": "plant",
+		"footprint": [
+			68.0,
+			45.0
+		],
+		"half_width": 34.0,
+		"height": 42.0,
+		"pivot": [
+			34.0,
+			44.0
+		],
+		"size": [
+			71,
+			59
+		]
+	},
+	"ww_grass_tall_05_2": {
+		"category": "plant",
+		"footprint": [
+			89.0,
+			64.0
+		],
+		"half_width": 33.0,
+		"height": 48.0,
+		"pivot": [
+			36.0,
+			49.5
+		],
+		"size": [
+			70,
+			62
+		]
+	},
+	"ww_ivy_01_1": {
+		"category": "plant",
+		"footprint": [
+			109.0,
+			80.0
+		],
+		"half_width": 36.0,
+		"height": 13.0,
+		"pivot": [
+			34.5,
+			15.0
+		],
+		"size": [
+			75,
+			59
+		]
+	},
+	"ww_ivy_01_2": {
+		"category": "plant",
+		"footprint": [
+			148.0,
+			109.0
+		],
+		"half_width": 34.0,
+		"height": 42.0,
+		"pivot": [
+			23.5,
+			44.0
+		],
+		"size": [
+			71,
+			80
+		]
+	},
+	"ww_ivy_02_1": {
+		"category": "plant",
+		"footprint": [
+			136.0,
+			89.0
+		],
+		"half_width": 48.0,
+		"height": 26.0,
+		"pivot": [
+			50.0,
+			28.0
+		],
+		"size": [
+			100,
+			72
+		]
+	},
+	"ww_ivy_02_2": {
+		"category": "plant",
+		"footprint": [
+			177.0,
+			128.0
+		],
+		"half_width": 51.0,
+		"height": 41.0,
+		"pivot": [
+			45.5,
+			43.5
+		],
+		"size": [
+			105,
+			83
+		]
+	},
+	"ww_ivy_03_1": {
+		"category": "plant",
+		"footprint": [
+			102.0,
+			70.0
+		],
+		"half_width": 31.0,
+		"height": 32.0,
+		"pivot": [
+			49.5,
+			34.0
+		],
+		"size": [
+			65,
+			61
+		]
+	},
+	"ww_ivy_03_2": {
+		"category": "plant",
+		"footprint": [
+			135.0,
+			98.0
+		],
+		"half_width": 42.0,
+		"height": 11.0,
+		"pivot": [
+			32.0,
+			13.5
+		],
+		"size": [
+			87,
+			43
+		]
+	},
+	"ww_juniper_01_1": {
+		"category": "bush",
+		"footprint": [
+			151.0,
+			115.0
+		],
+		"half_width": 65.0,
+		"height": 78.0,
+		"pivot": [
+			66.5,
+			80.0
+		],
+		"size": [
+			134,
+			112
+		]
+	},
+	"ww_juniper_01_2": {
+		"category": "bush",
+		"footprint": [
+			209.0,
+			156.0
+		],
+		"half_width": 77.0,
+		"height": 79.0,
+		"pivot": [
+			82.5,
+			80.5
+		],
+		"size": [
+			158,
+			110
+		]
+	},
+	"ww_juniper_02_1": {
+		"category": "bush",
+		"footprint": [
+			131.0,
+			93.0
+		],
+		"half_width": 59.0,
+		"height": 73.0,
+		"pivot": [
+			64.0,
+			74.5
+		],
+		"size": [
+			122,
+			100
+		]
+	},
+	"ww_juniper_02_2": {
+		"category": "bush",
+		"footprint": [
+			177.0,
+			130.0
+		],
+		"half_width": 56.0,
+		"height": 78.0,
+		"pivot": [
+			61.5,
+			80.0
+		],
+		"size": [
+			116,
+			103
+		]
+	},
+	"ww_juniper_03_1": {
+		"category": "bush",
+		"footprint": [
+			145.0,
+			99.0
+		],
+		"half_width": 67.0,
+		"height": 97.0,
+		"pivot": [
+			65.5,
+			99.5
+		],
+		"size": [
+			137,
+			125
+		]
+	},
+	"ww_juniper_03_2": {
+		"category": "bush",
+		"footprint": [
+			193.0,
+			140.0
+		],
+		"half_width": 71.0,
+		"height": 100.0,
+		"pivot": [
+			79.0,
+			102.5
+		],
+		"size": [
+			145,
+			122
+		]
+	},
+	"ww_log_01_1": {
+		"category": "structure",
+		"footprint": [
+			212.0,
+			96.0
+		],
+		"half_width": 106.0,
+		"height": 53.0,
+		"pivot": [
+			98.0,
+			55.5
+		],
+		"size": [
+			216,
+			111
+		]
+	},
+	"ww_log_01_2": {
+		"category": "structure",
+		"footprint": [
+			248.0,
+			162.0
+		],
+		"half_width": 71.0,
+		"height": 95.0,
+		"pivot": [
+			66.5,
+			96.5
+		],
+		"size": [
+			145,
+			161
+		]
+	},
+	"ww_log_02_1": {
+		"category": "structure",
+		"footprint": [
+			318.0,
+			109.0
+		],
+		"half_width": 159.0,
+		"height": 74.0,
+		"pivot": [
+			158.5,
+			76.0
+		],
+		"size": [
+			322,
+			125
+		]
+	},
+	"ww_log_02_2": {
+		"category": "structure",
+		"footprint": [
+			349.0,
+			213.0
+		],
+		"half_width": 120.0,
+		"height": 120.0,
+		"pivot": [
+			128.0,
+			122.5
+		],
+		"size": [
+			243,
+			224
+		]
+	},
+	"ww_log_03_1": {
+		"category": "structure",
+		"footprint": [
+			219.0,
+			95.0
+		],
+		"half_width": 110.0,
+		"height": 63.0,
+		"pivot": [
+			115.5,
+			65.0
+		],
+		"size": [
+			224,
+			111
+		]
+	},
+	"ww_log_03_2": {
+		"category": "structure",
+		"footprint": [
+			253.0,
+			163.0
+		],
+		"half_width": 86.0,
+		"height": 97.0,
+		"pivot": [
+			86.5,
+			99.0
+		],
+		"size": [
+			176,
+			173
+		]
+	},
+	"ww_log_04_1": {
+		"category": "structure",
+		"footprint": [
+			251.0,
+			107.0
+		],
+		"half_width": 126.0,
+		"height": 69.0,
+		"pivot": [
+			109.0,
+			71.0
+		],
+		"size": [
+			256,
+			106
+		]
+	},
+	"ww_log_04_2": {
+		"category": "structure",
+		"footprint": [
+			290.0,
+			186.0
+		],
+		"half_width": 136.0,
+		"height": 82.0,
+		"pivot": [
+			162.0,
+			84.0
+		],
+		"size": [
+			275,
+			106
+		]
+	},
+	"ww_log_05_1": {
+		"category": "structure",
+		"footprint": [
+			323.0,
+			141.0
+		],
+		"half_width": 161.0,
+		"height": 97.0,
+		"pivot": [
+			146.5,
+			98.5
+		],
+		"size": [
+			326,
+			150
+		]
+	},
+	"ww_log_05_2": {
+		"category": "structure",
+		"footprint": [
+			375.0,
+			242.0
+		],
+		"half_width": 99.0,
+		"height": 150.0,
+		"pivot": [
+			108.5,
+			151.5
+		],
+		"size": [
+			201,
+			263
+		]
+	},
+	"ww_log_06_1": {
+		"category": "structure",
+		"footprint": [
+			219.0,
+			63.0
+		],
+		"half_width": 110.0,
+		"height": 77.0,
+		"pivot": [
+			112.5,
+			79.0
+		],
+		"size": [
+			224,
+			88
+		]
+	},
+	"ww_log_06_2": {
+		"category": "structure",
+		"footprint": [
+			232.0,
+			136.0
+		],
+		"half_width": 105.0,
+		"height": 54.0,
+		"pivot": [
+			110.5,
+			56.0
+		],
+		"size": [
+			214,
+			102
+		]
+	},
+	"ww_mossy_stone_01_1": {
+		"category": "decor",
+		"footprint": [
+			83.0,
+			66.0
+		],
+		"half_width": 42.0,
+		"height": 45.0,
+		"pivot": [
+			44.5,
+			47.5
+		],
+		"size": [
+			88,
+			75
+		]
+	},
+	"ww_mossy_stone_01_2": {
+		"category": "decor",
+		"footprint": [
+			121.0,
+			90.0
+		],
+		"half_width": 31.0,
+		"height": 57.0,
+		"pivot": [
+			40.0,
+			59.0
+		],
+		"size": [
+			66,
+			88
+		]
+	},
+	"ww_mossy_stone_02_1": {
+		"category": "decor",
+		"footprint": [
+			97.0,
+			55.0
+		],
+		"half_width": 49.0,
+		"height": 46.0,
+		"pivot": [
+			51.0,
+			47.5
+		],
+		"size": [
+			102,
+			72
+		]
+	},
+	"ww_mossy_stone_02_2": {
+		"category": "decor",
+		"footprint": [
+			121.0,
+			88.0
+		],
+		"half_width": 44.0,
+		"height": 48.0,
+		"pivot": [
+			46.0,
+			50.0
+		],
+		"size": [
+			92,
+			74
+		]
+	},
+	"ww_mossy_stone_03_1": {
+		"category": "decor",
+		"footprint": [
+			59.0,
+			51.0
+		],
+		"half_width": 30.0,
+		"height": 41.0,
+		"pivot": [
+			30.0,
+			43.0
+		],
+		"size": [
+			64,
+			66
+		]
+	},
+	"ww_mossy_stone_03_2": {
+		"category": "decor",
+		"footprint": [
+			89.0,
+			67.0
+		],
+		"half_width": 29.0,
+		"height": 37.0,
+		"pivot": [
+			30.0,
+			39.0
+		],
+		"size": [
+			61,
+			58
+		]
+	},
+	"ww_mossy_stone_04_1": {
+		"category": "decor",
+		"footprint": [
+			64.0,
+			36.0
+		],
+		"half_width": 33.0,
+		"height": 28.0,
+		"pivot": [
+			35.0,
+			30.0
+		],
+		"size": [
+			70,
+			46
+		]
+	},
+	"ww_mossy_stone_04_2": {
+		"category": "decor",
+		"footprint": [
+			80.0,
+			58.0
+		],
+		"half_width": 26.0,
+		"height": 37.0,
+		"pivot": [
+			26.5,
+			38.5
+		],
+		"size": [
+			56,
+			58
+		]
+	},
+	"ww_mushrooms_01_1": {
+		"category": "decor",
+		"footprint": [
+			16.0,
+			18.0
+		],
+		"half_width": 8.0,
+		"height": 20.0,
+		"pivot": [
+			14.5,
+			22.0
+		],
+		"size": [
+			20,
+			28
+		]
+	},
+	"ww_mushrooms_01_2": {
+		"category": "decor",
+		"footprint": [
+			28.0,
+			22.0
+		],
+		"half_width": 8.0,
+		"height": 13.0,
+		"pivot": [
+			10.0,
+			15.0
+		],
+		"size": [
+			20,
+			26
+		]
+	},
+	"ww_mushrooms_02_1": {
+		"category": "decor",
+		"footprint": [
+			32.0,
+			23.0
+		],
+		"half_width": 16.0,
+		"height": 19.0,
+		"pivot": [
+			20.0,
+			20.5
+		],
+		"size": [
+			36,
+			34
+		]
+	},
+	"ww_mushrooms_02_2": {
+		"category": "decor",
+		"footprint": [
+			45.0,
+			33.0
+		],
+		"half_width": 18.0,
+		"height": 13.0,
+		"pivot": [
+			16.5,
+			15.0
+		],
+		"size": [
+			39,
+			27
+		]
+	},
+	"ww_mushrooms_03_1": {
+		"category": "decor",
+		"footprint": [
+			11.0,
+			9.0
+		],
+		"half_width": 6.0,
+		"height": 13.0,
+		"pivot": [
+			1.0,
+			14.5
+		],
+		"size": [
+			16,
+			21
+		]
+	},
+	"ww_mushrooms_03_2": {
+		"category": "decor",
+		"footprint": [
+			16.0,
+			12.0
+		],
+		"half_width": 5.0,
+		"height": 14.0,
+		"pivot": [
+			12.0,
+			16.0
+		],
+		"size": [
+			14,
+			14
+		]
+	},
+	"ww_mushrooms_04_1": {
+		"category": "decor",
+		"footprint": [
+			25.0,
+			15.0
+		],
+		"half_width": 13.0,
+		"height": 14.0,
+		"pivot": [
+			14.0,
+			16.0
+		],
+		"size": [
+			30,
+			24
+		]
+	},
+	"ww_mushrooms_04_2": {
+		"category": "decor",
+		"footprint": [
+			32.0,
+			23.0
+		],
+		"half_width": 8.0,
+		"height": 15.0,
+		"pivot": [
+			11.5,
+			17.0
+		],
+		"size": [
+			20,
+			28
+		]
+	},
+	"ww_mushrooms_05_1": {
+		"category": "decor",
+		"footprint": [
+			12.0,
+			9.0
+		],
+		"half_width": 6.0,
+		"height": 11.0,
+		"pivot": [
+			17.5,
+			13.0
+		],
+		"size": [
+			16,
+			19
+		]
+	},
+	"ww_mushrooms_05_2": {
+		"category": "decor",
+		"footprint": [
+			17.0,
+			12.0
+		],
+		"half_width": 6.0,
+		"height": 10.0,
+		"pivot": [
+			-1.5,
+			12.5
+		],
+		"size": [
+			16,
+			19
+		]
+	},
+	"ww_mushrooms_06_1": {
+		"category": "decor",
+		"footprint": [
+			27.0,
+			13.0
+		],
+		"half_width": 14.0,
+		"height": 4.0,
+		"pivot": [
+			8.5,
+			6.5
+		],
+		"size": [
+			32,
+			19
+		]
+	},
+	"ww_mushrooms_06_2": {
+		"category": "decor",
+		"footprint": [
+			32.0,
+			23.0
+		],
+		"half_width": 14.0,
+		"height": 23.0,
+		"pivot": [
+			13.5,
+			25.0
+		],
+		"size": [
+			32,
+			23
+		]
+	},
+	"ww_mushrooms_07_1": {
+		"category": "decor",
+		"footprint": [
+			24.0,
+			15.0
+		],
+		"half_width": 12.0,
+		"height": 16.0,
+		"pivot": [
+			14.0,
+			18.5
+		],
+		"size": [
+			28,
+			27
+		]
+	},
+	"ww_mushrooms_07_2": {
+		"category": "decor",
+		"footprint": [
+			31.0,
+			23.0
+		],
+		"half_width": 9.0,
+		"height": 16.0,
+		"pivot": [
+			10.0,
+			17.5
+		],
+		"size": [
+			21,
+			27
+		]
+	},
+	"ww_mushrooms_08_1": {
+		"category": "decor",
+		"footprint": [
+			41.0,
+			21.0
+		],
+		"half_width": 21.0,
+		"height": 15.0,
+		"pivot": [
+			23.0,
+			17.0
+		],
+		"size": [
+			46,
+			30
+		]
+	},
+	"ww_mushrooms_08_2": {
+		"category": "decor",
+		"footprint": [
+			50.0,
+			36.0
+		],
+		"half_width": 17.0,
+		"height": 16.0,
+		"pivot": [
+			20.0,
+			17.5
+		],
+		"size": [
+			38,
+			30
+		]
+	},
+	"ww_roots_01_1": {
+		"category": "ground",
+		"footprint": [
+			293.0,
+			262.0
+		],
+		"half_width": 147.0,
+		"height": 145.0,
+		"pivot": [
+			171.0,
+			147.0
+		],
+		"size": [
+			298,
+			268
+		]
+	},
+	"ww_roots_01_2": {
+		"category": "ground",
+		"footprint": [
+			451.0,
+			341.0
+		],
+		"half_width": 145.0,
+		"height": 98.0,
+		"pivot": [
+			179.0,
+			100.0
+		],
+		"size": [
+			294,
+			215
+		]
+	},
+	"ww_roots_02_1": {
+		"category": "ground",
+		"footprint": [
+			345.0,
+			109.0
+		],
+		"half_width": 173.0,
+		"height": 35.0,
+		"pivot": [
+			177.5,
+			37.0
+		],
+		"size": [
+			350,
+			116
+		]
+	},
+	"ww_roots_02_2": {
+		"category": "ground",
+		"footprint": [
+			359.0,
+			249.0
+		],
+		"half_width": 144.0,
+		"height": 84.0,
+		"pivot": [
+			133.5,
+			86.5
+		],
+		"size": [
+			291,
+			167
+		]
+	},
+	"ww_roots_03_1": {
+		"category": "ground",
+		"footprint": [
+			187.0,
+			193.0
+		],
+		"half_width": 94.0,
+		"height": 47.0,
+		"pivot": [
+			113.5,
+			49.0
+		],
+		"size": [
+			191,
+			200
+		]
+	},
+	"ww_roots_03_2": {
+		"category": "ground",
+		"footprint": [
+			311.0,
+			237.0
+		],
+		"half_width": 118.0,
+		"height": 118.0,
+		"pivot": [
+			60.0,
+			120.5
+		],
+		"size": [
+			240,
+			172
+		]
+	},
+	"ww_roots_04_1": {
+		"category": "ground",
+		"footprint": [
+			313.0,
+			278.0
+		],
+		"half_width": 157.0,
+		"height": 139.0,
+		"pivot": [
+			177.0,
+			140.5
+		],
+		"size": [
+			318,
+			284
+		]
+	},
+	"ww_roots_04_2": {
+		"category": "ground",
+		"footprint": [
+			481.0,
+			363.0
+		],
+		"half_width": 173.0,
+		"height": 81.0,
+		"pivot": [
+			177.5,
+			83.5
+		],
+		"size": [
+			350,
+			209
+		]
+	},
+	"ww_roots_05_1": {
+		"category": "ground",
+		"footprint": [
+			344.0,
+			188.0
+		],
+		"half_width": 172.0,
+		"height": 100.0,
+		"pivot": [
+			165.0,
+			101.5
+		],
+		"size": [
+			348,
+			194
+		]
+	},
+	"ww_roots_05_2": {
+		"category": "ground",
+		"footprint": [
+			426.0,
+			308.0
+		],
+		"half_width": 117.0,
+		"height": 117.0,
+		"pivot": [
+			137.0,
+			119.5
+		],
+		"size": [
+			237,
+			257
+		]
+	},
+	"ww_roots_06_1": {
+		"category": "ground",
+		"footprint": [
+			192.0,
+			147.0
+		],
+		"half_width": 96.0,
+		"height": 18.0,
+		"pivot": [
+			8.5,
+			20.0
+		],
+		"size": [
+			196,
+			157
+		]
+	},
+	"ww_roots_06_2": {
+		"category": "ground",
+		"footprint": [
+			274.0,
+			204.0
+		],
+		"half_width": 29.0,
+		"height": 189.0,
+		"pivot": [
+			58.5,
+			191.5
+		],
+		"size": [
+			61,
+			203
+		]
+	},
+	"ww_sapling_01_1": {
+		"category": "bush",
+		"footprint": [
+			200.0,
+			133.0
+		],
+		"half_width": 90.0,
+		"height": 149.0,
+		"pivot": [
+			83.5,
+			150.5
+		],
+		"size": [
+			183,
+			159
+		]
+	},
+	"ww_sapling_01_2": {
+		"category": "bush",
+		"footprint": [
+			263.0,
+			189.0
+		],
+		"half_width": 99.0,
+		"height": 159.0,
+		"pivot": [
+			106.0,
+			161.5
+		],
+		"size": [
+			202,
+			170
+		]
+	},
+	"ww_sapling_02_1": {
+		"category": "bush",
+		"footprint": [
+			190.0,
+			116.0
+		],
+		"half_width": 88.0,
+		"height": 138.0,
+		"pivot": [
+			108.5,
+			140.0
+		],
+		"size": [
+			179,
+			154
+		]
+	},
+	"ww_sapling_02_2": {
+		"category": "bush",
+		"footprint": [
+			243.0,
+			171.0
+		],
+		"half_width": 92.0,
+		"height": 131.0,
+		"pivot": [
+			65.0,
+			133.0
+		],
+		"size": [
+			188,
+			158
+		]
+	},
+	"ww_sapling_03_1": {
+		"category": "bush",
+		"footprint": [
+			168.0,
+			115.0
+		],
+		"half_width": 79.0,
+		"height": 113.0,
+		"pivot": [
+			75.5,
+			115.0
+		],
+		"size": [
+			161,
+			130
+		]
+	},
+	"ww_sapling_03_2": {
+		"category": "bush",
+		"footprint": [
+			223.0,
+			162.0
+		],
+		"half_width": 68.0,
+		"height": 115.0,
+		"pivot": [
+			71.0,
+			117.5
+		],
+		"size": [
+			139,
+			126
+		]
+	},
+	"ww_sapling_04_1": {
+		"category": "bush",
+		"footprint": [
+			253.0,
+			116.0
+		],
+		"half_width": 122.0,
+		"height": 140.0,
+		"pivot": [
+			120.0,
+			141.5
+		],
+		"size": [
+			247,
+			151
+		]
+	},
+	"ww_sapling_04_2": {
+		"category": "bush",
+		"footprint": [
+			297.0,
+			194.0
+		],
+		"half_width": 98.0,
+		"height": 150.0,
+		"pivot": [
+			109.5,
+			152.0
+		],
+		"size": [
+			199,
+			166
+		]
+	},
+	"ww_sapling_conifer_01_1": {
+		"category": "bush",
+		"footprint": [
+			129.0,
+			94.0
+		],
+		"half_width": 49.0,
+		"height": 119.0,
+		"pivot": [
+			50.5,
+			121.0
+		],
+		"size": [
+			102,
+			162
+		]
+	},
+	"ww_sapling_conifer_01_2": {
+		"category": "bush",
+		"footprint": [
+			175.0,
+			129.0
+		],
+		"half_width": 51.0,
+		"height": 124.0,
+		"pivot": [
+			53.5,
+			126.0
+		],
+		"size": [
+			105,
+			172
+		]
+	},
+	"ww_sapling_conifer_02_1": {
+		"category": "bush",
+		"footprint": [
+			151.0,
+			112.0
+		],
+		"half_width": 57.0,
+		"height": 148.0,
+		"pivot": [
+			55.0,
+			150.0
+		],
+		"size": [
+			117,
+			208
+		]
+	},
+	"ww_sapling_conifer_02_2": {
+		"category": "bush",
+		"footprint": [
+			206.0,
+			153.0
+		],
+		"half_width": 65.0,
+		"height": 140.0,
+		"pivot": [
+			73.0,
+			142.0
+		],
+		"size": [
+			134,
+			204
+		]
+	},
+	"ww_sapling_conifer_03_1": {
+		"category": "bush",
+		"footprint": [
+			134.0,
+			103.0
+		],
+		"half_width": 54.0,
+		"height": 127.0,
+		"pivot": [
+			60.0,
+			129.5
+		],
+		"size": [
+			112,
+			193
+		]
+	},
+	"ww_sapling_conifer_03_2": {
+		"category": "bush",
+		"footprint": [
+			186.0,
+			139.0
+		],
+		"half_width": 58.0,
+		"height": 135.0,
+		"pivot": [
+			59.0,
+			137.0
+		],
+		"size": [
+			120,
+			165
+		]
+	},
+	"ww_sapling_conifer_04_1": {
+		"category": "bush",
+		"footprint": [
+			100.0,
+			72.0
+		],
+		"half_width": 40.0,
+		"height": 95.0,
+		"pivot": [
+			47.5,
+			96.5
+		],
+		"size": [
+			83,
+			117
+		]
+	},
+	"ww_sapling_conifer_04_2": {
+		"category": "bush",
+		"footprint": [
+			135.0,
+			99.0
+		],
+		"half_width": 42.0,
+		"height": 93.0,
+		"pivot": [
+			41.0,
+			95.5
+		],
+		"size": [
+			87,
+			123
+		]
+	},
+	"ww_slab_01_1": {
+		"category": "ground",
+		"footprint": [
+			204.0,
+			118.0
+		],
+		"half_width": 102.0,
+		"height": 70.0,
+		"pivot": [
+			105.0,
+			72.5
+		],
+		"size": [
+			208,
+			126
+		]
+	},
+	"ww_slab_01_2": {
+		"category": "ground",
+		"footprint": [
+			258.0,
+			188.0
+		],
+		"half_width": 107.0,
+		"height": 77.0,
+		"pivot": [
+			107.5,
+			78.5
+		],
+		"size": [
+			217,
+			127
+		]
+	},
+	"ww_slab_02_1": {
+		"category": "ground",
+		"footprint": [
+			154.0,
+			150.0
+		],
+		"half_width": 77.0,
+		"height": 100.0,
+		"pivot": [
+			87.0,
+			102.0
+		],
+		"size": [
+			158,
+			165
+		]
+	},
+	"ww_slab_02_2": {
+		"category": "ground",
+		"footprint": [
+			248.0,
+			188.0
+		],
+		"half_width": 100.0,
+		"height": 69.0,
+		"pivot": [
+			103.0,
+			71.5
+		],
+		"size": [
+			204,
+			126
+		]
+	},
+	"ww_slab_03_1": {
+		"category": "ground",
+		"footprint": [
+			163.0,
+			112.0
+		],
+		"half_width": 82.0,
+		"height": 69.0,
+		"pivot": [
+			85.5,
+			71.5
+		],
+		"size": [
+			168,
+			116
+		]
+	},
+	"ww_slab_03_2": {
+		"category": "ground",
+		"footprint": [
+			222.0,
+			164.0
+		],
+		"half_width": 65.0,
+		"height": 77.0,
+		"pivot": [
+			73.0,
+			79.0
+		],
+		"size": [
+			134,
+			135
+		]
+	},
+	"ww_slab_04_1": {
+		"category": "ground",
+		"footprint": [
+			161.0,
+			93.0
+		],
+		"half_width": 81.0,
+		"height": 64.0,
+		"pivot": [
+			82.5,
+			65.5
+		],
+		"size": [
+			166,
+			112
+		]
+	},
+	"ww_slab_04_2": {
+		"category": "ground",
+		"footprint": [
+			204.0,
+			148.0
+		],
+		"half_width": 88.0,
+		"height": 69.0,
+		"pivot": [
+			87.0,
+			70.5
+		],
+		"size": [
+			179,
+			110
+		]
+	},
+	"ww_slab_05_1": {
+		"category": "ground",
+		"footprint": [
+			206.0,
+			193.0
+		],
+		"half_width": 103.0,
+		"height": 123.0,
+		"pivot": [
+			110.0,
+			125.0
+		],
+		"size": [
+			210,
+			208
+		]
+	},
+	"ww_slab_05_2": {
+		"category": "ground",
+		"footprint": [
+			325.0,
+			246.0
+		],
+		"half_width": 122.0,
+		"height": 105.0,
+		"pivot": [
+			122.0,
+			107.0
+		],
+		"size": [
+			247,
+			176
+		]
+	},
+	"ww_stones_01_1": {
+		"category": "ground",
+		"footprint": [
+			69.0,
+			44.0
+		],
+		"half_width": 35.0,
+		"height": 26.0,
+		"pivot": [
+			36.0,
+			28.0
+		],
+		"size": [
+			74,
+			52
+		]
+	},
+	"ww_stones_01_2": {
+		"category": "ground",
+		"footprint": [
+			91.0,
+			67.0
+		],
+		"half_width": 39.0,
+		"height": 35.0,
+		"pivot": [
+			42.5,
+			37.0
+		],
+		"size": [
+			81,
+			59
+		]
+	},
+	"ww_stones_02_1": {
+		"category": "ground",
+		"footprint": [
+			139.0,
+			79.0
+		],
+		"half_width": 70.0,
+		"height": 51.0,
+		"pivot": [
+			92.5,
+			53.5
+		],
+		"size": [
+			144,
+			86
+		]
+	},
+	"ww_stones_02_2": {
+		"category": "ground",
+		"footprint": [
+			175.0,
+			127.0
+		],
+		"half_width": 72.0,
+		"height": 41.0,
+		"pivot": [
+			72.5,
+			42.5
+		],
+		"size": [
+			148,
+			103
+		]
+	},
+	"ww_stones_03_1": {
+		"category": "ground",
+		"footprint": [
+			108.0,
+			54.0
+		],
+		"half_width": 54.0,
+		"height": 29.0,
+		"pivot": [
+			53.0,
+			30.5
+		],
+		"size": [
+			112,
+			64
+		]
+	},
+	"ww_stones_03_2": {
+		"category": "ground",
+		"footprint": [
+			129.0,
+			93.0
+		],
+		"half_width": 48.0,
+		"height": 52.0,
+		"pivot": [
+			49.5,
+			54.5
+		],
+		"size": [
+			99,
+			93
+		]
+	},
+	"ww_stones_04_1": {
+		"category": "ground",
+		"footprint": [
+			80.0,
+			43.0
+		],
+		"half_width": 41.0,
+		"height": 11.0,
+		"pivot": [
+			33.5,
+			13.5
+		],
+		"size": [
+			85,
+			49
+		]
+	},
+	"ww_stones_04_2": {
+		"category": "ground",
+		"footprint": [
+			99.0,
+			72.0
+		],
+		"half_width": 32.0,
+		"height": 51.0,
+		"pivot": [
+			20.0,
+			53.0
+		],
+		"size": [
+			67,
+			61
+		]
+	},
+	"ww_stones_05_1": {
+		"category": "ground",
+		"footprint": [
+			57.0,
+			78.0
+		],
+		"half_width": 29.0,
+		"height": 49.0,
+		"pivot": [
+			-4.5,
+			51.0
+		],
+		"size": [
+			62,
+			85
+		]
+	},
+	"ww_stones_05_2": {
+		"category": "ground",
+		"footprint": [
+			111.0,
+			87.0
+		],
+		"half_width": 39.0,
+		"height": 57.0,
+		"pivot": [
+			64.0,
+			58.5
+		],
+		"size": [
+			81,
+			83
+		]
+	},
+	"ww_stump_01_1": {
+		"category": "structure",
+		"footprint": [
+			151.0,
+			125.0
+		],
+		"half_width": 76.0,
+		"height": 39.0,
+		"pivot": [
+			71.5,
+			41.0
+		],
+		"size": [
+			156,
+			125
+		]
+	},
+	"ww_stump_01_2": {
+		"category": "structure",
+		"footprint": [
+			214.0,
+			164.0
+		],
+		"half_width": 83.0,
+		"height": 68.0,
+		"pivot": [
+			88.0,
+			70.0
+		],
+		"size": [
+			169,
+			145
+		]
+	},
+	"ww_stump_02_1": {
+		"category": "structure",
+		"footprint": [
+			112.0,
+			109.0
+		],
+		"half_width": 57.0,
+		"height": 56.0,
+		"pivot": [
+			61.0,
+			58.0
+		],
+		"size": [
+			117,
+			147
+		]
+	},
+	"ww_stump_02_2": {
+		"category": "structure",
+		"footprint": [
+			170.0,
+			136.0
+		],
+		"half_width": 66.0,
+		"height": 44.0,
+		"pivot": [
+			73.0,
+			46.5
+		],
+		"size": [
+			136,
+			96
+		]
+	},
+	"ww_stump_03_1": {
+		"category": "structure",
+		"footprint": [
+			167.0,
+			126.0
+		],
+		"half_width": 84.0,
+		"height": 56.0,
+		"pivot": [
+			87.5,
+			58.0
+		],
+		"size": [
+			172,
+			142
+		]
+	},
+	"ww_stump_03_2": {
+		"category": "structure",
+		"footprint": [
+			230.0,
+			171.0
+		],
+		"half_width": 81.0,
+		"height": 66.0,
+		"pivot": [
+			92.5,
+			68.0
+		],
+		"size": [
+			166,
+			138
+		]
+	},
+	"ww_stump_04_1": {
+		"category": "structure",
+		"footprint": [
+			156.0,
+			102.0
+		],
+		"half_width": 78.0,
+		"height": 35.0,
+		"pivot": [
+			70.5,
+			36.5
+		],
+		"size": [
+			160,
+			106
+		]
+	},
+	"ww_stump_04_2": {
+		"category": "structure",
+		"footprint": [
+			203.0,
+			146.0
+		],
+		"half_width": 88.0,
+		"height": 52.0,
+		"pivot": [
+			100.5,
+			54.5
+		],
+		"size": [
+			179,
+			115
+		]
+	},
+	"ww_stump_broken_01_1": {
+		"category": "structure",
+		"footprint": [
+			181.0,
+			131.0
+		],
+		"half_width": 91.0,
+		"height": 110.0,
+		"pivot": [
+			95.0,
+			112.0
+		],
+		"size": [
+			185,
+			193
+		]
+	},
+	"ww_stump_broken_01_2": {
+		"category": "structure",
+		"footprint": [
+			245.0,
+			181.0
+		],
+		"half_width": 93.0,
+		"height": 121.0,
+		"pivot": [
+			83.0,
+			123.5
+		],
+		"size": [
+			190,
+			224
+		]
+	},
+	"ww_stump_broken_02_1": {
+		"category": "structure",
+		"footprint": [
+			125.0,
+			81.0
+		],
+		"half_width": 63.0,
+		"height": 107.0,
+		"pivot": [
+			71.0,
+			108.5
+		],
+		"size": [
+			130,
+			145
+		]
+	},
+	"ww_stump_broken_02_2": {
+		"category": "structure",
+		"footprint": [
+			162.0,
+			117.0
+		],
+		"half_width": 64.0,
+		"height": 84.0,
+		"pivot": [
+			66.0,
+			86.0
+		],
+		"size": [
+			132,
+			155
+		]
+	},
+	"ww_stump_broken_03_1": {
+		"category": "structure",
+		"footprint": [
+			127.0,
+			98.0
+		],
+		"half_width": 64.0,
+		"height": 66.0,
+		"pivot": [
+			67.5,
+			68.0
+		],
+		"size": [
+			132,
+			131
+		]
+	},
+	"ww_stump_broken_03_2": {
+		"category": "structure",
+		"footprint": [
+			176.0,
+			132.0
+		],
+		"half_width": 60.0,
+		"height": 90.0,
+		"pivot": [
+			53.5,
+			92.5
+		],
+		"size": [
+			124,
+			148
+		]
+	},
+	"ww_stump_broken_04_1": {
+		"category": "structure",
+		"footprint": [
+			131.0,
+			105.0
+		],
+		"half_width": 66.0,
+		"height": 127.0,
+		"pivot": [
+			63.5,
+			129.5
+		],
+		"size": [
+			136,
+			177
+		]
+	},
+	"ww_stump_broken_04_2": {
+		"category": "structure",
+		"footprint": [
+			184.0,
+			140.0
+		],
+		"half_width": 66.0,
+		"height": 143.0,
+		"pivot": [
+			68.0,
+			145.0
+		],
+		"size": [
+			136,
+			228
+		]
+	},
+	"ww_stump_broken_05_1": {
+		"category": "structure",
+		"footprint": [
+			155.0,
+			118.0
+		],
+		"half_width": 78.0,
+		"height": 109.0,
+		"pivot": [
+			72.5,
+			110.5
+		],
+		"size": [
+			159,
+			182
+		]
+	},
+	"ww_stump_broken_05_2": {
+		"category": "structure",
+		"footprint": [
+			214.0,
+			160.0
+		],
+		"half_width": 79.0,
+		"height": 101.0,
+		"pivot": [
+			77.0,
+			103.5
+		],
+		"size": [
+			161,
+			197
 		]
 	}
 }

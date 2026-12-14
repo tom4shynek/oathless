@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_mbu52"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_log_06_1.png" id="2_dtw65"]
+
+[resource]
+script = ExtResource("1_mbu52")
+display_name = "Ww Log 06 1"
+texture = ExtResource("2_dtw65")
+pivot = Vector2(112.5, 79)
+footprint = Vector2(175.2, 37.8)
+cast_shadow = true

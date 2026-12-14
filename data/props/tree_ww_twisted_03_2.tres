@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/harvestables/tree_ww.tres" id="1_4lsbk"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_o2tft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_ww_twisted_03_2.png" id="3_g83py"]
+
+[resource]
+script = ExtResource("2_o2tft")
+display_name = "Tree Ww Twisted 03 2"
+texture = ExtResource("3_g83py")
+pivot = Vector2(29.5, 351)
+footprint = Vector2(32.12, 16.06)
+cast_shadow = true
+shadow_size = Vector2(354.6, 170)
+sway_strength = 2.0
+fades_when_occluding = true
+occlusion_rect = Rect2(-124.1, -349, 248.2, 321)
+harvest = ExtResource("1_4lsbk")

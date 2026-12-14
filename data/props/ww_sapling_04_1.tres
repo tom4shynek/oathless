@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_i3o3d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_sapling_04_1.png" id="2_iv3sy"]
+
+[resource]
+script = ExtResource("1_i3o3d")
+display_name = "Ww Sapling 04 1"
+texture = ExtResource("2_iv3sy")
+pivot = Vector2(120, 141.5)
+cast_shadow = true
+sway_strength = 1.4

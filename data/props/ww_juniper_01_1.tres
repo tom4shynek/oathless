@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_kdp8b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_juniper_01_1.png" id="2_jme6d"]
+
+[resource]
+script = ExtResource("1_kdp8b")
+display_name = "Ww Juniper 01 1"
+texture = ExtResource("2_jme6d")
+pivot = Vector2(66.5, 80)
+cast_shadow = true
+sway_strength = 1.4

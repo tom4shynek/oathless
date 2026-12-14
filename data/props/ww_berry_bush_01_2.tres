@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_2enmj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_berry_bush_01_2.png" id="2_v160i"]
+
+[resource]
+script = ExtResource("1_2enmj")
+display_name = "Ww Berry Bush 01 2"
+texture = ExtResource("2_v160i")
+pivot = Vector2(64, 97)
+cast_shadow = true
+sway_strength = 1.4

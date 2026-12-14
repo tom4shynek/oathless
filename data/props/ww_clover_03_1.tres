@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_4jueb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_clover_03_1.png" id="2_buh5c"]
+
+[resource]
+script = ExtResource("1_4jueb")
+display_name = "Ww Clover 03 1"
+texture = ExtResource("2_buh5c")
+pivot = Vector2(31.5, 14.5)
+sway_strength = 1.6

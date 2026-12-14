@@ -530,8 +530,9 @@ func _free_plot(grid: BuildingGrid, size: Vector2i) -> Vector2i:
 			for dx: int in range(-radius, radius + 1):
 				var o: Vector2i = start + Vector2i(dx, dy)
 				var ok: bool = true
-				for y: int in range(0, size.y + 1):
-					for x: int in range(0, size.x):
+				# One free cell of margin all round, so walls on the plot's edges fit too.
+				for y: int in range(-1, size.y + 2):
+					for x: int in range(-1, size.x + 1):
 						var cell: Vector2i = o + Vector2i(x, y)
 						var at: Vector2 = grid.to_global(grid.cell_center(cell))
 						var p: BuildPlacement = grid.validate(grid.snap(floor_def, at, 0), at, 99999.0)

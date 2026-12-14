@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_23gcb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/ww_grass_dry_03_2.png" id="2_ojf5i"]
+
+[resource]
+script = ExtResource("1_23gcb")
+display_name = "Ww Grass Dry 03 2"
+texture = ExtResource("2_ojf5i")
+pivot = Vector2(40, 44)
+sway_strength = 1.6

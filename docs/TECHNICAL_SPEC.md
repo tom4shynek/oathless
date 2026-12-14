@@ -153,12 +153,26 @@ on the toolbar or inventory never reaches the attack action.
 
 ## 6. Test level – Forest Clearing
 
-World 6400×4800 px, deterministic (seed 7041) from `tools/build_world.gd`.
-Zones: central clearing (3100,2450) with camp (2600,2250) and pond (3650,2650, radii 300×180);
-graveyard ruins (4350,1550); rocky outcrop (4750,3550); autumn grove (1750,3450); goblin meadow
-(1450,1450); pine woods in the north. Dirt paths: south edge → camp → ruins, branch camp → meadow
-(`path_points` with a (-1,-1) break). Goblin spawners: meadow ×6, south-west of the clearing ×3,
-grove ×3. About 800 nodes in Entities + 895 grass/flower instances in 15 MultiMeshes.
+World 12800×9600 px (≈192×144 m at 67 px/m), deterministic (seed 7041) from `tools/build_world.gd`,
+built from the own Wildwood kit (`tree_ww_*`, `rock_ww_*`, `ww_*` sprites; Kenney models remain only in
+the camp and the ruins). Picture: `docs/map_overview.png` (`tools/render/map_overview.gd`).
+Places: central clearing (6200,4900) with camp (5600,4650), open building ground east of the spawn
+and a lake (7350,5350, radii 560×330); graveyard ruins (8900,2900); red-rock outcrop (9900,7400);
+autumn grove (3300,7100); goblin meadow (2700,2700); 6 smaller forest glades (`CLEARINGS`, max 12
+for the ground shader). Winding dirt paths from `PATH_ANCHORS` (noise-wobbled, max 64 points).
+Regions (`_region()`): conifer north/east, autumn grove, wetland round the lake (willows, birches),
+granite outcrop south-east, meadow, mixed woods elsewhere. Forest density = noise field × distance from
+clearings, paths and lake, thick at the map edge; species come in stands (second noise field).
+Then: solitary trees in clearings, young trees + bushes at forest edges and paths, undergrowth
+(ferns, bushes, saplings) grouped round trunks, deadwood (logs, stumps, branches), rock groups with
+moss, stones, grass and ferns at their foot, grass/flower patches as MultiMeshes. Ground: 7 tileable
+textures (`assets/textures/ground`) height-blended by two splat maps the builder bakes from the
+placed objects (`forest_clearing_splat_a/b.res`: forest floor, dirt, moss, gravel / dry grass, mud,
+canopy shade). Placement checks use a
+spatial hash per layer (solid / tree canopy / undergrowth). Kit trees are harvestable
+(`data/harvestables/tree_ww.tres`, leave kit stumps); kit rocks above a small boulder use boulder.
+Goblin spawners: meadow ×7, three groups of 3. About 4,300 nodes in Entities + ~12,000 grass/flower
+instances in 58 MultiMeshes; 60 FPS (vsync) on the dev Mac.
 
 ## 6b. Combat
 
