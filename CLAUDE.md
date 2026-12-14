@@ -36,6 +36,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -- --autotest
 # Isolated combat tests (health, melee arc, enemy lifecycle)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_combat.gd
+# Isolated harvesting tests (storage, trees, rocks, drops, pickup)
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_harvest.gd
 # Same, windowed, saving screenshots
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --autotest --shots=/abs/dir
 # Render 3D source models (assets/source_models) into 2D sprites. Needs a window:
@@ -57,7 +59,7 @@ look – never pixel art. PC first, iOS later.
 | `scenes/` | `.tscn` files: `main/`, `player/`, `world/` (reusable pieces), `levels/` |
 | `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/` |
 | `systems/` | Cross-cutting game systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition) |
+| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition) |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
 | `docs/` | Spec and development log |
@@ -78,7 +80,12 @@ look – never pixel art. PC first, iOS later.
 - Art pipeline: add a model to `CATALOG` in `tools/render/render_assets.gd` → render →
   `build_world.gd` turns the manifest into `data/props/*.tres`. All sprites share one
   camera (48° pitch, 140 px/unit) so they match.
-- Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`.
+- Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`,
+  6 `harvestable`, 7 `pickups`.
+- Anything hittable implements `receive_hit(hit: HitInfo) -> bool` (Hurtbox, Prop).
+- New resource = `ItemDefinition` in `data/items/`. New harvestable kind = `HarvestableDefinition`
+  in `data/harvestables/`, linked from `PropDefinition.harvest` (for generated props: in
+  `_harvest_for()` in `build_world.gd`). Collected items go only through `ResourceStorage`.
 - Combat goes through `HealthComponent` + `Hurtbox` + `HitInfo`; never subtract HP directly.
 - Headless level builds can't save MultiMesh buffers: store data, build meshes on load
   (see `GroundCoverLayer`).

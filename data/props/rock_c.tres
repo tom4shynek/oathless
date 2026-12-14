@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="PropDefinition" format=3]
 
-[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_xyqpn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_c.png" id="2_8qiai"]
+[ext_resource type="Resource" path="res://data/harvestables/rock.tres" id="1_8qiai"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_cp7o5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_c.png" id="3_gdem1"]
 
 [resource]
-script = ExtResource("1_xyqpn")
+script = ExtResource("2_cp7o5")
 display_name = "Rock C"
-texture = ExtResource("2_8qiai")
+texture = ExtResource("3_gdem1")
 pivot = Vector2(145, 124)
 footprint = Vector2(252, 131.45)
 cast_shadow = true
+harvest = ExtResource("1_8qiai")

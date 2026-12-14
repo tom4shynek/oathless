@@ -34,3 +34,7 @@ extends Resource
 ## Area (relative to the prop origin) where the player counts as "behind".
 @export var occlusion_rect: Rect2 = Rect2()
 @export_range(0.0, 1.0) var occluded_alpha: float = 0.45
+
+@export_group("Harvesting")
+## Set = the player can chop / mine this prop (trees, rocks). Null = scenery.
+@export var harvest: HarvestableDefinition

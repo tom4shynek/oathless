@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/resource_drop.gd" id="1_drop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/soft_shadow.png" id="2_shadow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_drop"]
+radius = 14.0
+
+[node name="ResourceDrop" type="Area2D"]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_drop")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.24, 0.16)
+texture = ExtResource("2_shadow")
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+offset = Vector2(0, -14)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CircleShape2D_drop")

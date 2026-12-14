@@ -104,6 +104,15 @@ Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 | `scripts/enemies/enemy_definition.gd` | Enemy data: stats, behaviour tuning, sprite sheets |
 | `scripts/enemies/enemy.gd` | Non-aggressive AI: idle → wander; hit → hurt → flee; death anim + fade |
 | `scripts/enemies/enemy_spawner.gd` | Keeps N enemies alive around itself, respawns after a delay |
+| `scripts/items/item_definition.gd` | Item data (GDD §11.4): stable `id`, name, icon, stack size, category |
+| `scripts/world/harvestable_definition.gd` | Harvest data: health, damage multiplier, drop item + min/max, leftover prop, effect |
+| `scripts/world/harvestable.gd` | Harvest logic for one prop (HealthComponent + multiplier), created on the first hit |
+| `scripts/world/debris_burst.gd` | One-shot chip particles on hits and breaks |
+| `scripts/items/drop_spawner.gd` | Scatters N `ResourceDrop`s around a point (used by props; later enemies, chests) |
+| `scripts/items/resource_drop.gd` | Item lying in the world: pop-out arc, bob, flies to a collector |
+| `scripts/items/pickup_collector.gd` | Player's pickup radius; hands drops to the storage |
+| `scripts/inventory/resource_storage.gd` | Central item-id → amount store; signals `item_added`, `item_removed`, `changed` |
+| `scripts/ui/resource_panel.gd` | HUD rows (name, amount, icon); a row per resource type, auto-added |
 
 ## 4. Input architecture
 
@@ -141,13 +150,14 @@ grove ×3. About 800 nodes in Entities + 895 grass/flower instances in 15 MultiM
 
 ## 6b. Combat
 
-Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`.
+Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`,
+6 `harvestable` (prop bodies), 7 `pickups` (resource drops).
 Player body mask = world + enemies (it can't walk through goblins, except while dodging).
 
 | Step | What happens |
 |---|---|
 | Attack pressed (buffered 0.18 s) | face input direction, small lunge, movement at 80 % speed |
-| windup 0.07 s → strike | `MeleeQuery` circle r=84 at chest, arc 130°, mask enemy_hurtbox → `Hurtbox.receive_hit(HitInfo)` |
+| windup 0.07 s → strike | `MeleeQuery` circle r=84 at chest, arc 130°, mask enemy_hurtbox + harvestable → `receive_hit(HitInfo)` on each target once |
 | active 0.06 s + recovery 0.12 s (whole swing 0.25 s) | recovery can be cancelled by a dodge |
 | Hit landed | `PlayerCombat.attack_hit` → Main: HitStop 0.045 s (watchdog max 0.25 s) + camera shake; enemy flashes, knockback 430 px/s, damage number, health bar |
 | Dodge | 0.22 s dash at 760 px/s (eased), invulnerable, passes through enemies; 0.35 s cooldown |
@@ -159,6 +169,35 @@ on the definition) is the hook for XP and loot later.
 Tests: `tools/tests/test_combat.gd` (isolated, headless) and the combat part of the smoke test.
 Manual sandbox: `scenes/debug/combat_arena.tscn` (run with F6 in the editor).
 Markers in `Level/PointsOfInterest` name these places (used by the smoke-test tour).
+
+## 6c. Resource gathering
+
+Three separate parts: **harvestable object** (Prop + HarvestableDefinition) → **drop**
+(`DropSpawner` / `ResourceDrop`) → **storage** (`ResourceStorage`, owned by Main).
+
+Shared damage interface: anything with `receive_hit(hit: HitInfo) -> bool`. `MeleeQuery` returns
+enemy `Hurtbox`es (reach + arc) and the owners of `harvestable` bodies touching a circle in front of
+the swing (r = 0.55 × reach, centred 0.5 × reach ahead), each once per swing.
+
+| Data | Health | Drops | Leaves |
+|---|---|---|---|
+| `data/harvestables/tree.tres` | 5 | 2–4 wood | stump (`stump_1/2/big`) |
+| `data/harvestables/tree_autumn.tres` | 5 | 2–4 wood | `stump_autumn` |
+| `data/harvestables/rock.tres` | 8 | 2–3 stone | nothing |
+| `data/harvestables/boulder.tres` (boulders, slabs) | 12 | 4–6 stone | nothing |
+
+`PropDefinition.harvest` links a prop to one of these; `build_world.gd` sets it for every `tree` and
+`rock` prop. Props stay cheap: `Harvestable` (and its HealthComponent) is created on the first hit.
+On hit: white flash + shake + chips. On break: a copy of the sprite topples (trees) or squashes
+(rocks), chips, drops scatter around (biased away from the player), then the prop becomes its
+leftover (`definition` swapped) or is freed. `Prop.harvested(prop, harvest)` is emitted.
+
+Drops pop out in a 0.45 s arc, can be picked up 0.25 s after landing, and fly to the player's
+`PickupCollector` (radius 96, mask pickups) → `ResourceStorage.add()` → `ResourcePanel` updates.
+`respawn_time` exists in the data but is not implemented yet.
+
+Tests: `tools/tests/test_harvest.gd` (isolated) and the harvest part of the smoke test (every tree
+and rock on the map harvestable, chop a real tree, mine a real rock, collect, HUD values).
 
 ## 7. Art pipeline
 

@@ -6,9 +6,20 @@ extends Node2D
 ## The node origin is the ground contact point, which is what the y-sorted
 ## Entities layer sorts by, so the player correctly walks in front of / behind
 ## props. Builds its collision, shadow, wind sway and occlusion fade from data.
+##
+## Harvesting: if definition.harvest is set, the prop answers receive_hit()
+## (the same damage interface as enemy hurtboxes) – it flashes and shakes,
+## and when depleted it topples / crumbles, scatters drops (DropSpawner) and
+## is replaced by e.g. a stump or removed.
+
+## Emitted when the prop has been fully harvested (just before it changes).
+signal harvested(prop: Prop, harvest: HarvestableDefinition)
 
 const SWAY_SHADER: Shader = preload("res://assets/shaders/foliage_sway.gdshader")
 const FADE_TIME: float = 0.25
+## Physics layer 6: lets attacks find harvestable props.
+const HARVESTABLE_LAYER: int = 32
+const PROP_DATA_DIR: String = "res://data/props/"
 
 ## Shared sway materials, one per strength value (keeps draw calls batchable).
 static var _sway_materials: Dictionary = {}
@@ -27,6 +38,11 @@ static var _sway_materials: Dictionary = {}
 
 var _occluders: int = 0
 var _fade_tween: Tween
+var _harvestable: Harvestable
+var _last_hit_from: Vector2 = Vector2.ZERO
+var _flash: float = 0.0
+var _shake: float = 0.0
+var _shake_time: float = 0.0
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _shadow: Sprite2D = $Shadow
@@ -38,6 +54,7 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
+	set_process(false)
 	_apply()
 	if Engine.is_editor_hint():
 		return
@@ -96,7 +113,7 @@ func _apply_collision() -> void:
 	var offset: Vector2 = definition.footprint_offset
 	_collision.position = Vector2(-offset.x if flip_h else offset.x, offset.y)
 	_collision.disabled = false
-	_body.collision_layer = 1
+	_body.collision_layer = 1 | (HARVESTABLE_LAYER if is_harvestable() else 0)
 
 
 func _apply_occlusion() -> void:
@@ -139,3 +156,102 @@ func _fade_to(alpha: float) -> void:
 		_fade_tween.kill()
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_sprite, "modulate:a", alpha, FADE_TIME).set_trans(Tween.TRANS_SINE)
+
+
+# ------------------------------------------------------------------ harvesting
+
+func is_harvestable() -> bool:
+	return definition != null and definition.harvest != null and definition.harvest.harvestable
+
+
+## Remaining hits before it breaks (full health if never hit). 0 = not harvestable.
+func harvest_health() -> int:
+	if _harvestable != null:
+		return _harvestable.health.current
+	return definition.harvest.max_health if is_harvestable() else 0
+
+
+## Shared damage interface (see Hurtbox.receive_hit). Returns true if it took the hit.
+func receive_hit(hit: HitInfo) -> bool:
+	if Engine.is_editor_hint() or not is_harvestable():
+		return false
+	if _harvestable == null:
+		_harvestable = Harvestable.new()
+		_harvestable.name = "Harvestable"
+		add_child(_harvestable)
+		_harvestable.setup(definition.harvest)
+		_harvestable.depleted.connect(_on_depleted)
+	_last_hit_from = hit.source_position
+	if not _harvestable.take_hit(hit):
+		return false
+	if _harvestable != null:  # still standing
+		_flash = 1.0
+		_shake = 1.0
+		set_process(true)
+		DebrisBurst.spawn(get_parent(), _impact_point(), definition.harvest.chip_color, 7)
+	return true
+
+
+func _impact_point() -> Vector2:
+	var toward: Vector2 = (_last_hit_from - global_position)
+	return global_position + Vector2(clampf(toward.x, -30.0, 30.0), -40.0)
+
+
+func _process(delta: float) -> void:
+	_flash = move_toward(_flash, 0.0, delta * 7.0)
+	_shake = move_toward(_shake, 0.0, delta * 5.0)
+	_shake_time += delta
+	var bright: float = 1.0 + 0.9 * _flash
+	_sprite.modulate = Color(bright, bright, bright, _sprite.modulate.a)
+	_sprite.position = Vector2(sin(_shake_time * 70.0) * 4.0 * _shake, 0.0)
+	if _flash <= 0.0 and _shake <= 0.0:
+		_sprite.position = Vector2.ZERO
+		set_process(false)
+
+
+func _on_depleted() -> void:
+	var harvest: HarvestableDefinition = definition.harvest
+	var away: Vector2 = (global_position - _last_hit_from).normalized()
+	_spawn_destroy_effect(harvest, away)
+	DebrisBurst.spawn(get_parent(), global_position + Vector2(0, -50), harvest.chip_color, 16, 240.0)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	DropSpawner.scatter(get_parent(), harvest.drop_item, harvest.roll_drop_amount(rng), global_position, away, rng)
+	harvested.emit(self, harvest)
+	_harvestable.queue_free()
+	_harvestable = null
+	_flash = 0.0
+	_shake = 0.0
+	_sprite.position = Vector2.ZERO
+	if harvest.leaves_prop_ids.is_empty():
+		queue_free()
+		return
+	var pick: int = posmod(int(global_position.x * 7.0 + global_position.y * 13.0), harvest.leaves_prop_ids.size())
+	var leftover: PropDefinition = load(PROP_DATA_DIR + harvest.leaves_prop_ids[pick] + ".tres") as PropDefinition
+	if leftover == null:
+		queue_free()
+		return
+	_sprite.modulate = Color.WHITE
+	definition = leftover  # rebuilds sprite, collision, shadow, occlusion
+
+
+## A throw-away copy of the sprite that topples over or crumbles and fades.
+func _spawn_destroy_effect(harvest: HarvestableDefinition, away: Vector2) -> void:
+	var ghost: Sprite2D = Sprite2D.new()
+	ghost.texture = _sprite.texture
+	ghost.centered = false
+	ghost.offset = _sprite.offset
+	ghost.flip_h = _sprite.flip_h
+	ghost.material = _sprite.material
+	ghost.position = position
+	ghost.scale = scale
+	get_parent().add_child(ghost)
+	var tween: Tween = ghost.create_tween()
+	if harvest.destroy_effect == "fall":
+		var side: float = 1.0 if away.x >= 0.0 else -1.0
+		tween.tween_property(ghost, "rotation", side * 1.45, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(ghost, "modulate:a", 0.0, 0.3).set_delay(0.45)
+	else:
+		tween.tween_property(ghost, "scale", Vector2(scale.x * 1.15, scale.y * 0.25), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(ghost, "modulate:a", 0.0, 0.3).set_delay(0.08)
+	tween.tween_callback(ghost.queue_free)

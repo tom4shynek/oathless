@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="PropDefinition" format=3]
 
-[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_rid74"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_fir_2.png" id="2_moyic"]
+[ext_resource type="Resource" path="res://data/harvestables/tree.tres" id="1_moyic"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_dsy76"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_fir_2.png" id="3_6031k"]
 
 [resource]
-script = ExtResource("1_rid74")
+script = ExtResource("2_dsy76")
 display_name = "Tree Fir 2"
-texture = ExtResource("2_moyic")
+texture = ExtResource("3_6031k")
 pivot = Vector2(131, 314)
 footprint = Vector2(46, 22)
 cast_shadow = true
@@ -14,3 +15,4 @@ shadow_size = Vector2(200, 90)
 sway_strength = 2.0
 fades_when_occluding = true
 occlusion_rect = Rect2(-109.65, -312, 219.3, 284)
+harvest = ExtResource("1_moyic")

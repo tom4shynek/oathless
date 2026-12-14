@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="2_visual"]
@@ -13,6 +13,11 @@
 [ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="11_combat"]
 [ext_resource type="Resource" path="res://data/weapons/short_sword.tres" id="12_sword"]
 [ext_resource type="Script" path="res://scripts/combat/slash_effect.gd" id="13_slash"]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_collector.gd" id="14_pickup"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 96.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 14.0
@@ -76,3 +81,12 @@ frame = 16
 
 [node name="Slash" type="Node2D" parent="."]
 script = ExtResource("13_slash")
+
+[node name="PickupCollector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 64
+monitorable = false
+script = ExtResource("14_pickup")
+
+[node name="Shape" type="CollisionShape2D" parent="PickupCollector"]
+shape = SubResource("CircleShape2D_pickup")

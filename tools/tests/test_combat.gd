@@ -78,13 +78,13 @@ func _test_melee_arc() -> void:
 	await physics_frame
 	await physics_frame
 	var space: PhysicsDirectSpaceState2D = world.get_world_2d().direct_space_state
-	var found: Array[Hurtbox] = MeleeQuery.find_targets(space, Vector2.ZERO, Vector2.DOWN, 84.0, 130.0, 16)
+	var found: Array[Node] = MeleeQuery.find_targets(space, Vector2.ZERO, Vector2.DOWN, 84.0, 130.0, 16)
 	_check("swing hits the target in front", found.has(front))
 	_check("swing misses the target behind", not found.has(back))
 	_check("swing misses targets out of reach", not found.has(far))
 	_check("swing misses targets outside the arc", not found.has(side))
 	_check("point-blank targets are always hit", found.has(close_behind))
-	var wrong_layer: Array[Hurtbox] = MeleeQuery.find_targets(space, Vector2.ZERO, Vector2.DOWN, 84.0, 130.0, 8)
+	var wrong_layer: Array[Node] = MeleeQuery.find_targets(space, Vector2.ZERO, Vector2.DOWN, 84.0, 130.0, 8)
 	_check("swing ignores other hurtbox layers", wrong_layer.is_empty())
 	world.queue_free()
 

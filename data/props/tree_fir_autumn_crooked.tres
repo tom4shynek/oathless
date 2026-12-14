@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="PropDefinition" format=3]
 
-[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_0qabp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_fir_autumn_crooked.png" id="2_lkekr"]
+[ext_resource type="Resource" path="res://data/harvestables/tree_autumn.tres" id="1_lkekr"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_6n7s8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_fir_autumn_crooked.png" id="3_s7pw8"]
 
 [resource]
-script = ExtResource("1_0qabp")
+script = ExtResource("2_6n7s8")
 display_name = "Tree Fir Autumn Crooked"
-texture = ExtResource("2_lkekr")
+texture = ExtResource("3_s7pw8")
 pivot = Vector2(118, 292.5)
 footprint = Vector2(46, 22)
 cast_shadow = true
@@ -14,3 +15,4 @@ shadow_size = Vector2(200, 90)
 sway_strength = 2.0
 fades_when_occluding = true
 occlusion_rect = Rect2(-98.6, -290, 197.2, 262)
+harvest = ExtResource("1_lkekr")

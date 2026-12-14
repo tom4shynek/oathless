@@ -17,8 +17,8 @@ signal dodge_ended
 enum State { READY, ATTACK, DODGE }
 
 @export var weapon: WeaponDefinition
-## Physics layers the swing can hit (default: layer 5, enemy_hurtbox).
-@export_flags_2d_physics var target_mask: int = 16
+## Physics layers the swing can hit (default: 5 enemy_hurtbox + 6 harvestable).
+@export_flags_2d_physics var target_mask: int = 48
 ## Height of the swing centre above the feet, pixels.
 @export var chest_height: float = 26.0
 
@@ -144,9 +144,9 @@ func _strike() -> void:
 	var origin: Vector2 = _player.global_position + Vector2(0.0, -chest_height)
 	var space: PhysicsDirectSpaceState2D = _player.get_world_2d().direct_space_state
 	var hits: int = 0
-	for hurtbox: Hurtbox in MeleeQuery.find_targets(space, origin, attack_direction, weapon.reach,
+	for target: Node in MeleeQuery.find_targets(space, origin, attack_direction, weapon.reach,
 			weapon.arc_degrees, target_mask):
-		if hurtbox.receive_hit(HitInfo.new(weapon.damage, origin, weapon.knockback, _player)):
+		if target.call(&"receive_hit", HitInfo.new(weapon.damage, origin, weapon.knockback, _player)):
 			hits += 1
 	if hits > 0:
 		attack_hit.emit(hits, weapon)

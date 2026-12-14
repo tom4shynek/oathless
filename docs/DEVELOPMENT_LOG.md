@@ -1,5 +1,23 @@
 # OATHLESS – Development Log
 
+## Sprint 03 – Resource gathering (2026-12-14)
+
+- Every tree (474) and rock (79) on the map can be chopped / mined with the existing sword attack.
+  Trees: 5 hits → 2–4 wood, leave a stump. Rocks: 8 hits → 2–3 stone; boulders and slabs 12 hits →
+  4–6 stone; rocks disappear. All values in `data/harvestables/*.tres`.
+- Architecture: harvestable object (Prop + `HarvestableDefinition`, logic in `Harvestable`) →
+  drops (`DropSpawner`, `ResourceDrop`) → central `ResourceStorage` (in Main) → `ResourcePanel` in
+  the HUD via signals. Items are `ItemDefinition`s with stable ids (`wood`, `stone`).
+- Shared damage interface `receive_hit(HitInfo)`: `MeleeQuery` now also returns harvestable prop
+  bodies (layer 6) in front of the swing; each target once per swing. Enemy combat unchanged.
+- Feedback: flash, shake, wood/stone chips on hit; tree topples / rock crumbles on break; drops
+  pop out, bob, fly to the player (pickup radius 96) and the HUD number pulses.
+- Combat arena has an oak, a pine, a rock and a boulder to test on.
+- Tests: new `tools/tests/test_harvest.gd` 28/28; smoke test 45/45 (+12: every tree/rock
+  harvestable, chop a real tree, mine a real rock, collect, HUD); combat 24/24.
+- Known limits: no respawn of trees/rocks yet (`respawn_time` field reserved), no tools (sword
+  chops trees), harvested state is not saved (no save system yet), drops never despawn.
+
 ## Sprint 02.1 – Combat fixes (2026-12-14)
 
 - **Bug:** after the first landed hit the game stayed at 5 % speed for good (movement and

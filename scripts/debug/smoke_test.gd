@@ -142,6 +142,7 @@ func _sequence() -> void:
 		"max %.1f px (limit %.0f)" % [_max_camera_lag, _camera.max_lag])
 	_check("player never leaves the screen", _offscreen_frames == 0, "%d off-screen ticks" % _offscreen_frames)
 	await _combat()
+	await _harvest()
 	await _tour()
 
 
@@ -237,6 +238,104 @@ func _tour() -> void:
 	_camera.set_zoom_level(_camera.zoom_min)
 	await _wait(1.0)
 	await _shot("tour_overview")
+
+
+## Chop a real tree and mine a real rock on the map, pick everything up.
+func _harvest() -> void:
+	var trees: int = 0
+	var rocks: int = 0
+	var not_harvestable: int = 0
+	for child: Node in _level.entities.get_children():
+		var prop: Prop = child as Prop
+		if prop == null or prop.definition == null or prop.definition.texture == null:
+			continue
+		var file: String = prop.definition.texture.resource_path.get_file()
+		var is_tree: bool = file.begins_with("tree_")
+		var is_rock: bool = file.begins_with("rock_") or file.begins_with("boulder_")
+		if not (is_tree or is_rock):
+			continue
+		if not prop.is_harvestable():
+			not_harvestable += 1
+		elif is_tree:
+			trees += 1
+		else:
+			rocks += 1
+	_check("every tree and rock on the map is harvestable", not_harvestable == 0 and trees > 100 and rocks > 10,
+		"%d trees, %d rocks, %d not harvestable" % [trees, rocks, not_harvestable])
+	var storage: ResourceStorage = get_parent().get("storage") as ResourceStorage
+	var panel: ResourcePanel = get_parent().get_node_or_null("HUD/Resources") as ResourcePanel
+	_check("resource storage and HUD panel exist", storage != null and panel != null)
+	if storage == null or panel == null:
+		return
+	await _harvest_one("tree_", storage, "wood", panel)
+	await _harvest_one("rock_", storage, "stone", panel)
+
+
+func _harvest_one(prefix: String, storage: ResourceStorage, item_id: String, panel: ResourcePanel) -> void:
+	var target: Prop = _nearest_prop_with_prefix(prefix, _level.spawn_point.global_position)
+	if target == null:
+		_check("found a %s to harvest" % prefix, false)
+		return
+	var kind: String = prefix.trim_suffix("_")
+	var entities: Node = target.get_parent()
+	var before: int = storage.get_amount(item_id)
+	var hits: int = target.definition.harvest.max_health
+	var harvested: Array[int] = [0]
+	target.harvested.connect(func(_p: Prop, _h: HarvestableDefinition) -> void: harvested[0] += 1)
+	var foot: float = target.definition.footprint.y * 0.5
+	_player.global_position = target.global_position + Vector2(0, foot + 30.0)
+	_player.velocity = Vector2.ZERO
+	_player.reset_physics_interpolation()
+	_player.face(Vector2.UP)
+	_camera.snap_to_target()
+	await _physics_frames(2)
+	_script_input.press(InputProvider.ATTACK)
+	await _wait(0.12)
+	if kind == "tree":
+		await _shot("08_chopping_tree")
+	await _wait(0.3)
+	_check("sword damages the %s" % kind, target.harvest_health() == hits - 1, "hp %d / %d" % [target.harvest_health(), hits])
+	for i: int in hits - 1:
+		_script_input.press(InputProvider.ATTACK)
+		await _wait(0.4)
+	_check("%s breaks after %d hits" % [kind, hits], harvested[0] == 1)
+	var drops: Array[ResourceDrop] = []
+	for child: Node in entities.get_children():
+		if child is ResourceDrop and not child.is_queued_for_deletion():
+			drops.append(child as ResourceDrop)
+	_check("%s dropped %s" % [kind, item_id], not drops.is_empty() and drops.all(
+		func(d: ResourceDrop) -> bool: return d.item.id == item_id), "%d drops" % drops.size())
+	if kind == "tree":
+		await _shot("09_wood_dropped")
+	await _wait(0.4)  # let the drops land
+	var centre: Vector2 = Vector2.ZERO
+	for d: ResourceDrop in drops:
+		centre += d.global_position / float(drops.size())
+	_player.global_position = centre + Vector2(0, 24)  # walk over to the pile
+	_player.reset_physics_interpolation()
+	await _wait(1.2)
+	var gained: int = storage.get_amount(item_id) - before
+	_check("walking near collects all %s" % item_id, gained == drops.size(), "+%d" % gained)
+	_check("HUD shows the %s count" % item_id, panel.amount_text(item_id) == str(storage.get_amount(item_id)),
+		"'%s'" % panel.amount_text(item_id))
+	if kind == "rock":
+		await _shot("10_resources_hud")
+
+
+func _nearest_prop_with_prefix(prefix: String, from: Vector2) -> Prop:
+	var best: Prop = null
+	var best_dist: float = INF
+	for child: Node in _level.entities.get_children():
+		var prop: Prop = child as Prop
+		if prop == null or not prop.is_harvestable() or prop.definition.texture == null:
+			continue
+		if not prop.definition.texture.resource_path.get_file().begins_with(prefix):
+			continue
+		var d: float = prop.global_position.distance_to(from)
+		if d < best_dist:
+			best_dist = d
+			best = prop
+	return best
 
 
 func _nearest_fading_prop(from: Vector2) -> Prop:

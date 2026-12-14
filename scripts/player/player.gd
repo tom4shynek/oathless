@@ -25,6 +25,7 @@ var facing: Vector2 = Vector2.DOWN
 ## Optional attack/dodge component (child named "Combat").
 @onready var combat: PlayerCombat = get_node_or_null("Combat") as PlayerCombat
 @onready var health: HealthComponent = get_node_or_null("Health") as HealthComponent
+@onready var pickup_collector: PickupCollector = get_node_or_null("PickupCollector") as PickupCollector
 
 
 func _physics_process(delta: float) -> void:

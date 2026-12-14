@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Minimal HUD: player health, a controls hint that fades out, and an F3
-## debug readout.
+## Minimal HUD: player health, collected resources (ResourcePanel), a
+## controls hint that fades out, and an F3 debug readout.
 
 @export var hint_duration: float = 7.0
 
@@ -12,11 +12,14 @@ var _health_label: Label
 
 @onready var _hint: Label = $Hint
 @onready var _debug: Label = $Debug
+@onready var _resources: ResourcePanel = get_node_or_null("Resources") as ResourcePanel
 
 
-func setup(player: Player, camera: CameraRig) -> void:
+func setup(player: Player, camera: CameraRig, storage: ResourceStorage = null) -> void:
 	_player = player
 	_camera = camera
+	if storage != null and _resources != null:
+		_resources.setup(storage)
 	if player.health != null:
 		player.health.health_changed.connect(_on_health_changed)
 		_on_health_changed(player.health.current, player.health.max_health)

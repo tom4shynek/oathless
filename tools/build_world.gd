@@ -15,6 +15,7 @@ extends SceneTree
 ## After the build the .tscn is the source of truth: edit it in the editor.
 ## Re-running this script OVERWRITES manual edits to the level.
 
+const HARVEST_DIR: String = "res://data/harvestables/"
 const PropDefinitionScript: GDScript = preload("res://scripts/world/prop_definition.gd")
 const LevelScript: GDScript = preload("res://scripts/world/level.gd")
 const PondScript: GDScript = preload("res://scripts/world/pond.gd")
@@ -81,6 +82,16 @@ func _init() -> void:
 
 # ================================================================ definitions
 
+## Every tree and rock is harvestable; which HarvestableDefinition it uses.
+func _harvest_for(id: String, category: String) -> Resource:
+	match category:
+		"tree":
+			return load(HARVEST_DIR + ("tree_autumn" if id.contains("autumn") else "tree") + ".tres")
+		"rock":
+			return load(HARVEST_DIR + ("boulder" if id.begins_with("boulder") or id.begins_with("rock_slab") else "rock") + ".tres")
+	return null
+
+
 func _build_definitions() -> void:
 	for f: String in DirAccess.get_files_at(DATA_DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DATA_DIR + f))
@@ -123,6 +134,7 @@ func _build_definitions() -> void:
 				d.cast_shadow = true
 			"ground":
 				pass
+		d.harvest = _harvest_for(id, category)
 		var path: String = DATA_DIR + id + ".tres"
 		ResourceSaver.save(d, path)
 		defs[id] = load(path)

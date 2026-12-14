@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2_router"]
@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="5_camera"]
 [ext_resource type="Shader" path="res://assets/shaders/vignette.gdshader" id="6_vignette"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/ui/resource_panel.gd" id="r1_panel"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="r2_wood"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="r3_stone"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("6_vignette")
@@ -69,3 +72,16 @@ offset_bottom = 260.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
+
+[node name="Resources" type="VBoxContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("r1_panel")
+always_show = Array[Resource]([ExtResource("r2_wood"), ExtResource("r3_stone")])

@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="PropDefinition" format=3]
 
-[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_8x2xl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_round_tall_1.png" id="2_wo4xh"]
+[ext_resource type="Resource" path="res://data/harvestables/tree.tres" id="1_wo4xh"]
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="2_mxmoo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/tree_round_tall_1.png" id="3_n4rlx"]
 
 [resource]
-script = ExtResource("1_8x2xl")
+script = ExtResource("2_mxmoo")
 display_name = "Tree Round Tall 1"
-texture = ExtResource("2_wo4xh")
+texture = ExtResource("3_n4rlx")
 pivot = Vector2(98, 427.5)
 footprint = Vector2(46, 22)
 cast_shadow = true
@@ -14,3 +15,4 @@ shadow_size = Vector2(200, 90)
 sway_strength = 2.0
 fades_when_occluding = true
 occlusion_rect = Rect2(-81.6, -426, 163.2, 398)
+harvest = ExtResource("1_wo4xh")

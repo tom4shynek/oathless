@@ -5,6 +5,9 @@ extends Node2D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
 var player: Player
+## The player's collected resources (one central store; HUD and future
+## crafting read it, pickups write to it).
+var storage: ResourceStorage
 var _hit_stop: HitStop
 
 @onready var _level: Level = $Level
@@ -23,7 +26,13 @@ func _ready() -> void:
 	_camera.set_world_bounds(_level.world_bounds)
 	_camera.snap_to_target()
 
-	_hud.setup(player, _camera)
+	storage = ResourceStorage.new()
+	storage.name = "ResourceStorage"
+	add_child(storage)
+	if player.pickup_collector != null:
+		player.pickup_collector.storage = storage
+
+	_hud.setup(player, _camera, storage)
 	_wire_combat_feedback()
 	_maybe_start_smoke_test()
 
