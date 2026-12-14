@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_a2kuj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/rock_03.png" id="2_kg83o"]
+
+[resource]
+script = ExtResource("1_a2kuj")
+display_name = "Rock 03"
+texture = ExtResource("2_kg83o")
+footprint = Vector2(118, 28)
+shadow_size = Vector2(160, 44)

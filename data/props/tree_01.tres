@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_koyg6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tree_01.png" id="2_e8uj4"]
+
+[resource]
+script = ExtResource("1_koyg6")
+display_name = "Tree 01"
+texture = ExtResource("2_e8uj4")
+footprint = Vector2(48, 22)
+shadow_size = Vector2(240, 84)
+sway_strength = 2.5
+fades_when_occluding = true
+occlusion_rect = Rect2(-150, -430, 300, 405)

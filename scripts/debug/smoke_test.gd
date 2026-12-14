@@ -1,0 +1,183 @@
+class_name SmokeTest
+extends Node
+## Automated smoke test of the sprint-01 foundation.
+##
+##   godot --path . -- --autotest                 # run checks, exit code 0/1
+##   godot --path . -- --autotest --shots=/abs/dir # also save screenshots
+##
+## Uses the real input stack: keyboard checks press InputMap actions through
+## KeyboardInputProvider; analog checks go through a ScriptedInputProvider
+## added to the same InputRouter.
+
+var _player: Player
+var _camera: CameraRig
+var _level: Level
+var _router: InputRouter
+var _script_input: ScriptedInputProvider
+var _shots_dir: String = ""
+var _passed: int = 0
+var _failed: int = 0
+var _max_camera_lag: float = 0.0
+var _offscreen_frames: int = 0
+
+
+func run(player: Player, camera: CameraRig, level: Level, router: InputRouter, args: PackedStringArray) -> void:
+	_player = player
+	_camera = camera
+	_level = level
+	_router = router
+	for arg: String in args:
+		if arg.begins_with("--shots="):
+			_shots_dir = arg.trim_prefix("--shots=")
+			DirAccess.make_dir_recursive_absolute(_shots_dir)
+	_script_input = ScriptedInputProvider.new()
+	_script_input.name = "SmokeTestInput"
+	_router.add_child(_script_input)
+	print("SMOKE TEST: start at ", _player.global_position.round())
+	await _sequence()
+	print("SMOKE TEST: %d passed, %d failed" % [_passed, _failed])
+	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func _physics_process(_delta: float) -> void:
+	if _player == null:
+		return
+	_max_camera_lag = maxf(_max_camera_lag, _camera.global_position.distance_to(_player.global_position))
+	var screen_pos: Vector2 = get_viewport().get_canvas_transform() * _player.global_position
+	if not get_viewport().get_visible_rect().has_point(screen_pos):
+		_offscreen_frames += 1
+
+
+func _sequence() -> void:
+	await _wait(0.6)
+	await _shot("01_spawn")
+	_check("player is inside y-sorted Entities layer",
+		_player.get_parent() == _level.entities and _level.entities.y_sort_enabled)
+
+	# --- Keyboard: acceleration -------------------------------------------
+	Input.action_press(&"move_right")
+	await _physics_frames(2)
+	var early_speed: float = _player.velocity.length()
+	_check("acceleration is gradual (not instant)", early_speed > 0.0 and early_speed < _player.max_speed,
+		"speed after 2 ticks = %.1f" % early_speed)
+	await _wait(0.6)
+	_check("reaches max speed moving right", is_equal_approx(_player.velocity.length(), _player.max_speed),
+		"%.1f" % _player.velocity.length())
+	_check("faces right", _player.facing.is_equal_approx(Vector2.RIGHT), str(_player.facing))
+
+	# --- Keyboard: normalised diagonal -------------------------------------
+	Input.action_press(&"move_down")
+	await _wait(0.6)
+	var diag: Vector2 = _player.velocity
+	_check("diagonal speed is normalised", absf(diag.length() - _player.max_speed) < 1.0,
+		"%.1f (unnormalised would be %.1f)" % [diag.length(), _player.max_speed * sqrt(2.0)])
+	_check("diagonal direction is 45°", absf(rad_to_deg(diag.angle()) - 45.0) < 1.0, "%.1f°" % rad_to_deg(diag.angle()))
+	_check("faces down-right", _player.facing.is_equal_approx(Vector2(1, 1).normalized()), str(_player.facing))
+	await _shot("02_walking_diagonal")
+
+	# --- Deceleration -------------------------------------------------------
+	Input.action_release(&"move_right")
+	Input.action_release(&"move_down")
+	await _physics_frames(2)
+	var slowing: float = _player.velocity.length()
+	_check("deceleration is gradual", slowing > 0.0 and slowing < _player.max_speed, "speed after 2 ticks = %.1f" % slowing)
+	await _wait(0.4)
+	_check("comes to a full stop", _player.velocity.length() < 0.01, "%.2f" % _player.velocity.length())
+
+	# --- Zoom through the input abstraction ----------------------------------
+	_script_input.push_zoom(3.0)
+	await _wait(0.8)
+	_check("zoom in via input provider", absf(_camera.get_zoom_level() - 1.3) < 0.01, "%.3f" % _camera.get_zoom_level())
+	_script_input.push_zoom(-3.0)
+	await _wait(0.8)
+	_check("zoom back to 1.0", absf(_camera.get_zoom_level() - 1.0) < 0.01, "%.3f" % _camera.get_zoom_level())
+
+	# --- Collision with water -------------------------------------------------
+	var pond: Pond = _level.get_node("Pond") as Pond
+	_player.global_position = pond.global_position + Vector2(0, pond.radii.y * 1.25)
+	_player.reset_physics_interpolation()
+	_camera.snap_to_target()
+	await _wait(0.2)
+	_script_input.set_move_vector(Vector2.UP)
+	await _wait(2.5)
+	_script_input.set_move_vector(Vector2.ZERO)
+	var pond_dist: float = pond.ellipse_distance(_player.global_position)
+	_check("player walked up to the water edge", pond_dist < 1.0, "ellipse distance %.2f" % pond_dist)
+	_check("pond blocks the player (stays on shore)", pond_dist >= pond.collision_inset - 0.03,
+		"ellipse distance %.2f, collision edge %.2f" % [pond_dist, pond.collision_inset])
+	await _shot("03_pond_shore")
+
+	# --- Y-sorting / occlusion fade behind a tree -----------------------------
+	var tree: Prop = _nearest_fading_prop(_level.spawn_point.global_position)
+	if tree == null:
+		_check("found a tree for the occlusion test", false)
+	else:
+		_player.global_position = tree.global_position + Vector2(0, -70)
+		_player.reset_physics_interpolation()
+		_camera.snap_to_target()
+		await _wait(0.6)
+		var behind_alpha: float = tree.get_node("Sprite").modulate.a
+		_check("tree fades when the player is behind it", tree.is_occluding() and behind_alpha < 0.6, "alpha %.2f" % behind_alpha)
+		await _shot("04_behind_tree")
+		_player.global_position = tree.global_position + Vector2(0, 50)
+		_player.reset_physics_interpolation()
+		await _wait(0.6)
+		var front_alpha: float = tree.get_node("Sprite").modulate.a
+		_check("tree is opaque when the player is in front", not tree.is_occluding() and front_alpha > 0.99, "alpha %.2f" % front_alpha)
+		_check("player draws after the tree when in front (y-sort)", _player.global_position.y > tree.global_position.y)
+		await _shot("05_in_front_of_tree")
+
+	# --- World boundary ---------------------------------------------------------
+	_player.global_position = _level.spawn_point.global_position
+	_player.reset_physics_interpolation()
+	_camera.snap_to_target()
+	_script_input.set_move_vector(Vector2.LEFT)
+	await _wait(8.0)
+	_script_input.set_move_vector(Vector2.ZERO)
+	var bounds: Rect2 = _level.world_bounds
+	_check("player stays inside the world", bounds.has_point(_player.global_position), str(_player.global_position.round()))
+
+	# --- Camera invariants (sampled every physics tick) ---------------------------
+	_check("camera never lags more than max_lag", _max_camera_lag <= _camera.max_lag + 1.0,
+		"max %.1f px (limit %.0f)" % [_max_camera_lag, _camera.max_lag])
+	_check("player never leaves the screen", _offscreen_frames == 0, "%d off-screen ticks" % _offscreen_frames)
+
+
+func _nearest_fading_prop(from: Vector2) -> Prop:
+	var best: Prop = null
+	var best_dist: float = INF
+	for child: Node in _level.entities.get_children():
+		var prop: Prop = child as Prop
+		if prop == null or prop.definition == null or not prop.definition.fades_when_occluding:
+			continue
+		var d: float = prop.global_position.distance_to(from)
+		if d < best_dist:
+			best_dist = d
+			best = prop
+	return best
+
+
+func _check(label: String, ok: bool, detail: String = "") -> void:
+	if ok:
+		_passed += 1
+	else:
+		_failed += 1
+	print("  [%s] %s%s" % ["PASS" if ok else "FAIL", label, ("  (" + detail + ")") if detail != "" else ""])
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, true).timeout
+
+
+func _physics_frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _shot(shot_name: String) -> void:
+	if _shots_dir == "":
+		return
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	image.save_png(_shots_dir.path_join(shot_name + ".png"))
+	print("  screenshot ", shot_name)

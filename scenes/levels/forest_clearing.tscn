@@ -1,0 +1,3052 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level.gd" id="1_0ggu8"]
+[ext_resource type="Shader" path="res://assets/shaders/ground.gdshader" id="2_nwola"]
+[ext_resource type="Script" path="res://scripts/world/pond.gd" id="3_5cie6"]
+[ext_resource type="Shader" path="res://assets/shaders/pond.gdshader" id="4_xk0pi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/lily_pad_02.png" id="5_bws2q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/lily_pad_01.png" id="6_lptix"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/pebbles_01.png" id="7_jnvay"]
+[ext_resource type="PackedScene" path="res://scenes/world/prop.tscn" id="8_2nrgd"]
+[ext_resource type="Script" path="res://scripts/world/prop.gd" id="9_gdujk"]
+[ext_resource type="Resource" path="res://data/props/tree_01.tres" id="10_dygli"]
+[ext_resource type="Resource" path="res://data/props/tree_02.tres" id="11_jsaeu"]
+[ext_resource type="Resource" path="res://data/props/tree_03.tres" id="12_qg1q4"]
+[ext_resource type="Resource" path="res://data/props/bush_01.tres" id="13_p0f5b"]
+[ext_resource type="Resource" path="res://data/props/bush_03.tres" id="14_wfgtt"]
+[ext_resource type="Resource" path="res://data/props/bush_02.tres" id="15_bhvn2"]
+[ext_resource type="Resource" path="res://data/props/rock_03.tres" id="16_ov1xq"]
+[ext_resource type="Resource" path="res://data/props/rock_02.tres" id="17_adjuj"]
+[ext_resource type="Resource" path="res://data/props/rock_01.tres" id="18_dojlp"]
+[ext_resource type="Resource" path="res://data/props/reeds_01.tres" id="19_nplws"]
+[ext_resource type="Resource" path="res://data/props/grass_tuft_01.tres" id="20_8toq1"]
+[ext_resource type="Resource" path="res://data/props/flowers_02.tres" id="21_gjgoe"]
+[ext_resource type="Resource" path="res://data/props/grass_tuft_03.tres" id="22_6w2ka"]
+[ext_resource type="Resource" path="res://data/props/grass_tuft_02.tres" id="23_om58y"]
+[ext_resource type="Resource" path="res://data/props/flowers_03.tres" id="24_mdmu1"]
+[ext_resource type="Resource" path="res://data/props/flowers_01.tres" id="25_8t74b"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a54yc"]
+shader = ExtResource("2_nwola")
+shader_parameter/grass_deep = null
+shader_parameter/grass_mid = null
+shader_parameter/grass_sun = null
+shader_parameter/moss_tint = null
+shader_parameter/dirt_color = null
+shader_parameter/clearing_center = Vector2(1600, 1180)
+shader_parameter/clearing_radius = 720.0
+shader_parameter/path_base_x = 1500.0
+shader_parameter/path_amplitude = 160.0
+shader_parameter/path_frequency = 0.0021
+shader_parameter/path_phase = 0.6
+shader_parameter/path_start_y = 1150.0
+shader_parameter/path_width = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1mjt3"]
+shader = ExtResource("4_xk0pi")
+shader_parameter/radii = Vector2(270, 165)
+shader_parameter/deep_color = null
+shader_parameter/shallow_color = null
+shader_parameter/rim_color = null
+shader_parameter/mud_color = null
+shader_parameter/sky_tint = null
+
+[sub_resource type="Gradient" id="Gradient_pi65g"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qiat0"]
+gradient = SubResource("Gradient_pi65g")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="ForestClearing" type="Node2D" unique_id=248930080]
+script = ExtResource("1_0ggu8")
+
+[node name="Ground" type="Polygon2D" parent="." unique_id=870166271]
+z_index = -10
+material = SubResource("ShaderMaterial_a54yc")
+polygon = PackedVector2Array(-400, -400, 3600, -400, 3600, 2800, -400, 2800)
+
+[node name="Pond" type="Node2D" parent="." unique_id=1277215513]
+z_index = -8
+position = Vector2(1960, 1330)
+script = ExtResource("3_5cie6")
+
+[node name="Surface" type="Polygon2D" parent="Pond" unique_id=1309945665]
+material = SubResource("ShaderMaterial_1mjt3")
+
+[node name="Body" type="StaticBody2D" parent="Pond" unique_id=1979316329]
+collision_mask = 0
+
+[node name="Collision" type="CollisionPolygon2D" parent="Pond/Body" unique_id=323380227]
+
+[node name="LilyPads" type="Node2D" parent="Pond" unique_id=1680459388]
+
+[node name="LilyPad0" type="Sprite2D" parent="Pond/LilyPads" unique_id=1938184721]
+position = Vector2(-155, -30)
+rotation = 0.28640366
+scale = Vector2(0.89583415, 0.89583415)
+texture = ExtResource("5_bws2q")
+
+[node name="LilyPad1" type="Sprite2D" parent="Pond/LilyPads" unique_id=172529645]
+position = Vector2(-114, 77)
+rotation = -0.30278167
+scale = Vector2(0.95737934, 0.95737934)
+texture = ExtResource("6_lptix")
+
+[node name="LilyPad2" type="Sprite2D" parent="Pond/LilyPads" unique_id=1991957216]
+position = Vector2(74, -60)
+rotation = -0.28788012
+scale = Vector2(0.98464805, 0.98464805)
+texture = ExtResource("6_lptix")
+
+[node name="LilyPad3" type="Sprite2D" parent="Pond/LilyPads" unique_id=1420703474]
+position = Vector2(163, 9)
+rotation = 0.5655277
+scale = Vector2(1.0748584, 1.0748584)
+texture = ExtResource("5_bws2q")
+
+[node name="LilyPad4" type="Sprite2D" parent="Pond/LilyPads" unique_id=415511246]
+position = Vector2(-58, 40)
+rotation = -0.27415928
+scale = Vector2(0.9653247, 0.9653247)
+texture = ExtResource("6_lptix")
+
+[node name="LilyPad5" type="Sprite2D" parent="Pond/LilyPads" unique_id=1366670845]
+position = Vector2(-92, 2)
+rotation = -0.003993213
+scale = Vector2(0.8139068, 0.8139068)
+texture = ExtResource("6_lptix")
+
+[node name="LilyPad6" type="Sprite2D" parent="Pond/LilyPads" unique_id=1812828296]
+position = Vector2(55, 4)
+rotation = -0.2680303
+scale = Vector2(0.97857416, 0.97857416)
+texture = ExtResource("5_bws2q")
+
+[node name="GroundDecor" type="Node2D" parent="." unique_id=6505660]
+
+[node name="Pebbles3" type="Sprite2D" parent="GroundDecor" unique_id=501629559]
+z_index = -5
+position = Vector2(1446, 617)
+rotation = -0.0058224797
+texture = ExtResource("7_jnvay")
+
+[node name="Pebbles8" type="Sprite2D" parent="GroundDecor" unique_id=663776502]
+z_index = -5
+position = Vector2(1407, 465)
+rotation = 0.2630873
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles9" type="Sprite2D" parent="GroundDecor" unique_id=1103366095]
+z_index = -5
+position = Vector2(1176, 1494)
+rotation = 0.38161668
+texture = ExtResource("7_jnvay")
+
+[node name="Pebbles12" type="Sprite2D" parent="GroundDecor" unique_id=1229090771]
+z_index = -5
+position = Vector2(2114, 1678)
+rotation = -0.29615185
+texture = ExtResource("7_jnvay")
+
+[node name="Pebbles15" type="Sprite2D" parent="GroundDecor" unique_id=730936240]
+z_index = -5
+position = Vector2(1290, 1528)
+rotation = -0.1949832
+texture = ExtResource("7_jnvay")
+
+[node name="Pebbles19" type="Sprite2D" parent="GroundDecor" unique_id=614998890]
+z_index = -5
+position = Vector2(1603, 363)
+rotation = 0.20645073
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles21" type="Sprite2D" parent="GroundDecor" unique_id=1294800723]
+z_index = -5
+position = Vector2(1330, 1668)
+rotation = -0.34725726
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles22" type="Sprite2D" parent="GroundDecor" unique_id=2111723529]
+z_index = -5
+position = Vector2(2428, 1264)
+rotation = -0.39827615
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles25" type="Sprite2D" parent="GroundDecor" unique_id=1120829571]
+z_index = -5
+position = Vector2(2340, 859)
+rotation = -0.2878849
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles28" type="Sprite2D" parent="GroundDecor" unique_id=2076628212]
+z_index = -5
+position = Vector2(1428, 452)
+rotation = -0.18167852
+texture = ExtResource("7_jnvay")
+
+[node name="Pebbles29" type="Sprite2D" parent="GroundDecor" unique_id=282890215]
+z_index = -5
+position = Vector2(2412, 952)
+rotation = -0.23097242
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Pebbles31" type="Sprite2D" parent="GroundDecor" unique_id=1549130267]
+z_index = -5
+position = Vector2(2126, 1043)
+rotation = 0.31811514
+texture = ExtResource("7_jnvay")
+flip_h = true
+
+[node name="Entities" type="Node2D" parent="." unique_id=1850478070]
+y_sort_enabled = true
+
+[node name="tree_01_0" type="Node2D" parent="Entities" unique_id=1651693764 instance=ExtResource("8_2nrgd")]
+position = Vector2(1180, 1000)
+scale = Vector2(1.0510341, 1.0510341)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_1" type="Node2D" parent="Entities" unique_id=1943305027 instance=ExtResource("8_2nrgd")]
+position = Vector2(1840, 880)
+scale = Vector2(1.0613271, 1.0613271)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_2" type="Node2D" parent="Entities" unique_id=1745887015 instance=ExtResource("8_2nrgd")]
+position = Vector2(1220, 1580)
+scale = Vector2(1.0005592, 1.0005592)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_01_3" type="Node2D" parent="Entities" unique_id=1210239952 instance=ExtResource("8_2nrgd")]
+position = Vector2(2593, 1821)
+scale = Vector2(1.0487181, 1.0487181)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_4" type="Node2D" parent="Entities" unique_id=742688330 instance=ExtResource("8_2nrgd")]
+position = Vector2(784, 1116)
+scale = Vector2(1.0458192, 1.0458192)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_5" type="Node2D" parent="Entities" unique_id=917831185 instance=ExtResource("8_2nrgd")]
+position = Vector2(954, 573)
+scale = Vector2(1.0500226, 1.0500226)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_6" type="Node2D" parent="Entities" unique_id=1521927792 instance=ExtResource("8_2nrgd")]
+position = Vector2(1006, 2197)
+scale = Vector2(1.0604476, 1.0604476)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_7" type="Node2D" parent="Entities" unique_id=1506447958 instance=ExtResource("8_2nrgd")]
+position = Vector2(2951, 487)
+scale = Vector2(0.9634263, 0.9634263)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_03_8" type="Node2D" parent="Entities" unique_id=17058177 instance=ExtResource("8_2nrgd")]
+position = Vector2(201, 754)
+scale = Vector2(0.9935701, 0.9935701)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_03_9" type="Node2D" parent="Entities" unique_id=119682722 instance=ExtResource("8_2nrgd")]
+position = Vector2(3075, 1374)
+scale = Vector2(1.0497246, 1.0497246)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_02_10" type="Node2D" parent="Entities" unique_id=1896280040 instance=ExtResource("8_2nrgd")]
+position = Vector2(648, 1210)
+scale = Vector2(1.0557255, 1.0557255)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_11" type="Node2D" parent="Entities" unique_id=707439900 instance=ExtResource("8_2nrgd")]
+position = Vector2(2762, 2249)
+scale = Vector2(0.9358144, 0.9358144)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_01_12" type="Node2D" parent="Entities" unique_id=1310476672 instance=ExtResource("8_2nrgd")]
+position = Vector2(584, 1022)
+scale = Vector2(1.0621177, 1.0621177)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_13" type="Node2D" parent="Entities" unique_id=1568901009 instance=ExtResource("8_2nrgd")]
+position = Vector2(48, 2393)
+scale = Vector2(1.0384518, 1.0384518)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_14" type="Node2D" parent="Entities" unique_id=1779957385 instance=ExtResource("8_2nrgd")]
+position = Vector2(745, 346)
+scale = Vector2(1.0356174, 1.0356174)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_15" type="Node2D" parent="Entities" unique_id=1665829172 instance=ExtResource("8_2nrgd")]
+position = Vector2(3020, 2294)
+scale = Vector2(1.0335, 1.0335)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_03_16" type="Node2D" parent="Entities" unique_id=704694975 instance=ExtResource("8_2nrgd")]
+position = Vector2(2836, 1935)
+scale = Vector2(0.95290273, 0.95290273)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_02_17" type="Node2D" parent="Entities" unique_id=604954313 instance=ExtResource("8_2nrgd")]
+position = Vector2(1576, 2079)
+scale = Vector2(0.96222794, 0.96222794)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_18" type="Node2D" parent="Entities" unique_id=313058386 instance=ExtResource("8_2nrgd")]
+position = Vector2(698, 891)
+scale = Vector2(1.0481744, 1.0481744)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_19" type="Node2D" parent="Entities" unique_id=43960006 instance=ExtResource("8_2nrgd")]
+position = Vector2(74, 1247)
+scale = Vector2(0.99572414, 0.99572414)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_20" type="Node2D" parent="Entities" unique_id=791234919 instance=ExtResource("8_2nrgd")]
+position = Vector2(2528, 400)
+scale = Vector2(0.94618905, 0.94618905)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_21" type="Node2D" parent="Entities" unique_id=363902784 instance=ExtResource("8_2nrgd")]
+position = Vector2(2145, -24)
+scale = Vector2(1.0729116, 1.0729116)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_03_22" type="Node2D" parent="Entities" unique_id=648445587 instance=ExtResource("8_2nrgd")]
+position = Vector2(628, 1624)
+scale = Vector2(1.0781578, 1.0781578)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_23" type="Node2D" parent="Entities" unique_id=1932799290 instance=ExtResource("8_2nrgd")]
+position = Vector2(2732, 526)
+scale = Vector2(0.9765928, 0.9765928)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_24" type="Node2D" parent="Entities" unique_id=2139367082 instance=ExtResource("8_2nrgd")]
+position = Vector2(2105, 2358)
+scale = Vector2(1.0025845, 1.0025845)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_02_25" type="Node2D" parent="Entities" unique_id=543470145 instance=ExtResource("8_2nrgd")]
+position = Vector2(2619, 830)
+scale = Vector2(0.98618966, 0.98618966)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_26" type="Node2D" parent="Entities" unique_id=1042538923 instance=ExtResource("8_2nrgd")]
+position = Vector2(623, 1945)
+scale = Vector2(0.9736416, 0.9736416)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_27" type="Node2D" parent="Entities" unique_id=169464381 instance=ExtResource("8_2nrgd")]
+position = Vector2(964, 2368)
+scale = Vector2(1.0710528, 1.0710528)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_28" type="Node2D" parent="Entities" unique_id=1976507840 instance=ExtResource("8_2nrgd")]
+position = Vector2(2254, 2307)
+scale = Vector2(0.92940193, 0.92940193)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_02_29" type="Node2D" parent="Entities" unique_id=1451649430 instance=ExtResource("8_2nrgd")]
+position = Vector2(583, 1800)
+scale = Vector2(0.9665097, 0.9665097)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_30" type="Node2D" parent="Entities" unique_id=301429895 instance=ExtResource("8_2nrgd")]
+position = Vector2(95, 515)
+scale = Vector2(1.0299724, 1.0299724)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_31" type="Node2D" parent="Entities" unique_id=1397931009 instance=ExtResource("8_2nrgd")]
+position = Vector2(570, 386)
+scale = Vector2(1.0216682, 1.0216682)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_32" type="Node2D" parent="Entities" unique_id=1336140674 instance=ExtResource("8_2nrgd")]
+position = Vector2(1678, 2403)
+scale = Vector2(1.0752721, 1.0752721)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_33" type="Node2D" parent="Entities" unique_id=1750904339 instance=ExtResource("8_2nrgd")]
+position = Vector2(2076, 2137)
+scale = Vector2(1.0415308, 1.0415308)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_34" type="Node2D" parent="Entities" unique_id=327258323 instance=ExtResource("8_2nrgd")]
+position = Vector2(194, 2328)
+scale = Vector2(0.95509195, 0.95509195)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_35" type="Node2D" parent="Entities" unique_id=633140286 instance=ExtResource("8_2nrgd")]
+position = Vector2(1143, 2363)
+scale = Vector2(1.026738, 1.026738)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_36" type="Node2D" parent="Entities" unique_id=1940513035 instance=ExtResource("8_2nrgd")]
+position = Vector2(3121, 1836)
+scale = Vector2(0.9525567, 0.9525567)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_37" type="Node2D" parent="Entities" unique_id=214267197 instance=ExtResource("8_2nrgd")]
+position = Vector2(889, 1949)
+scale = Vector2(1.0383365, 1.0383365)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_02_38" type="Node2D" parent="Entities" unique_id=581359781 instance=ExtResource("8_2nrgd")]
+position = Vector2(2982, 88)
+scale = Vector2(0.95289904, 0.95289904)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_39" type="Node2D" parent="Entities" unique_id=439406808 instance=ExtResource("8_2nrgd")]
+position = Vector2(2784, 1710)
+scale = Vector2(1.047276, 1.047276)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_02_40" type="Node2D" parent="Entities" unique_id=358807704 instance=ExtResource("8_2nrgd")]
+position = Vector2(2653, 1076)
+scale = Vector2(1.0239725, 1.0239725)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_41" type="Node2D" parent="Entities" unique_id=1343610556 instance=ExtResource("8_2nrgd")]
+position = Vector2(2301, 352)
+scale = Vector2(1.0295748, 1.0295748)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_42" type="Node2D" parent="Entities" unique_id=1871709492 instance=ExtResource("8_2nrgd")]
+position = Vector2(2693, 1447)
+scale = Vector2(1.0658599, 1.0658599)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_01_43" type="Node2D" parent="Entities" unique_id=1370583893 instance=ExtResource("8_2nrgd")]
+position = Vector2(342, 173)
+scale = Vector2(1.0400867, 1.0400867)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_44" type="Node2D" parent="Entities" unique_id=1808770101 instance=ExtResource("8_2nrgd")]
+position = Vector2(402, 1763)
+scale = Vector2(1.0340431, 1.0340431)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_45" type="Node2D" parent="Entities" unique_id=999024425 instance=ExtResource("8_2nrgd")]
+position = Vector2(426, 1576)
+scale = Vector2(0.98157793, 0.98157793)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_02_46" type="Node2D" parent="Entities" unique_id=1985966801 instance=ExtResource("8_2nrgd")]
+position = Vector2(871, -4)
+scale = Vector2(0.9207564, 0.9207564)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_47" type="Node2D" parent="Entities" unique_id=2003913552 instance=ExtResource("8_2nrgd")]
+position = Vector2(1823, 154)
+scale = Vector2(1.0516222, 1.0516222)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_48" type="Node2D" parent="Entities" unique_id=1918474720 instance=ExtResource("8_2nrgd")]
+position = Vector2(2444, 1324)
+scale = Vector2(1.0509818, 1.0509818)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_01_49" type="Node2D" parent="Entities" unique_id=1656258803 instance=ExtResource("8_2nrgd")]
+position = Vector2(2812, 1235)
+scale = Vector2(1.0148914, 1.0148914)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_50" type="Node2D" parent="Entities" unique_id=10013771 instance=ExtResource("8_2nrgd")]
+position = Vector2(1855, 2094)
+scale = Vector2(0.9233454, 0.9233454)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_03_51" type="Node2D" parent="Entities" unique_id=861216345 instance=ExtResource("8_2nrgd")]
+position = Vector2(1145, 290)
+scale = Vector2(0.96531904, 0.96531904)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_03_52" type="Node2D" parent="Entities" unique_id=847832565 instance=ExtResource("8_2nrgd")]
+position = Vector2(3171, 366)
+scale = Vector2(1.0166523, 1.0166523)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_53" type="Node2D" parent="Entities" unique_id=229697849 instance=ExtResource("8_2nrgd")]
+position = Vector2(1378, 494)
+scale = Vector2(0.97471297, 0.97471297)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_54" type="Node2D" parent="Entities" unique_id=868275249 instance=ExtResource("8_2nrgd")]
+position = Vector2(2542, 171)
+scale = Vector2(1.021379, 1.021379)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_03_55" type="Node2D" parent="Entities" unique_id=1677516161 instance=ExtResource("8_2nrgd")]
+position = Vector2(2012, 330)
+scale = Vector2(0.92526734, 0.92526734)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_56" type="Node2D" parent="Entities" unique_id=155457848 instance=ExtResource("8_2nrgd")]
+position = Vector2(2366, 1842)
+scale = Vector2(0.949302, 0.949302)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_57" type="Node2D" parent="Entities" unique_id=1854562735 instance=ExtResource("8_2nrgd")]
+position = Vector2(2103, 1826)
+scale = Vector2(0.99217206, 0.99217206)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_58" type="Node2D" parent="Entities" unique_id=482578486 instance=ExtResource("8_2nrgd")]
+position = Vector2(674, 2212)
+scale = Vector2(1.0797074, 1.0797074)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_02_59" type="Node2D" parent="Entities" unique_id=189581719 instance=ExtResource("8_2nrgd")]
+position = Vector2(109, 230)
+scale = Vector2(0.9230415, 0.9230415)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_01_60" type="Node2D" parent="Entities" unique_id=1186240031 instance=ExtResource("8_2nrgd")]
+position = Vector2(530, 162)
+scale = Vector2(0.96123964, 0.96123964)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_61" type="Node2D" parent="Entities" unique_id=144305698 instance=ExtResource("8_2nrgd")]
+position = Vector2(1474, 132)
+scale = Vector2(1.0563288, 1.0563288)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_62" type="Node2D" parent="Entities" unique_id=905139441 instance=ExtResource("8_2nrgd")]
+position = Vector2(2449, 2122)
+scale = Vector2(1.0216227, 1.0216227)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_63" type="Node2D" parent="Entities" unique_id=887014908 instance=ExtResource("8_2nrgd")]
+position = Vector2(3141, 2008)
+scale = Vector2(0.92483306, 0.92483306)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_64" type="Node2D" parent="Entities" unique_id=2147453375 instance=ExtResource("8_2nrgd")]
+position = Vector2(2955, 2436)
+scale = Vector2(0.9290885, 0.9290885)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_65" type="Node2D" parent="Entities" unique_id=1304118924 instance=ExtResource("8_2nrgd")]
+position = Vector2(804, 2304)
+scale = Vector2(0.9958347, 0.9958347)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_66" type="Node2D" parent="Entities" unique_id=1451370297 instance=ExtResource("8_2nrgd")]
+position = Vector2(3132, 1612)
+scale = Vector2(0.9745052, 0.9745052)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_67" type="Node2D" parent="Entities" unique_id=933619979 instance=ExtResource("8_2nrgd")]
+position = Vector2(444, 1)
+scale = Vector2(1.019882, 1.019882)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_68" type="Node2D" parent="Entities" unique_id=1298681760 instance=ExtResource("8_2nrgd")]
+position = Vector2(1739, 2252)
+scale = Vector2(1.0613414, 1.0613414)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_69" type="Node2D" parent="Entities" unique_id=1080350145 instance=ExtResource("8_2nrgd")]
+position = Vector2(1160, 2148)
+scale = Vector2(0.9233436, 0.9233436)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_03_70" type="Node2D" parent="Entities" unique_id=804003462 instance=ExtResource("8_2nrgd")]
+position = Vector2(303, 2196)
+scale = Vector2(0.95534176, 0.95534176)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_71" type="Node2D" parent="Entities" unique_id=485624218 instance=ExtResource("8_2nrgd")]
+position = Vector2(2702, 2082)
+scale = Vector2(0.99373597, 0.99373597)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_72" type="Node2D" parent="Entities" unique_id=1873418886 instance=ExtResource("8_2nrgd")]
+position = Vector2(1220, 89)
+scale = Vector2(0.9667027, 0.9667027)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_01_73" type="Node2D" parent="Entities" unique_id=1058722976 instance=ExtResource("8_2nrgd")]
+position = Vector2(2992, 1031)
+scale = Vector2(0.9420599, 0.9420599)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_74" type="Node2D" parent="Entities" unique_id=163205003 instance=ExtResource("8_2nrgd")]
+position = Vector2(3183, 1174)
+scale = Vector2(0.952097, 0.952097)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_01_75" type="Node2D" parent="Entities" unique_id=1862883701 instance=ExtResource("8_2nrgd")]
+position = Vector2(2830, 1419)
+scale = Vector2(0.9424799, 0.9424799)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_01_76" type="Node2D" parent="Entities" unique_id=1724700801 instance=ExtResource("8_2nrgd")]
+position = Vector2(670, 1383)
+scale = Vector2(0.9271554, 0.9271554)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+
+[node name="tree_02_77" type="Node2D" parent="Entities" unique_id=1648648323 instance=ExtResource("8_2nrgd")]
+position = Vector2(2398, 661)
+scale = Vector2(0.96687675, 0.96687675)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_03_78" type="Node2D" parent="Entities" unique_id=543503963 instance=ExtResource("8_2nrgd")]
+position = Vector2(3050, 767)
+scale = Vector2(1.0725728, 1.0725728)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_03_79" type="Node2D" parent="Entities" unique_id=480977111 instance=ExtResource("8_2nrgd")]
+position = Vector2(2127, 735)
+scale = Vector2(1.075273, 1.075273)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_02_80" type="Node2D" parent="Entities" unique_id=562029134 instance=ExtResource("8_2nrgd")]
+position = Vector2(-21, 953)
+scale = Vector2(1.0419148, 1.0419148)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_81" type="Node2D" parent="Entities" unique_id=1005002729 instance=ExtResource("8_2nrgd")]
+position = Vector2(23, 806)
+scale = Vector2(1.0179284, 1.0179284)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_82" type="Node2D" parent="Entities" unique_id=694737086 instance=ExtResource("8_2nrgd")]
+position = Vector2(1786, 378)
+scale = Vector2(1.037538, 1.037538)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_83" type="Node2D" parent="Entities" unique_id=524557756 instance=ExtResource("8_2nrgd")]
+position = Vector2(163, 1594)
+scale = Vector2(1.039702, 1.039702)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_02_84" type="Node2D" parent="Entities" unique_id=2051285006 instance=ExtResource("8_2nrgd")]
+position = Vector2(106, 1753)
+scale = Vector2(0.92137134, 0.92137134)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_85" type="Node2D" parent="Entities" unique_id=1023275295 instance=ExtResource("8_2nrgd")]
+position = Vector2(2700, 223)
+scale = Vector2(0.9419701, 0.9419701)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_86" type="Node2D" parent="Entities" unique_id=217189686 instance=ExtResource("8_2nrgd")]
+position = Vector2(2205, 1724)
+scale = Vector2(1.0577016, 1.0577016)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_02_87" type="Node2D" parent="Entities" unique_id=742119669 instance=ExtResource("8_2nrgd")]
+position = Vector2(332, 1239)
+scale = Vector2(1.076413, 1.076413)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_88" type="Node2D" parent="Entities" unique_id=755834187 instance=ExtResource("8_2nrgd")]
+position = Vector2(588, 2376)
+scale = Vector2(0.925793, 0.925793)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_89" type="Node2D" parent="Entities" unique_id=1092697596 instance=ExtResource("8_2nrgd")]
+position = Vector2(724, -5)
+scale = Vector2(0.9690983, 0.9690983)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_90" type="Node2D" parent="Entities" unique_id=2020694081 instance=ExtResource("8_2nrgd")]
+position = Vector2(2476, 2401)
+scale = Vector2(0.94567543, 0.94567543)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_91" type="Node2D" parent="Entities" unique_id=1818949153 instance=ExtResource("8_2nrgd")]
+position = Vector2(894, 139)
+scale = Vector2(0.9248707, 0.9248707)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_03_92" type="Node2D" parent="Entities" unique_id=329685328 instance=ExtResource("8_2nrgd")]
+position = Vector2(2845, 385)
+scale = Vector2(0.9415967, 0.9415967)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+flip_h = true
+
+[node name="tree_02_93" type="Node2D" parent="Entities" unique_id=1139287788 instance=ExtResource("8_2nrgd")]
+position = Vector2(1638, 298)
+scale = Vector2(0.9568141, 0.9568141)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+
+[node name="tree_02_94" type="Node2D" parent="Entities" unique_id=395532234 instance=ExtResource("8_2nrgd")]
+position = Vector2(500, 1173)
+scale = Vector2(1.0375972, 1.0375972)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="tree_03_95" type="Node2D" parent="Entities" unique_id=1805187361 instance=ExtResource("8_2nrgd")]
+position = Vector2(2926, 1700)
+scale = Vector2(1.0774251, 1.0774251)
+script = ExtResource("9_gdujk")
+definition = ExtResource("12_qg1q4")
+
+[node name="tree_01_96" type="Node2D" parent="Entities" unique_id=1160777216 instance=ExtResource("8_2nrgd")]
+position = Vector2(254, 1433)
+scale = Vector2(1.0107601, 1.0107601)
+script = ExtResource("9_gdujk")
+definition = ExtResource("10_dygli")
+flip_h = true
+
+[node name="tree_02_97" type="Node2D" parent="Entities" unique_id=984712000 instance=ExtResource("8_2nrgd")]
+position = Vector2(2661, 2438)
+scale = Vector2(1.0171729, 1.0171729)
+script = ExtResource("9_gdujk")
+definition = ExtResource("11_jsaeu")
+flip_h = true
+
+[node name="bush_01_98" type="Node2D" parent="Entities" unique_id=1363041984 instance=ExtResource("8_2nrgd")]
+position = Vector2(1627, 1928)
+scale = Vector2(0.98126936, 0.98126936)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_01_99" type="Node2D" parent="Entities" unique_id=772230290 instance=ExtResource("8_2nrgd")]
+position = Vector2(1495, 1866)
+scale = Vector2(0.9546973, 0.9546973)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_01_100" type="Node2D" parent="Entities" unique_id=843434359 instance=ExtResource("8_2nrgd")]
+position = Vector2(513, 1428)
+scale = Vector2(1.0232848, 1.0232848)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_03_101" type="Node2D" parent="Entities" unique_id=1077815209 instance=ExtResource("8_2nrgd")]
+position = Vector2(242, 348)
+scale = Vector2(1.0227139, 1.0227139)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_01_102" type="Node2D" parent="Entities" unique_id=1675858614 instance=ExtResource("8_2nrgd")]
+position = Vector2(942, 1540)
+scale = Vector2(0.9203571, 0.9203571)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_03_103" type="Node2D" parent="Entities" unique_id=450955081 instance=ExtResource("8_2nrgd")]
+position = Vector2(824, 1291)
+scale = Vector2(1.0645808, 1.0645808)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_01_104" type="Node2D" parent="Entities" unique_id=1302524682 instance=ExtResource("8_2nrgd")]
+position = Vector2(79, 676)
+scale = Vector2(1.0704077, 1.0704077)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_02_105" type="Node2D" parent="Entities" unique_id=1265428201 instance=ExtResource("8_2nrgd")]
+position = Vector2(1086, 547)
+scale = Vector2(0.9713037, 0.9713037)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_02_106" type="Node2D" parent="Entities" unique_id=1335819758 instance=ExtResource("8_2nrgd")]
+position = Vector2(906, 828)
+scale = Vector2(1.024188, 1.024188)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_03_107" type="Node2D" parent="Entities" unique_id=233588759 instance=ExtResource("8_2nrgd")]
+position = Vector2(1129, 761)
+scale = Vector2(0.96731305, 0.96731305)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_01_108" type="Node2D" parent="Entities" unique_id=754247861 instance=ExtResource("8_2nrgd")]
+position = Vector2(2729, 1849)
+scale = Vector2(0.9889786, 0.9889786)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_02_109" type="Node2D" parent="Entities" unique_id=947577211 instance=ExtResource("8_2nrgd")]
+position = Vector2(989, 1021)
+scale = Vector2(0.97331315, 0.97331315)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+flip_h = true
+
+[node name="bush_01_110" type="Node2D" parent="Entities" unique_id=13610610 instance=ExtResource("8_2nrgd")]
+position = Vector2(1761, 1973)
+scale = Vector2(0.9482419, 0.9482419)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_01_111" type="Node2D" parent="Entities" unique_id=1275758699 instance=ExtResource("8_2nrgd")]
+position = Vector2(355, 883)
+scale = Vector2(0.9345988, 0.9345988)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_02_112" type="Node2D" parent="Entities" unique_id=1542940309 instance=ExtResource("8_2nrgd")]
+position = Vector2(2356, 1475)
+scale = Vector2(0.9532763, 0.9532763)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+flip_h = true
+
+[node name="bush_01_113" type="Node2D" parent="Entities" unique_id=1060504664 instance=ExtResource("8_2nrgd")]
+position = Vector2(1536, 2243)
+scale = Vector2(1.0629492, 1.0629492)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_01_114" type="Node2D" parent="Entities" unique_id=1228484106 instance=ExtResource("8_2nrgd")]
+position = Vector2(1389, 628)
+scale = Vector2(0.940957, 0.940957)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_01_115" type="Node2D" parent="Entities" unique_id=1556957926 instance=ExtResource("8_2nrgd")]
+position = Vector2(2345, 71)
+scale = Vector2(1.0056527, 1.0056527)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_01_116" type="Node2D" parent="Entities" unique_id=1503911579 instance=ExtResource("8_2nrgd")]
+position = Vector2(951, 1713)
+scale = Vector2(0.99161, 0.99161)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_02_117" type="Node2D" parent="Entities" unique_id=1315815250 instance=ExtResource("8_2nrgd")]
+position = Vector2(811, 2148)
+scale = Vector2(0.9264917, 0.9264917)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_01_118" type="Node2D" parent="Entities" unique_id=973988130 instance=ExtResource("8_2nrgd")]
+position = Vector2(1509, 513)
+scale = Vector2(0.9776465, 0.9776465)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_01_119" type="Node2D" parent="Entities" unique_id=2077301118 instance=ExtResource("8_2nrgd")]
+position = Vector2(2486, 536)
+scale = Vector2(0.9832177, 0.9832177)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_03_120" type="Node2D" parent="Entities" unique_id=788936569 instance=ExtResource("8_2nrgd")]
+position = Vector2(2002, 805)
+scale = Vector2(0.9553719, 0.9553719)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_03_121" type="Node2D" parent="Entities" unique_id=286011321 instance=ExtResource("8_2nrgd")]
+position = Vector2(2169, 1033)
+scale = Vector2(0.95356476, 0.95356476)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_03_122" type="Node2D" parent="Entities" unique_id=363306199 instance=ExtResource("8_2nrgd")]
+position = Vector2(1968, 595)
+scale = Vector2(0.93926674, 0.93926674)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_03_123" type="Node2D" parent="Entities" unique_id=694200174 instance=ExtResource("8_2nrgd")]
+position = Vector2(2196, 894)
+scale = Vector2(1.0576555, 1.0576555)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_03_124" type="Node2D" parent="Entities" unique_id=504792397 instance=ExtResource("8_2nrgd")]
+position = Vector2(2207, 189)
+scale = Vector2(0.98003674, 0.98003674)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_01_125" type="Node2D" parent="Entities" unique_id=1838710057 instance=ExtResource("8_2nrgd")]
+position = Vector2(2880, 776)
+scale = Vector2(0.94333065, 0.94333065)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_01_126" type="Node2D" parent="Entities" unique_id=2073552150 instance=ExtResource("8_2nrgd")]
+position = Vector2(1202, 575)
+scale = Vector2(1.0028263, 1.0028263)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_02_127" type="Node2D" parent="Entities" unique_id=242580240 instance=ExtResource("8_2nrgd")]
+position = Vector2(349, 452)
+scale = Vector2(1.0709411, 1.0709411)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_01_128" type="Node2D" parent="Entities" unique_id=37212229 instance=ExtResource("8_2nrgd")]
+position = Vector2(1473, 989)
+scale = Vector2(0.94946283, 0.94946283)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_02_129" type="Node2D" parent="Entities" unique_id=642605876 instance=ExtResource("8_2nrgd")]
+position = Vector2(1152, 1813)
+scale = Vector2(0.95050085, 0.95050085)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_02_130" type="Node2D" parent="Entities" unique_id=973920682 instance=ExtResource("8_2nrgd")]
+position = Vector2(3035, 1512)
+scale = Vector2(1.0646809, 1.0646809)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_03_131" type="Node2D" parent="Entities" unique_id=1284864327 instance=ExtResource("8_2nrgd")]
+position = Vector2(2036, 1568)
+scale = Vector2(1.0373989, 1.0373989)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_02_132" type="Node2D" parent="Entities" unique_id=744367357 instance=ExtResource("8_2nrgd")]
+position = Vector2(2317, 873)
+scale = Vector2(0.9820901, 0.9820901)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+
+[node name="bush_01_133" type="Node2D" parent="Entities" unique_id=433138722 instance=ExtResource("8_2nrgd")]
+position = Vector2(1232, 425)
+scale = Vector2(1.0234187, 1.0234187)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_03_134" type="Node2D" parent="Entities" unique_id=802068636 instance=ExtResource("8_2nrgd")]
+position = Vector2(1276, 290)
+scale = Vector2(0.9347884, 0.9347884)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_01_135" type="Node2D" parent="Entities" unique_id=33739321 instance=ExtResource("8_2nrgd")]
+position = Vector2(1036, 122)
+scale = Vector2(0.95087796, 0.95087796)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+
+[node name="bush_03_136" type="Node2D" parent="Entities" unique_id=738977155 instance=ExtResource("8_2nrgd")]
+position = Vector2(1770, 615)
+scale = Vector2(1.0384489, 1.0384489)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+
+[node name="bush_03_137" type="Node2D" parent="Entities" unique_id=1487221662 instance=ExtResource("8_2nrgd")]
+position = Vector2(1829, 1037)
+scale = Vector2(0.9300328, 0.9300328)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_02_138" type="Node2D" parent="Entities" unique_id=351241525 instance=ExtResource("8_2nrgd")]
+position = Vector2(2136, 541)
+scale = Vector2(0.9669649, 0.9669649)
+script = ExtResource("9_gdujk")
+definition = ExtResource("15_bhvn2")
+flip_h = true
+
+[node name="bush_03_139" type="Node2D" parent="Entities" unique_id=1057646092 instance=ExtResource("8_2nrgd")]
+position = Vector2(2240, 1559)
+scale = Vector2(1.0049604, 1.0049604)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="bush_01_140" type="Node2D" parent="Entities" unique_id=672087271 instance=ExtResource("8_2nrgd")]
+position = Vector2(2832, 248)
+scale = Vector2(1.0286248, 1.0286248)
+script = ExtResource("9_gdujk")
+definition = ExtResource("13_p0f5b")
+flip_h = true
+
+[node name="bush_03_141" type="Node2D" parent="Entities" unique_id=307104868 instance=ExtResource("8_2nrgd")]
+position = Vector2(3100, 639)
+scale = Vector2(0.93969876, 0.93969876)
+script = ExtResource("9_gdujk")
+definition = ExtResource("14_wfgtt")
+flip_h = true
+
+[node name="rock_03_142" type="Node2D" parent="Entities" unique_id=645534606 instance=ExtResource("8_2nrgd")]
+position = Vector2(1650, 1199)
+scale = Vector2(1.0726473, 1.0726473)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+flip_h = true
+
+[node name="rock_02_143" type="Node2D" parent="Entities" unique_id=767278640 instance=ExtResource("8_2nrgd")]
+position = Vector2(2240, 1173)
+scale = Vector2(0.9762003, 0.9762003)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+
+[node name="rock_02_144" type="Node2D" parent="Entities" unique_id=1826748088 instance=ExtResource("8_2nrgd")]
+position = Vector2(2029, 1099)
+scale = Vector2(1.0189354, 1.0189354)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+flip_h = true
+
+[node name="rock_01_145" type="Node2D" parent="Entities" unique_id=1171582128 instance=ExtResource("8_2nrgd")]
+position = Vector2(1588, 1341)
+scale = Vector2(1.0528717, 1.0528717)
+script = ExtResource("9_gdujk")
+definition = ExtResource("18_dojlp")
+
+[node name="rock_03_146" type="Node2D" parent="Entities" unique_id=1480954809 instance=ExtResource("8_2nrgd")]
+position = Vector2(1469, 772)
+scale = Vector2(1.0703793, 1.0703793)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+flip_h = true
+
+[node name="rock_03_147" type="Node2D" parent="Entities" unique_id=1971128746 instance=ExtResource("8_2nrgd")]
+position = Vector2(2665, 1270)
+scale = Vector2(1.0704315, 1.0704315)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+flip_h = true
+
+[node name="rock_01_148" type="Node2D" parent="Entities" unique_id=632440774 instance=ExtResource("8_2nrgd")]
+position = Vector2(777, 1775)
+scale = Vector2(1.0473055, 1.0473055)
+script = ExtResource("9_gdujk")
+definition = ExtResource("18_dojlp")
+flip_h = true
+
+[node name="rock_03_149" type="Node2D" parent="Entities" unique_id=534228718 instance=ExtResource("8_2nrgd")]
+position = Vector2(1075, 1315)
+scale = Vector2(1.0311797, 1.0311797)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+
+[node name="rock_01_150" type="Node2D" parent="Entities" unique_id=902996954 instance=ExtResource("8_2nrgd")]
+position = Vector2(1779, 1789)
+scale = Vector2(1.0053451, 1.0053451)
+script = ExtResource("9_gdujk")
+definition = ExtResource("18_dojlp")
+flip_h = true
+
+[node name="rock_02_151" type="Node2D" parent="Entities" unique_id=1821895666 instance=ExtResource("8_2nrgd")]
+position = Vector2(1571, 1624)
+scale = Vector2(0.99269664, 0.99269664)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+flip_h = true
+
+[node name="rock_02_152" type="Node2D" parent="Entities" unique_id=1048279913 instance=ExtResource("8_2nrgd")]
+position = Vector2(1222, 2011)
+scale = Vector2(1.0407032, 1.0407032)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+flip_h = true
+
+[node name="rock_03_153" type="Node2D" parent="Entities" unique_id=1435130738 instance=ExtResource("8_2nrgd")]
+position = Vector2(2189, 2029)
+scale = Vector2(0.9400779, 0.9400779)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+
+[node name="rock_02_154" type="Node2D" parent="Entities" unique_id=119744143 instance=ExtResource("8_2nrgd")]
+position = Vector2(1191, 1201)
+scale = Vector2(0.9504331, 0.9504331)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+
+[node name="rock_02_155" type="Node2D" parent="Entities" unique_id=2057085545 instance=ExtResource("8_2nrgd")]
+position = Vector2(993, 356)
+scale = Vector2(0.98058313, 0.98058313)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+flip_h = true
+
+[node name="rock_02_156" type="Node2D" parent="Entities" unique_id=1587018768 instance=ExtResource("8_2nrgd")]
+position = Vector2(1892, 1582)
+scale = Vector2(1.001241, 1.001241)
+script = ExtResource("9_gdujk")
+definition = ExtResource("17_adjuj")
+flip_h = true
+
+[node name="rock_03_157" type="Node2D" parent="Entities" unique_id=1392134783 instance=ExtResource("8_2nrgd")]
+position = Vector2(834, 1426)
+scale = Vector2(1.033767, 1.033767)
+script = ExtResource("9_gdujk")
+definition = ExtResource("16_ov1xq")
+
+[node name="reeds_01_158" type="Node2D" parent="Entities" unique_id=628634775 instance=ExtResource("8_2nrgd")]
+position = Vector2(1698, 1252)
+scale = Vector2(0.8967697, 0.8967697)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_159" type="Node2D" parent="Entities" unique_id=1873937597 instance=ExtResource("8_2nrgd")]
+position = Vector2(2188, 1424)
+scale = Vector2(0.8402001, 0.8402001)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_160" type="Node2D" parent="Entities" unique_id=1233243617 instance=ExtResource("8_2nrgd")]
+position = Vector2(1678, 1336)
+scale = Vector2(0.81865454, 0.81865454)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_161" type="Node2D" parent="Entities" unique_id=956023062 instance=ExtResource("8_2nrgd")]
+position = Vector2(2018, 1506)
+scale = Vector2(0.8393776, 0.8393776)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_162" type="Node2D" parent="Entities" unique_id=261071863 instance=ExtResource("8_2nrgd")]
+position = Vector2(1796, 1191)
+scale = Vector2(0.90820247, 0.90820247)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_163" type="Node2D" parent="Entities" unique_id=501290429 instance=ExtResource("8_2nrgd")]
+position = Vector2(1962, 1503)
+scale = Vector2(1.0902084, 1.0902084)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_164" type="Node2D" parent="Entities" unique_id=55201242 instance=ExtResource("8_2nrgd")]
+position = Vector2(1691, 1325)
+scale = Vector2(0.8444124, 0.8444124)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_165" type="Node2D" parent="Entities" unique_id=2140640275 instance=ExtResource("8_2nrgd")]
+position = Vector2(1674, 1297)
+scale = Vector2(0.9094423, 0.9094423)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_166" type="Node2D" parent="Entities" unique_id=1939141791 instance=ExtResource("8_2nrgd")]
+position = Vector2(1895, 1162)
+scale = Vector2(0.8332266, 0.8332266)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_167" type="Node2D" parent="Entities" unique_id=1846630794 instance=ExtResource("8_2nrgd")]
+position = Vector2(2234, 1271)
+scale = Vector2(1.014452, 1.014452)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+flip_h = true
+
+[node name="reeds_01_168" type="Node2D" parent="Entities" unique_id=1710112042 instance=ExtResource("8_2nrgd")]
+position = Vector2(1695, 1352)
+scale = Vector2(1.075652, 1.075652)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_169" type="Node2D" parent="Entities" unique_id=678149557 instance=ExtResource("8_2nrgd")]
+position = Vector2(2092, 1477)
+scale = Vector2(0.95609725, 0.95609725)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_170" type="Node2D" parent="Entities" unique_id=332648615 instance=ExtResource("8_2nrgd")]
+position = Vector2(1741, 1236)
+scale = Vector2(1.0595884, 1.0595884)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="reeds_01_171" type="Node2D" parent="Entities" unique_id=1896852314 instance=ExtResource("8_2nrgd")]
+position = Vector2(1887, 1164)
+scale = Vector2(0.98393404, 0.98393404)
+script = ExtResource("9_gdujk")
+definition = ExtResource("19_nplws")
+
+[node name="grass_tuft_01_172" type="Node2D" parent="Entities" unique_id=892151261 instance=ExtResource("8_2nrgd")]
+position = Vector2(1776, 1573)
+scale = Vector2(1.132051, 1.132051)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_173" type="Node2D" parent="Entities" unique_id=1646881644 instance=ExtResource("8_2nrgd")]
+position = Vector2(1501, 1983)
+scale = Vector2(1.1549535, 1.1549535)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="flowers_02_174" type="Node2D" parent="Entities" unique_id=2121160202 instance=ExtResource("8_2nrgd")]
+position = Vector2(1919, 1744)
+scale = Vector2(0.98474705, 0.98474705)
+script = ExtResource("9_gdujk")
+definition = ExtResource("21_gjgoe")
+flip_h = true
+
+[node name="grass_tuft_01_175" type="Node2D" parent="Entities" unique_id=1741108622 instance=ExtResource("8_2nrgd")]
+position = Vector2(556, 2304)
+scale = Vector2(1.1184231, 1.1184231)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_176" type="Node2D" parent="Entities" unique_id=887838650 instance=ExtResource("8_2nrgd")]
+position = Vector2(257, 997)
+scale = Vector2(1.0368001, 1.0368001)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_177" type="Node2D" parent="Entities" unique_id=585435023 instance=ExtResource("8_2nrgd")]
+position = Vector2(1546, 1247)
+scale = Vector2(1.05527, 1.05527)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_178" type="Node2D" parent="Entities" unique_id=2031600898 instance=ExtResource("8_2nrgd")]
+position = Vector2(1880, 981)
+scale = Vector2(0.8605503, 0.8605503)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_179" type="Node2D" parent="Entities" unique_id=2073787758 instance=ExtResource("8_2nrgd")]
+position = Vector2(1667, 2051)
+scale = Vector2(0.7980741, 0.7980741)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_180" type="Node2D" parent="Entities" unique_id=1769634412 instance=ExtResource("8_2nrgd")]
+position = Vector2(1661, 391)
+scale = Vector2(1.0285293, 1.0285293)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_181" type="Node2D" parent="Entities" unique_id=147758629 instance=ExtResource("8_2nrgd")]
+position = Vector2(1630, 2160)
+scale = Vector2(1.0120282, 1.0120282)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_182" type="Node2D" parent="Entities" unique_id=1148936485 instance=ExtResource("8_2nrgd")]
+position = Vector2(2341, 1363)
+scale = Vector2(0.9228861, 0.9228861)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_183" type="Node2D" parent="Entities" unique_id=1180481518 instance=ExtResource("8_2nrgd")]
+position = Vector2(1866, 570)
+scale = Vector2(1.1798155, 1.1798155)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="flowers_03_184" type="Node2D" parent="Entities" unique_id=1081354033 instance=ExtResource("8_2nrgd")]
+position = Vector2(2009, 1737)
+scale = Vector2(1.1166143, 1.1166143)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+flip_h = true
+
+[node name="grass_tuft_02_185" type="Node2D" parent="Entities" unique_id=1087369519 instance=ExtResource("8_2nrgd")]
+position = Vector2(2521, 1560)
+scale = Vector2(0.9116705, 0.9116705)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_186" type="Node2D" parent="Entities" unique_id=508375164 instance=ExtResource("8_2nrgd")]
+position = Vector2(3131, 185)
+scale = Vector2(1.0660335, 1.0660335)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_187" type="Node2D" parent="Entities" unique_id=195571322 instance=ExtResource("8_2nrgd")]
+position = Vector2(2182, 1833)
+scale = Vector2(0.8012924, 0.8012924)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_188" type="Node2D" parent="Entities" unique_id=259530720 instance=ExtResource("8_2nrgd")]
+position = Vector2(1521, 406)
+scale = Vector2(0.9245001, 0.9245001)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_189" type="Node2D" parent="Entities" unique_id=115629277 instance=ExtResource("8_2nrgd")]
+position = Vector2(1669, 216)
+scale = Vector2(0.8602795, 0.8602795)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_190" type="Node2D" parent="Entities" unique_id=526476075 instance=ExtResource("8_2nrgd")]
+position = Vector2(2041, 736)
+scale = Vector2(1.0510792, 1.0510792)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_191" type="Node2D" parent="Entities" unique_id=1490635041 instance=ExtResource("8_2nrgd")]
+position = Vector2(2069, 451)
+scale = Vector2(0.90354806, 0.90354806)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_192" type="Node2D" parent="Entities" unique_id=1013963807 instance=ExtResource("8_2nrgd")]
+position = Vector2(819, 611)
+scale = Vector2(0.99628085, 0.99628085)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_193" type="Node2D" parent="Entities" unique_id=218066768 instance=ExtResource("8_2nrgd")]
+position = Vector2(1707, 1721)
+scale = Vector2(0.79014546, 0.79014546)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_194" type="Node2D" parent="Entities" unique_id=616181300 instance=ExtResource("8_2nrgd")]
+position = Vector2(474, 1725)
+scale = Vector2(0.8250614, 0.8250614)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_195" type="Node2D" parent="Entities" unique_id=1172852261 instance=ExtResource("8_2nrgd")]
+position = Vector2(713, 716)
+scale = Vector2(1.1273614, 1.1273614)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_196" type="Node2D" parent="Entities" unique_id=110349799 instance=ExtResource("8_2nrgd")]
+position = Vector2(2391, 775)
+scale = Vector2(0.80913836, 0.80913836)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_197" type="Node2D" parent="Entities" unique_id=10181379 instance=ExtResource("8_2nrgd")]
+position = Vector2(878, 595)
+scale = Vector2(1.1989454, 1.1989454)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_198" type="Node2D" parent="Entities" unique_id=402775191 instance=ExtResource("8_2nrgd")]
+position = Vector2(1252, 223)
+scale = Vector2(0.9345836, 0.9345836)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_199" type="Node2D" parent="Entities" unique_id=1033128407 instance=ExtResource("8_2nrgd")]
+position = Vector2(2284, 504)
+scale = Vector2(1.104657, 1.104657)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_200" type="Node2D" parent="Entities" unique_id=1080831571 instance=ExtResource("8_2nrgd")]
+position = Vector2(2237, 2232)
+scale = Vector2(0.9914409, 0.9914409)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="flowers_02_201" type="Node2D" parent="Entities" unique_id=338346712 instance=ExtResource("8_2nrgd")]
+position = Vector2(2056, 1733)
+scale = Vector2(0.91331744, 0.91331744)
+script = ExtResource("9_gdujk")
+definition = ExtResource("21_gjgoe")
+flip_h = true
+
+[node name="grass_tuft_03_202" type="Node2D" parent="Entities" unique_id=1065122240 instance=ExtResource("8_2nrgd")]
+position = Vector2(1464, 1054)
+scale = Vector2(1.1657044, 1.1657044)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="flowers_01_203" type="Node2D" parent="Entities" unique_id=85137224 instance=ExtResource("8_2nrgd")]
+position = Vector2(1747, 1179)
+scale = Vector2(0.9957004, 0.9957004)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_01_204" type="Node2D" parent="Entities" unique_id=868158975 instance=ExtResource("8_2nrgd")]
+position = Vector2(1910, 1925)
+scale = Vector2(0.96424997, 0.96424997)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_205" type="Node2D" parent="Entities" unique_id=1968119929 instance=ExtResource("8_2nrgd")]
+position = Vector2(2016, 1677)
+scale = Vector2(1.0637444, 1.0637444)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_206" type="Node2D" parent="Entities" unique_id=588211201 instance=ExtResource("8_2nrgd")]
+position = Vector2(1635, 988)
+scale = Vector2(0.9609492, 0.9609492)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_207" type="Node2D" parent="Entities" unique_id=859235976 instance=ExtResource("8_2nrgd")]
+position = Vector2(1627, 1101)
+scale = Vector2(1.1559546, 1.1559546)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="flowers_01_208" type="Node2D" parent="Entities" unique_id=1914821372 instance=ExtResource("8_2nrgd")]
+position = Vector2(1606, 1436)
+scale = Vector2(0.9756601, 0.9756601)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_02_209" type="Node2D" parent="Entities" unique_id=1733975999 instance=ExtResource("8_2nrgd")]
+position = Vector2(164, 1268)
+scale = Vector2(0.79904515, 0.79904515)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_210" type="Node2D" parent="Entities" unique_id=412159522 instance=ExtResource("8_2nrgd")]
+position = Vector2(761, 749)
+scale = Vector2(0.9563, 0.9563)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_211" type="Node2D" parent="Entities" unique_id=1530945799 instance=ExtResource("8_2nrgd")]
+position = Vector2(219, 934)
+scale = Vector2(0.8383393, 0.8383393)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_212" type="Node2D" parent="Entities" unique_id=1513621697 instance=ExtResource("8_2nrgd")]
+position = Vector2(2548, 1151)
+scale = Vector2(0.86339563, 0.86339563)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_213" type="Node2D" parent="Entities" unique_id=2099604396 instance=ExtResource("8_2nrgd")]
+position = Vector2(1984, 1766)
+scale = Vector2(1.1363636, 1.1363636)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="flowers_03_214" type="Node2D" parent="Entities" unique_id=451014501 instance=ExtResource("8_2nrgd")]
+position = Vector2(2113, 1671)
+scale = Vector2(0.85683215, 0.85683215)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+flip_h = true
+
+[node name="grass_tuft_01_215" type="Node2D" parent="Entities" unique_id=907900601 instance=ExtResource("8_2nrgd")]
+position = Vector2(312, 1381)
+scale = Vector2(0.9613946, 0.9613946)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_216" type="Node2D" parent="Entities" unique_id=1606998162 instance=ExtResource("8_2nrgd")]
+position = Vector2(2302, 809)
+scale = Vector2(0.8493573, 0.8493573)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_217" type="Node2D" parent="Entities" unique_id=1571096683 instance=ExtResource("8_2nrgd")]
+position = Vector2(955, 882)
+scale = Vector2(0.863974, 0.863974)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_218" type="Node2D" parent="Entities" unique_id=1836024891 instance=ExtResource("8_2nrgd")]
+position = Vector2(1415, 1132)
+scale = Vector2(0.9873203, 0.9873203)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_219" type="Node2D" parent="Entities" unique_id=859845635 instance=ExtResource("8_2nrgd")]
+position = Vector2(2141, 823)
+scale = Vector2(0.8815272, 0.8815272)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_220" type="Node2D" parent="Entities" unique_id=406039932 instance=ExtResource("8_2nrgd")]
+position = Vector2(738, 1913)
+scale = Vector2(0.78317875, 0.78317875)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_221" type="Node2D" parent="Entities" unique_id=1848771334 instance=ExtResource("8_2nrgd")]
+position = Vector2(1155, 820)
+scale = Vector2(1.1448326, 1.1448326)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_222" type="Node2D" parent="Entities" unique_id=1438006859 instance=ExtResource("8_2nrgd")]
+position = Vector2(2009, 1772)
+scale = Vector2(0.89887875, 0.89887875)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_223" type="Node2D" parent="Entities" unique_id=303210681 instance=ExtResource("8_2nrgd")]
+position = Vector2(2545, 1043)
+scale = Vector2(1.1199608, 1.1199608)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_224" type="Node2D" parent="Entities" unique_id=2008604361 instance=ExtResource("8_2nrgd")]
+position = Vector2(1739, 927)
+scale = Vector2(0.922612, 0.922612)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_225" type="Node2D" parent="Entities" unique_id=831556684 instance=ExtResource("8_2nrgd")]
+position = Vector2(1434, 1947)
+scale = Vector2(1.0102121, 1.0102121)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_226" type="Node2D" parent="Entities" unique_id=1862307306 instance=ExtResource("8_2nrgd")]
+position = Vector2(2724, 2158)
+scale = Vector2(0.9063486, 0.9063486)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_227" type="Node2D" parent="Entities" unique_id=623035328 instance=ExtResource("8_2nrgd")]
+position = Vector2(1893, 1817)
+scale = Vector2(0.97440994, 0.97440994)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_228" type="Node2D" parent="Entities" unique_id=293582291 instance=ExtResource("8_2nrgd")]
+position = Vector2(1699, 511)
+scale = Vector2(0.7841883, 0.7841883)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_229" type="Node2D" parent="Entities" unique_id=384845909 instance=ExtResource("8_2nrgd")]
+position = Vector2(206, 915)
+scale = Vector2(1.0155811, 1.0155811)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_230" type="Node2D" parent="Entities" unique_id=957920336 instance=ExtResource("8_2nrgd")]
+position = Vector2(1290, 1654)
+scale = Vector2(1.0767249, 1.0767249)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_231" type="Node2D" parent="Entities" unique_id=2099178264 instance=ExtResource("8_2nrgd")]
+position = Vector2(1486, 1591)
+scale = Vector2(0.99902797, 0.99902797)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_232" type="Node2D" parent="Entities" unique_id=613208140 instance=ExtResource("8_2nrgd")]
+position = Vector2(796, 1035)
+scale = Vector2(1.189155, 1.189155)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_03_233" type="Node2D" parent="Entities" unique_id=1770452073 instance=ExtResource("8_2nrgd")]
+position = Vector2(1859, 761)
+scale = Vector2(0.9396803, 0.9396803)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+
+[node name="flowers_03_234" type="Node2D" parent="Entities" unique_id=664147342 instance=ExtResource("8_2nrgd")]
+position = Vector2(1190, 1490)
+scale = Vector2(1.0668375, 1.0668375)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+flip_h = true
+
+[node name="grass_tuft_01_235" type="Node2D" parent="Entities" unique_id=1641429315 instance=ExtResource("8_2nrgd")]
+position = Vector2(1074, 635)
+scale = Vector2(0.839401, 0.839401)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_236" type="Node2D" parent="Entities" unique_id=1019539802 instance=ExtResource("8_2nrgd")]
+position = Vector2(1938, 2045)
+scale = Vector2(1.1447074, 1.1447074)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_237" type="Node2D" parent="Entities" unique_id=1855952621 instance=ExtResource("8_2nrgd")]
+position = Vector2(2497, 1019)
+scale = Vector2(1.0271721, 1.0271721)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_238" type="Node2D" parent="Entities" unique_id=911634272 instance=ExtResource("8_2nrgd")]
+position = Vector2(2840, 927)
+scale = Vector2(0.96728164, 0.96728164)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_239" type="Node2D" parent="Entities" unique_id=2061813822 instance=ExtResource("8_2nrgd")]
+position = Vector2(365, 688)
+scale = Vector2(1.1496078, 1.1496078)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_240" type="Node2D" parent="Entities" unique_id=989365301 instance=ExtResource("8_2nrgd")]
+position = Vector2(844, 1018)
+scale = Vector2(0.77365255, 0.77365255)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_241" type="Node2D" parent="Entities" unique_id=357676416 instance=ExtResource("8_2nrgd")]
+position = Vector2(1759, 1692)
+scale = Vector2(1.0816755, 1.0816755)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_242" type="Node2D" parent="Entities" unique_id=1040104544 instance=ExtResource("8_2nrgd")]
+position = Vector2(583, 491)
+scale = Vector2(0.86927795, 0.86927795)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_243" type="Node2D" parent="Entities" unique_id=1428761196 instance=ExtResource("8_2nrgd")]
+position = Vector2(2300, 1586)
+scale = Vector2(0.8085634, 0.8085634)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_244" type="Node2D" parent="Entities" unique_id=1230123309 instance=ExtResource("8_2nrgd")]
+position = Vector2(1544, 815)
+scale = Vector2(0.9962197, 0.9962197)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_245" type="Node2D" parent="Entities" unique_id=160078807 instance=ExtResource("8_2nrgd")]
+position = Vector2(1368, 357)
+scale = Vector2(1.078044, 1.078044)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_02_246" type="Node2D" parent="Entities" unique_id=996876396 instance=ExtResource("8_2nrgd")]
+position = Vector2(1609, 1127)
+scale = Vector2(1.0821942, 1.0821942)
+script = ExtResource("9_gdujk")
+definition = ExtResource("21_gjgoe")
+
+[node name="grass_tuft_01_247" type="Node2D" parent="Entities" unique_id=1671270837 instance=ExtResource("8_2nrgd")]
+position = Vector2(1145, 1390)
+scale = Vector2(1.1993248, 1.1993248)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_248" type="Node2D" parent="Entities" unique_id=772270689 instance=ExtResource("8_2nrgd")]
+position = Vector2(1778, 1507)
+scale = Vector2(1.1318519, 1.1318519)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_249" type="Node2D" parent="Entities" unique_id=288659953 instance=ExtResource("8_2nrgd")]
+position = Vector2(1683, 1769)
+scale = Vector2(0.79400945, 0.79400945)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_250" type="Node2D" parent="Entities" unique_id=1579669138 instance=ExtResource("8_2nrgd")]
+position = Vector2(3039, 1755)
+scale = Vector2(0.77545834, 0.77545834)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_01_251" type="Node2D" parent="Entities" unique_id=1782814481 instance=ExtResource("8_2nrgd")]
+position = Vector2(1868, 966)
+scale = Vector2(1.1583601, 1.1583601)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_03_252" type="Node2D" parent="Entities" unique_id=716688431 instance=ExtResource("8_2nrgd")]
+position = Vector2(1695, 1993)
+scale = Vector2(1.0538969, 1.0538969)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_253" type="Node2D" parent="Entities" unique_id=42751234 instance=ExtResource("8_2nrgd")]
+position = Vector2(1048, 1182)
+scale = Vector2(0.9236122, 0.9236122)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_254" type="Node2D" parent="Entities" unique_id=28591327 instance=ExtResource("8_2nrgd")]
+position = Vector2(1610, 1787)
+scale = Vector2(1.123902, 1.123902)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_255" type="Node2D" parent="Entities" unique_id=1822724663 instance=ExtResource("8_2nrgd")]
+position = Vector2(1696, 1045)
+scale = Vector2(1.1450878, 1.1450878)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_256" type="Node2D" parent="Entities" unique_id=1810668652 instance=ExtResource("8_2nrgd")]
+position = Vector2(1000, 474)
+scale = Vector2(1.0762061, 1.0762061)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_257" type="Node2D" parent="Entities" unique_id=840506488 instance=ExtResource("8_2nrgd")]
+position = Vector2(2465, 1031)
+scale = Vector2(0.9087708, 0.9087708)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_258" type="Node2D" parent="Entities" unique_id=568645105 instance=ExtResource("8_2nrgd")]
+position = Vector2(1853, 572)
+scale = Vector2(1.1394047, 1.1394047)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_259" type="Node2D" parent="Entities" unique_id=799421487 instance=ExtResource("8_2nrgd")]
+position = Vector2(937, 2085)
+scale = Vector2(1.1627963, 1.1627963)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_260" type="Node2D" parent="Entities" unique_id=1673205592 instance=ExtResource("8_2nrgd")]
+position = Vector2(2121, 382)
+scale = Vector2(1.1242186, 1.1242186)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_261" type="Node2D" parent="Entities" unique_id=152542979 instance=ExtResource("8_2nrgd")]
+position = Vector2(1644, 1106)
+scale = Vector2(0.7935704, 0.7935704)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_262" type="Node2D" parent="Entities" unique_id=1727443454 instance=ExtResource("8_2nrgd")]
+position = Vector2(1966, 2155)
+scale = Vector2(0.79812455, 0.79812455)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_263" type="Node2D" parent="Entities" unique_id=801906455 instance=ExtResource("8_2nrgd")]
+position = Vector2(700, 69)
+scale = Vector2(0.7752396, 0.7752396)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_264" type="Node2D" parent="Entities" unique_id=1876011774 instance=ExtResource("8_2nrgd")]
+position = Vector2(2482, 1869)
+scale = Vector2(1.1498995, 1.1498995)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="flowers_01_265" type="Node2D" parent="Entities" unique_id=962126484 instance=ExtResource("8_2nrgd")]
+position = Vector2(1098, 847)
+scale = Vector2(1.0849375, 1.0849375)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_02_266" type="Node2D" parent="Entities" unique_id=330366783 instance=ExtResource("8_2nrgd")]
+position = Vector2(1815, 1888)
+scale = Vector2(1.1520402, 1.1520402)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_267" type="Node2D" parent="Entities" unique_id=1907538961 instance=ExtResource("8_2nrgd")]
+position = Vector2(953, 1634)
+scale = Vector2(1.0565906, 1.0565906)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_268" type="Node2D" parent="Entities" unique_id=1528065909 instance=ExtResource("8_2nrgd")]
+position = Vector2(2375, 1201)
+scale = Vector2(0.99191236, 0.99191236)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_269" type="Node2D" parent="Entities" unique_id=2007709101 instance=ExtResource("8_2nrgd")]
+position = Vector2(1036, 683)
+scale = Vector2(0.7829318, 0.7829318)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_270" type="Node2D" parent="Entities" unique_id=915687803 instance=ExtResource("8_2nrgd")]
+position = Vector2(1557, 368)
+scale = Vector2(1.1963543, 1.1963543)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_271" type="Node2D" parent="Entities" unique_id=1428480246 instance=ExtResource("8_2nrgd")]
+position = Vector2(2383, 864)
+scale = Vector2(0.86768, 0.86768)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_272" type="Node2D" parent="Entities" unique_id=925766696 instance=ExtResource("8_2nrgd")]
+position = Vector2(2044, 2017)
+scale = Vector2(1.1559541, 1.1559541)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="flowers_01_273" type="Node2D" parent="Entities" unique_id=1921721314 instance=ExtResource("8_2nrgd")]
+position = Vector2(912, 1177)
+scale = Vector2(0.77303153, 0.77303153)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_03_274" type="Node2D" parent="Entities" unique_id=2092149935 instance=ExtResource("8_2nrgd")]
+position = Vector2(1362, 258)
+scale = Vector2(1.0817003, 1.0817003)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="flowers_01_275" type="Node2D" parent="Entities" unique_id=1894880367 instance=ExtResource("8_2nrgd")]
+position = Vector2(1029, 819)
+scale = Vector2(1.0116796, 1.0116796)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_02_276" type="Node2D" parent="Entities" unique_id=659296616 instance=ExtResource("8_2nrgd")]
+position = Vector2(2729, 1343)
+scale = Vector2(0.8200725, 0.8200725)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_277" type="Node2D" parent="Entities" unique_id=889607067 instance=ExtResource("8_2nrgd")]
+position = Vector2(2221, 744)
+scale = Vector2(0.78150016, 0.78150016)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_278" type="Node2D" parent="Entities" unique_id=1649858128 instance=ExtResource("8_2nrgd")]
+position = Vector2(1700, 644)
+scale = Vector2(0.91504234, 0.91504234)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_279" type="Node2D" parent="Entities" unique_id=1215842649 instance=ExtResource("8_2nrgd")]
+position = Vector2(1065, 1731)
+scale = Vector2(0.9970021, 0.9970021)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_280" type="Node2D" parent="Entities" unique_id=1530249843 instance=ExtResource("8_2nrgd")]
+position = Vector2(2533, 1168)
+scale = Vector2(1.170213, 1.170213)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_281" type="Node2D" parent="Entities" unique_id=378754978 instance=ExtResource("8_2nrgd")]
+position = Vector2(93, 56)
+scale = Vector2(0.9964507, 0.9964507)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_282" type="Node2D" parent="Entities" unique_id=38588275 instance=ExtResource("8_2nrgd")]
+position = Vector2(1052, 1515)
+scale = Vector2(1.0532964, 1.0532964)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_283" type="Node2D" parent="Entities" unique_id=975545085 instance=ExtResource("8_2nrgd")]
+position = Vector2(1410, 1126)
+scale = Vector2(0.818582, 0.818582)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_284" type="Node2D" parent="Entities" unique_id=770903553 instance=ExtResource("8_2nrgd")]
+position = Vector2(1659, 1074)
+scale = Vector2(1.068332, 1.068332)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_285" type="Node2D" parent="Entities" unique_id=1802966328 instance=ExtResource("8_2nrgd")]
+position = Vector2(1333, 1388)
+scale = Vector2(0.9762461, 0.9762461)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="flowers_01_286" type="Node2D" parent="Entities" unique_id=229525725 instance=ExtResource("8_2nrgd")]
+position = Vector2(1229, 765)
+scale = Vector2(1.0226092, 1.0226092)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_01_287" type="Node2D" parent="Entities" unique_id=581905122 instance=ExtResource("8_2nrgd")]
+position = Vector2(1590, 1525)
+scale = Vector2(0.77352995, 0.77352995)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="flowers_01_288" type="Node2D" parent="Entities" unique_id=2124113581 instance=ExtResource("8_2nrgd")]
+position = Vector2(973, 827)
+scale = Vector2(1.0789407, 1.0789407)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_01_289" type="Node2D" parent="Entities" unique_id=393497796 instance=ExtResource("8_2nrgd")]
+position = Vector2(353, 734)
+scale = Vector2(1.1647451, 1.1647451)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_290" type="Node2D" parent="Entities" unique_id=1482003271 instance=ExtResource("8_2nrgd")]
+position = Vector2(2479, 72)
+scale = Vector2(0.9637882, 0.9637882)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_291" type="Node2D" parent="Entities" unique_id=1850419751 instance=ExtResource("8_2nrgd")]
+position = Vector2(2330, 1598)
+scale = Vector2(0.94699585, 0.94699585)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_292" type="Node2D" parent="Entities" unique_id=231030221 instance=ExtResource("8_2nrgd")]
+position = Vector2(1073, 1796)
+scale = Vector2(0.81221354, 0.81221354)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_293" type="Node2D" parent="Entities" unique_id=514502187 instance=ExtResource("8_2nrgd")]
+position = Vector2(1049, 847)
+scale = Vector2(1.1760509, 1.1760509)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_294" type="Node2D" parent="Entities" unique_id=773946570 instance=ExtResource("8_2nrgd")]
+position = Vector2(2248, 475)
+scale = Vector2(0.8496874, 0.8496874)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_295" type="Node2D" parent="Entities" unique_id=1529690520 instance=ExtResource("8_2nrgd")]
+position = Vector2(1340, 293)
+scale = Vector2(1.1461926, 1.1461926)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_296" type="Node2D" parent="Entities" unique_id=1669029135 instance=ExtResource("8_2nrgd")]
+position = Vector2(800, 1635)
+scale = Vector2(0.85665417, 0.85665417)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_297" type="Node2D" parent="Entities" unique_id=1905292 instance=ExtResource("8_2nrgd")]
+position = Vector2(2037, 992)
+scale = Vector2(1.054821, 1.054821)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_298" type="Node2D" parent="Entities" unique_id=1208702807 instance=ExtResource("8_2nrgd")]
+position = Vector2(1596, 576)
+scale = Vector2(0.88436145, 0.88436145)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_299" type="Node2D" parent="Entities" unique_id=1682508621 instance=ExtResource("8_2nrgd")]
+position = Vector2(1487, 1389)
+scale = Vector2(0.81283545, 0.81283545)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_300" type="Node2D" parent="Entities" unique_id=89952412 instance=ExtResource("8_2nrgd")]
+position = Vector2(743, 1280)
+scale = Vector2(0.9089466, 0.9089466)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_301" type="Node2D" parent="Entities" unique_id=1168952290 instance=ExtResource("8_2nrgd")]
+position = Vector2(2287, 1643)
+scale = Vector2(1.012455, 1.012455)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_302" type="Node2D" parent="Entities" unique_id=1212472028 instance=ExtResource("8_2nrgd")]
+position = Vector2(154, 1134)
+scale = Vector2(0.82556766, 0.82556766)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_303" type="Node2D" parent="Entities" unique_id=1733350520 instance=ExtResource("8_2nrgd")]
+position = Vector2(1607, 523)
+scale = Vector2(0.8224336, 0.8224336)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_304" type="Node2D" parent="Entities" unique_id=1354981365 instance=ExtResource("8_2nrgd")]
+position = Vector2(2558, 1569)
+scale = Vector2(1.1279001, 1.1279001)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_305" type="Node2D" parent="Entities" unique_id=1330677109 instance=ExtResource("8_2nrgd")]
+position = Vector2(1648, 622)
+scale = Vector2(0.85965466, 0.85965466)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_306" type="Node2D" parent="Entities" unique_id=1650915703 instance=ExtResource("8_2nrgd")]
+position = Vector2(1015, 517)
+scale = Vector2(0.9688432, 0.9688432)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_307" type="Node2D" parent="Entities" unique_id=296190717 instance=ExtResource("8_2nrgd")]
+position = Vector2(1565, 399)
+scale = Vector2(1.0469112, 1.0469112)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_308" type="Node2D" parent="Entities" unique_id=364385857 instance=ExtResource("8_2nrgd")]
+position = Vector2(1627, 1088)
+scale = Vector2(1.1092716, 1.1092716)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_309" type="Node2D" parent="Entities" unique_id=469595564 instance=ExtResource("8_2nrgd")]
+position = Vector2(2638, 619)
+scale = Vector2(0.81926703, 0.81926703)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_310" type="Node2D" parent="Entities" unique_id=88632236 instance=ExtResource("8_2nrgd")]
+position = Vector2(2282, 1016)
+scale = Vector2(0.9399244, 0.9399244)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_311" type="Node2D" parent="Entities" unique_id=1185979391 instance=ExtResource("8_2nrgd")]
+position = Vector2(844, 860)
+scale = Vector2(1.1664665, 1.1664665)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_312" type="Node2D" parent="Entities" unique_id=155402420 instance=ExtResource("8_2nrgd")]
+position = Vector2(974, 1911)
+scale = Vector2(0.930889, 0.930889)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_313" type="Node2D" parent="Entities" unique_id=256530276 instance=ExtResource("8_2nrgd")]
+position = Vector2(2229, 639)
+scale = Vector2(0.8766498, 0.8766498)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_314" type="Node2D" parent="Entities" unique_id=1603998308 instance=ExtResource("8_2nrgd")]
+position = Vector2(1589, 2346)
+scale = Vector2(0.7591782, 0.7591782)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_315" type="Node2D" parent="Entities" unique_id=1295488910 instance=ExtResource("8_2nrgd")]
+position = Vector2(2225, 794)
+scale = Vector2(1.187827, 1.187827)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_316" type="Node2D" parent="Entities" unique_id=1750207649 instance=ExtResource("8_2nrgd")]
+position = Vector2(2059, 523)
+scale = Vector2(0.9275272, 0.9275272)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_317" type="Node2D" parent="Entities" unique_id=1535590721 instance=ExtResource("8_2nrgd")]
+position = Vector2(2918, 1509)
+scale = Vector2(1.0063691, 1.0063691)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_318" type="Node2D" parent="Entities" unique_id=1828854325 instance=ExtResource("8_2nrgd")]
+position = Vector2(399, 1989)
+scale = Vector2(1.0668741, 1.0668741)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_319" type="Node2D" parent="Entities" unique_id=1893595849 instance=ExtResource("8_2nrgd")]
+position = Vector2(1878, 787)
+scale = Vector2(1.1997832, 1.1997832)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_320" type="Node2D" parent="Entities" unique_id=744690621 instance=ExtResource("8_2nrgd")]
+position = Vector2(43, 1905)
+scale = Vector2(0.8601952, 0.8601952)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_321" type="Node2D" parent="Entities" unique_id=168447094 instance=ExtResource("8_2nrgd")]
+position = Vector2(1527, 289)
+scale = Vector2(0.99347496, 0.99347496)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_322" type="Node2D" parent="Entities" unique_id=1147816163 instance=ExtResource("8_2nrgd")]
+position = Vector2(1299, 1685)
+scale = Vector2(0.78241754, 0.78241754)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_323" type="Node2D" parent="Entities" unique_id=404368901 instance=ExtResource("8_2nrgd")]
+position = Vector2(528, 924)
+scale = Vector2(1.0777994, 1.0777994)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_324" type="Node2D" parent="Entities" unique_id=1139578859 instance=ExtResource("8_2nrgd")]
+position = Vector2(1733, 703)
+scale = Vector2(1.0437409, 1.0437409)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_325" type="Node2D" parent="Entities" unique_id=185310454 instance=ExtResource("8_2nrgd")]
+position = Vector2(2418, 29)
+scale = Vector2(0.8912045, 0.8912045)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_326" type="Node2D" parent="Entities" unique_id=1955473895 instance=ExtResource("8_2nrgd")]
+position = Vector2(1859, 763)
+scale = Vector2(1.1130627, 1.1130627)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_327" type="Node2D" parent="Entities" unique_id=1396550714 instance=ExtResource("8_2nrgd")]
+position = Vector2(1260, 1313)
+scale = Vector2(0.82464117, 0.82464117)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_328" type="Node2D" parent="Entities" unique_id=552839092 instance=ExtResource("8_2nrgd")]
+position = Vector2(3126, 720)
+scale = Vector2(0.98437124, 0.98437124)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_329" type="Node2D" parent="Entities" unique_id=1923821629 instance=ExtResource("8_2nrgd")]
+position = Vector2(240, 1716)
+scale = Vector2(1.0906849, 1.0906849)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_330" type="Node2D" parent="Entities" unique_id=1624831643 instance=ExtResource("8_2nrgd")]
+position = Vector2(2083, 394)
+scale = Vector2(1.1958961, 1.1958961)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_331" type="Node2D" parent="Entities" unique_id=1503149172 instance=ExtResource("8_2nrgd")]
+position = Vector2(1360, 1414)
+scale = Vector2(0.9940038, 0.9940038)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_332" type="Node2D" parent="Entities" unique_id=127759685 instance=ExtResource("8_2nrgd")]
+position = Vector2(1676, 811)
+scale = Vector2(1.0152841, 1.0152841)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_333" type="Node2D" parent="Entities" unique_id=624907373 instance=ExtResource("8_2nrgd")]
+position = Vector2(2055, 404)
+scale = Vector2(1.0061557, 1.0061557)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_334" type="Node2D" parent="Entities" unique_id=65126549 instance=ExtResource("8_2nrgd")]
+position = Vector2(1179, 1417)
+scale = Vector2(1.0523245, 1.0523245)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_335" type="Node2D" parent="Entities" unique_id=950322362 instance=ExtResource("8_2nrgd")]
+position = Vector2(1562, 863)
+scale = Vector2(0.9102026, 0.9102026)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_336" type="Node2D" parent="Entities" unique_id=692576756 instance=ExtResource("8_2nrgd")]
+position = Vector2(1381, 175)
+scale = Vector2(1.028784, 1.028784)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_337" type="Node2D" parent="Entities" unique_id=604476823 instance=ExtResource("8_2nrgd")]
+position = Vector2(454, 1885)
+scale = Vector2(0.8040243, 0.8040243)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_338" type="Node2D" parent="Entities" unique_id=1903483798 instance=ExtResource("8_2nrgd")]
+position = Vector2(1097, 412)
+scale = Vector2(1.0890841, 1.0890841)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_339" type="Node2D" parent="Entities" unique_id=735879321 instance=ExtResource("8_2nrgd")]
+position = Vector2(1925, 303)
+scale = Vector2(0.9767226, 0.9767226)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_340" type="Node2D" parent="Entities" unique_id=452656696 instance=ExtResource("8_2nrgd")]
+position = Vector2(783, 1670)
+scale = Vector2(1.1903197, 1.1903197)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_341" type="Node2D" parent="Entities" unique_id=1803725804 instance=ExtResource("8_2nrgd")]
+position = Vector2(1047, 1457)
+scale = Vector2(0.7704901, 0.7704901)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_342" type="Node2D" parent="Entities" unique_id=205258894 instance=ExtResource("8_2nrgd")]
+position = Vector2(1379, 1113)
+scale = Vector2(1.1242285, 1.1242285)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_343" type="Node2D" parent="Entities" unique_id=10801691 instance=ExtResource("8_2nrgd")]
+position = Vector2(1978, 886)
+scale = Vector2(0.7886687, 0.7886687)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_344" type="Node2D" parent="Entities" unique_id=1321904991 instance=ExtResource("8_2nrgd")]
+position = Vector2(1702, 720)
+scale = Vector2(1.0012708, 1.0012708)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_345" type="Node2D" parent="Entities" unique_id=1310632921 instance=ExtResource("8_2nrgd")]
+position = Vector2(1861, 1970)
+scale = Vector2(1.1446546, 1.1446546)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_02_346" type="Node2D" parent="Entities" unique_id=1960093484 instance=ExtResource("8_2nrgd")]
+position = Vector2(1434, 1749)
+scale = Vector2(0.9522115, 0.9522115)
+script = ExtResource("9_gdujk")
+definition = ExtResource("21_gjgoe")
+flip_h = true
+
+[node name="grass_tuft_02_347" type="Node2D" parent="Entities" unique_id=2008896848 instance=ExtResource("8_2nrgd")]
+position = Vector2(946, 1271)
+scale = Vector2(0.8979619, 0.8979619)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_348" type="Node2D" parent="Entities" unique_id=1570889347 instance=ExtResource("8_2nrgd")]
+position = Vector2(1101, 1581)
+scale = Vector2(1.1644788, 1.1644788)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_349" type="Node2D" parent="Entities" unique_id=580017308 instance=ExtResource("8_2nrgd")]
+position = Vector2(1090, 1835)
+scale = Vector2(0.8244924, 0.8244924)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_350" type="Node2D" parent="Entities" unique_id=1638591909 instance=ExtResource("8_2nrgd")]
+position = Vector2(1720, 951)
+scale = Vector2(0.75744927, 0.75744927)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_351" type="Node2D" parent="Entities" unique_id=858256621 instance=ExtResource("8_2nrgd")]
+position = Vector2(1128, 1713)
+scale = Vector2(1.1990385, 1.1990385)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_352" type="Node2D" parent="Entities" unique_id=748575956 instance=ExtResource("8_2nrgd")]
+position = Vector2(1345, 37)
+scale = Vector2(0.9937067, 0.9937067)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_353" type="Node2D" parent="Entities" unique_id=183246449 instance=ExtResource("8_2nrgd")]
+position = Vector2(1421, 287)
+scale = Vector2(0.7697101, 0.7697101)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_354" type="Node2D" parent="Entities" unique_id=1977668864 instance=ExtResource("8_2nrgd")]
+position = Vector2(2299, 1646)
+scale = Vector2(0.9411166, 0.9411166)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_355" type="Node2D" parent="Entities" unique_id=389813218 instance=ExtResource("8_2nrgd")]
+position = Vector2(1741, 874)
+scale = Vector2(1.0622641, 1.0622641)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_356" type="Node2D" parent="Entities" unique_id=1203906564 instance=ExtResource("8_2nrgd")]
+position = Vector2(226, 489)
+scale = Vector2(0.87103206, 0.87103206)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_357" type="Node2D" parent="Entities" unique_id=1033896317 instance=ExtResource("8_2nrgd")]
+position = Vector2(2933, 357)
+scale = Vector2(0.8103475, 0.8103475)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_358" type="Node2D" parent="Entities" unique_id=63034478 instance=ExtResource("8_2nrgd")]
+position = Vector2(978, 918)
+scale = Vector2(0.80308574, 0.80308574)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_359" type="Node2D" parent="Entities" unique_id=386010735 instance=ExtResource("8_2nrgd")]
+position = Vector2(2164, 602)
+scale = Vector2(1.1897042, 1.1897042)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_360" type="Node2D" parent="Entities" unique_id=322173361 instance=ExtResource("8_2nrgd")]
+position = Vector2(2476, 1014)
+scale = Vector2(0.77025187, 0.77025187)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_361" type="Node2D" parent="Entities" unique_id=1062143636 instance=ExtResource("8_2nrgd")]
+position = Vector2(2409, 111)
+scale = Vector2(1.0006704, 1.0006704)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="flowers_03_362" type="Node2D" parent="Entities" unique_id=1437908468 instance=ExtResource("8_2nrgd")]
+position = Vector2(952, 893)
+scale = Vector2(0.8661913, 0.8661913)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+
+[node name="grass_tuft_01_363" type="Node2D" parent="Entities" unique_id=195557181 instance=ExtResource("8_2nrgd")]
+position = Vector2(449, 2297)
+scale = Vector2(1.1963847, 1.1963847)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_364" type="Node2D" parent="Entities" unique_id=1538616209 instance=ExtResource("8_2nrgd")]
+position = Vector2(2208, 754)
+scale = Vector2(0.9621613, 0.9621613)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_365" type="Node2D" parent="Entities" unique_id=1923125496 instance=ExtResource("8_2nrgd")]
+position = Vector2(1503, 1697)
+scale = Vector2(0.92886895, 0.92886895)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_366" type="Node2D" parent="Entities" unique_id=719252025 instance=ExtResource("8_2nrgd")]
+position = Vector2(2158, 602)
+scale = Vector2(0.9484729, 0.9484729)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_367" type="Node2D" parent="Entities" unique_id=1135870666 instance=ExtResource("8_2nrgd")]
+position = Vector2(2182, 438)
+scale = Vector2(1.0447502, 1.0447502)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_368" type="Node2D" parent="Entities" unique_id=116861183 instance=ExtResource("8_2nrgd")]
+position = Vector2(1488, 1107)
+scale = Vector2(0.9268505, 0.9268505)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_369" type="Node2D" parent="Entities" unique_id=1111224947 instance=ExtResource("8_2nrgd")]
+position = Vector2(1136, 1672)
+scale = Vector2(0.92289495, 0.92289495)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_370" type="Node2D" parent="Entities" unique_id=1578817026 instance=ExtResource("8_2nrgd")]
+position = Vector2(1523, 1958)
+scale = Vector2(1.1958044, 1.1958044)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_371" type="Node2D" parent="Entities" unique_id=1408508310 instance=ExtResource("8_2nrgd")]
+position = Vector2(944, 2243)
+scale = Vector2(1.058804, 1.058804)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_02_372" type="Node2D" parent="Entities" unique_id=1925975785 instance=ExtResource("8_2nrgd")]
+position = Vector2(1805, 233)
+scale = Vector2(0.798828, 0.798828)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_02_373" type="Node2D" parent="Entities" unique_id=702287700 instance=ExtResource("8_2nrgd")]
+position = Vector2(1799, 672)
+scale = Vector2(0.85719347, 0.85719347)
+script = ExtResource("9_gdujk")
+definition = ExtResource("21_gjgoe")
+flip_h = true
+
+[node name="grass_tuft_01_374" type="Node2D" parent="Entities" unique_id=991367153 instance=ExtResource("8_2nrgd")]
+position = Vector2(1567, 1957)
+scale = Vector2(1.1118151, 1.1118151)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="flowers_01_375" type="Node2D" parent="Entities" unique_id=1379440534 instance=ExtResource("8_2nrgd")]
+position = Vector2(2222, 998)
+scale = Vector2(0.9512278, 0.9512278)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_03_376" type="Node2D" parent="Entities" unique_id=658773226 instance=ExtResource("8_2nrgd")]
+position = Vector2(2081, 419)
+scale = Vector2(1.1663536, 1.1663536)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="flowers_03_377" type="Node2D" parent="Entities" unique_id=819473226 instance=ExtResource("8_2nrgd")]
+position = Vector2(1048, 986)
+scale = Vector2(1.1751773, 1.1751773)
+script = ExtResource("9_gdujk")
+definition = ExtResource("24_mdmu1")
+
+[node name="grass_tuft_03_378" type="Node2D" parent="Entities" unique_id=3010792 instance=ExtResource("8_2nrgd")]
+position = Vector2(1705, 474)
+scale = Vector2(0.8983173, 0.8983173)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_379" type="Node2D" parent="Entities" unique_id=568531843 instance=ExtResource("8_2nrgd")]
+position = Vector2(2645, 2133)
+scale = Vector2(1.085499, 1.085499)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_380" type="Node2D" parent="Entities" unique_id=1853629116 instance=ExtResource("8_2nrgd")]
+position = Vector2(1979, 1768)
+scale = Vector2(0.9516618, 0.9516618)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_381" type="Node2D" parent="Entities" unique_id=552020554 instance=ExtResource("8_2nrgd")]
+position = Vector2(2529, 996)
+scale = Vector2(1.1531925, 1.1531925)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_382" type="Node2D" parent="Entities" unique_id=1612863134 instance=ExtResource("8_2nrgd")]
+position = Vector2(2416, 1100)
+scale = Vector2(1.0625788, 1.0625788)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_383" type="Node2D" parent="Entities" unique_id=31989808 instance=ExtResource("8_2nrgd")]
+position = Vector2(1018, 1469)
+scale = Vector2(0.88285124, 0.88285124)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="flowers_01_384" type="Node2D" parent="Entities" unique_id=1247980687 instance=ExtResource("8_2nrgd")]
+position = Vector2(1463, 860)
+scale = Vector2(0.765355, 0.765355)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+flip_h = true
+
+[node name="grass_tuft_03_385" type="Node2D" parent="Entities" unique_id=343138796 instance=ExtResource("8_2nrgd")]
+position = Vector2(1445, 1605)
+scale = Vector2(1.1390784, 1.1390784)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_386" type="Node2D" parent="Entities" unique_id=1085831554 instance=ExtResource("8_2nrgd")]
+position = Vector2(2072, 1906)
+scale = Vector2(0.918625, 0.918625)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_387" type="Node2D" parent="Entities" unique_id=1395890250 instance=ExtResource("8_2nrgd")]
+position = Vector2(1257, 497)
+scale = Vector2(0.95401514, 0.95401514)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_388" type="Node2D" parent="Entities" unique_id=770413750 instance=ExtResource("8_2nrgd")]
+position = Vector2(958, 1107)
+scale = Vector2(0.756431, 0.756431)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_389" type="Node2D" parent="Entities" unique_id=1573428745 instance=ExtResource("8_2nrgd")]
+position = Vector2(873, 543)
+scale = Vector2(1.1594825, 1.1594825)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_390" type="Node2D" parent="Entities" unique_id=54969264 instance=ExtResource("8_2nrgd")]
+position = Vector2(668, 1296)
+scale = Vector2(0.79382706, 0.79382706)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_391" type="Node2D" parent="Entities" unique_id=1593458786 instance=ExtResource("8_2nrgd")]
+position = Vector2(1040, 1487)
+scale = Vector2(1.005902, 1.005902)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_392" type="Node2D" parent="Entities" unique_id=639282675 instance=ExtResource("8_2nrgd")]
+position = Vector2(1199, 1449)
+scale = Vector2(0.85035616, 0.85035616)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_393" type="Node2D" parent="Entities" unique_id=2117290783 instance=ExtResource("8_2nrgd")]
+position = Vector2(916, 687)
+scale = Vector2(0.91754055, 0.91754055)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_394" type="Node2D" parent="Entities" unique_id=258410955 instance=ExtResource("8_2nrgd")]
+position = Vector2(2969, 641)
+scale = Vector2(0.83044446, 0.83044446)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_395" type="Node2D" parent="Entities" unique_id=1981956471 instance=ExtResource("8_2nrgd")]
+position = Vector2(843, 765)
+scale = Vector2(1.1307344, 1.1307344)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_396" type="Node2D" parent="Entities" unique_id=1144251881 instance=ExtResource("8_2nrgd")]
+position = Vector2(2316, 1361)
+scale = Vector2(0.9927052, 0.9927052)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_02_397" type="Node2D" parent="Entities" unique_id=1346954870 instance=ExtResource("8_2nrgd")]
+position = Vector2(1343, 1377)
+scale = Vector2(1.0131978, 1.0131978)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_02_398" type="Node2D" parent="Entities" unique_id=2146664777 instance=ExtResource("8_2nrgd")]
+position = Vector2(1657, 859)
+scale = Vector2(1.0424492, 1.0424492)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_01_399" type="Node2D" parent="Entities" unique_id=516887859 instance=ExtResource("8_2nrgd")]
+position = Vector2(1697, 742)
+scale = Vector2(1.1692828, 1.1692828)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_400" type="Node2D" parent="Entities" unique_id=108465593 instance=ExtResource("8_2nrgd")]
+position = Vector2(1952, 2061)
+scale = Vector2(1.1504188, 1.1504188)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_03_401" type="Node2D" parent="Entities" unique_id=399875537 instance=ExtResource("8_2nrgd")]
+position = Vector2(1692, 479)
+scale = Vector2(1.0474505, 1.0474505)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_02_402" type="Node2D" parent="Entities" unique_id=746417981 instance=ExtResource("8_2nrgd")]
+position = Vector2(779, 684)
+scale = Vector2(0.9417945, 0.9417945)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="flowers_01_403" type="Node2D" parent="Entities" unique_id=698711363 instance=ExtResource("8_2nrgd")]
+position = Vector2(1156, 1453)
+scale = Vector2(1.0138149, 1.0138149)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_01_404" type="Node2D" parent="Entities" unique_id=1656248213 instance=ExtResource("8_2nrgd")]
+position = Vector2(2823, 2189)
+scale = Vector2(0.78936046, 0.78936046)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_405" type="Node2D" parent="Entities" unique_id=263661739 instance=ExtResource("8_2nrgd")]
+position = Vector2(1911, 474)
+scale = Vector2(0.81522405, 0.81522405)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_406" type="Node2D" parent="Entities" unique_id=1884153594 instance=ExtResource("8_2nrgd")]
+position = Vector2(1810, 1678)
+scale = Vector2(1.019841, 1.019841)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_407" type="Node2D" parent="Entities" unique_id=629298841 instance=ExtResource("8_2nrgd")]
+position = Vector2(939, 1167)
+scale = Vector2(1.1304548, 1.1304548)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_408" type="Node2D" parent="Entities" unique_id=815110360 instance=ExtResource("8_2nrgd")]
+position = Vector2(2600, 581)
+scale = Vector2(0.83153296, 0.83153296)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="grass_tuft_03_409" type="Node2D" parent="Entities" unique_id=879750353 instance=ExtResource("8_2nrgd")]
+position = Vector2(2099, 1985)
+scale = Vector2(0.91121066, 0.91121066)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_410" type="Node2D" parent="Entities" unique_id=1309579399 instance=ExtResource("8_2nrgd")]
+position = Vector2(1349, 280)
+scale = Vector2(0.8561977, 0.8561977)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+
+[node name="flowers_01_411" type="Node2D" parent="Entities" unique_id=1107858019 instance=ExtResource("8_2nrgd")]
+position = Vector2(1429, 1060)
+scale = Vector2(0.853088, 0.853088)
+script = ExtResource("9_gdujk")
+definition = ExtResource("25_8t74b")
+
+[node name="grass_tuft_01_412" type="Node2D" parent="Entities" unique_id=1155065759 instance=ExtResource("8_2nrgd")]
+position = Vector2(1487, 1506)
+scale = Vector2(0.9319716, 0.9319716)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_413" type="Node2D" parent="Entities" unique_id=684784238 instance=ExtResource("8_2nrgd")]
+position = Vector2(2270, 600)
+scale = Vector2(0.853209, 0.853209)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_03_414" type="Node2D" parent="Entities" unique_id=187238472 instance=ExtResource("8_2nrgd")]
+position = Vector2(1759, 1108)
+scale = Vector2(1.0892682, 1.0892682)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_415" type="Node2D" parent="Entities" unique_id=66121533 instance=ExtResource("8_2nrgd")]
+position = Vector2(1052, 1227)
+scale = Vector2(0.76206225, 0.76206225)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_416" type="Node2D" parent="Entities" unique_id=938132950 instance=ExtResource("8_2nrgd")]
+position = Vector2(960, 761)
+scale = Vector2(0.8631166, 0.8631166)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+flip_h = true
+
+[node name="grass_tuft_01_417" type="Node2D" parent="Entities" unique_id=1014136362 instance=ExtResource("8_2nrgd")]
+position = Vector2(720, 2132)
+scale = Vector2(0.7552805, 0.7552805)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_418" type="Node2D" parent="Entities" unique_id=1774550468 instance=ExtResource("8_2nrgd")]
+position = Vector2(862, 618)
+scale = Vector2(0.9011092, 0.9011092)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_419" type="Node2D" parent="Entities" unique_id=273972860 instance=ExtResource("8_2nrgd")]
+position = Vector2(1442, 248)
+scale = Vector2(1.0306141, 1.0306141)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_420" type="Node2D" parent="Entities" unique_id=528781751 instance=ExtResource("8_2nrgd")]
+position = Vector2(1111, 1760)
+scale = Vector2(0.7572923, 0.7572923)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_01_421" type="Node2D" parent="Entities" unique_id=2107669292 instance=ExtResource("8_2nrgd")]
+position = Vector2(667, 305)
+scale = Vector2(0.94355726, 0.94355726)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_422" type="Node2D" parent="Entities" unique_id=472869821 instance=ExtResource("8_2nrgd")]
+position = Vector2(1098, 827)
+scale = Vector2(1.1466643, 1.1466643)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_01_423" type="Node2D" parent="Entities" unique_id=1996400974 instance=ExtResource("8_2nrgd")]
+position = Vector2(2309, 1366)
+scale = Vector2(1.002564, 1.002564)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_03_424" type="Node2D" parent="Entities" unique_id=1603132762 instance=ExtResource("8_2nrgd")]
+position = Vector2(2509, 1383)
+scale = Vector2(0.93309176, 0.93309176)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+flip_h = true
+
+[node name="grass_tuft_02_425" type="Node2D" parent="Entities" unique_id=1711002110 instance=ExtResource("8_2nrgd")]
+position = Vector2(2259, 565)
+scale = Vector2(1.0511452, 1.0511452)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="grass_tuft_03_426" type="Node2D" parent="Entities" unique_id=56666245 instance=ExtResource("8_2nrgd")]
+position = Vector2(2523, 1616)
+scale = Vector2(1.0047116, 1.0047116)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_03_427" type="Node2D" parent="Entities" unique_id=1880016414 instance=ExtResource("8_2nrgd")]
+position = Vector2(2448, 960)
+scale = Vector2(0.8580247, 0.8580247)
+script = ExtResource("9_gdujk")
+definition = ExtResource("22_6w2ka")
+
+[node name="grass_tuft_01_428" type="Node2D" parent="Entities" unique_id=1902242998 instance=ExtResource("8_2nrgd")]
+position = Vector2(2587, 1480)
+scale = Vector2(0.9864132, 0.9864132)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_429" type="Node2D" parent="Entities" unique_id=1474226825 instance=ExtResource("8_2nrgd")]
+position = Vector2(1290, 742)
+scale = Vector2(1.1377249, 1.1377249)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_01_430" type="Node2D" parent="Entities" unique_id=1839167162 instance=ExtResource("8_2nrgd")]
+position = Vector2(1947, 2051)
+scale = Vector2(1.0695385, 1.0695385)
+script = ExtResource("9_gdujk")
+definition = ExtResource("20_8toq1")
+
+[node name="grass_tuft_02_431" type="Node2D" parent="Entities" unique_id=403613871 instance=ExtResource("8_2nrgd")]
+position = Vector2(927, 700)
+scale = Vector2(0.88135767, 0.88135767)
+script = ExtResource("9_gdujk")
+definition = ExtResource("23_om58y")
+flip_h = true
+
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=474545400]
+position = Vector2(1380, 1260)
+
+[node name="Lighting" type="Node2D" parent="." unique_id=450867569]
+
+[node name="Ambient" type="CanvasModulate" parent="Lighting" unique_id=1755639762]
+color = Color(0.86, 0.89, 0.86, 1)
+
+[node name="SunPatch1" type="PointLight2D" parent="Lighting" unique_id=1429866615]
+position = Vector2(1450, 1150)
+color = Color(1, 0.87, 0.62, 1)
+energy = 0.32
+texture = SubResource("GradientTexture2D_qiat0")
+texture_scale = 5.0
+
+[node name="SunPatch2" type="PointLight2D" parent="Lighting" unique_id=74341542]
+position = Vector2(1850, 1000)
+color = Color(1, 0.87, 0.62, 1)
+energy = 0.32
+texture = SubResource("GradientTexture2D_qiat0")
+texture_scale = 4.0
+
+[node name="SunPatch3" type="PointLight2D" parent="Lighting" unique_id=179298057]
+position = Vector2(1250, 1450)
+color = Color(1, 0.87, 0.62, 1)
+energy = 0.32
+texture = SubResource("GradientTexture2D_qiat0")
+texture_scale = 3.5
+
+[node name="SunPatch4" type="PointLight2D" parent="Lighting" unique_id=476159233]
+position = Vector2(2050, 1450)
+color = Color(1, 0.87, 0.62, 1)
+energy = 0.32
+texture = SubResource("GradientTexture2D_qiat0")
+texture_scale = 4.0

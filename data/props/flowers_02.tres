@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_wtgeo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/flowers_02.png" id="2_ojjop"]
+
+[resource]
+script = ExtResource("1_wtgeo")
+display_name = "Flowers 02"
+texture = ExtResource("2_ojjop")
+sway_strength = 1.6

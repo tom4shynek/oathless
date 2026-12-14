@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_co27k"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/grass_tuft_01.png" id="2_fpu2r"]
+
+[resource]
+script = ExtResource("1_co27k")
+display_name = "Grass Tuft 01"
+texture = ExtResource("2_fpu2r")
+sway_strength = 2.0

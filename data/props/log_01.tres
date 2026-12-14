@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PropDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_my1go"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/log_01.png" id="2_nhj37"]
+
+[resource]
+script = ExtResource("1_my1go")
+display_name = "Log 01"
+texture = ExtResource("2_nhj37")
+footprint = Vector2(190, 30)
+shadow_size = Vector2(230, 46)
