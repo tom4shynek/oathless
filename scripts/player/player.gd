@@ -22,14 +22,39 @@ signal facing_changed(facing: Vector2)
 ## Last movement direction snapped to one of 8 directions (unit vector).
 var facing: Vector2 = Vector2.DOWN
 
+## Optional attack/dodge component (child named "Combat").
+@onready var combat: PlayerCombat = get_node_or_null("Combat") as PlayerCombat
+@onready var health: HealthComponent = get_node_or_null("Health") as HealthComponent
+
 
 func _physics_process(delta: float) -> void:
 	var intent: Vector2 = Vector2.ZERO
 	if input_provider != null:
 		intent = input_provider.get_move_vector().limit_length(1.0)
-	_apply_movement(intent, delta)
+	if combat != null:
+		combat.tick(input_provider, intent, delta)
+	if combat != null and combat.is_dodging():
+		velocity = combat.dodge_velocity()
+	else:
+		var multiplier: float = combat.move_multiplier() if combat != null else 1.0
+		_apply_movement(intent * multiplier, delta)
 	move_and_slide()
-	_update_facing(intent)
+	if combat == null or not combat.locks_facing():
+		_update_facing(intent)
+
+
+## Turn to face a direction (snapped to 8 ways) regardless of movement.
+func face(direction: Vector2) -> void:
+	if direction.length_squared() < 0.0001:
+		return
+	var snapped_dir: Vector2 = snap_direction(direction)
+	if not snapped_dir.is_equal_approx(facing):
+		facing = snapped_dir
+		facing_changed.emit(facing)
+
+
+static func snap_direction(direction: Vector2) -> Vector2:
+	return Vector2.from_angle(snappedf(direction.angle(), PI / 4.0))
 
 
 func _apply_movement(intent: Vector2, delta: float) -> void:
@@ -45,7 +70,4 @@ func _apply_movement(intent: Vector2, delta: float) -> void:
 func _update_facing(intent: Vector2) -> void:
 	if intent.length_squared() < 0.04:
 		return
-	var snapped_dir: Vector2 = Vector2.from_angle(snappedf(intent.angle(), PI / 4.0))
-	if not snapped_dir.is_equal_approx(facing):
-		facing = snapped_dir
-		facing_changed.emit(facing)
+	face(intent)

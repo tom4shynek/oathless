@@ -7,8 +7,10 @@ extends SceneTree
 ##    PropDefinition resources in res://data/props/.
 ## 2. Lays out res://scenes/levels/forest_clearing.tscn: a sunny central
 ##    clearing with a pond and a camp, ruins in the north-east, an autumn grove
-##    in the south-west, pine woods in the north and a rocky outcrop in the
-##    south-east, joined by a winding dirt path.
+##    in the south-west, pine woods in the north, a rocky outcrop in the
+##    south-east and a goblin meadow in the north-west, joined by dirt paths.
+##    Grass and flowers are not nodes: they become one MultiMesh per sprite
+##    under GroundCover (cheap to draw, no per-tuft nodes).
 ##
 ## After the build the .tscn is the source of truth: edit it in the editor.
 ## Re-running this script OVERWRITES manual edits to the level.
@@ -18,29 +20,40 @@ const LevelScript: GDScript = preload("res://scripts/world/level.gd")
 const PondScript: GDScript = preload("res://scripts/world/pond.gd")
 const FlickerScript: GDScript = preload("res://scripts/world/flicker_light.gd")
 const PROP_SCENE: PackedScene = preload("res://scenes/world/prop.tscn")
+const SPAWNER_SCRIPT: GDScript = preload("res://scripts/enemies/enemy_spawner.gd")
+const GOBLIN: Resource = preload("res://data/enemies/goblin_minion.tres")
+const COVER_LAYER_SCRIPT: GDScript = preload("res://scripts/world/ground_cover_layer.gd")
 const GROUND_SHADER: Shader = preload("res://assets/shaders/ground.gdshader")
 const POND_SHADER: Shader = preload("res://assets/shaders/pond.gdshader")
 const MANIFEST: String = "res://assets/sprites/env/manifest.json"
 const LEVEL_PATH: String = "res://scenes/levels/forest_clearing.tscn"
 const DATA_DIR: String = "res://data/props/"
 
-const BOUNDS: Rect2 = Rect2(0, 0, 4800, 3600)
-const CLEARING: Vector2 = Vector2(2300, 1850)
-const CLEARING_RADIUS: float = 900.0
-const POND_CENTER: Vector2 = Vector2(2850, 2050)
+const BOUNDS: Rect2 = Rect2(0, 0, 6400, 4800)
+const CLEARING: Vector2 = Vector2(3100, 2450)
+const POND_CENTER: Vector2 = Vector2(3650, 2650)
 const POND_RADII: Vector2 = Vector2(300, 180)
-const CAMP: Vector2 = Vector2(1800, 1650)
-const SPAWN: Vector2 = Vector2(1980, 1900)
-const RUINS: Vector2 = Vector2(3550, 950)
-const GROVE: Vector2 = Vector2(950, 2850)
-const OUTCROP: Vector2 = Vector2(3950, 2950)
+const CAMP: Vector2 = Vector2(2600, 2250)
+const SPAWN: Vector2 = Vector2(2780, 2500)
+const RUINS: Vector2 = Vector2(4350, 1550)
+const GROVE: Vector2 = Vector2(1750, 3450)
+const OUTCROP: Vector2 = Vector2(4750, 3550)
+const MEADOW: Vector2 = Vector2(1450, 1450)
 ## xy = centre, z = radius (also drives the ground shader's sunlit areas).
 const CLEARINGS: Array[Vector3] = [
-	Vector3(2300, 1850, 900), Vector3(3550, 950, 560), Vector3(3950, 2950, 480), Vector3(950, 2850, 380),
+	Vector3(3100, 2450, 900), Vector3(4350, 1550, 560), Vector3(4750, 3550, 480), Vector3(1750, 3450, 380),
+	Vector3(1450, 1450, 650),
 ]
+## Dirt paths; BREAK starts a new branch (the ground shader skips that segment).
+const BREAK: Vector2 = Vector2(-1, -1)
 const PATH: Array[Vector2] = [
-	Vector2(1650, 3650), Vector2(1720, 3050), Vector2(1880, 2450), Vector2(1960, 2000),
-	Vector2(2150, 1560), Vector2(2650, 1300), Vector2(3150, 1150), Vector2(3550, 960),
+	Vector2(2450, 4850), Vector2(2520, 4050), Vector2(2680, 3050), Vector2(2760, 2600),
+	Vector2(2950, 2160), Vector2(3450, 1900), Vector2(3950, 1750), Vector2(4350, 1560), BREAK,
+	Vector2(2950, 2160), Vector2(2500, 1850), Vector2(2000, 1600), Vector2(1550, 1480),
+]
+## Wandering goblins: [centre, count, radius].
+const SPAWNERS: Array = [
+	[MEADOW, 6, 420.0], [Vector2(2250, 3050), 3, 200.0], [GROVE + Vector2(0, 120), 3, 200.0],
 ]
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -52,6 +65,8 @@ var level_root: Node2D
 var entities: Node2D
 var ground_layer: Node2D
 var lighting: Node2D
+## id -> Array of [position, scale, flip] for the MultiMesh ground cover.
+var cover: Dictionary = {}
 var glow_texture: GradientTexture2D
 
 
@@ -165,13 +180,18 @@ func _build_level() -> void:
 	_place_ground_decor()
 	_place_reeds()
 	_place_lily_pads(pond)
+	_build_ground_cover()
+	_add_spawners()
 
 	var packed: PackedScene = PackedScene.new()
 	var err: Error = packed.pack(level_root)
 	if err == OK:
 		err = ResourceSaver.save(packed, LEVEL_PATH)
+	var cover_count: int = 0
+	for id: String in cover:
+		cover_count += (cover[id] as Array).size()
 	print("Level saved: ", LEVEL_PATH, " (", error_string(err), "), entities: ", entities.get_child_count(),
-		", ground decor: ", ground_layer.get_child_count())
+		", ground decor: ", ground_layer.get_child_count(), ", ground cover: ", cover_count, " in ", cover.size(), " multimeshes")
 	level_root.free()
 
 
@@ -216,7 +236,9 @@ func _add_pond() -> Node2D:
 
 func _add_lighting() -> void:
 	var ambient: CanvasModulate = _child(lighting, CanvasModulate.new(), "Ambient") as CanvasModulate
-	ambient.color = Color(0.88, 0.9, 0.86)
+	# No big "sun patch" lights any more: 2D lights redraw everything they touch,
+	# which was the main per-frame cost. The ground shader brightens clearings.
+	ambient.color = Color(0.93, 0.93, 0.87)
 	var gradient: Gradient = Gradient.new()
 	gradient.set_color(0, Color(1, 1, 1, 1))
 	gradient.set_color(1, Color(1, 1, 1, 0))
@@ -227,17 +249,6 @@ func _add_lighting() -> void:
 	glow_texture.fill_to = Vector2(1.0, 0.5)
 	glow_texture.width = 256
 	glow_texture.height = 256
-	var spots: Array[Vector3] = [
-		Vector3(2150, 1700, 6.0), Vector3(2650, 1500, 4.5), Vector3(1950, 2200, 4.0), Vector3(2700, 2150, 4.5),
-		Vector3(3550, 950, 4.0), Vector3(3950, 2950, 4.5), Vector3(950, 2850, 3.5),
-	]
-	for i: int in spots.size():
-		var light: PointLight2D = _child(lighting, PointLight2D.new(), "SunPatch%d" % (i + 1)) as PointLight2D
-		light.position = Vector2(spots[i].x, spots[i].y)
-		light.texture = glow_texture
-		light.texture_scale = spots[i].z
-		light.energy = 0.28
-		light.color = Color(1.0, 0.87, 0.62)
 
 
 func _add_fire_light(pos: Vector2, light_name: String, energy: float, size: float) -> void:
@@ -285,7 +296,7 @@ func _add_points_of_interest() -> void:
 	var pois: Node2D = _child(level_root, Node2D.new(), "PointsOfInterest") as Node2D
 	var spots: Dictionary = {"Camp": CAMP + Vector2(0, 120), "Pond": POND_CENTER + Vector2(0, 260),
 		"Ruins": RUINS + Vector2(0, 380), "Outcrop": OUTCROP, "AutumnGrove": GROVE + Vector2(0, 300),
-		"PineWoods": Vector2(2400, 600)}
+		"PineWoods": Vector2(3300, 800), "Meadow": MEADOW + Vector2(0, 150)}
 	for key: String in spots:
 		var marker: Marker2D = _child(pois, Marker2D.new(), key) as Marker2D
 		marker.position = spots[key]
@@ -296,6 +307,8 @@ func _add_points_of_interest() -> void:
 func _dist_to_path(p: Vector2) -> float:
 	var best: float = INF
 	for i: int in PATH.size() - 1:
+		if PATH[i] == BREAK or PATH[i + 1] == BREAK:
+			continue
 		best = minf(best, Geometry2D.get_closest_point_to_segment(p, PATH[i], PATH[i + 1]).distance_to(p))
 	return best
 
@@ -433,28 +446,31 @@ func _build_outcrop() -> void:
 func _forest_species(p: Vector2) -> Array:
 	if p.distance_to(GROVE) < 750.0:
 		return ["tree_autumn", "tree_fir_autumn", "tree_crooked", "tree_oak"]
-	if p.y < 1050.0 or p.x > 4250.0:
+	if p.distance_to(MEADOW) < 1000.0:
+		return ["tree_round", "tree_leafy", "tree_leafy_high", "tree_oak", "tree_poplar"]
+	if (p.y < 1500.0 and p.x > 2300.0) or p.x > 5150.0:
 		return ["tree_fir_1", "tree_fir_2", "tree_fir_crooked", "tree_pine", "tree_poplar"]
 	return ["tree_oak", "tree_leafy", "tree_round", "tree_crooked", "tree_fir_1", "tree_fir_2"]
 
 
 func _place_forest() -> void:
-	var spots: Array[Vector2] = _scatter(330, 72.0, func(p: Vector2) -> bool:
+	var spots: Array[Vector2] = _scatter(470, 76.0, func(p: Vector2) -> bool:
 		return _clearing_dist(p) > 1.0 + rng.randf_range(-0.08, 0.15) and _pond_dist(p) > 1.6 \
-			and _dist_to_path(p) > 120.0, -60.0, 20000)
+			and _dist_to_path(p) > 120.0, -60.0, 40000)
 	for p: Vector2 in spots:
 		_place(_pick(_forest_species(p)), p)
 	print("  forest trees: ", spots.size())
 
 
 func _place_clearing_trees() -> void:
-	for p: Vector2 in [Vector2(1500, 2050), Vector2(2650, 1550), Vector2(2200, 2500), Vector2(3150, 1700), Vector2(1600, 1300)]:
+	for p: Vector2 in [Vector2(2300, 2650), Vector2(3450, 2150), Vector2(3000, 3100), Vector2(3950, 2300),
+			Vector2(2400, 1900), Vector2(1250, 1150), Vector2(1800, 1700)]:
 		if _free(p, 80.0) and _dist_to_path(p) > 110.0:
 			_place(_pick(["tree_oak", "tree_leafy_high", "tree_round"]), p, Vector2(1.0, 1.1), -1, 80.0)
 
 
 func _place_bushes() -> void:
-	var spots: Array[Vector2] = _scatter(120, 55.0, func(p: Vector2) -> bool:
+	var spots: Array[Vector2] = _scatter(140, 60.0, func(p: Vector2) -> bool:
 		var d: float = _clearing_dist(p)
 		return (d > 0.75 and d < 1.3 or rng.randf() < 0.2) and _pond_dist(p) > 1.45 and _dist_to_path(p) > 90.0)
 	for p: Vector2 in spots:
@@ -468,52 +484,102 @@ func _place_scattered_rocks() -> void:
 		var p: Vector2 = POND_CENTER + Vector2(cos(a) * POND_RADII.x, sin(a) * POND_RADII.y) * rng.randf_range(1.3, 1.5)
 		if _free(p, 70.0):
 			_place(_pick(["rock_a", "rock_b", "rock_pile_tall"]), p, Vector2(0.75, 0.95), -1, 70.0)
-	var spots: Array[Vector2] = _scatter(34, 90.0, func(p: Vector2) -> bool:
+	var spots: Array[Vector2] = _scatter(48, 90.0, func(p: Vector2) -> bool:
 		return _clearing_dist(p) > 0.35 and _pond_dist(p) > 1.5 and _dist_to_path(p) > 110.0, 60.0)
 	for p: Vector2 in spots:
 		_place(_pick(["rock_a", "rock_b", "rock_c", "rock_pile", "boulder_small", "boulder_wide", "rock_cluster"]), p, Vector2(0.75, 1.05))
 
 
 func _place_logs_and_stumps() -> void:
-	var spots: Array[Vector2] = _scatter(34, 70.0, func(p: Vector2) -> bool:
+	var spots: Array[Vector2] = _scatter(46, 70.0, func(p: Vector2) -> bool:
 		return _clearing_dist(p) > 0.6 and _pond_dist(p) > 1.5 and _dist_to_path(p) > 100.0)
 	for p: Vector2 in spots:
 		_place(_pick(["stump", "stump_autumn", "stump_big", "stump_tall", "log_1", "log_2", "log_small"]), p, Vector2(0.9, 1.1))
 
 
 func _place_plants() -> void:
-	# Dense grass and flowers in the sunny clearings, sparser on the forest floor.
+	# Grass mostly in the sunny clearings, sparse on the forest floor. Flowers
+	# are rare accents in small clusters at clearing edges.
 	var count: int = 0
-	for i: int in 14000:
-		if count >= 1100:
+	for i: int in 20000:
+		if count >= 780:
 			break
 		var p: Vector2 = _random_point(10.0)
 		var d: float = _clearing_dist(p)
-		if d > 1.2 and rng.randf() > 0.18:
+		if d > 1.2 and rng.randf() > 0.15:
 			continue
 		if _pond_dist(p) < 1.12 or _dist_to_path(p) < 50.0 or not _free(p, 4.0):
 			continue
 		var id: String
 		var roll: float = rng.randf()
 		if d > 1.1:
-			id = _pick(["mushrooms", "grass_small", "sprout"]) if roll < 0.5 else _pick(["grass_1", "grass_2", "grass_3"])
-		elif roll < 0.2:
-			id = _pick(["flowers"])
-		elif roll < 0.3:
+			id = _pick(["mushrooms", "grass_small", "sprout"]) if roll < 0.45 else _pick(["grass_1", "grass_2", "grass_3"])
+		elif roll < 0.08:
 			id = _pick(["sprout"])
 		else:
 			id = _pick(["grass_1", "grass_2", "grass_3", "grass_small", "grass_large"])
-		_place(id, p, Vector2(0.7, 1.1))
+		_cover(id, p, rng.randf_range(0.7, 1.1))
 		count += 1
-	print("  plants: ", count)
+	var clusters: int = 0
+	for i: int in 4000:
+		if clusters >= 26:
+			break
+		var p: Vector2 = _random_point(40.0)
+		var d: float = _clearing_dist(p)
+		if d < 0.55 or d > 1.05 or _pond_dist(p) < 1.3 or _dist_to_path(p) < 70.0 or not _free(p, 30.0):
+			continue
+		var id: String = _pick(["flowers"]) if rng.randf() < 0.7 else _pick(["flowers_tall"])
+		for k: int in rng.randi_range(2, 4):
+			_cover(id, p + Vector2(rng.randf_range(-34, 34), rng.randf_range(-18, 18)), rng.randf_range(0.75, 1.0))
+		clusters += 1
+	print("  plants: ", count, ", flower clusters: ", clusters)
 
 
 func _place_ground_decor() -> void:
-	for i: int in 30:
+	for i: int in 40:
 		var p: Vector2 = _random_point(40.0)
 		if _pond_dist(p) < 1.3 or _clearing_dist(p) < 1.0:
 			continue
-		_place("debris", p, Vector2(0.8, 1.2))
+		_cover("debris", p, rng.randf_range(0.8, 1.2))
+
+
+func _cover(id: String, pos: Vector2, s: float) -> void:
+	if not cover.has(id):
+		cover[id] = []
+	(cover[id] as Array).append([pos.round(), s, rng.randf() < 0.5])
+
+
+## One GroundCoverLayer (MultiMesh) per sprite. Only positions and scales are
+## saved; the layer builds its MultiMesh when loaded.
+func _build_ground_cover() -> void:
+	var layer: Node2D = _child(level_root, Node2D.new(), "GroundCover") as Node2D
+	layer.z_index = -4
+	var ids: Array = cover.keys()
+	ids.sort()
+	for id: String in ids:
+		var spots: Array = cover[id]
+		var positions: PackedVector2Array = []
+		var scales: PackedFloat32Array = []
+		for spot: Array in spots:
+			positions.append(spot[0])
+			scales.append(-float(spot[1]) if spot[2] else float(spot[1]))
+		var node: MultiMeshInstance2D = MultiMeshInstance2D.new()
+		node.set_script(COVER_LAYER_SCRIPT)
+		_child(layer, node, id)
+		node.set("definition", defs[id])
+		node.set("positions", positions)
+		node.set("scales", scales)
+
+
+func _add_spawners() -> void:
+	for i: int in SPAWNERS.size():
+		var entry: Array = SPAWNERS[i]
+		var spawner: Node2D = _child(entities, Node2D.new(), "GoblinSpawner%d" % (i + 1)) as Node2D
+		spawner.set_script(SPAWNER_SCRIPT)
+		spawner.position = entry[0]
+		spawner.set("definition", GOBLIN)
+		spawner.set("count", entry[1])
+		spawner.set("radius", entry[2])
 
 
 func _place_reeds() -> void:

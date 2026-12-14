@@ -4,7 +4,7 @@ extends SceneTree
 ## Needs a window (uses the GPU), so do NOT pass --headless:
 ##   godot --path . --script res://tools/render/render_assets.gd                 # props
 ##   godot --path . --script res://tools/render/render_assets.gd -- --characters-preview
-##   godot --path . --script res://tools/render/render_assets.gd -- --character=<kit>/<model>
+##   godot --path . --script res://tools/render/render_assets.gd -- --character=<id from CHARACTERS> [--preview]
 ##
 ## Output: assets/sprites/env/<id>.png and manifest.json
 ## (pivot = ground contact pixel, footprint, height) consumed by build_world.gd.
@@ -127,10 +127,14 @@ func _run() -> void:
 	for arg: String in args:
 		if arg.begins_with("--character="):
 			character = arg.trim_prefix("--character=")
+	var only: PackedStringArray = []
+	for arg: String in args:
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=").split(",")
 	if args.has("--characters-preview"):
-		await _characters_preview()
+		await _characters_preview(only)
 	elif character != "":
-		await _render_character(character)
+		await _render_character(character, args.has("--preview"))
 	else:
 		await _render_props()
 	quit()
@@ -199,12 +203,13 @@ const CHARACTER_CANDIDATES: Array[String] = [
 
 
 ## One idle frame of every candidate side by side, to choose the hero.
-func _characters_preview() -> void:
+func _characters_preview(only: PackedStringArray) -> void:
+	var candidates: Array = Array(only) if only.size() > 0 else CHARACTER_CANDIDATES
 	var cell: int = 200
 	var sheet: Image = Image.create_empty(cell * 7, cell * 3, false, Image.FORMAT_RGBA8)
 	sheet.fill(Color(0.32, 0.45, 0.25))
-	for i: int in CHARACTER_CANDIDATES.size():
-		var model: Node3D = studio.place(load(SRC + CHARACTER_CANDIDATES[i] + ".glb") as PackedScene, 1.0, 20.0)
+	for i: int in candidates.size():
+		var model: Node3D = studio.place(load(SRC + String(candidates[i]) + ".glb") as PackedScene, 1.0, 20.0)
 		var anim: AnimationPlayer = U.find_animation_player(model)
 		if anim != null and anim.has_animation(&"idle"):
 			anim.play(&"idle")
@@ -212,21 +217,43 @@ func _characters_preview() -> void:
 		studio.aim(Vector3(0, 0.4, 0))
 		var img: Image = await studio.capture(model, false)
 		var used: Rect2i = img.get_used_rect()
-		print("%-34s height %d px at scale 1" % [CHARACTER_CANDIDATES[i], used.size.y])
+		print("%-34s height %d px at scale 1" % [candidates[i], used.size.y])
 		var region: Image = img.get_region(Rect2i(Vector2i(512 - cell / 2, 512 - cell + 40), Vector2i(cell, cell)))
 		sheet.blend_rect(region, Rect2i(Vector2i.ZERO, region.get_size()), Vector2i((i % 7) * cell, (i / 7) * cell))
 	sheet.save_png("user://characters_preview.png")
 	print("Preview: ", ProjectSettings.globalize_path("user://characters_preview.png"))
 
 
-const CHAR_TARGET_HEIGHT: float = 118.0
-const CHAR_ANIMS: Dictionary = {"idle": 8, "walk": 10, "sprint": 10}
+## Character sprite sets. Key = output id (sheets: <id>_<anim>.png + <id>.json).
+## anims: output name -> [source animation, frame count, start (0..1), end (0..1)].
+## weapon (optional): model attached to a bone, offset in bone space.
+const CHARACTERS: Dictionary = {
+	"character_archer": {
+		"model": "mini_forest/character-archer", "height": 118.0,
+		"weapon": {"model": "mini_dungeon/weapon-sword", "bone": "arm-right",
+			"position": Vector3(0.0, -0.13, 0.03), "rotation": Vector3(115, 0, 0), "scale": 1.35},
+		"anims": {
+			"idle": ["idle", 8, 0.0, 1.0], "walk": ["walk", 10, 0.0, 1.0],
+			"sprint": ["sprint", 10, 0.0, 1.0], "attack": ["attack-melee-right", 8, 0.0, 1.0],
+		},
+	},
+	"minion_goblin": {
+		"model": "mini_dungeon/character-orc", "height": 92.0,
+		"anims": {
+			"idle": ["idle", 8, 0.0, 1.0], "walk": ["walk", 8, 0.0, 1.0],
+			"die": ["die", 6, 0.0, 1.0],
+		},
+	},
+}
 
 
 ## 8-direction sprite sheets: rows = directions (0 = right, clockwise in
 ## 45° steps, matching Vector2.angle()), columns = animation frames.
-func _render_character(path: String) -> void:
-	var scene: PackedScene = load(SRC + path + ".glb") as PackedScene
+## With preview = true only a strip (all frames, facing down and right) of
+## every animation is written to user://, for tuning weapon placement.
+func _render_character(id: String, preview: bool) -> void:
+	var spec: Dictionary = CHARACTERS[id]
+	var scene: PackedScene = load(SRC + String(spec["model"]) + ".glb") as PackedScene
 	# Normalise height from an idle frame.
 	var probe: Node3D = studio.place(scene, 1.0, 0.0)
 	var probe_anim: AnimationPlayer = U.find_animation_player(probe)
@@ -234,52 +261,97 @@ func _render_character(path: String) -> void:
 	probe_anim.seek(0.0, true)
 	studio.aim(Vector3(0, 0.5, 0))
 	var probe_img: Image = await studio.capture(probe, false)
-	var scale_factor: float = CHAR_TARGET_HEIGHT / float(studio.opaque_rect(probe_img).size.y)
+	var scale_factor: float = float(spec["height"]) / float(studio.opaque_rect(probe_img).size.y)
 	print("Character scale: ", scale_factor)
 
+	var anims: Dictionary = spec["anims"]
+	var directions: Array = [2, 0] if preview else [0, 1, 2, 3, 4, 5, 6, 7]
 	var frames: Dictionary = {}
+	var lengths: Dictionary = {}
 	var union: Rect2i = Rect2i()
 	var have_union: bool = false
-	for anim_name: String in CHAR_ANIMS:
-		var count: int = CHAR_ANIMS[anim_name]
+	for anim_name: String in anims:
+		var def: Array = anims[anim_name]
+		var source: StringName = StringName(def[0])
+		var count: int = def[1]
 		var rows: Array = []
-		for dir: int in 8:
+		for dir: int in directions:
 			var facing: Vector2 = Vector2.from_angle(dir * PI / 4.0)
 			var yaw: float = rad_to_deg(atan2(facing.x, facing.y))
 			var model: Node3D = studio.place(scene, scale_factor, yaw)
+			if spec.has("weapon"):
+				_attach_weapon(model, spec["weapon"])
 			var anim: AnimationPlayer = U.find_animation_player(model)
-			var length: float = anim.get_animation(anim_name).length
-			anim.play(StringName(anim_name))
+			var length: float = anim.get_animation(source).length
+			lengths[anim_name] = length * (float(def[3]) - float(def[2]))
+			anim.play(source)
 			studio.aim(Vector3(0, 0.5 * scale_factor, 0))
 			var row: Array[Image] = []
 			for f: int in count:
-				anim.seek(length * float(f) / float(count), true)
+				var t: float = lerpf(float(def[2]), float(def[3]), float(f) / float(count))
+				anim.seek(length * t, true)
 				var img: Image = await studio.capture(model, false)
 				var used: Rect2i = studio.opaque_rect(img)
-				union = used if not have_union else union.merge(used)
-				have_union = true
+				if used.has_area():
+					union = used if not have_union else union.merge(used)
+					have_union = true
 				row.append(img)
 			rows.append(row)
 		frames[anim_name] = rows
 	union = union.grow(2)
 	var pivot: Vector2 = studio.project(Vector3.ZERO) - Vector2(union.position)
-	var char_id: String = path.get_file().replace("-", "_")
-	var info: Dictionary = {"model": path, "frame_size": [union.size.x, union.size.y],
-		"pivot": [pivot.x, pivot.y], "anims": {}}
+	if preview:
+		_save_preview(id, frames, union)
+		studio.clear_stage()
+		return
+	var info: Dictionary = {"model": spec["model"], "frame_size": [union.size.x, union.size.y],
+		"pivot": [snappedf(pivot.x, 0.5), snappedf(pivot.y, 0.5)], "anims": {}}
 	for anim_name: String in frames:
 		var rows: Array = frames[anim_name]
-		var count: int = CHAR_ANIMS[anim_name]
+		var count: int = anims[anim_name][1]
 		var sheet: Image = Image.create_empty(union.size.x * count, union.size.y * 8, false, Image.FORMAT_RGBA8)
 		for dir: int in 8:
 			for f: int in count:
 				var img: Image = rows[dir][f]
 				sheet.blit_rect(img, union, Vector2i(f * union.size.x, dir * union.size.y))
-		var file_path: String = CHAR_OUT + "%s_%s.png" % [char_id, anim_name]
+		var file_path: String = CHAR_OUT + "%s_%s.png" % [id, anim_name]
 		sheet.save_png(file_path)
-		var length: float = (U.find_animation_player(studio.place(scene, 1.0, 0.0)) as AnimationPlayer).get_animation(anim_name).length
-		info["anims"][anim_name] = {"sheet": file_path, "frames": count, "length": length}
+		info["anims"][anim_name] = {"sheet": file_path, "frames": count, "length": snappedf(lengths[anim_name], 0.001)}
 		print("  wrote ", file_path)
-	var f2: FileAccess = FileAccess.open(CHAR_OUT + char_id + ".json", FileAccess.WRITE)
+	var f2: FileAccess = FileAccess.open(CHAR_OUT + id + ".json", FileAccess.WRITE)
 	f2.store_string(JSON.stringify(info, "\t"))
 	f2.close()
+	print("  frame ", union.size, " pivot ", pivot)
 	studio.clear_stage()
+
+
+func _attach_weapon(model: Node3D, weapon: Dictionary) -> void:
+	var skeleton: Skeleton3D = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var attachment: BoneAttachment3D = BoneAttachment3D.new()
+	attachment.bone_name = weapon["bone"]
+	skeleton.add_child(attachment)
+	var item: Node3D = (load(SRC + String(weapon["model"]) + ".glb") as PackedScene).instantiate() as Node3D
+	attachment.add_child(item)
+	var rot: Vector3 = weapon["rotation"]
+	item.position = weapon["position"]
+	item.rotation_degrees = rot
+	item.scale = Vector3.ONE * float(weapon["scale"])
+
+
+func _save_preview(id: String, frames: Dictionary, union: Rect2i) -> void:
+	var cols: int = 0
+	for anim_name: String in frames:
+		cols = maxi(cols, (frames[anim_name][0] as Array).size())
+	var rows_total: int = frames.size() * 2
+	var sheet: Image = Image.create_empty(union.size.x * cols, union.size.y * rows_total, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.35, 0.5, 0.3))
+	var r: int = 0
+	for anim_name: String in frames:
+		for row: Array in frames[anim_name]:
+			for f: int in row.size():
+				var img: Image = row[f]
+				sheet.blend_rect(img, union, Vector2i(f * union.size.x, r * union.size.y))
+			r += 1
+	var out: String = "user://%s_preview.png" % id
+	sheet.save_png(out)
+	print("Preview: ", ProjectSettings.globalize_path(out))

@@ -1,0 +1,57 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/soft_shadow.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/world/cast_shadow.gd" id="3_cast"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/health_bar.gd" id="6_bar"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+resource_local_to_scene = true
+radius = 15.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+resource_local_to_scene = true
+radius = 26.0
+
+[node name="Enemy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_enemy")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_body")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.46, 0.33)
+texture = ExtResource("2_shadow")
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="CastShadow" type="Sprite2D" parent="."]
+centered = false
+script = ExtResource("3_cast")
+
+[node name="Body" type="Sprite2D" parent="."]
+centered = false
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_health")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -34)
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -98)
+script = ExtResource("6_bar")
+health = NodePath("../Health")

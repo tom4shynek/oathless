@@ -28,6 +28,15 @@ func consume_zoom_delta() -> float:
 	return total if enabled else 0.0
 
 
+func consume_action(action: StringName) -> bool:
+	var pressed: bool = false
+	# Drain every child (no early exit) so a press never lingers in another source.
+	for provider: InputProvider in _providers():
+		if provider.consume_action(action):
+			pressed = true
+	return pressed and enabled
+
+
 func _providers() -> Array[InputProvider]:
 	var result: Array[InputProvider] = []
 	for child: Node in get_children():

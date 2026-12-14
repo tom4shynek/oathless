@@ -5,6 +5,7 @@ extends Node2D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 
 var player: Player
+var _hit_stop: HitStop
 
 @onready var _level: Level = $Level
 @onready var _camera: CameraRig = $CameraRig
@@ -23,7 +24,22 @@ func _ready() -> void:
 	_camera.snap_to_target()
 
 	_hud.setup(player, _camera)
+	_wire_combat_feedback()
 	_maybe_start_smoke_test()
+
+
+## Game feel for landed hits: a freeze-frame and a small camera kick.
+func _wire_combat_feedback() -> void:
+	_hit_stop = HitStop.new()
+	_hit_stop.name = "HitStop"
+	add_child(_hit_stop)
+	if player.combat != null:
+		player.combat.attack_hit.connect(_on_player_attack_hit)
+
+
+func _on_player_attack_hit(hits: int, weapon: WeaponDefinition) -> void:
+	_hit_stop.freeze(weapon.hitstop)
+	_camera.shake(5.0 + 2.0 * float(hits))
 
 
 ## `godot --path . -- --autotest [--shots=/abs/dir]` runs the automated check.

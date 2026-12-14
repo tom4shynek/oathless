@@ -5,6 +5,18 @@ extends InputProvider
 
 var _move: Vector2 = Vector2.ZERO
 var _zoom: float = 0.0
+var _pressed: Dictionary = {}
+
+
+## Simulates one press of a one-shot action (ATTACK, DODGE).
+func press(action: StringName) -> void:
+	_pressed[action] = true
+
+
+func consume_action(action: StringName) -> bool:
+	var was_pressed: bool = _pressed.get(action, false)
+	_pressed[action] = false
+	return was_pressed and enabled
 
 
 func set_move_vector(direction: Vector2) -> void:

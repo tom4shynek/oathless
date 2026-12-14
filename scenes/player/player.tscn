@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="2_visual"]
@@ -6,13 +6,23 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_walk.png" id="4_walk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fx/soft_shadow.png" id="5_shadow"]
 [ext_resource type="Script" path="res://scripts/world/cast_shadow.gd" id="6_cast"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_attack.png" id="7_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_sprint.png" id="8_sprint"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="9_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/player_combat.gd" id="11_combat"]
+[ext_resource type="Resource" path="res://data/weapons/short_sword.tres" id="12_sword"]
+[ext_resource type="Script" path="res://scripts/combat/slash_effect.gd" id="13_slash"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 14.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 22.0
+
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 motion_mode = 1
 script = ExtResource("1_player")
 
@@ -20,11 +30,31 @@ script = ExtResource("1_player")
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_feet")
 
+[node name="Health" type="Node" parent="."]
+script = ExtResource("9_health")
+max_health = 10
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("10_hurtbox")
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -30)
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("11_combat")
+weapon = ExtResource("12_sword")
+
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
 idle_sheet = ExtResource("3_idle")
 walk_sheet = ExtResource("4_walk")
-pivot = Vector2(61, 131)
+attack_sheet = ExtResource("7_attack")
+dodge_sheet = ExtResource("8_sprint")
+pivot = Vector2(92, 129)
 
 [node name="Shadow" type="Sprite2D" parent="Visual"]
 z_index = -1
@@ -41,5 +71,8 @@ centered = false
 texture = ExtResource("3_idle")
 hframes = 8
 vframes = 8
-offset = Vector2(-61, -131)
+offset = Vector2(-92, -129)
 frame = 16
+
+[node name="Slash" type="Node2D" parent="."]
+script = ExtResource("13_slash")

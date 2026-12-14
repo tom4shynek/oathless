@@ -7,6 +7,10 @@ extends Node
 ## physical devices directly. Adding mobile controls later means adding one
 ## more InputProvider, not touching movement code.
 
+## One-shot actions (pressed, not held). Gameplay asks consume_action().
+const ATTACK: StringName = &"attack"
+const DODGE: StringName = &"dodge"
+
 ## Disabled providers report no intent.
 @export var enabled: bool = true
 
@@ -19,3 +23,8 @@ func get_move_vector() -> Vector2:
 ## Zoom steps requested since the last call (+ = zoom in). Reading resets it.
 func consume_zoom_delta() -> float:
 	return 0.0
+
+
+## True once per press of a one-shot action (ATTACK, DODGE). Reading resets it.
+func consume_action(_action: StringName) -> bool:
+	return false

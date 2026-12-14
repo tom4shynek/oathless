@@ -1,5 +1,42 @@
 # OATHLESS – Development Log
 
+## Sprint 02 – Basic combat, bigger world (2026-12-14)
+
+### What changed
+- **World 4800×3600 → 6400×4800.** New goblin meadow (NW) with a path branch from the camp; existing
+  zones moved inward, forest extended (470 trees).
+- **Less clutter, faster.** Small flowers are now rare clusters at clearing edges; ~40 % less grass.
+  Grass/flowers/debris are no longer nodes: `GroundCoverLayer` draws each sprite as one MultiMesh.
+  The 7 big "sun patch" lights were removed (2D lights redraw everything they touch).
+  Measured on the dev Mac, same view: frame 10.6 → 7.6 ms, draw calls 441 → 163,
+  nodes 13 660 → 6 541 (incl. 12 goblins).
+- **Combat (GDD §4 first version).** Sword attack (windup/active/recovery, 130° arc, knockback,
+  input buffering), dodge (dash with i-frames, passes through enemies, cancels recovery), player HP
+  in the HUD. Feedback: freeze-frame, camera shake, white flash + squash, damage numbers, enemy health bar,
+  slash swoosh.
+- **Goblin minions.** Non-aggressive: idle/wander around their spawner, stagger and flee when hit,
+  die after 3 hits (death animation, fade), respawn after 18 s. 12 in the world (3 spawners).
+- **Art.** Archer re-rendered with a sword in hand (bone attachment) plus an 8-direction attack sheet;
+  goblin (Kenney mini-dungeon orc) idle/walk/die sheets. Character renderer is now data-driven (`CHARACTERS`).
+- Data: `WeaponDefinition` (`data/weapons/short_sword.tres`), `EnemyDefinition` (`data/enemies/goblin_minion.tres`).
+- Input: new `attack` / `dodge` actions via `InputProvider.consume_action()`.
+- `docs/GDD.md` added (design source of truth); CLAUDE.md links it.
+
+### Verified
+- Smoke test 30/30 (11 new combat checks: hit in front, miss behind, knockback, kill in 3 hits, corpse removed,
+  dodge i-frames and distance, goblins non-aggressive).
+- `tools/tests/test_combat.gd` 20/20 (health, melee arc geometry and layers, enemy hurt/flee/death/respawn).
+- Screenshots of the swing, a downed goblin, the meadow and the overview checked by eye.
+
+### Known limitations / notes
+- Goblins never fight back yet (by design for this sprint); player HP can't drop in normal play.
+- No XP/loot yet – hook is `Enemy.died` + `EnemyDefinition.xp_reward`.
+- The dodge reuses the sprint animation (no roll animation in the source model).
+- Ground cover is drawn below all characters (not y-sorted); fine for short tufts.
+- Node count is still ~6.5k (each prop scene has ~8 nodes); next optimisation step would be
+  lighter prop scenes for decorative props.
+- Base resolution is still 1920×1080 (GDD suggests 1280×720) – to be decided separately.
+
 ## Sprint 01.5 – Visual upgrade (2026-12-14)
 
 ### What changed

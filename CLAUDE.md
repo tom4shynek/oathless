@@ -6,8 +6,22 @@ look – never pixel art. PC first, iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript, Mobile renderer (Metal on macOS/iOS).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
-- Read `docs/TECHNICAL_SPEC.md` (architecture) and `docs/DEVELOPMENT_LOG.md`
-  (what was done, known issues) before changing anything.
+- Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
+  *what* to build; working title in it is WILDEROOT), `docs/TECHNICAL_SPEC.md`
+  (architecture as built) and `docs/DEVELOPMENT_LOG.md` (what was done, known
+  issues) before changing anything.
+
+## Working rules (from GDD §14–15)
+
+- The user waived GDD §14's "plan → wait for approval": just build, and explain
+  the architecture in the summary afterwards. Ask first only when they request it.
+- Every system testable on its own; run tests and an error check after each change.
+- Don't rewrite working systems without a reason; follow the existing structure.
+- No game content hardcoded in system logic – content lives in `data/` Resources
+  with stable unique string IDs.
+- Systems talk through signals.
+- Done = implemented, runs in Godot, no known runtime errors, tested, docs and
+  `docs/DEVELOPMENT_LOG.md` updated, nothing existing broken.
 
 ## Commands (run from the project folder)
 
@@ -20,12 +34,14 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Automated smoke test (exit code 0 = all checks passed)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -- --autotest
+# Isolated combat tests (health, melee arc, enemy lifecycle)
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_combat.gd
 # Same, windowed, saving screenshots
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --autotest --shots=/abs/dir
 # Render 3D source models (assets/source_models) into 2D sprites. Needs a window:
 # no --headless; --always-on-top stops macOS from throttling the background window
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd
-/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --character=mini_forest/character-archer
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --character=character_archer   # or minion_goblin; add --preview to tune
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --characters-preview
 # Regenerate the few painted sprites (soft shadow, reeds, lily pads)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/art/generate_placeholder_art.gd
@@ -39,9 +55,9 @@ look – never pixel art. PC first, iOS later.
 |---|---|
 | `assets/` | `source_models/` (Kenney CC0 3D models, input of the render tool), `sprites/env` (rendered props + `manifest.json`), `sprites/characters` (8-direction sheets), `sprites/decor|fx` (painted bits), `shaders/` |
 | `scenes/` | `.tscn` files: `main/`, `player/`, `world/` (reusable pieces), `levels/` |
-| `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `ui/`, `debug/` |
+| `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/` |
 | `systems/` | Cross-cutting game systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources (`props/*.tres` = PropDefinition) |
+| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition) |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
 | `docs/` | Spec and development log |
@@ -62,7 +78,10 @@ look – never pixel art. PC first, iOS later.
 - Art pipeline: add a model to `CATALOG` in `tools/render/render_assets.gd` → render →
   `build_world.gd` turns the manifest into `data/props/*.tres`. All sprites share one
   camera (48° pitch, 140 px/unit) so they match.
-- Physics layers: 1 `world` (static obstacles), 2 `player`.
+- Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`.
+- Combat goes through `HealthComponent` + `Hurtbox` + `HitInfo`; never subtract HP directly.
+- Headless level builds can't save MultiMesh buffers: store data, build meshes on load
+  (see `GroundCoverLayer`).
 - Keep the smoke test green; extend it when adding systems it can check.
 - Do not implement systems outside the current sprint's scope.
 - Update `docs/DEVELOPMENT_LOG.md` at the end of every sprint.

@@ -1,0 +1,28 @@
+{
+	"anims": {
+		"die": {
+			"frames": 6,
+			"length": 0.333,
+			"sheet": "res://assets/sprites/characters/minion_goblin_die.png"
+		},
+		"idle": {
+			"frames": 8,
+			"length": 1.333,
+			"sheet": "res://assets/sprites/characters/minion_goblin_idle.png"
+		},
+		"walk": {
+			"frames": 8,
+			"length": 0.667,
+			"sheet": "res://assets/sprites/characters/minion_goblin_walk.png"
+		}
+	},
+	"frame_size": [
+		222,
+		213
+	],
+	"model": "mini_dungeon/character-orc",
+	"pivot": [
+		111.0,
+		135.5
+	]
+}

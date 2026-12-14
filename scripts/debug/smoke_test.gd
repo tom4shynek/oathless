@@ -1,6 +1,6 @@
 class_name SmokeTest
 extends Node
-## Automated smoke test of the sprint-01 foundation.
+## Automated smoke test: movement, camera, world, combat.
 ##
 ##   godot --path . -- --autotest                 # run checks, exit code 0/1
 ##   godot --path . -- --autotest --shots=/abs/dir # also save screenshots
@@ -141,7 +141,69 @@ func _sequence() -> void:
 	_check("camera never lags more than max_lag", _max_camera_lag <= _camera.max_lag + 1.0,
 		"max %.1f px (limit %.0f)" % [_max_camera_lag, _camera.max_lag])
 	_check("player never leaves the screen", _offscreen_frames == 0, "%d off-screen ticks" % _offscreen_frames)
+	await _combat()
 	await _tour()
+
+
+## Sword swing, kill, knockback and dodge through the real input stack.
+func _combat() -> void:
+	var wild: int = _level.find_children("*", "Enemy", true, false).size()
+	_check("wild goblins spawned in the level", wild >= 10, "%d goblins" % wild)
+	var origin: Vector2 = _level.spawn_point.global_position
+	_player.global_position = origin
+	_player.velocity = Vector2.ZERO
+	_player.reset_physics_interpolation()
+	_player.face(Vector2.DOWN)
+	_camera.snap_to_target()
+	var spawner: EnemySpawner = EnemySpawner.new()
+	spawner.definition = load("res://data/enemies/goblin_minion.tres") as EnemyDefinition
+	spawner.count = 0
+	spawner.spawn_on_ready = false
+	spawner.respawn_delay = -1.0
+	_level.entities.add_child(spawner)
+	spawner.global_position = origin
+	var front: Enemy = spawner.spawn(origin + Vector2(0, 72))
+	var behind: Enemy = spawner.spawn(origin + Vector2(0, -78))
+	await _physics_frames(2)
+	var front_y: float = front.global_position.y
+	_script_input.press(InputProvider.ATTACK)
+	await _wait(0.13)
+	await _shot("06_sword_swing")
+	await _wait(0.35)
+	_check("sword hits the goblin in front", front.health.current == front.health.max_health - 1,
+		"hp %d" % front.health.current)
+	_check("sword misses the goblin behind", behind.health.current == behind.health.max_health)
+	_check("hit knocks the goblin back", front.global_position.y > front_y + 15.0,
+		"moved %.0f px" % (front.global_position.y - front_y))
+	for i: int in 2:
+		front.global_position = _player.global_position + Vector2(0, 72)
+		front.velocity = Vector2.ZERO
+		front.reset_physics_interpolation()
+		await _physics_frames(1)
+		_script_input.press(InputProvider.ATTACK)
+		await _wait(0.45)
+	_check("goblin dies after 3 sword hits", front.is_dead())
+	await _shot("07_goblin_down")
+	await _wait(2.0)
+	_check("dead goblin is removed", not is_instance_valid(front))
+
+	# --- Dodge -------------------------------------------------------------------
+	var hurtbox: Hurtbox = _player.get_node("Hurtbox") as Hurtbox
+	var dodge_start: Vector2 = _player.global_position
+	_script_input.set_move_vector(Vector2.RIGHT)
+	_script_input.press(InputProvider.DODGE)
+	await _physics_frames(3)
+	_check("dodge starts on press", _player.combat.is_dodging())
+	_check("dodge gives invulnerability", not hurtbox.receive_hit(HitInfo.new(1, dodge_start, 0.0))
+		and _player.health.current == _player.health.max_health)
+	await _wait(0.3)
+	_script_input.set_move_vector(Vector2.ZERO)
+	var dashed: float = _player.global_position.x - dodge_start.x
+	_check("dodge dashes forward fast", dashed > 110.0, "%.0f px" % dashed)
+	_check("invulnerability ends after the dodge", not _player.health.invulnerable)
+	_check("goblins are not aggressive (player unhurt)", _player.health.current == _player.health.max_health)
+	spawner.queue_free()
+	await _wait(0.3)
 
 
 ## With --shots: a screenshot at each marker under Level/PointsOfInterest

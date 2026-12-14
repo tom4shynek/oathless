@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = "short_sword"
+display_name = "Short Sword"
+damage = 1
+reach = 84.0
+arc_degrees = 130.0
+windup = 0.11
+active = 0.08
+recovery = 0.2
+knockback = 430.0
+move_multiplier = 0.3
+lunge_speed = 170.0
+hitstop = 0.06

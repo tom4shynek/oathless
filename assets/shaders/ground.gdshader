@@ -15,7 +15,8 @@ uniform vec4 dirt_color : source_color = vec4(0.62, 0.47, 0.30, 1.0);
 uniform vec3 clearings[6];
 uniform int clearing_count = 0;
 // Path polyline, up to 10 points.
-uniform vec2 path_points[10];
+// Polyline(s); a point with x < 0 breaks the line (starts a new branch).
+uniform vec2 path_points[16];
 uniform int path_count = 0;
 uniform float path_width = 64.0;
 
@@ -54,6 +55,9 @@ void fragment() {
 
 	float pd = 1e6;
 	for (int i = 0; i < path_count - 1; i++) {
+		if (path_points[i].x < 0.0 || path_points[i + 1].x < 0.0) {
+			continue;
+		}
 		pd = min(pd, segment_distance(p, path_points[i], path_points[i + 1]));
 	}
 	pd += (mid - 0.5) * 50.0;

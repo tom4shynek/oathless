@@ -12,8 +12,13 @@ extends Node2D
 @export var idle_frames: int = 8
 @export var walk_sheet: Texture2D
 @export var walk_frames: int = 10
+@export var attack_sheet: Texture2D
+@export var attack_frames: int = 8
+## Played (fast) during a dodge.
+@export var dodge_sheet: Texture2D
+@export var dodge_frames: int = 10
 ## Ground contact pixel inside one frame.
-@export var pivot: Vector2 = Vector2(61.0, 131.0)
+@export var pivot: Vector2 = Vector2(92.0, 129.0)
 
 @export_group("Motion")
 @export var idle_fps: float = 6.0
@@ -46,6 +51,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_squash = move_toward(_squash, 0.0, delta * 6.0)
+	_body.scale = Vector2(1.0 + _squash * turn_squash, 1.0 - _squash * turn_squash)
+	var combat: PlayerCombat = _player.combat
+	if combat != null and combat.is_attacking() and attack_sheet != null:
+		var frame: int = int(_attack_phase(combat) * attack_frames)
+		_show(attack_sheet, attack_frames, mini(frame, attack_frames - 1))
+		return
+	if combat != null and combat.is_dodging() and dodge_sheet != null:
+		var frame: int = int(combat.dodge_progress() * dodge_frames)
+		_show(dodge_sheet, dodge_frames, mini(frame, dodge_frames - 1))
+		return
 	var speed: float = _player.velocity.length()
 	var walking: bool = speed > walk_threshold
 	if walking != _walking:
@@ -58,8 +74,19 @@ func _process(delta: float) -> void:
 	else:
 		_idle_time += delta
 		_show(idle_sheet, idle_frames, int(_idle_time * idle_fps) % idle_frames)
-	_squash = move_toward(_squash, 0.0, delta * 6.0)
-	_body.scale = Vector2(1.0 + _squash * turn_squash, 1.0 - _squash * turn_squash)
+
+
+## Maps attack time onto the rendered swing: the sheet's first half is the
+## wind-up, the blow lands around 55 %, so windup / active / recovery are
+## stretched to line the visible strike up with the actual hit.
+func _attack_phase(combat: PlayerCombat) -> float:
+	var w: WeaponDefinition = combat.weapon
+	var t: float = combat.attack_time()
+	if t < w.windup:
+		return 0.5 * t / w.windup
+	if t < w.windup + w.active:
+		return 0.5 + 0.2 * (t - w.windup) / w.active
+	return 0.7 + 0.3 * clampf((t - w.windup - w.active) / w.recovery, 0.0, 1.0)
 
 
 func _show(sheet: Texture2D, frames: int, frame_index: int) -> void:

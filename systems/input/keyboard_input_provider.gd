@@ -1,7 +1,8 @@
 class_name KeyboardInputProvider
 extends InputProvider
 ## Reads the project's InputMap actions. Bound today: WASD + arrow keys for
-## movement, mouse wheel / +/- for zoom. Gamepad stick events are bound to the
+## movement, mouse wheel / +/- for zoom, left mouse / J for attack,
+## Space / K for dodge. Gamepad stick events are bound to the
 ## same actions, so a controller works through this provider too.
 
 const ACTION_LEFT: StringName = &"move_left"
@@ -12,6 +13,7 @@ const ACTION_ZOOM_IN: StringName = &"zoom_in"
 const ACTION_ZOOM_OUT: StringName = &"zoom_out"
 
 var _zoom_delta: float = 0.0
+var _pressed: Dictionary = {}
 
 
 func get_move_vector() -> Vector2:
@@ -27,7 +29,16 @@ func consume_zoom_delta() -> float:
 	return delta if enabled else 0.0
 
 
+func consume_action(action: StringName) -> bool:
+	var was_pressed: bool = _pressed.get(action, false)
+	_pressed[action] = false
+	return was_pressed and enabled
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	for action: StringName in [ATTACK, DODGE]:
+		if event.is_action_pressed(action, false):
+			_pressed[action] = true
 	if event.is_action_pressed(ACTION_ZOOM_IN):
 		_zoom_delta += 1.0
 	elif event.is_action_pressed(ACTION_ZOOM_OUT):

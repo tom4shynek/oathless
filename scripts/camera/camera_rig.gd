@@ -7,6 +7,7 @@ extends Camera2D
 ## - Small look-ahead in the direction of travel.
 ## - Hard cap on lag so the target can never leave the screen.
 ## - Zoom API usable from wheel/keys now and pinch gestures later.
+## - Screen shake (offset only, so follow and limits are unaffected).
 
 @export var target: Node2D
 ## Source of zoom intent (usually the player's InputRouter).
@@ -28,8 +29,14 @@ extends Camera2D
 @export var zoom_step: float = 0.1
 @export var zoom_sharpness: float = 10.0
 
+@export_group("Shake")
+## How fast shake fades, per second.
+@export var shake_decay: float = 9.0
+@export var max_shake: float = 18.0
+
 var _zoom_target: float = 1.0
 var _look_ahead: Vector2 = Vector2.ZERO
+var _shake: float = 0.0
 
 
 func _ready() -> void:
@@ -45,9 +52,24 @@ func _physics_process(delta: float) -> void:
 		if zoom_input != 0.0:
 			zoom_by(zoom_input * zoom_step)
 	_update_zoom(delta)
+	_update_shake(delta)
 	if target == null:
 		return
 	_update_follow(delta)
+
+
+## Kick the camera; `strength` is the starting amplitude in pixels.
+func shake(strength: float) -> void:
+	_shake = minf(maxf(_shake, strength), max_shake)
+
+
+func _update_shake(delta: float) -> void:
+	if _shake <= 0.05:
+		_shake = 0.0
+		offset = Vector2.ZERO
+		return
+	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+	_shake *= exp(-shake_decay * delta)
 
 
 func _update_follow(delta: float) -> void:

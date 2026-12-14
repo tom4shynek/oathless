@@ -1,6 +1,6 @@
 # OATHLESS – Technical Specification
 
-_Last updated: Sprint 01.5 – Visual upgrade_
+_Last updated: Sprint 02 – Basic combat, bigger world_
 
 ## 1. Platform & rendering
 
@@ -37,20 +37,32 @@ Main (Node2D, scripts/main/main.gd)            scenes/main/main.tscn
 │  │  ├─ Body/Collision (StaticBody2D + CollisionPolygon2D, built from radii)
 │  │  └─ LilyPads
 │  ├─ GroundDecor
+│  ├─ GroundCover (z −4): one GroundCoverLayer (MultiMesh) per grass/flower sprite
 │  ├─ Entities (y_sort_enabled)
-│  │  ├─ tree_01_0 … (instances of scenes/world/prop.tscn)
+│  │  ├─ tree_oak_1_0 … (instances of scenes/world/prop.tscn)
+│  │  ├─ GoblinSpawner1…3 (EnemySpawner, y-sorted) └─ Enemy …
 │  │  └─ Player (added at runtime by Main)
 │  ├─ SpawnPoint (Marker2D)
-│  ├─ Lighting (CanvasModulate + PointLight2D ×4)
+│  ├─ PointsOfInterest (Marker2D per named place)
+│  ├─ Lighting (CanvasModulate + 3 flickering fire lights)
 │  └─ WorldBoundary (created at runtime by Level)
 ├─ CameraRig (Camera2D, scripts/camera/camera_rig.gd)
 ├─ PostFX/Vignette
-└─ HUD (scripts/ui/hud.gd) – Hint, Debug
+├─ HUD (scripts/ui/hud.gd) – health bar, Hint, Debug
+└─ HitStop (added at runtime by Main)
 
 Player (CharacterBody2D, scripts/player/player.gd)   scenes/player/player.tscn
-├─ Collision (circle r=13 at the feet)
-└─ Visual (scripts/player/player_visual.gd)
-   ├─ Shadow, FootLeft, FootRight, Body
+├─ Collision (circle r=14 at the feet)
+├─ Health (HealthComponent, 10 HP)
+├─ Hurtbox (Area2D, layer 4 player_hurtbox)
+├─ Combat (PlayerCombat, weapon = data/weapons/short_sword.tres)
+├─ Visual (scripts/player/player_visual.gd) – Shadow, CastShadow, Body
+└─ Slash (SlashEffect)
+
+Enemy (CharacterBody2D, scripts/enemies/enemy.gd)    scenes/enemies/enemy.tscn
+├─ Collision, Shadow, CastShadow, Body
+├─ Health (HealthComponent) + Hurtbox (layer 5 enemy_hurtbox)
+└─ HealthBar
 
 Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 ├─ Shadow (Sprite2D, z −1)
@@ -82,6 +94,16 @@ Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 | `scripts/debug/smoke_test.gd` | Automated checks (`-- --autotest`) |
 | `tools/art/painter.gd`, `generate_placeholder_art.gd` | Procedural "painted" placeholder sprites |
 | `tools/build_world.gd` | Writes `data/props/*.tres` and lays out the test level |
+| `scripts/world/ground_cover_layer.gd` | Grass/flowers as one MultiMesh per sprite; level stores only positions + scales |
+| `scripts/combat/health_component.gd` | HP, invulnerability; signals `health_changed`, `damaged`, `died` |
+| `scripts/combat/hurtbox.gd` | Hittable area; forwards `HitInfo` to a HealthComponent |
+| `scripts/combat/melee_query.gd` | Static shape query: hurtboxes within reach and arc |
+| `scripts/combat/player_combat.gd` | Attack (windup/active/recovery) + dodge (dash, i-frames), input buffering |
+| `scripts/combat/weapon_definition.gd` | Weapon data (damage, reach, arc, timings, knockback, hitstop) |
+| `scripts/combat/slash_effect.gd`, `damage_number.gd`, `health_bar.gd`, `hit_stop.gd` | Hit feedback |
+| `scripts/enemies/enemy_definition.gd` | Enemy data: stats, behaviour tuning, sprite sheets |
+| `scripts/enemies/enemy.gd` | Non-aggressive AI: idle → wander; hit → hurt → flee; death anim + fade |
+| `scripts/enemies/enemy_spawner.gd` | Keeps N enemies alive around itself, respawns after a delay |
 
 ## 4. Input architecture
 
@@ -92,7 +114,9 @@ tests / AI         ─► ScriptedInputProvider ──┘                └► 
 ```
 Movement code only ever sees a Vector2 of length ≤ 1, so analog sticks and a
 virtual joystick give proportional speed for free. Actions: `move_left/right/up/down`,
-`zoom_in/out`, `toggle_debug`.
+`zoom_in/out`, `toggle_debug`, `attack` (left mouse, J, pad X), `dodge` (Space, K, pad B).
+One-shot actions go through `InputProvider.consume_action(ATTACK | DODGE)`, so touch
+buttons later are just another provider.
 
 ## 5. Movement & camera parameters (defaults)
 
@@ -108,10 +132,32 @@ virtual joystick give proportional speed for free. Actions: `move_left/right/up/
 
 ## 6. Test level – Forest Clearing
 
-World 4800×3600 px, deterministic (seed 7041) from `tools/build_world.gd`.
-Zones: central clearing (2300,1850) with camp (1800,1650) and pond (2850,2050, radii 300×180);
-graveyard ruins (3550,950); rocky outcrop (3950,2950); autumn grove (950,2850); pine woods in the
-north. A dirt path (polyline) runs from the south edge through the camp to the ruins.
+World 6400×4800 px, deterministic (seed 7041) from `tools/build_world.gd`.
+Zones: central clearing (3100,2450) with camp (2600,2250) and pond (3650,2650, radii 300×180);
+graveyard ruins (4350,1550); rocky outcrop (4750,3550); autumn grove (1750,3450); goblin meadow
+(1450,1450); pine woods in the north. Dirt paths: south edge → camp → ruins, branch camp → meadow
+(`path_points` with a (-1,-1) break). Goblin spawners: meadow ×6, south-west of the clearing ×3,
+grove ×3. About 800 nodes in Entities + 895 grass/flower instances in 15 MultiMeshes.
+
+## 6b. Combat
+
+Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`.
+Player body mask = world + enemies (it can't walk through goblins, except while dodging).
+
+| Step | What happens |
+|---|---|
+| Attack pressed (buffered 0.18 s) | face input direction, small lunge, slowed movement |
+| windup 0.11 s → strike | `MeleeQuery` circle r=84 at chest, arc 130°, mask enemy_hurtbox → `Hurtbox.receive_hit(HitInfo)` |
+| active 0.08 s + recovery 0.2 s | recovery can be cancelled by a dodge |
+| Hit landed | `PlayerCombat.attack_hit` → Main: HitStop 0.06 s + camera shake; enemy flashes, knockback 430 px/s, damage number, health bar |
+| Dodge | 0.22 s dash at 760 px/s (eased), invulnerable, passes through enemies; 0.35 s cooldown |
+
+Goblin minion (`data/enemies/goblin_minion.tres`): 3 HP, walks 62 px/s inside its spawner radius,
+flees 1.5 s after a hit, never attacks. Respawn after 18 s. The `died` signal (with `xp_reward`
+on the definition) is the hook for XP and loot later.
+
+Tests: `tools/tests/test_combat.gd` (isolated, headless) and the combat part of the smoke test.
+Manual sandbox: `scenes/debug/combat_arena.tscn` (run with F6 in the editor).
 Markers in `Level/PointsOfInterest` name these places (used by the smoke-test tour).
 
 ## 7. Art pipeline
@@ -119,9 +165,11 @@ Markers in `Level/PointsOfInterest` name these places (used by the smoke-test to
 ```
 assets/source_models/<kit>/*.glb  ──tools/render/render_assets.gd──►  assets/sprites/env/<id>.png
                                                                       assets/sprites/env/manifest.json
-                                  ──--character=kit/model──────────►  assets/sprites/characters/*_{idle,walk,sprint}.png + .json
+                                  ──--character=<id> (CHARACTERS)───►  assets/sprites/characters/<id>_<anim>.png + <id>.json
 manifest.json ──tools/build_world.gd──► data/props/<id>.tres (PropDefinition) ──► scenes/levels/forest_clearing.tscn
 ```
 One orthographic camera for everything: 48° pitch, 140 px per unit, per-kit scale (`KIT_SCALE`) so the
 packs agree. Key light from the camera side upper-left. Character sheets: rows = 8 directions
-(0 = right, clockwise in 45° steps), columns = frames; height normalised to 118 px.
+(0 = right, clockwise in 45° steps), columns = frames; height normalised per character (archer 118 px,
+goblin 92 px). A weapon model can be attached to a bone (archer: sword on `arm-right`);
+`--preview` writes a quick strip to user:// for tuning.
