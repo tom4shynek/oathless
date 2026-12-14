@@ -1,5 +1,18 @@
 # OATHLESS – Development Log
 
+## Art 01 – Own procedural forest kit (2026-12-14)
+
+- New `tools/blender/forest_kit.py` (Blender 5.x, folder hidden from Godot by `.gdignore`)
+  generates 105 stylized low-poly props in the look of the user's reference: 4 tree types with
+  variants (pine/spruce 8, broadleaf 6, willow 5, birch 6) + dead trees 3, boulders, pillars, flat
+  stones, pebbles, logs, branches, stumps, bushes (plain and flowering), flower patches, grass, ferns,
+  mushrooms and sprouts. Seeded by asset name, so reruns are stable.
+- Export: one `.glb` per asset in `assets/source_models/forest_kit/` (origin at the ground contact
+  point, vertex colours, no textures). Contact sheets and an asset list are in `docs/forest_kit/`.
+- Checked: all 105 load in Godot 4.8 with vertex colour as albedo; smoke test 94/94.
+- Not wired into the game yet: the props still have to go through the render tool (`CATALOG`)
+  to become sprites.
+
 ## Sprint 05.2 – Building works when the level is moved (2026-12-14)
 
 - **Bug (user's game from the editor):** no ghost visible, placed pieces nowhere to be found. The
