@@ -36,6 +36,7 @@ func _run() -> void:
 	await _test_grid_rules()
 	await _test_builder()
 	await _test_pick_up()
+	await _test_offset_level()
 	print("BUILDING TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -286,6 +287,37 @@ func _test_pick_up() -> void:
 	builder.queue_free()
 	bush.queue_free()
 	grid.queue_free()
+
+
+## The level can sit anywhere (the editor once moved it): the ghost and the
+## piece must still land under the mouse.
+func _test_offset_level() -> void:
+	var level: Node2D = Node2D.new()
+	level.position = Vector2(-366, -1532)
+	root.add_child(level)
+	var grid: BuildingGrid = BuildingGrid.new()
+	level.add_child(grid)
+	var inv: Inventory = _inventory(4)
+	var builder: Builder = Builder.new()
+	builder.grid = grid
+	builder.inventory = inv
+	root.add_child(builder)
+	inv.add(FLOOR_ITEM, 1)
+	builder.set_active(true)
+	await physics_frame
+	var mouse: Vector2 = Vector2(1500, 900)
+	builder.update_preview(mouse, mouse + Vector2(0, 60))
+	var ghost: Node2D = grid.get_node("BuildPreview") as Node2D
+	_check("offset level: ghost under the mouse", ghost.global_position.distance_to(mouse) < grid.cell_size.length() * 0.5,
+		"%s vs %s" % [ghost.global_position, mouse])
+	_check("offset level: valid in range", builder.placement.valid, builder.placement.reason)
+	builder.try_place()
+	var piece: BuildPiece = grid.pieces()[0] if not grid.pieces().is_empty() else null
+	_check("offset level: piece lands under the mouse", piece != null
+		and piece.global_position.distance_to(mouse) < grid.cell_size.length() * 0.5)
+	_check("offset level: piece_at finds it", piece != null and grid.piece_at(piece.global_position) == piece)
+	builder.queue_free()
+	level.queue_free()
 
 
 func _check(label: String, ok: bool, detail: String = "") -> void:

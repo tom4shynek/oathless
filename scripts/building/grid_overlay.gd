@@ -2,7 +2,7 @@ class_name GridOverlay
 extends Node2D
 ## Building-mode helpers drawn in the world: a faint grid around the target
 ## and a bright footprint (cell or edge) in green / red with the reason why
-## it can't be built. Lives on top of everything (z 59, under the ghost).
+## it can't be built. Lives on top of everything (z 61, over the ghost).
 
 @export var radius_cells: int = 3
 @export var line_color: Color = Color(1.0, 1.0, 1.0, 0.22)
@@ -15,7 +15,7 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
-	z_index = 59
+	z_index = 61  # over the ghost, so the reason text stays readable
 	z_as_relative = false
 
 

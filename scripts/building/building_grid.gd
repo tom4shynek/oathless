@@ -4,6 +4,10 @@ extends Node2D
 ## pieces placed on them, and the rules for what may go where. Lives under
 ## Level/Entities (y-sorted with the player, trees …). Created by Level.
 ##
+## Coordinates: cells, edges, cell_center() and piece positions are in the
+## grid's own (local) space, so the level may sit anywhere in the scene.
+## snap(), validate() and piece_at() take *global* positions (mouse, player).
+##
 ## Cells hold a "ground" piece (floor or stairs) and a "roof"; edges hold a
 ## "wall" and a "door". Connection rules are per BuildPieceDefinition.Placement,
 ## not per piece, so a stone wall or a fence reuse them.
@@ -94,7 +98,8 @@ func pieces() -> Array[BuildPiece]:
 ## Cell pieces take the cell under the point. Edge pieces take the nearest
 ## grid line of the orientation the rotation gives (east/west = vertical
 ## lines, north/south = horizontal), so R turns a wall by 90°.
-func snap(def: BuildPieceDefinition, world: Vector2, rotation: int) -> BuildPlacement:
+func snap(def: BuildPieceDefinition, global_point: Vector2, rotation: int) -> BuildPlacement:
+	var world: Vector2 = to_local(global_point)
 	var p: BuildPlacement = BuildPlacement.new()
 	p.definition = def
 	p.rotation = posmod(rotation, maxi(BuildArt.rotation_count(def.art_id), 1))
@@ -124,7 +129,7 @@ func snap(def: BuildPieceDefinition, world: Vector2, rotation: int) -> BuildPlac
 
 ## Fills `valid` / `reason`. `builder_position` + `max_range` limit the reach.
 func validate(p: BuildPlacement, builder_position: Vector2, max_range: float) -> BuildPlacement:
-	p.reason = _check(p, builder_position, max_range)
+	p.reason = _check(p, to_local(builder_position), max_range)
 	p.valid = p.reason == ""
 	return p
 
@@ -213,7 +218,7 @@ func _blocked(p: BuildPlacement) -> bool:
 		shape.size = rect.size
 		var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 		params.shape = shape
-		params.transform = Transform2D(0.0, origin + rect.get_center())
+		params.transform = global_transform * Transform2D(0.0, origin + rect.get_center())
 		params.collision_mask = mask
 		params.collide_with_areas = false
 		for hit: Dictionary in space.intersect_shape(params, 16):
@@ -328,7 +333,7 @@ func _clear_decor(rect: Rect2) -> Array[Node2D]:
 			continue
 		if prop.definition.footprint != Vector2.ZERO or prop.is_harvestable():
 			continue
-		if area.has_point(prop.global_position):
+		if area.has_point(to_local(prop.global_position)):
 			prop.visible = false
 			hidden.append(prop)
 	return hidden

@@ -393,7 +393,7 @@ func _craft_and_build() -> void:
 	_check("found a free building plot", origin != Vector2i(-1, -1))
 	if origin == Vector2i(-1, -1):
 		return
-	var c: Callable = func(cell: Vector2i) -> Vector2: return grid.cell_center(cell)
+	var c: Callable = func(cell: Vector2i) -> Vector2: return grid.to_global(grid.cell_center(cell))
 	var s: Vector2 = grid.cell_size
 	_player.global_position = c.call(origin + Vector2i(1, 2)) + Vector2(0, 40)
 	_player.reset_physics_interpolation()
@@ -524,7 +524,7 @@ func _select_piece(builder: Builder, item_id: String) -> void:
 ## A free size.x by size.y+1 block of cells near the spawn (floors valid on all).
 func _free_plot(grid: BuildingGrid, size: Vector2i) -> Vector2i:
 	var floor_def: BuildPieceDefinition = (load("res://data/building/floor_wood.tres") as BuildPieceDefinition)
-	var start: Vector2i = grid.world_to_cell(_level.spawn_point.global_position)
+	var start: Vector2i = grid.world_to_cell(grid.to_local(_level.spawn_point.global_position))
 	for radius: int in range(2, 30):
 		for dy: int in range(-radius, radius + 1):
 			for dx: int in range(-radius, radius + 1):
@@ -533,8 +533,8 @@ func _free_plot(grid: BuildingGrid, size: Vector2i) -> Vector2i:
 				for y: int in range(0, size.y + 1):
 					for x: int in range(0, size.x):
 						var cell: Vector2i = o + Vector2i(x, y)
-						var p: BuildPlacement = grid.validate(grid.snap(floor_def, grid.cell_center(cell), 0),
-							grid.cell_center(cell), 99999.0)
+						var at: Vector2 = grid.to_global(grid.cell_center(cell))
+						var p: BuildPlacement = grid.validate(grid.snap(floor_def, at, 0), at, 99999.0)
 						if not p.valid:
 							ok = false
 				if ok:

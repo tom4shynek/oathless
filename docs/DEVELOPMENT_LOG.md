@@ -1,5 +1,16 @@
 # OATHLESS – Development Log
 
+## Sprint 05.2 – Building works when the level is moved (2026-12-14)
+
+- **Bug (user's game from the editor):** no ghost visible, placed pieces nowhere to be found. The
+  `Level` node in `main.tscn` had been moved in the editor (`position = (-366, -1532)`); the
+  building grid mixed world coordinates (mouse, player) with the level's local ones, so the ghost
+  and every piece landed 366 / 1532 px off – off screen. Tests didn't catch it (level at origin).
+- Fix: `BuildingGrid` works in its own local space; `snap()`, `validate()` and `piece_at()` take
+  global positions and convert; physics queries and decor clearing convert back. The overlay text
+  is drawn above the ghost.
+- Tests: building 63/63 (+4: level offset by (-366, -1532)); smoke 94/94 run on the moved level.
+
 ## Sprint 05.1 – Building mode visibility + pick up (2026-12-14)
 
 - **Problem (user):** couldn't see where a piece would go nor where it went. Causes: the ghost was
