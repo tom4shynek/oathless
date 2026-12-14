@@ -11,7 +11,13 @@ extends Node
 const ATTACK: StringName = &"attack"
 const DODGE: StringName = &"dodge"
 ## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
-const HOTBAR_SLOTS: int = 3
+const HOTBAR_SLOTS: int = 4
+## Use the nearest interactable (crafting table, door).
+const INTERACT: StringName = &"interact"
+## Building mode: rotate the preview, next piece, cancel.
+const BUILD_ROTATE: StringName = &"build_rotate"
+const BUILD_NEXT: StringName = &"build_next"
+const CANCEL: StringName = &"cancel"
 
 ## Disabled providers report no intent.
 @export var enabled: bool = true
@@ -35,3 +41,9 @@ func consume_action(_action: StringName) -> bool:
 ## Action name for hotbar slot `index` (0-based): &"hotbar_1" …
 static func hotbar_action(index: int) -> StringName:
 	return StringName("hotbar_%d" % (index + 1))
+
+
+## Where the player is pointing, in world coordinates (mouse cursor today,
+## a touch later). Vector2.INF = this source has no pointer.
+func get_pointer_world_position() -> Vector2:
+	return Vector2.INF

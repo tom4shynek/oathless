@@ -16,6 +16,10 @@ var _health_label: Label
 @onready var _toolbar: Toolbar = get_node_or_null("Toolbar") as Toolbar
 @onready var _inventory_window: InventoryWindow = get_node_or_null("InventoryWindow") as InventoryWindow
 
+var _crafting_window: CraftingWindow
+var _build_panel: BuildPanel
+var _prompt: Label
+
 
 func setup(player: Player, camera: CameraRig) -> void:
 	_player = player
@@ -27,6 +31,7 @@ func setup(player: Player, camera: CameraRig) -> void:
 	if player.inventory != null and _inventory_window != null:
 		_inventory_window.setup(player.inventory)
 		_inventory_window.toggled.connect(_on_inventory_toggled)
+	_build_crafting_and_building(player)
 	if player.health != null:
 		player.health.health_changed.connect(_on_health_changed)
 		_on_health_changed(player.health.current, player.health.max_health)
@@ -71,6 +76,10 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_debug"):
 		_debug.visible = not _debug.visible
+	elif _crafting_window != null and _crafting_window.is_open() and (event.is_action_pressed(&"interact", false)
+			or event.is_action_pressed(&"cancel")):
+		_crafting_window.close()
+		get_viewport().set_input_as_handled()
 	elif _inventory_window != null and event.is_action_pressed(&"inventory", false):
 		_inventory_window.toggle()
 		get_viewport().set_input_as_handled()
@@ -94,11 +103,91 @@ func toolbar() -> Toolbar:
 
 
 func _on_inventory_toggled(open: bool) -> void:
+	_update_toolbar_visibility()
+
+
+func crafting_window() -> CraftingWindow:
+	return _crafting_window
+
+
+func build_panel() -> BuildPanel:
+	return _build_panel
+
+
+func prompt_text() -> String:
+	return _prompt.text if _prompt != null and _prompt.visible else ""
+
+
+## Crafting window (opened by using a CraftingStation), building-mode panel
+## and the "[E] …" prompt. Built in code; they only listen to the player.
+func _build_crafting_and_building(player: Player) -> void:
+	_prompt = Label.new()
+	_prompt.name = "InteractPrompt"
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.offset_left = -300
+	_prompt.offset_right = 300
+	_prompt.offset_top = -250
+	_prompt.offset_bottom = -214
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiStyle.label(_prompt, 24)
+	_prompt.visible = false
+	add_child(_prompt)
+	if player.builder != null and player.inventory != null:
+		# Full-width strip above the toolbar; the panel centres itself in it.
+		var strip: CenterContainer = CenterContainer.new()
+		strip.name = "BuildPanelStrip"
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(strip)
+		strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		strip.offset_top = -330
+		strip.offset_bottom = -122
+		_build_panel = BuildPanel.new()
+		_build_panel.name = "BuildPanel"
+		_build_panel.size_flags_vertical = Control.SIZE_SHRINK_END
+		strip.add_child(_build_panel)
+		_build_panel.setup(player.builder, player.inventory)
+		player.builder.mode_changed.connect(func(_on: bool) -> void: _update_toolbar_visibility())
+	if player.interactor != null and player.inventory != null:
+		_crafting_window = CraftingWindow.new()
+		_crafting_window.name = "CraftingWindow"
+		add_child(_crafting_window)
+		_crafting_window.toggled.connect(func(_open: bool) -> void:
+			_update_toolbar_visibility()
+			_update_prompt(player.interactor.target))
+		player.interactor.target_changed.connect(_update_prompt)
+		player.interactor.interacted.connect(func(target: Interactable) -> void:
+			var station: CraftingStation = target.get_parent() as CraftingStation
+			if station != null:
+				_crafting_window.open(station, player.inventory)
+				_update_prompt(target))
+
+
+func _update_prompt(target: Interactable) -> void:
+	if _prompt == null:
+		return
+	var busy: bool = _crafting_window != null and _crafting_window.is_open()
+	_prompt.visible = target != null and is_instance_valid(target) and not busy
+	if _prompt.visible:
+		_prompt.text = "[E]  " + target.prompt
+
+
+func _update_toolbar_visibility() -> void:
+	var window_open: bool = (_inventory_window != null and _inventory_window.is_open()) \
+		or (_crafting_window != null and _crafting_window.is_open())
 	if _toolbar != null:
-		_toolbar.visible = not open
+		_toolbar.visible = not window_open
+	if _build_panel != null:
+		_build_panel.visible = not window_open and _player.builder.active
+	if _hint != null and _player != null and _player.builder != null and _player.builder.active:
+		_hint.visible = false
 
 
 func _process(_delta: float) -> void:
+	# Walking away from the crafting table closes its window.
+	if _crafting_window != null and _crafting_window.is_open() and _player != null:
+		var station: CraftingStation = _crafting_window.station
+		if not is_instance_valid(station) or _player.global_position.distance_to(station.global_position) > station.use_distance:
+			_crafting_window.close()
 	if not _debug.visible or _player == null:
 		return
 	_debug.text = "FPS %d\nposition %s\nspeed %.0f\nfacing %s\nzoom %.2f" % [

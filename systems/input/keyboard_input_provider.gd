@@ -46,7 +46,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _one_shot_actions() -> Array[StringName]:
-	var actions: Array[StringName] = [ATTACK, DODGE]
+	var actions: Array[StringName] = [ATTACK, DODGE, INTERACT, BUILD_ROTATE, BUILD_NEXT, CANCEL]
 	for i: int in HOTBAR_SLOTS:
 		actions.append(hotbar_action(i))
 	return actions
+
+
+func get_pointer_world_position() -> Vector2:
+	if not enabled or not is_inside_tree():
+		return Vector2.INF
+	var viewport: Viewport = get_viewport()
+	return viewport.get_canvas_transform().affine_inverse() * viewport.get_mouse_position()

@@ -32,6 +32,8 @@ func amount_text(item_id: String) -> String:
 
 
 func _on_item_added(item: ItemDefinition, _amount: int, total: int) -> void:
+	if item.category != "resource":  # tools and building pieces live in the inventory / build panel
+		return
 	_ensure_row(item)
 	_set_amount(item.id, total)
 	_pulse(_rows[item.id])

@@ -50,7 +50,7 @@ func set_available(available: bool) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	var mouse: InputEventMouseButton = event as InputEventMouseButton  # left click selects
 	if mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
 		clicked.emit(self)
 		accept_event()  # never also an attack

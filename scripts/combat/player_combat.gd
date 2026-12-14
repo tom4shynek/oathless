@@ -41,6 +41,8 @@ var dodge_direction: Vector2 = Vector2.DOWN
 
 var _state_time: float = 0.0
 var _pending_weapon: WeaponDefinition
+## Off while the Hammer is in hand (the click places buildings instead).
+var attacks_enabled: bool = true
 var _clock: float = 0.0
 var _hit_done: bool = false
 var _dodge_ready_at: float = 0.0
@@ -145,7 +147,7 @@ func dodge_velocity() -> Vector2:
 func _try_start(intent: Vector2) -> void:
 	if _buffered(_dodge_pressed_at) and _clock >= _dodge_ready_at:
 		_start_dodge(intent)
-	elif _buffered(_attack_pressed_at) and weapon != null:
+	elif _buffered(_attack_pressed_at) and weapon != null and attacks_enabled:
 		_start_attack(intent)
 
 

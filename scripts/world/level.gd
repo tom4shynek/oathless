@@ -9,10 +9,18 @@ extends Node2D
 
 @onready var entities: Node2D = $Entities
 @onready var spawn_point: Marker2D = $SpawnPoint
+## The player's base (building pieces), y-sorted with everything else.
+var buildings: BuildingGrid
 
 
 func _ready() -> void:
 	_build_boundary()
+	buildings = entities.get_node_or_null("Buildings") as BuildingGrid
+	if buildings == null:
+		buildings = BuildingGrid.new()
+		buildings.name = "Buildings"
+		entities.add_child(buildings)
+	buildings.bounds = world_bounds.grow(-boundary_margin - 20.0)
 
 
 ## Adds the player to the y-sorted layer at the spawn point.

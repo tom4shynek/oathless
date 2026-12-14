@@ -21,6 +21,7 @@ const LevelScript: GDScript = preload("res://scripts/world/level.gd")
 const PondScript: GDScript = preload("res://scripts/world/pond.gd")
 const FlickerScript: GDScript = preload("res://scripts/world/flicker_light.gd")
 const PROP_SCENE: PackedScene = preload("res://scenes/world/prop.tscn")
+const CRAFTING_TABLE: PackedScene = preload("res://scenes/crafting/crafting_table.tscn")
 const SPAWNER_SCRIPT: GDScript = preload("res://scripts/enemies/enemy_spawner.gd")
 const GOBLIN: Resource = preload("res://data/enemies/goblin_minion.tres")
 const COVER_LAYER_SCRIPT: GDScript = preload("res://scripts/world/ground_cover_layer.gd")
@@ -394,7 +395,7 @@ func _build_camp() -> void:
 	_place("tent_blue", c + Vector2(110, -260), Vector2.ONE, 1, 130.0)
 	_place("bedroll", c + Vector2(-60, -120), Vector2.ONE, 0)
 	_place("bedroll_packed", c + Vector2(240, -120), Vector2.ONE, 0)
-	_place("workbench", c + Vector2(-330, 40), Vector2.ONE, 0, 55.0)
+	_add_crafting_table(c + Vector2(-330, 40))
 	_place("crate", c + Vector2(-380, -60), Vector2.ONE, 0, 40.0)
 	_place("crate_long", c + Vector2(-300, -100), Vector2.ONE, 1, 50.0)
 	_place("barrel", c + Vector2(-410, 10), Vector2.ONE, 0, 30.0)
@@ -410,6 +411,16 @@ func _build_camp() -> void:
 	_place("target", c + Vector2(620, -60), Vector2.ONE, 0, 50.0)
 	_place("target", c + Vector2(700, 40), Vector2.ONE, 1, 50.0)
 	occupied.append([c, 230.0])
+
+
+## The usable crafting table (scenes/crafting/crafting_table.tscn).
+func _add_crafting_table(pos: Vector2) -> void:
+	var table: Node2D = CRAFTING_TABLE.instantiate() as Node2D
+	table.name = "CraftingTable"
+	table.position = pos.round()
+	entities.add_child(table)
+	table.owner = level_root
+	occupied.append([pos, 70.0])
 
 
 func _build_ruins() -> void:

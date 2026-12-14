@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --path . --script res://tools/render/render_assets.gd -- --characters-preview
 ##   godot --path . --script res://tools/render/render_assets.gd -- --character=<id from CHARACTERS> [--preview]
 ##   godot --path . --script res://tools/render/render_assets.gd -- --icons   # item icons
+##   godot --path . --script res://tools/render/render_assets.gd -- --building   # building pieces
 ##
 ## Output: assets/sprites/env/<id>.png and manifest.json
 ## (pivot = ground contact pixel, footprint, height) consumed by build_world.gd.
@@ -132,7 +133,9 @@ func _run() -> void:
 	for arg: String in args:
 		if arg.begins_with("--only="):
 			only = arg.trim_prefix("--only=").split(",")
-	if args.has("--icons"):
+	if args.has("--building"):
+		await _render_building()
+	elif args.has("--icons"):
 		await _render_icons()
 	elif args.has("--characters-preview"):
 		await _characters_preview(only)
@@ -202,6 +205,14 @@ const ICONS: Array = [
 	["sword", "mini_dungeon/weapon-sword", -45.0],
 	["axe", "survival/tool-axe", -40.0],
 	["pickaxe", "survival/tool-pickaxe", -40.0],
+	["hammer", "survival/tool-hammer", -40.0],
+]
+## Icons seen from the game camera (3/4 view): [id, BUILD_ART id, yaw].
+const VIEW_ICONS: Array = [
+	["floor_wood", "floor_wood", 20.0], ["wall_wood", "wall_wood", 70.0],
+	["wall_wood_doorway", "wall_wood_doorway", 70.0], ["wall_wood_window", "wall_wood_window", 70.0],
+	["door_wood", "door_wood", 70.0], ["roof_wood", "roof_wood", 20.0], ["stairs_wood", "stairs_wood", 200.0],
+	["crafting_table", "crafting_table", 20.0],
 ]
 
 
@@ -226,6 +237,106 @@ func _render_icons() -> void:
 		square.resize(ICON_SIZE, ICON_SIZE, Image.INTERPOLATE_LANCZOS)
 		square.save_png(ICON_OUT + String(entry[0]) + ".png")
 		print("  icon ", entry[0])
+	for entry: Array in VIEW_ICONS:
+		var art: Array = _build_art(String(entry[1]))
+		var model: Node3D = _place_build_model(art, float(entry[2]))
+		studio.aim(U.world_aabb(model).get_center())
+		var img: Image = await studio.capture(model, false)
+		_save_icon(img, String(entry[0]))
+	studio.clear_stage()
+
+
+func _save_icon(img: Image, id: String) -> void:
+	var rect: Rect2i = studio.opaque_rect(img)
+	var side: int = maxi(rect.size.x, rect.size.y) + 8
+	var square: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	square.blit_rect(img, rect, Vector2i((side - rect.size.x) / 2, (side - rect.size.y) / 2))
+	square.resize(ICON_SIZE, ICON_SIZE, Image.INTERPOLATE_LANCZOS)
+	square.save_png(ICON_OUT + id + ".png")
+	print("  icon ", id)
+
+
+# ------------------------------------------------------------------ building pieces
+
+const BUILD_OUT: String = "res://assets/sprites/building/"
+## One building tile = one Fantasy Town kit unit × this scale (= its KIT_SCALE),
+## so pieces match props and the player. The game's BuildingGrid cell is the
+## projection of that square (written to the manifest as "cell").
+const BUILD_SCALE: float = 1.3
+## [art id, model, options]. Every piece is rendered in 4 rotations (yaw 0, 90,
+## 180, 270 = anchor east, north, west, south). Options:
+##   anchor: Vector3   point (tile space, rotation 0) the sprite's origin sits on –
+##                     edge pieces use the edge midpoint so they y-sort correctly
+##   only_child: name  render just that child mesh (the door without its wall)
+##   child_yaw: deg    rotate that child (an open door)
+##   lift: units       raise the model (roof sits on top of the walls)
+##   scale_y, scale    squash / resize
+##   rotations: n      render only the first n rotations
+const BUILD_ART: Array = [
+	["floor_wood", "fantasy_town/planks", {}],
+	["wall_wood", "fantasy_town/wall-wood", {"anchor": Vector3(0.45, 0, 0)}],
+	["wall_wood_doorway", "fantasy_town/wall-wood-doorway-square", {"anchor": Vector3(0.45, 0, 0)}],
+	["wall_wood_window", "fantasy_town/wall-wood-window-shutters", {"anchor": Vector3(0.45, 0, 0)}],
+	["door_wood", "fantasy_town/wall-wood-door", {"anchor": Vector3(0.45, 0, 0), "only_child": "door"}],
+	["door_wood_open", "fantasy_town/wall-wood-door",
+		{"anchor": Vector3(0.45, 0, 0), "only_child": "door", "child_yaw": 100.0}],
+	["roof_wood", "fantasy_town/roof", {"lift": 1.0}],
+	["stairs_wood", "fantasy_town/stairs-wood", {"scale_y": 0.4}],
+	["crafting_table", "survival/workbench", {"scale": 2.0, "rotations": 1}],
+]
+
+
+func _build_art(id: String) -> Array:
+	for entry: Array in BUILD_ART:
+		if entry[0] == id:
+			return entry
+	return []
+
+
+func _place_build_model(art: Array, yaw: float) -> Node3D:
+	var opts: Dictionary = art[2]
+	var scale_factor: float = BUILD_SCALE * float(opts.get("scale", 1.0))
+	var model: Node3D = studio.place(load(SRC + String(art[1]) + ".glb") as PackedScene, scale_factor, yaw)
+	model.scale.y *= float(opts.get("scale_y", 1.0))
+	model.position.y += float(opts.get("lift", 0.0)) * BUILD_SCALE
+	if opts.has("only_child"):
+		for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
+			if mesh.name != String(opts["only_child"]) and mesh.find_child(String(opts["only_child"]), true, false) != null:
+				(mesh as MeshInstance3D).mesh = null  # hide the wall, keep the door child
+		var child: Node3D = model.find_child(String(opts["only_child"]), true, false) as Node3D
+		if child != null:
+			child.rotation_degrees.y += float(opts.get("child_yaw", 0.0))
+	return model
+
+
+func _render_building() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BUILD_OUT))
+	var cell: Vector2 = studio.ground_to_pixels(Vector2(BUILD_SCALE, BUILD_SCALE))
+	var manifest_out: Dictionary = {"cell": [cell.x, cell.y], "pieces": {}}
+	for art: Array in BUILD_ART:
+		var opts: Dictionary = art[2]
+		var anchor: Vector3 = opts.get("anchor", Vector3.ZERO) * BUILD_SCALE
+		var rotations: Array = []
+		for r: int in int(opts.get("rotations", 4)):
+			var yaw: float = 90.0 * r
+			var model: Node3D = _place_build_model(art, yaw)
+			studio.aim(Vector3(0.0, 0.5 * BUILD_SCALE, 0.0))
+			var img: Image = await studio.capture(model, false)
+			var rect: Rect2i = studio.opaque_rect(img).grow(2).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+			var anchor_world: Vector3 = Basis(Vector3.UP, deg_to_rad(yaw)) * anchor
+			var anchor_px: Vector2 = studio.project(anchor_world)
+			var file_path: String = BUILD_OUT + "%s_%d.png" % [art[0], r]
+			img.get_region(rect).save_png(file_path)
+			var pivot: Vector2 = anchor_px - Vector2(rect.position)
+			var offset: Vector2 = anchor_px - studio.project(Vector3.ZERO)
+			rotations.append({"texture": file_path, "pivot": [snappedf(pivot.x, 0.5), snappedf(pivot.y, 0.5)],
+				"offset": [snappedf(offset.x, 0.01), snappedf(offset.y, 0.01)]})
+		manifest_out["pieces"][art[0]] = rotations
+		print("  building ", art[0])
+	var file: FileAccess = FileAccess.open(BUILD_OUT + "manifest.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(manifest_out, "\t"))
+	file.close()
+	print("  cell ", cell)
 	studio.clear_stage()
 
 
@@ -282,6 +393,12 @@ const CHARACTERS: Dictionary = {
 		"model": "mini_forest/character-archer", "height": 118.0,
 		"weapon": {"model": "survival/tool-axe", "bone": "arm-right",
 			"position": Vector3(0.0, -0.12, 0.04), "rotation": Vector3(115, 0, 0), "scale": 1.75},
+		"anims": ARCHER_ANIMS,
+	},
+	"character_archer_hammer": {
+		"model": "mini_forest/character-archer", "height": 118.0,
+		"weapon": {"model": "survival/tool-hammer", "bone": "arm-right",
+			"position": Vector3(0.0, -0.1, 0.04), "rotation": Vector3(115, 0, 0), "scale": 2.6},
 		"anims": ARCHER_ANIMS,
 	},
 	"character_archer_pickaxe": {

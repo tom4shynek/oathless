@@ -23,6 +23,8 @@ func _ready() -> void:
 	_camera.set_world_bounds(_level.world_bounds)
 	_camera.snap_to_target()
 
+	if player.builder != null:
+		player.builder.grid = _level.buildings
 	_hud.setup(player, _camera)
 	_wire_combat_feedback()
 	_maybe_start_smoke_test()
@@ -40,6 +42,13 @@ func _wire_combat_feedback() -> void:
 func _on_player_attack_hit(hits: int, weapon: WeaponDefinition) -> void:
 	_hit_stop.freeze(weapon.hitstop)
 	_camera.shake(5.0 + 2.0 * float(hits))
+
+
+## Debug builds only: F9 gives 100 wood and 40 stone (testing crafting/building).
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event.is_action_pressed(&"debug_give_resources") and player.inventory != null:
+		player.inventory.add(load("res://data/items/wood.tres") as ItemDefinition, 100)
+		player.inventory.add(load("res://data/items/stone.tres") as ItemDefinition, 40)
 
 
 ## `godot --path . -- --autotest [--shots=/abs/dir]` runs the automated check.

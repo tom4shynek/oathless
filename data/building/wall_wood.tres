@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+id = "wall_wood"
+display_name = "Wooden Wall"
+placement = 1
+art_id = "wall_wood"
+open_art_id = ""
+collision = 1
+accepts_door = false
+z_layer = 0
+y_sort_offset = 0.0
+fades_when_occluding = true
+occluded_alpha = 0.4

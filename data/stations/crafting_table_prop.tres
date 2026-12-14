@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PropDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/prop_definition.gd" id="1_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/building/crafting_table_0.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_prop")
+display_name = "Crafting Table"
+texture = ExtResource("2_tex")
+pivot = Vector2(56, 100)
+footprint = Vector2(96, 40)
+cast_shadow = true
+shadow_size = Vector2(130, 60)

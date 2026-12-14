@@ -143,6 +143,7 @@ func _sequence() -> void:
 	_check("player never leaves the screen", _offscreen_frames == 0, "%d off-screen ticks" % _offscreen_frames)
 	await _combat()
 	await _harvest()
+	await _craft_and_build()
 	await _tour()
 
 
@@ -317,6 +318,207 @@ func _check_inventory_window(hud: Hud, inventory: Inventory) -> void:
 	_push_action(&"inventory")
 	await _physics_frames(2)
 	_check("pressing it again closes the inventory", not window.is_open() and hud.toolbar().visible)
+
+
+## Sprint 05 workflow: walk to the crafting table, E, craft pieces, Hammer
+## (key 4), place a small house with the real input stack, open the door, leave.
+func _craft_and_build() -> void:
+	var hud: Hud = get_parent().get_node_or_null("HUD") as Hud
+	var table: CraftingStation = _find_station(_level)
+	var inv: Inventory = _player.inventory
+	_check("crafting table in the level, HUD has crafting window + build panel", table != null and hud != null
+		and hud.crafting_window() != null and hud.build_panel() != null)
+	if table == null or hud == null:
+		return
+	_player.global_position = table.global_position + Vector2(0, 70)
+	_player.reset_physics_interpolation()
+	_camera.snap_to_target()
+	await _physics_frames(4)
+	_check("near the table: '[E] Crafting Table' prompt", hud.prompt_text() == "[E]  Crafting Table",
+		"'%s'" % hud.prompt_text())
+	_script_input.press(InputProvider.INTERACT)
+	await _physics_frames(2)
+	var window: CraftingWindow = hud.crafting_window()
+	_check("E opens the crafting window", window.is_open() and window.station == table
+		and not hud.toolbar().visible)
+	window.select_recipe(5)  # roof, 12 wood
+	var craft_ok: bool = Crafting.can_craft(window.selected, inv)
+	_check("Craft button enabled only with enough wood", window.craft_button().disabled == not craft_ok,
+		"wood %d" % inv.get_amount("wood"))
+	inv.remove("wood", inv.get_amount("wood"))
+	await _physics_frames(1)
+	_check("no wood: Craft disabled, missing shown", window.craft_button().disabled)
+	await _click(window.craft_button())
+	_check("clicking a disabled Craft does nothing", inv.get_amount("wooden_roof") == 0)
+	_push_action(&"debug_give_resources")  # F9 (debug builds)
+	_push_action(&"debug_give_resources")
+	await _physics_frames(1)
+	_check("F9 debug gives wood", inv.get_amount("wood") == 200, str(inv.get_amount("wood")))
+	var plan: Array = [[0, 4], [1, 3], [2, 1], [3, 1], [4, 1], [5, 2], [6, 1]]
+	for entry: Array in plan:
+		window.select_recipe(entry[0])
+		for i: int in entry[1]:
+			await _click(window.craft_button())
+	await _shot("12_crafting")
+	_check("crafted pieces are in the inventory", inv.get_amount("wooden_floor") == 4
+		and inv.get_amount("wooden_wall") == 3 and inv.get_amount("wooden_door") == 1
+		and inv.get_amount("wooden_roof") == 2 and inv.get_amount("wooden_stairs") == 1)
+	_check("wood was spent (40+30+10+10+8+24+12)", inv.get_amount("wood") == 200 - 134, str(inv.get_amount("wood")))
+	_push_action(&"interact")
+	await _physics_frames(2)
+	_check("E closes the crafting window", not window.is_open() and hud.toolbar().visible)
+	_script_input.press(InputProvider.INTERACT)
+	await _physics_frames(2)
+	_push_action(&"cancel")
+	await _physics_frames(2)
+	_check("Esc closes it too", not window.is_open())
+	_script_input.press(InputProvider.INTERACT)
+	await _physics_frames(2)
+	_player.global_position = table.global_position + Vector2(0, 400)
+	await _physics_frames(3)
+	_check("walking away closes it", not window.is_open())
+
+	# --- Building mode ------------------------------------------------------
+	var builder: Builder = _player.builder
+	var grid: BuildingGrid = _level.buildings
+	_script_input.press(InputProvider.hotbar_action(3))
+	await _physics_frames(2)
+	_check("key 4 takes the Hammer -> building mode", builder.active and _player.tools.selected == 3
+		and hud.build_panel().visible and hud.toolbar().slot_view(3)._selected)
+	_check("hammer in hand, attacks off", _player.visual.sheets.resource_path.contains("hammer")
+		and not _player.combat.attacks_enabled)
+	_check("build panel lists the crafted pieces", hud.build_panel().slot_view(6) != null
+		and builder.selected != null)
+	var origin: Vector2i = _free_plot(grid, Vector2i(3, 2))
+	_check("found a free building plot", origin != Vector2i(-1, -1))
+	if origin == Vector2i(-1, -1):
+		return
+	var c: Callable = func(cell: Vector2i) -> Vector2: return grid.cell_center(cell)
+	var s: Vector2 = grid.cell_size
+	_player.global_position = c.call(origin + Vector2i(1, 2)) + Vector2(0, 40)
+	_player.reset_physics_interpolation()
+	_camera.snap_to_target()
+	await _physics_frames(3)
+	var floor_item: ItemDefinition = load("res://data/items/wooden_floor.tres")
+	await _click(hud.build_panel().slot_view(builder.available_items().find(floor_item)))
+	_check("clicking a piece in the build panel selects it", builder.selected == floor_item)
+	for cell: Vector2i in [origin, origin + Vector2i(1, 0), origin + Vector2i(0, 1), origin + Vector2i(1, 1)]:
+		await _build_at(c.call(cell))
+	await _shot("12b_building_mode")
+	_check("4 floors placed, 4 floor items used", grid.has_floor(origin) and grid.has_floor(origin + Vector2i(1, 1))
+		and inv.get_amount("wooden_floor") == 0)
+	_check("success feedback", hud.build_panel().feedback_text().begins_with("Built"),
+		hud.build_panel().feedback_text())
+	# Invalid: a wall far from any floor.
+	await _select_piece(builder, "wooden_wall")
+	var walls_before: int = inv.get_amount("wooden_wall")
+	await _build_at(c.call(origin + Vector2i(2, 0)) + Vector2(s.x * 0.5, 0))
+	_check("invalid wall: red ghost, nothing used", not builder.placement.valid
+		and inv.get_amount("wooden_wall") == walls_before and grid.pieces().size() == 4)
+	_check("invalid feedback names the reason", hud.build_panel().feedback_text() == "Walls go on the edge of a floor",
+		hud.build_panel().feedback_text())
+	# Walls: west side (rotation 2) and north side (R -> rotation 3 ... 1).
+	builder.rotation = 2
+	await _build_at(c.call(origin) - Vector2(s.x * 0.5, 0))
+	await _build_at(c.call(origin + Vector2i(0, 1)) - Vector2(s.x * 0.5, 0))
+	_script_input.press(InputProvider.BUILD_ROTATE)
+	await _physics_frames(1)
+	_script_input.press(InputProvider.BUILD_ROTATE)
+	await _physics_frames(1)
+	_check("R rotates the preview by 90 degrees", builder.rotation == 0)
+	builder.rotation = 1
+	await _build_at(c.call(origin) - Vector2(0, s.y * 0.5))
+	_check("3 walls placed on floor edges", grid.piece_on_edge(BuildingGrid.edge_of(origin, 2), "wall") != null
+		and grid.piece_on_edge(BuildingGrid.edge_of(origin, 1), "wall") != null and inv.get_amount("wooden_wall") == 0)
+	await _select_piece(builder, "wooden_wall_window")
+	builder.rotation = 1
+	await _build_at(c.call(origin + Vector2i(1, 0)) - Vector2(0, s.y * 0.5))
+	await _select_piece(builder, "wooden_wall_doorway")
+	builder.rotation = 3
+	await _build_at(c.call(origin + Vector2i(1, 1)) + Vector2(0, s.y * 0.5))
+	await _select_piece(builder, "wooden_door")
+	await _build_at(c.call(origin + Vector2i(1, 1)) + Vector2(0, s.y * 0.5))
+	var door: BuildPiece = grid.piece_on_edge(BuildingGrid.edge_of(origin + Vector2i(1, 1), 3), "door")
+	_check("door fitted into the doorway", door != null and inv.get_amount("wooden_door") == 0)
+	await _select_piece(builder, "wooden_roof")
+	await _build_at(c.call(origin))
+	await _build_at(c.call(origin + Vector2i(1, 0)))
+	_check("2 roofs placed", grid.piece_in_cell(origin, "roof") != null
+		and grid.piece_in_cell(origin + Vector2i(1, 0), "roof") != null)
+	await _select_piece(builder, "wooden_stairs")
+	builder.rotation = 2  # climbing west onto the floor
+	await _build_at(c.call(origin + Vector2i(2, 1)))
+	_check("stairs placed next to the floor", grid.piece_in_cell(origin + Vector2i(2, 1), "ground") != null)
+	_check("all pieces used, nothing lost", builder.available_items().is_empty() and grid.pieces().size() == 13,
+		"%d pieces" % grid.pieces().size())
+	await _build_at(c.call(origin + Vector2i(3, 3)))
+	_check("nothing left: 'craft them' feedback", hud.build_panel().feedback_text().contains("Crafting Table"),
+		hud.build_panel().feedback_text())
+	_camera.set_zoom_level(_camera.zoom_min)
+	await _wait(0.8)
+	await _shot("13_house")
+	# Door: walk to it, E opens (no collision), E closes.
+	_player.global_position = door.global_position + Vector2(0, 40)
+	await _physics_frames(4)
+	_check("door prompt", hud.prompt_text() == "[E]  Open door", hud.prompt_text())
+	_script_input.press(InputProvider.INTERACT)
+	await _physics_frames(3)
+	_check("E opens the door", door.is_open and door.get_node("Body").collision_layer == 0)
+	_script_input.press(InputProvider.INTERACT)
+	await _physics_frames(3)
+	_check("E closes it again", not door.is_open and door.get_node("Body").collision_layer == 1)
+	# Esc leaves building mode, back to the previous tool.
+	_script_input.press(InputProvider.CANCEL)
+	await _physics_frames(2)
+	_check("Esc leaves building mode", not builder.active and _player.tools.selected != 3
+		and _player.combat.attacks_enabled and not hud.build_panel().visible)
+	_script_input.set_pointer(Vector2.INF)
+
+
+func _find_station(node: Node) -> CraftingStation:
+	for child: Node in node.get_children():
+		if child is CraftingStation:
+			return child as CraftingStation
+		var found: CraftingStation = _find_station(child)
+		if found != null:
+			return found
+	return null
+
+
+## Points the (scripted) mouse at `world` and clicks.
+func _build_at(world: Vector2) -> void:
+	_script_input.set_pointer(world)
+	await _physics_frames(1)
+	_script_input.press(InputProvider.ATTACK)
+	await _physics_frames(2)
+
+
+func _select_piece(builder: Builder, item_id: String) -> void:
+	for item: ItemDefinition in builder.available_items():
+		if item.id == item_id:
+			builder.select(item)
+	await _physics_frames(1)
+
+
+## A free size.x by size.y+1 block of cells near the spawn (floors valid on all).
+func _free_plot(grid: BuildingGrid, size: Vector2i) -> Vector2i:
+	var floor_def: BuildPieceDefinition = (load("res://data/building/floor_wood.tres") as BuildPieceDefinition)
+	var start: Vector2i = grid.world_to_cell(_level.spawn_point.global_position)
+	for radius: int in range(2, 30):
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				var o: Vector2i = start + Vector2i(dx, dy)
+				var ok: bool = true
+				for y: int in range(0, size.y + 1):
+					for x: int in range(0, size.x):
+						var cell: Vector2i = o + Vector2i(x, y)
+						var p: BuildPlacement = grid.validate(grid.snap(floor_def, grid.cell_center(cell), 0),
+							grid.cell_center(cell), 99999.0)
+						if not p.valid:
+							ok = false
+				if ok:
+					return o
+	return Vector2i(-1, -1)
 
 
 func _push_action(action: StringName) -> void:

@@ -30,11 +30,18 @@ var facing: Vector2 = Vector2.DOWN
 ## Hotbar: which tool is in hand (child named "Tools").
 @onready var tools: ToolBelt = get_node_or_null("Tools") as ToolBelt
 @onready var visual: PlayerVisual = get_node_or_null("Visual") as PlayerVisual
+## Building mode while the Hammer is in hand (child named "Builder").
+@onready var builder: Builder = get_node_or_null("Builder") as Builder
+## E: use the nearest crafting table / door (child named "Interactor").
+@onready var interactor: Interactor = get_node_or_null("Interactor") as Interactor
 
 
 func _ready() -> void:
 	if combat != null and visual != null:
 		combat.weapon_changed.connect(_on_weapon_changed)
+	if builder != null:
+		builder.inventory = inventory
+		builder.exit_requested.connect(_on_builder_exit)
 	if tools != null:
 		tools.tool_changed.connect(_on_tool_changed)
 		_on_tool_changed(tools.selected, tools.selected_item())
@@ -45,6 +52,10 @@ func _physics_process(delta: float) -> void:
 	if input_provider != null:
 		intent = input_provider.get_move_vector().limit_length(1.0)
 	_read_hotbar()
+	if input_provider != null and interactor != null and input_provider.consume_action(InputProvider.INTERACT):
+		interactor.try_interact()
+	if builder != null and builder.active:
+		builder.tick(input_provider, global_position)  # takes the click before combat
 	if combat != null:
 		combat.tick(input_provider, intent, delta)
 	if combat != null and combat.is_dodging():
@@ -79,10 +90,21 @@ func _read_hotbar() -> void:
 			tools.select(i)
 
 
-## The tool belt picked another item: hold it (attacks use its weapon data).
+## The tool belt picked another item: hold it (attacks use its weapon data;
+## the Hammer switches to building mode instead of attacking).
 func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
-	if combat != null and item != null and item.weapon != null:
-		combat.equip(item.weapon)
+	var building: bool = item != null and item.opens_building_mode
+	if combat != null:
+		combat.attacks_enabled = not building
+		if item != null and item.weapon != null:
+			combat.equip(item.weapon)
+	if builder != null:
+		builder.set_active(building)
+
+
+func _on_builder_exit() -> void:
+	if tools != null and not tools.select(tools.previous):
+		tools.select(0)
 
 
 func _on_weapon_changed(weapon: WeaponDefinition) -> void:

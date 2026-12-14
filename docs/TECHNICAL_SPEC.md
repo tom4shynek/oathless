@@ -240,6 +240,60 @@ Tests: `tools/tests/test_inventory.gd` (stacking, limits, tool belt, tool damage
 pickup) and the smoke test (keys 1/3, toolbar click without attacking, axe/pickaxe harvesting,
 I/Tab window and its contents).
 
+## 6e. Crafting & building
+
+```
+Player ─ Interactor (Area2D, mask 9) ── E ──► Interactable (layer 9) ── used ──► CraftingStation / door BuildPiece
+                                    └─ interacted ─► Hud ─► CraftingWindow.open(station, inventory)
+CraftingWindow ─► Crafting.can_craft / missing / craft(recipe, inventory)   (all-or-nothing, rollback)
+RecipeDefinition (data/recipes): ingredients: [ItemAmount] → result ItemDefinition (data/items, category "building")
+ItemDefinition.build_piece ─► BuildPieceDefinition (data/building): placement, art_id, collision, …
+Hammer item (opens_building_mode) ─ ToolBelt ─► Player._on_tool_changed ─► Builder.set_active + combat.attacks_enabled=false
+Builder (player child): pointer (InputProvider.get_pointer_world_position) ─► BuildingGrid.snap ─► validate ─► ghost BuildPiece
+        click (ATTACK) ─► BuildingGrid.place ─► inventory.remove(item, 1) ─► signals feedback / placed / selection_changed
+BuildPanel (HUD) listens to Builder + Inventory.
+```
+
+- **Grid:** `BuildingGrid` (created by `Level` as `Entities/Buildings`, y-sorted). Cell = one
+  1.3-unit tile projected by the art camera: 182 × 135.25 px (from the render manifest). Cells
+  hold a `ground` (floor or stairs) and a `roof` slot; edges `Vector3i(x, y, 0|1)` (vertical line
+  left of cell x / horizontal line above cell y) hold `wall` and `door`.
+- **Rotation** 0 E, 1 N, 2 W, 3 S. Edge pieces: even rotation = vertical edge, odd = horizontal,
+  the mouse picks the nearest grid line; the rotation also picks which side's sprite is used.
+  Stairs climb towards their rotation.
+- **Rules** (per `Placement`, so stone/fence variants reuse them): FLOOR free cell; WALL edge with
+  a floor on either side; DOOR edge whose wall `accepts_door`; ROOF floored cell with a wall on one
+  of its edges or a roofed neighbour; STAIRS free cell whose facing neighbour has a floor and no
+  solid wall between. Plus: in range (560 px from the player to the cell), inside the level bounds,
+  physics query of the footprint (floors/stairs: world props only; walls/doors: also player and
+  enemies; other building pieces are ignored – group `building`).
+- **Pieces:** one scene `scenes/building/build_piece.tscn` for every piece and for the ghost
+  (no collision, green / red tint), so the preview matches exactly. Sprites + pivots + offsets
+  come from `assets/sprites/building/manifest.json` (`BuildArt`), rendered in 4 rotations by
+  `render_assets.gd -- --building`. Collision: walls 16 px thick along the edge; doorway walls two
+  side pieces leaving a 40 % opening; door panel fills it when closed (E toggles, sprite
+  `door_wood_open`); floors, stairs and roofs walkable. Walls/doors/roofs fade when the player is
+  behind/under them. Floors z −3, stairs z −2, walls y-sort, roofs y-sort at their cell's south edge.
+- **Input:** `interact` E, `build_rotate` R, `build_next` Q, `cancel` Esc (first Esc deselects the
+  piece, second leaves building mode back to the previous tool), place = attack (LMB). Debug
+  builds: F9 gives 100 wood + 40 stone (`debug_give_resources`).
+- **Crafting UI:** recipe list left (icons, dimmed when you can't afford), details right
+  (icon, description, materials with "you have N" green/red, missing line, result, Craft). Craft is
+  disabled without materials or inventory room. Closes on E, Esc, ✕, or walking > 190 px away.
+
+| Piece | Wood | Placement |
+|---|---|---|
+| Wooden Floor | 10 | cell |
+| Wooden Wall / Wall with Door Opening / Wall with Window | 10 | floor edge |
+| Wooden Door | 8 | into a door opening |
+| Wooden Roof | 12 | above floor next to wall/roof |
+| Wooden Stairs | 12 | free cell leading onto a floor |
+
+Tests: `tools/tests/test_building.gd` (recipes, crafting + rollback, every grid rule, obstacles,
+collision, door, Builder consume/no-consume, ghost colours) and the smoke test (walk to the table,
+E, craft by clicking Craft, close via E/Esc/walking away, key 4, click a piece, build a house with
+scripted mouse + clicks, invalid placement, R, door E, Esc out).
+
 ## 7. Art pipeline
 
 ```

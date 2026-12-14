@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterSheets" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/character_sheets.gd" id="1_sheets"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_hammer_idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_hammer_walk.png" id="3_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_hammer_attack.png" id="4_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/character_archer_hammer_sprint.png" id="5_dodge"]
+
+[resource]
+script = ExtResource("1_sheets")
+idle_sheet = ExtResource("2_idle")
+walk_sheet = ExtResource("3_walk")
+attack_sheet = ExtResource("4_attack")
+dodge_sheet = ExtResource("5_dodge")
+pivot = Vector2(87, 130.5)

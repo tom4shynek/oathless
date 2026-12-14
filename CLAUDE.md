@@ -40,6 +40,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_harvest.gd
 # Isolated inventory / tool tests
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_inventory.gd
+# Isolated crafting / building tests
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_building.gd
 # Same, windowed, saving screenshots
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --autotest --shots=/abs/dir
 # Render 3D source models (assets/source_models) into 2D sprites. Needs a window:
@@ -48,6 +50,7 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --character=character_archer   # or minion_goblin; add --preview to tune
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --characters-preview
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --icons   # item icons → assets/sprites/items
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --building   # building pieces, 4 rotations → assets/sprites/building
 # Regenerate the few painted sprites (soft shadow, reeds, lily pads)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/art/generate_placeholder_art.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn
@@ -62,7 +65,7 @@ look – never pixel art. PC first, iOS later.
 | `scenes/` | `.tscn` files: `main/`, `player/`, `world/` (reusable pieces), `levels/` |
 | `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/` |
 | `systems/` | Cross-cutting game systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition), `characters/` (CharacterSheets) |
+| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition), `characters/` (CharacterSheets), `recipes/` (RecipeDefinition), `building/` (BuildPieceDefinition), `stations/` |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
 | `docs/` | Spec and development log |
@@ -84,7 +87,7 @@ look – never pixel art. PC first, iOS later.
   `build_world.gd` turns the manifest into `data/props/*.tres`. All sprites share one
   camera (48° pitch, 140 px/unit) so they match.
 - Physics layers: 1 `world`, 2 `player`, 3 `enemies`, 4 `player_hurtbox`, 5 `enemy_hurtbox`,
-  6 `harvestable`, 7 `pickups`.
+  6 `harvestable`, 7 `pickups`, 9 `interactables` (E – `Interactable` / player `Interactor`).
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool` (Hurtbox, Prop).
 - New resource = `ItemDefinition` in `data/items/`. New harvestable kind = `HarvestableDefinition`
   in `data/harvestables/`, linked from `PropDefinition.harvest` (for generated props: in
@@ -94,6 +97,14 @@ look – never pixel art. PC first, iOS later.
   `Inventory.starting_items` in `player.tscn`. For it to show in hand: a `CHARACTERS` entry in
   the render tool + `data/characters/*.tres`, linked as `character_sheets`.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
+- New recipe = `RecipeDefinition` in `data/recipes/` (ingredients as `ItemAmount`), added to a
+  `CraftingStation.recipes` (e.g. `scenes/crafting/crafting_table.tscn`).
+- New building piece = render entry in `BUILD_ART` (render tool, `--building`) + `BuildPieceDefinition`
+  in `data/building/` (placement rule, art id, collision) + an `ItemDefinition` with `build_piece`
+  + a recipe. Same `build_piece.tscn`, no new code. New placement *rule* = a `Placement` value and a
+  branch in `BuildingGrid._rule()`.
+- Building mode belongs to the `Builder` on the player, active while an item with
+  `opens_building_mode` (the Hammer) is selected; place = the attack action.
 - Combat goes through `HealthComponent` + `Hurtbox` + `HitInfo`; never subtract HP directly.
 - Headless level builds can't save MultiMesh buffers: store data, build meshes on load
   (see `GroundCoverLayer`).

@@ -1,5 +1,33 @@
 # OATHLESS – Development Log
 
+## Sprint 05 – Crafting, building mode, base construction (2026-12-14)
+
+- **Crafting table** (`scenes/crafting/crafting_table.tscn`) at the camp and in the combat arena.
+  Walk up → "[E] Crafting Table" → crafting window: recipe list left, preview / materials (owned vs
+  needed, missing) / result / Craft right. Craft only with materials and inventory room.
+  Closes on E, Esc, ✕ or walking away.
+- **Recipes** are data (`data/recipes/*.tres`, `RecipeDefinition` + `ItemAmount`): floor 10 wood,
+  walls (plain / door opening / window) 10, door 8, roof 12, stairs 12. Results are real stackable
+  inventory items (max 20, category `building`) – the Inventory stays the only item store.
+- **Hammer** = 4th toolbar tool (key 4 / click, archer re-rendered holding it). Holding it is
+  building mode: attacks off, build panel above the toolbar with your pieces (icon + count; click or
+  Q), selected piece, controls and feedback messages.
+- **Placement:** ghost of the real piece follows the mouse, snapped to a 182×135 px grid (cells +
+  edges), green/red; R rotates 90°; LMB validates, builds, removes one item, stays in the mode.
+  Invalid placement uses nothing and says why. Esc deselects, Esc again leaves to the previous tool.
+- **Rules:** floors on free ground; walls on floor edges; doors only into door-opening walls; roofs
+  over floors next to walls/roofs; stairs leading onto a floor; range 560 px; world bounds;
+  trees/rocks/player/enemies block. Doors open/close with E. Walls and roofs fade when you're
+  behind/under them.
+- **Art:** Kenney Fantasy Town wood pieces + Survival workbench/hammer rendered in 4 rotations
+  (`render_assets.gd -- --building`, manifest with pivots/offsets) and as icons.
+- Top-right resource panel now shows only resources (category `resource`).
+- Tests: new `tools/tests/test_building.gd` 45/45; smoke 90/90 (+32: the whole craft → build →
+  door → exit flow through the real input stack); combat 24/24; harvest 28/28; inventory 24/24.
+- Known limits: one storey (stairs are a walkable step, no upper floors), no demolition / pick-up,
+  buildings not saved (no save system yet), roofs fade per piece, no snapping preference beyond the
+  nearest grid line, only wood tier.
+
 ## Sprint 04 – Inventory, toolbar, tools (2026-12-14)
 
 - `ResourceStorage` became the player's slot **Inventory** (24 slots, stacks up to

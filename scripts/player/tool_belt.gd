@@ -14,6 +14,8 @@ signal tool_changed(index: int, item: ItemDefinition)
 @export var start_slot: int = 0
 
 var selected: int = -1
+## Slot selected before the current one (Esc in building mode goes back to it).
+var previous: int = -1
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func select(index: int) -> bool:
 	if not is_available(index):
 		return false
 	if index != selected:
+		previous = selected
 		selected = index
 		tool_changed.emit(index, slots[index])
 	return true
