@@ -26,12 +26,25 @@ var facing: Vector2 = Vector2.DOWN
 @onready var combat: PlayerCombat = get_node_or_null("Combat") as PlayerCombat
 @onready var health: HealthComponent = get_node_or_null("Health") as HealthComponent
 @onready var pickup_collector: PickupCollector = get_node_or_null("PickupCollector") as PickupCollector
+@onready var inventory: Inventory = get_node_or_null("Inventory") as Inventory
+## Hotbar: which tool is in hand (child named "Tools").
+@onready var tools: ToolBelt = get_node_or_null("Tools") as ToolBelt
+@onready var visual: PlayerVisual = get_node_or_null("Visual") as PlayerVisual
+
+
+func _ready() -> void:
+	if combat != null and visual != null:
+		combat.weapon_changed.connect(_on_weapon_changed)
+	if tools != null:
+		tools.tool_changed.connect(_on_tool_changed)
+		_on_tool_changed(tools.selected, tools.selected_item())
 
 
 func _physics_process(delta: float) -> void:
 	var intent: Vector2 = Vector2.ZERO
 	if input_provider != null:
 		intent = input_provider.get_move_vector().limit_length(1.0)
+	_read_hotbar()
 	if combat != null:
 		combat.tick(input_provider, intent, delta)
 	if combat != null and combat.is_dodging():
@@ -56,6 +69,25 @@ func face(direction: Vector2) -> void:
 
 static func snap_direction(direction: Vector2) -> Vector2:
 	return Vector2.from_angle(snappedf(direction.angle(), PI / 4.0))
+
+
+func _read_hotbar() -> void:
+	if input_provider == null or tools == null:
+		return
+	for i: int in tools.slots.size():
+		if input_provider.consume_action(InputProvider.hotbar_action(i)):
+			tools.select(i)
+
+
+## The tool belt picked another item: hold it (attacks use its weapon data).
+func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
+	if combat != null and item != null and item.weapon != null:
+		combat.equip(item.weapon)
+
+
+func _on_weapon_changed(weapon: WeaponDefinition) -> void:
+	if weapon.character_sheets != null:
+		visual.set_sheets(weapon.character_sheets)
 
 
 func _apply_movement(intent: Vector2, delta: float) -> void:

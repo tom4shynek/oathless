@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2_router"]
@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://data/props/tree_pine_1.tres" id="r6_pine"]
 [ext_resource type="Resource" path="res://data/props/rock_a_1.tres" id="r7_rock"]
 [ext_resource type="Resource" path="res://data/props/boulder_small.tres" id="r8_boulder"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toolbar.tscn" id="u1_toolbar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_window.tscn" id="u2_inventory"]
 
 [node name="CombatArena" type="Node2D"]
 script = ExtResource("1_main")
@@ -64,13 +66,13 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -700.0
-offset_top = -90.0
+offset_top = -175.0
 offset_right = 700.0
-offset_bottom = -40.0
+offset_bottom = -128.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 24
-text = "Combat arena – Attack: left mouse / J     Dodge: Space"
+text = "Combat arena – Attack: left mouse / J     Dodge: Space     Tools: 1 2 3     Inventory: I / Tab"
 horizontal_alignment = 1
 
 [node name="Debug" type="Label" parent="HUD"]
@@ -110,3 +112,7 @@ definition = ExtResource("r7_rock")
 [node name="Boulder" parent="Level/Entities/Resources" instance=ExtResource("r4_prop")]
 position = Vector2(1200, 980)
 definition = ExtResource("r8_boulder")
+
+[node name="Toolbar" parent="HUD" instance=ExtResource("u1_toolbar")]
+
+[node name="InventoryWindow" parent="HUD" instance=ExtResource("u2_inventory")]

@@ -11,6 +11,8 @@ extends Node
 signal attack_started(direction: Vector2)
 ## Emitted when a swing connects with at least one target.
 signal attack_hit(hits: int, weapon: WeaponDefinition)
+## The weapon in hand changed (after equip(), once any swing in progress ends).
+signal weapon_changed(weapon: WeaponDefinition)
 signal dodge_started(direction: Vector2)
 signal dodge_ended
 
@@ -38,6 +40,7 @@ var attack_direction: Vector2 = Vector2.DOWN
 var dodge_direction: Vector2 = Vector2.DOWN
 
 var _state_time: float = 0.0
+var _pending_weapon: WeaponDefinition
 var _clock: float = 0.0
 var _hit_done: bool = false
 var _dodge_ready_at: float = 0.0
@@ -53,10 +56,31 @@ func _ready() -> void:
 	_health = _player.get_node_or_null("Health") as HealthComponent
 
 
+## Switch weapon/tool. A swing in progress finishes with the old one.
+func equip(new_weapon: WeaponDefinition) -> void:
+	if new_weapon == null:
+		return
+	_pending_weapon = new_weapon
+	if not is_attacking():
+		_apply_pending_weapon()
+
+
+func _apply_pending_weapon() -> void:
+	if _pending_weapon == null:
+		return
+	var changed: bool = _pending_weapon != weapon
+	weapon = _pending_weapon
+	_pending_weapon = null
+	if changed:
+		weapon_changed.emit(weapon)
+
+
 ## Called by Player once per physics tick, before it moves.
 func tick(input: InputProvider, intent: Vector2, delta: float) -> void:
 	_clock += delta
 	_state_time += delta
+	if state != State.ATTACK:
+		_apply_pending_weapon()
 	if input != null:
 		if input.consume_action(InputProvider.ATTACK):
 			_attack_pressed_at = _clock
@@ -70,6 +94,7 @@ func tick(input: InputProvider, intent: Vector2, delta: float) -> void:
 				_strike()
 			if _state_time >= weapon.total_time():
 				state = State.READY
+				_apply_pending_weapon()
 				_try_start(intent)
 			elif _state_time >= weapon.windup + weapon.active and _buffered(_dodge_pressed_at) \
 					and _clock >= _dodge_ready_at:
@@ -146,7 +171,9 @@ func _strike() -> void:
 	var hits: int = 0
 	for target: Node in MeleeQuery.find_targets(space, origin, attack_direction, weapon.reach,
 			weapon.arc_degrees, target_mask):
-		if target.call(&"receive_hit", HitInfo.new(weapon.damage, origin, weapon.knockback, _player)):
+		var hit: HitInfo = HitInfo.new(weapon.damage, origin, weapon.knockback, _player)
+		hit.weapon = weapon
+		if target.call(&"receive_hit", hit):
 			hits += 1
 	if hits > 0:
 		attack_hit.emit(hits, weapon)

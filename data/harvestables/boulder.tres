@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_def")
 id = "boulder"
+kind = "rock"
 max_health = 12
 drop_item = ExtResource("2_item")
 drop_min = 4

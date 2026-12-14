@@ -5,9 +5,12 @@ extends Resource
 ## PropDefinition.harvest. Edit the .tres files in data/harvestables/.
 
 @export var id: String = ""
+## What kind of thing it is for tools: "tree", "rock" … WeaponDefinition.harvest_damage
+## is looked up by this (axe is good against "tree", pickaxe against "rock").
+@export var kind: String = "tree"
 ## Off = the prop ignores hits (e.g. a quest tree).
 @export var harvestable: bool = true
-## Hits needed with a damage-1 weapon.
+## Health; each hit takes the tool's damage against `kind` (sword: 1).
 @export var max_health: int = 5
 ## Scales incoming damage (e.g. 0.5 = twice as tough). Every hit does at least 1.
 @export var damage_multiplier: float = 1.0

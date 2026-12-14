@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2_router"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/ui/resource_panel.gd" id="r1_panel"]
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="r2_wood"]
 [ext_resource type="Resource" path="res://data/items/stone.tres" id="r3_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toolbar.tscn" id="u1_toolbar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_window.tscn" id="u2_inventory"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("6_vignette")
@@ -52,16 +54,16 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -700.0
-offset_top = -90.0
+offset_top = -175.0
 offset_right = 700.0
-offset_bottom = -40.0
+offset_bottom = -128.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.97, 0.95, 0.88, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.05, 0.8)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
-text = "Move: WASD     Attack: left mouse / J     Dodge: Space     Zoom: wheel or +/-     Debug: F3"
+text = "Move: WASD     Attack: left mouse / J     Dodge: Space     Tools: 1 2 3     Inventory: I / Tab     Zoom: wheel or +/-     Debug: F3"
 horizontal_alignment = 1
 
 [node name="Debug" type="Label" parent="HUD"]
@@ -85,3 +87,7 @@ grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("r1_panel")
 always_show = Array[Resource]([ExtResource("r2_wood"), ExtResource("r3_stone")])
+
+[node name="Toolbar" parent="HUD" instance=ExtResource("u1_toolbar")]
+
+[node name="InventoryWindow" parent="HUD" instance=ExtResource("u2_inventory")]

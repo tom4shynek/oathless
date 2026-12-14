@@ -9,4 +9,5 @@ id = "stone"
 display_name = "Stone"
 description = "Broken off rocks. Good for tools and foundations."
 icon = ExtResource("2_icon")
+max_stack = 50
 category = "resource"

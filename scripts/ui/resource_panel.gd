@@ -1,24 +1,24 @@
 class_name ResourcePanel
 extends VBoxContainer
 ## Top-right list of collected resources: icon + "Wood  12".
-## Listens to ResourceStorage.item_added / changed; a new resource type gets
+## Listens to Inventory.item_added / changed; a new resource type gets
 ## its own row automatically. `always_show` items are listed from the start.
 
 @export var always_show: Array[ItemDefinition] = []
 
 const ICON_SIZE: float = 40.0
 
-var _storage: ResourceStorage
+var _inventory: Inventory
 var _rows: Dictionary = {}  # item id -> Label (amount)
 
 
-func setup(storage: ResourceStorage) -> void:
-	_storage = storage
+func setup(inventory: Inventory) -> void:
+	_inventory = inventory
 	for item: ItemDefinition in always_show:
 		_ensure_row(item)
-		_set_amount(item.id, storage.get_amount(item.id))
-	storage.item_added.connect(_on_item_added)
-	storage.changed.connect(_set_amount)
+		_set_amount(item.id, inventory.get_amount(item.id))
+	inventory.item_added.connect(_on_item_added)
+	inventory.changed.connect(_set_amount)
 
 
 func _ready() -> void:

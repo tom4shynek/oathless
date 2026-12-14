@@ -7,18 +7,8 @@ extends Node2D
 ## Walk frames advance with distance travelled, not time, so the feet never
 ## slide and accelerating / slowing down blends naturally into idle.
 
-@export_group("Sheets")
-@export var idle_sheet: Texture2D
-@export var idle_frames: int = 8
-@export var walk_sheet: Texture2D
-@export var walk_frames: int = 10
-@export var attack_sheet: Texture2D
-@export var attack_frames: int = 8
-## Played (fast) during a dodge.
-@export var dodge_sheet: Texture2D
-@export var dodge_frames: int = 10
-## Ground contact pixel inside one frame.
-@export var pivot: Vector2 = Vector2(92.0, 129.0)
+## The sheets drawn; swapped by set_sheets() when the player changes tool.
+@export var sheets: CharacterSheets
 
 @export_group("Motion")
 @export var idle_fps: float = 6.0
@@ -47,20 +37,29 @@ func _ready() -> void:
 	_direction = _direction_index(_player.facing)
 	_body.centered = false
 	_body.vframes = 8
-	_show(idle_sheet, idle_frames, 0)
+	_show(sheets.idle_sheet, sheets.idle_frames, 0)
+
+
+## Switch to another sheet set (e.g. holding the axe). Takes effect this frame.
+func set_sheets(new_sheets: CharacterSheets) -> void:
+	if new_sheets == null or new_sheets == sheets:
+		return
+	sheets = new_sheets
+	_body.texture = null  # force _show() to re-apply frames and pivot
 
 
 func _process(delta: float) -> void:
 	_squash = move_toward(_squash, 0.0, delta * 6.0)
 	_body.scale = Vector2(1.0 + _squash * turn_squash, 1.0 - _squash * turn_squash)
 	var combat: PlayerCombat = _player.combat
-	if combat != null and combat.is_attacking() and attack_sheet != null:
-		var frame: int = int(_attack_phase(combat) * attack_frames)
-		_show(attack_sheet, attack_frames, mini(frame, attack_frames - 1))
+	var s: CharacterSheets = sheets
+	if combat != null and combat.is_attacking() and s.attack_sheet != null:
+		var frame: int = int(_attack_phase(combat) * s.attack_frames)
+		_show(s.attack_sheet, s.attack_frames, mini(frame, s.attack_frames - 1))
 		return
-	if combat != null and combat.is_dodging() and dodge_sheet != null:
-		var frame: int = int(combat.dodge_progress() * dodge_frames)
-		_show(dodge_sheet, dodge_frames, mini(frame, dodge_frames - 1))
+	if combat != null and combat.is_dodging() and s.dodge_sheet != null:
+		var frame: int = int(combat.dodge_progress() * s.dodge_frames)
+		_show(s.dodge_sheet, s.dodge_frames, mini(frame, s.dodge_frames - 1))
 		return
 	var speed: float = _player.velocity.length()
 	var walking: bool = speed > walk_threshold
@@ -70,10 +69,10 @@ func _process(delta: float) -> void:
 		_idle_time = 0.0
 	if _walking:
 		_walk_phase = fmod(_walk_phase + speed * delta / walk_cycle_distance, 1.0)
-		_show(walk_sheet, walk_frames, int(_walk_phase * walk_frames) % walk_frames)
+		_show(s.walk_sheet, s.walk_frames, int(_walk_phase * s.walk_frames) % s.walk_frames)
 	else:
 		_idle_time += delta
-		_show(idle_sheet, idle_frames, int(_idle_time * idle_fps) % idle_frames)
+		_show(s.idle_sheet, s.idle_frames, int(_idle_time * idle_fps) % s.idle_frames)
 
 
 ## Maps attack time onto the rendered swing: the sheet's first half is the
@@ -93,7 +92,7 @@ func _show(sheet: Texture2D, frames: int, frame_index: int) -> void:
 	if _body.texture != sheet:
 		_body.texture = sheet
 		_body.hframes = frames
-		_body.offset = -pivot
+		_body.offset = -sheets.pivot
 	_body.frame = _direction * frames + frame_index
 	_cast_shadow.copy_from(_body)
 

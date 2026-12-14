@@ -1,7 +1,7 @@
 extends SceneTree
 ## Isolated harvesting tests (no level, no player scene):
 ##   godot --headless --path . --script res://tools/tests/test_harvest.gd
-## Covers ResourceStorage, Harvestable damage, Prop harvesting (trees, rocks),
+## Covers Inventory, Harvestable damage, Prop harvesting (trees, rocks),
 ## drops and pickup. Exit code 0 = all passed.
 
 const PROP_SCENE: PackedScene = preload("res://scenes/world/prop.tscn")
@@ -32,7 +32,7 @@ func _run() -> void:
 
 
 func _test_storage() -> void:
-	var s: ResourceStorage = ResourceStorage.new()
+	var s: Inventory = Inventory.new()
 	root.add_child(s)
 	var seen: Array = []
 	s.item_added.connect(func(item: ItemDefinition, amount: int, total: int) -> void: seen.append([item.id, amount, total]))
@@ -164,12 +164,12 @@ func _drops() -> Array[ResourceDrop]:
 func _collect_all(drops: Array[ResourceDrop], at: Vector2, item_id: String = "wood") -> int:
 	if drops.is_empty():
 		return 0
-	var storage: ResourceStorage = ResourceStorage.new()
+	var storage: Inventory = Inventory.new()
 	root.add_child(storage)
 	var collector: PickupCollector = PickupCollector.new()
 	collector.collision_layer = 0
 	collector.collision_mask = 64
-	collector.storage = storage
+	collector.inventory = storage
 	var shape: CollisionShape2D = CollisionShape2D.new()
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = 96.0

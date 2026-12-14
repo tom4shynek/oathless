@@ -10,6 +10,8 @@ extends Node
 ## One-shot actions (pressed, not held). Gameplay asks consume_action().
 const ATTACK: StringName = &"attack"
 const DODGE: StringName = &"dodge"
+## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
+const HOTBAR_SLOTS: int = 3
 
 ## Disabled providers report no intent.
 @export var enabled: bool = true
@@ -28,3 +30,8 @@ func consume_zoom_delta() -> float:
 ## True once per press of a one-shot action (ATTACK, DODGE). Reading resets it.
 func consume_action(_action: StringName) -> bool:
 	return false
+
+
+## Action name for hotbar slot `index` (0-based): &"hotbar_1" …
+static func hotbar_action(index: int) -> StringName:
+	return StringName("hotbar_%d" % (index + 1))

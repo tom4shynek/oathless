@@ -13,13 +13,20 @@ var _health_label: Label
 @onready var _hint: Label = $Hint
 @onready var _debug: Label = $Debug
 @onready var _resources: ResourcePanel = get_node_or_null("Resources") as ResourcePanel
+@onready var _toolbar: Toolbar = get_node_or_null("Toolbar") as Toolbar
+@onready var _inventory_window: InventoryWindow = get_node_or_null("InventoryWindow") as InventoryWindow
 
 
-func setup(player: Player, camera: CameraRig, storage: ResourceStorage = null) -> void:
+func setup(player: Player, camera: CameraRig) -> void:
 	_player = player
 	_camera = camera
-	if storage != null and _resources != null:
-		_resources.setup(storage)
+	if player.inventory != null and _resources != null:
+		_resources.setup(player.inventory)
+	if player.tools != null and _toolbar != null:
+		_toolbar.setup(player.tools, player.inventory)
+	if player.inventory != null and _inventory_window != null:
+		_inventory_window.setup(player.inventory)
+		_inventory_window.toggled.connect(_on_inventory_toggled)
 	if player.health != null:
 		player.health.health_changed.connect(_on_health_changed)
 		_on_health_changed(player.health.current, player.health.max_health)
@@ -64,6 +71,31 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_debug"):
 		_debug.visible = not _debug.visible
+	elif _inventory_window != null and event.is_action_pressed(&"inventory", false):
+		_inventory_window.toggle()
+		get_viewport().set_input_as_handled()
+	elif _inventory_window != null and _inventory_window.is_open() and event.is_action_pressed(&"ui_cancel"):
+		_inventory_window.set_open(false)
+		get_viewport().set_input_as_handled()
+
+
+## Inventory window (I / Tab). The toolbar hides while it is open.
+func toggle_inventory() -> void:
+	if _inventory_window != null:
+		_inventory_window.toggle()
+
+
+func inventory_window() -> InventoryWindow:
+	return _inventory_window
+
+
+func toolbar() -> Toolbar:
+	return _toolbar
+
+
+func _on_inventory_toggled(open: bool) -> void:
+	if _toolbar != null:
+		_toolbar.visible = not open
 
 
 func _process(_delta: float) -> void:

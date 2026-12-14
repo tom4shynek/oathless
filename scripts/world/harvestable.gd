@@ -23,8 +23,10 @@ func setup(harvest_definition: HarvestableDefinition) -> void:
 func take_hit(hit: HitInfo) -> bool:
 	if not definition.harvestable or health.is_dead():
 		return false
-	var damage: int = maxi(1, roundi(float(hit.damage) * definition.damage_multiplier))
+	var base: int = hit.weapon.damage_against(definition.kind) if hit.weapon != null else hit.damage
+	var damage: int = maxi(1, roundi(float(base) * definition.damage_multiplier))
 	var scaled: HitInfo = HitInfo.new(damage, hit.source_position, hit.knockback, hit.attacker)
+	scaled.weapon = hit.weapon
 	if not health.apply_hit(scaled):
 		return false
 	hit_taken.emit(scaled, health.current)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/sword.png" id="2_icon"]
+[ext_resource type="Resource" path="res://data/weapons/short_sword.tres" id="3_weapon"]
+
+[resource]
+script = ExtResource("1_item")
+id = "short_sword"
+display_name = "Short Sword"
+description = "Quick and wide swings. Best against enemies."
+icon = ExtResource("2_icon")
+max_stack = 1
+category = "weapon"
+weapon = ExtResource("3_weapon")

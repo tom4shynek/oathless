@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="Resource" path="res://data/characters/archer_axe.tres" id="2_sheets"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = "stone_axe"
+display_name = "Stone Axe"
+damage = 1
+reach = 80.0
+arc_degrees = 100.0
+windup = 0.1
+active = 0.06
+recovery = 0.16
+knockback = 260.0
+move_multiplier = 0.7
+lunge_speed = 80.0
+hitstop = 0.05
+harvest_damage = {
+"rock": 1,
+"tree": 3
+}
+character_sheets = ExtResource("2_sheets")

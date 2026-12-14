@@ -38,6 +38,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_combat.gd
 # Isolated harvesting tests (storage, trees, rocks, drops, pickup)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_harvest.gd
+# Isolated inventory / tool tests
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_inventory.gd
 # Same, windowed, saving screenshots
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --autotest --shots=/abs/dir
 # Render 3D source models (assets/source_models) into 2D sprites. Needs a window:
@@ -45,6 +47,7 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --character=character_archer   # or minion_goblin; add --preview to tune
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --characters-preview
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/render_assets.gd -- --icons   # item icons → assets/sprites/items
 # Regenerate the few painted sprites (soft shadow, reeds, lily pads)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/art/generate_placeholder_art.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn
@@ -59,7 +62,7 @@ look – never pixel art. PC first, iOS later.
 | `scenes/` | `.tscn` files: `main/`, `player/`, `world/` (reusable pieces), `levels/` |
 | `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/` |
 | `systems/` | Cross-cutting game systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition) |
+| `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition), `characters/` (CharacterSheets) |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
 | `docs/` | Spec and development log |
@@ -85,7 +88,12 @@ look – never pixel art. PC first, iOS later.
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool` (Hurtbox, Prop).
 - New resource = `ItemDefinition` in `data/items/`. New harvestable kind = `HarvestableDefinition`
   in `data/harvestables/`, linked from `PropDefinition.harvest` (for generated props: in
-  `_harvest_for()` in `build_world.gd`). Collected items go only through `ResourceStorage`.
+  `_harvest_for()` in `build_world.gd`). Items live only in the player's `Inventory`.
+- New tool = `WeaponDefinition` in `data/weapons/` (`harvest_damage` per harvestable `kind`) +
+  `ItemDefinition` with `weapon` set and `max_stack = 1`; add it to `Tools.slots` /
+  `Inventory.starting_items` in `player.tscn`. For it to show in hand: a `CHARACTERS` entry in
+  the render tool + `data/characters/*.tres`, linked as `character_sheets`.
+- Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
 - Combat goes through `HealthComponent` + `Hurtbox` + `HitInfo`; never subtract HP directly.
 - Headless level builds can't save MultiMesh buffers: store data, build meshes on load
   (see `GroundCoverLayer`).

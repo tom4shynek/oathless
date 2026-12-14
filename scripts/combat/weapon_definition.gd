@@ -1,10 +1,12 @@
 class_name WeaponDefinition
 extends Resource
-## Data for a melee weapon. Timings are in seconds; one attack is
-## windup (anticipation) -> active (the hit happens at its start) -> recovery.
+## Data for a melee weapon or tool (sword, axe, pickaxe). Timings are in
+## seconds; one attack is windup (anticipation) -> active (the hit happens at
+## its start) -> recovery. Equipped through an ItemDefinition.weapon.
 
 @export var id: String = ""
 @export var display_name: String = ""
+## Damage per hit against enemies (and harvestables not in harvest_damage).
 @export var damage: int = 1
 ## Radius of the swing around the wielder's chest, in pixels.
 @export var reach: float = 84.0
@@ -22,6 +24,19 @@ extends Resource
 ## Freeze-frame on a landed hit, real seconds.
 @export var hitstop: float = 0.045
 
+@export_group("Harvesting")
+## Damage per hit against harvestables, by HarvestableDefinition.kind
+## (e.g. {"tree": 3, "rock": 1} for an axe). Kinds not listed use `damage`.
+@export var harvest_damage: Dictionary = {}
+
+@export_group("Visuals")
+## Player sheets showing this weapon in hand. Null = keep the current ones.
+@export var character_sheets: CharacterSheets
+
 
 func total_time() -> float:
 	return windup + active + recovery
+
+
+func damage_against(kind: String) -> int:
+	return int(harvest_damage.get(kind, damage))

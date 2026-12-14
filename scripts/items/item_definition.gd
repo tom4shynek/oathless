@@ -7,6 +7,9 @@ extends Resource
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var icon: Texture2D
+## How many fit in one inventory slot. Tools and weapons: 1 (they don't stack).
 @export var max_stack: int = 99
 ## resource | tool | weapon | food | material | furniture | equipment | quest
 @export var category: String = "resource"
+## Set for tools and weapons: what attacking with this item in hand does.
+@export var weapon: WeaponDefinition

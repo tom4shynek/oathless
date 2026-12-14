@@ -9,6 +9,9 @@ var source_position: Vector2 = Vector2.ZERO
 ## Knockback speed in pixels per second.
 var knockback: float = 0.0
 var attacker: Node = null
+## What it was hit with (null = unknown, e.g. a trap). Harvestables use its
+## harvest_damage instead of `damage`.
+var weapon: WeaponDefinition = null
 
 
 func _init(p_damage: int = 1, p_source: Vector2 = Vector2.ZERO, p_knockback: float = 0.0, p_attacker: Node = null) -> void:

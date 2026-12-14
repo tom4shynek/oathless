@@ -55,9 +55,12 @@ Player (CharacterBody2D, scripts/player/player.gd)   scenes/player/player.tscn
 ├─ Collision (circle r=14 at the feet)
 ├─ Health (HealthComponent, 10 HP)
 ├─ Hurtbox (Area2D, layer 4 player_hurtbox)
-├─ Combat (PlayerCombat, weapon = data/weapons/short_sword.tres)
-├─ Visual (scripts/player/player_visual.gd) – Shadow, CastShadow, Body
-└─ Slash (SlashEffect)
+├─ Combat (PlayerCombat, weapon = data/weapons/short_sword.tres; equip() swaps it)
+├─ Visual (scripts/player/player_visual.gd, sheets = data/characters/archer_*.tres) – Shadow, CastShadow, Body
+├─ Slash (SlashEffect)
+├─ Inventory (Inventory, 24 slots, starts with sword, pickaxe, axe)
+├─ Tools (ToolBelt: hotbar slots 1–3 → items in Inventory)
+└─ PickupCollector (Area2D r=96, mask 7 pickups → Inventory)
 
 Enemy (CharacterBody2D, scripts/enemies/enemy.gd)    scenes/enemies/enemy.tscn
 ├─ Collision, Shadow, CastShadow, Body
@@ -80,7 +83,9 @@ Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 | `systems/input/scripted_input_provider.gd` | Intent set from code (tests; later cutscenes/AI) |
 | `systems/input/input_router.gd` | Merges child providers: strongest movement wins, zoom summed |
 | `scripts/player/player.gd` | Movement: acceleration, deceleration, turn boost, `move_and_slide`, 8-way `facing` + `facing_changed` signal |
-| `scripts/player/player_visual.gd` | Plays 8-direction idle/walk sheets; walk frame = distance travelled; turn squash; drives the player's cast shadow |
+| `scripts/player/player_visual.gd` | Plays 8-direction sheets from a `CharacterSheets` set (`set_sheets()` on tool change); walk frame = distance travelled; turn squash; drives the player's cast shadow |
+| `scripts/player/character_sheets.gd` | Data: idle/walk/attack/dodge sheets + pivot, one set per tool held |
+| `scripts/player/tool_belt.gd` | Hotbar data: items on keys 1–3, selected slot, `tool_changed`; only tools in the Inventory are selectable |
 | `scripts/world/cast_shadow.gd` | Shared 2D cast shadow (flipped, slanted silhouette with flat-colour shader) |
 | `scripts/world/flicker_light.gd` | Fire light flicker (campfire, brazier, lantern) |
 | `tools/render/sprite_studio.gd`, `render_assets.gd` | 3D→2D sprite rendering, catalog of models, character sheets |
@@ -111,7 +116,12 @@ Prop (Node2D, scripts/world/prop.gd, @tool)           scenes/world/prop.tscn
 | `scripts/items/drop_spawner.gd` | Scatters N `ResourceDrop`s around a point (used by props; later enemies, chests) |
 | `scripts/items/resource_drop.gd` | Item lying in the world: pop-out arc, bob, flies to a collector |
 | `scripts/items/pickup_collector.gd` | Player's pickup radius; hands drops to the storage |
-| `scripts/inventory/resource_storage.gd` | Central item-id → amount store; signals `item_added`, `item_removed`, `changed` |
+| `scripts/inventory/inventory.gd` | The player's slot inventory: stacking up to `max_stack`, `add`/`remove`/`can_add`/`get_amount`; signals `slot_changed`, `item_added`, `item_removed`, `changed` |
+| `scripts/inventory/item_stack.gd` | Contents of one slot (item + amount) |
+| `scripts/ui/item_slot.gd` (+ `scenes/ui/item_slot.tscn`) | Reusable slot view: icon, count, key hint, empty / filled / selected / unavailable |
+| `scripts/ui/inventory_window.gd` (+ `.tscn`) | Centered grid window, one ItemSlot per inventory slot, redraws on `slot_changed` |
+| `scripts/ui/toolbar.gd` (+ `.tscn`) | Bottom-centre hotbar from the ToolBelt; click selects |
+| `scripts/ui/ui_style.gd` | Shared panel / slot colours and label style |
 | `scripts/ui/resource_panel.gd` | HUD rows (name, amount, icon); a row per resource type, auto-added |
 
 ## 4. Input architecture
@@ -123,9 +133,11 @@ tests / AI         ─► ScriptedInputProvider ──┘                └► 
 ```
 Movement code only ever sees a Vector2 of length ≤ 1, so analog sticks and a
 virtual joystick give proportional speed for free. Actions: `move_left/right/up/down`,
-`zoom_in/out`, `toggle_debug`, `attack` (left mouse, J, pad X), `dodge` (Space, K, pad B).
-One-shot actions go through `InputProvider.consume_action(ATTACK | DODGE)`, so touch
-buttons later are just another provider.
+`zoom_in/out`, `toggle_debug`, `attack` (left mouse, J, pad X), `dodge` (Space, K, pad B),
+`hotbar_1..3` (keys 1–3), `inventory` (I, Tab – handled by the HUD, it's UI).
+One-shot actions go through `InputProvider.consume_action(ATTACK | DODGE | hotbar_action(i))`,
+so touch buttons later are just another provider. UI controls accept their clicks, so a click
+on the toolbar or inventory never reaches the attack action.
 
 ## 5. Movement & camera parameters (defaults)
 
@@ -173,7 +185,7 @@ Markers in `Level/PointsOfInterest` name these places (used by the smoke-test to
 ## 6c. Resource gathering
 
 Three separate parts: **harvestable object** (Prop + HarvestableDefinition) → **drop**
-(`DropSpawner` / `ResourceDrop`) → **storage** (`ResourceStorage`, owned by Main).
+(`DropSpawner` / `ResourceDrop`) → **storage** (the player's `Inventory`, see 6d).
 
 Shared damage interface: anything with `receive_hit(hit: HitInfo) -> bool`. `MeleeQuery` returns
 enemy `Hurtbox`es (reach + arc) and the owners of `harvestable` bodies touching a circle in front of
@@ -193,11 +205,40 @@ On hit: white flash + shake + chips. On break: a copy of the sprite topples (tre
 leftover (`definition` swapped) or is freed. `Prop.harvested(prop, harvest)` is emitted.
 
 Drops pop out in a 0.45 s arc, can be picked up 0.25 s after landing, and fly to the player's
-`PickupCollector` (radius 96, mask pickups) → `ResourceStorage.add()` → `ResourcePanel` updates.
-`respawn_time` exists in the data but is not implemented yet.
+`PickupCollector` (radius 96, mask pickups) → `Inventory.add()` → `ResourcePanel` + inventory
+window update. A drop that doesn't fit is not attracted (or falls back if the inventory filled up
+while it flew). `respawn_time` exists in the data but is not implemented yet.
+
+Each hit carries its `WeaponDefinition` (`HitInfo.weapon`); a harvestable takes
+`weapon.damage_against(kind)` (`harvest_damage[kind]`, else `damage`) × `damage_multiplier`.
 
 Tests: `tools/tests/test_harvest.gd` (isolated) and the harvest part of the smoke test (every tree
 and rock on the map harvestable, chop a real tree, mine a real rock, collect, HUD values).
+
+## 6d. Inventory & tools
+
+```
+ItemDefinition (data/items) ──weapon──► WeaponDefinition (data/weapons) ──character_sheets──► CharacterSheets (data/characters)
+Inventory (player) ◄── PickupCollector         ToolBelt.slots ──refs──► items in Inventory
+   │ slot_changed / changed                      │ tool_changed
+   ▼                                             ▼
+InventoryWindow, ResourcePanel, Toolbar      Player → PlayerCombat.equip(weapon) → weapon_changed → PlayerVisual.set_sheets
+```
+
+| Tool | Swing | vs enemies | vs tree (5 HP) | vs rock (8 HP) / boulder (12) |
+|---|---|---|---|---|
+| Short Sword | 0.25 s, arc 130°, reach 84, knockback 430 | 1 (goblin: 3 hits) | 1 → 5 hits | 1 → 8 / 12 hits |
+| Stone Axe | 0.32 s, arc 100°, reach 80, knockback 260 | 1 | 3 → 2 hits | 1 → 8 / 12 hits |
+| Stone Pickaxe | 0.32 s, arc 100°, reach 80, knockback 260 | 1 | 1 → 5 hits | 3 → 3 / 4 hits |
+
+Stacks: wood and stone 50 per slot; tools 1. Inventory 24 slots (`slot_count`), 6 columns.
+The world keeps running while the inventory is open (survival – no safe pause); the window eats
+mouse clicks, so the player can't swing while it's open, and the toolbar hides.
+Switching tools mid-swing finishes the swing with the old tool.
+
+Tests: `tools/tests/test_inventory.gd` (stacking, limits, tool belt, tool damage, full-inventory
+pickup) and the smoke test (keys 1/3, toolbar click without attacking, axe/pickaxe harvesting,
+I/Tab window and its contents).
 
 ## 7. Art pipeline
 

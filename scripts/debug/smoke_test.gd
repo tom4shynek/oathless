@@ -262,16 +262,88 @@ func _harvest() -> void:
 			rocks += 1
 	_check("every tree and rock on the map is harvestable", not_harvestable == 0 and trees > 100 and rocks > 10,
 		"%d trees, %d rocks, %d not harvestable" % [trees, rocks, not_harvestable])
-	var storage: ResourceStorage = get_parent().get("storage") as ResourceStorage
+	var storage: Inventory = _player.inventory
 	var panel: ResourcePanel = get_parent().get_node_or_null("HUD/Resources") as ResourcePanel
-	_check("resource storage and HUD panel exist", storage != null and panel != null)
+	_check("player inventory and HUD resource panel exist", storage != null and panel != null)
 	if storage == null or panel == null:
 		return
+	var hud: Hud = get_parent().get_node_or_null("HUD") as Hud
+	var toolbar: Toolbar = hud.toolbar() if hud != null else null
+	_check("tool belt and pickups use the player's inventory", _player.tools.inventory == storage
+		and _player.pickup_collector.inventory == storage)
+	_check("toolbar with 3 tools, sword in hand", toolbar != null and toolbar.slot_view(2) != null
+		and _player.tools.selected == 0 and _player.combat.weapon.id == "short_sword")
+	if toolbar == null:
+		return
+	# Key 3 -> axe.
+	_script_input.press(InputProvider.hotbar_action(2))
+	await _physics_frames(2)
+	var axe: ItemDefinition = _player.tools.slots[2]
+	_check("key 3 selects the axe", _player.tools.selected == 2 and _player.combat.weapon == axe.weapon)
+	_check("player holds the axe (sprites swapped)", _player.visual.sheets == axe.weapon.character_sheets)
+	_check("toolbar highlights the selected slot", toolbar.slot_view(2)._selected and not toolbar.slot_view(0)._selected)
 	await _harvest_one("tree_", storage, "wood", panel)
+	# Click toolbar slot 2 -> pickaxe (and the click must not swing).
+	await _click(toolbar.slot_view(1))
+	await _physics_frames(2)
+	_check("clicking toolbar slot 2 selects the pickaxe", _player.tools.selected == 1
+		and _player.combat.weapon.id == "stone_pickaxe")
+	_check("clicking the toolbar doesn't attack", not _player.combat.is_attacking())
 	await _harvest_one("rock_", storage, "stone", panel)
+	await _check_inventory_window(hud, storage)
+	_script_input.press(InputProvider.hotbar_action(0))
+	await _physics_frames(2)
+	_check("key 1 goes back to the sword", _player.combat.weapon.id == "short_sword"
+		and _player.visual.sheets == _player.combat.weapon.character_sheets)
 
 
-func _harvest_one(prefix: String, storage: ResourceStorage, item_id: String, panel: ResourcePanel) -> void:
+func _check_inventory_window(hud: Hud, inventory: Inventory) -> void:
+	var window: InventoryWindow = hud.inventory_window()
+	_check("inventory starts closed", window != null and not window.is_open())
+	_push_action(&"inventory")
+	await _physics_frames(2)
+	_check("I / Tab opens the inventory", window.is_open() and not hud.toolbar().visible)
+	var wood_slot: int = -1
+	for i: int in inventory.size():
+		var stack: ItemStack = inventory.get_slot(i)
+		if stack != null and stack.item.id == "wood":
+			wood_slot = i
+	var shown: String = window.slot_view(wood_slot)._count.text if wood_slot >= 0 else ""
+	_check("inventory grid shows the wood stack", wood_slot >= 0 and shown == str(inventory.get_slot(wood_slot).amount),
+		"slot %d shows '%s'" % [wood_slot, shown])
+	_check("tools are in the inventory", inventory.has("short_sword") and inventory.has("stone_axe")
+		and inventory.has("stone_pickaxe"))
+	await _shot("11_inventory")
+	_push_action(&"inventory")
+	await _physics_frames(2)
+	_check("pressing it again closes the inventory", not window.is_open() and hud.toolbar().visible)
+
+
+func _push_action(action: StringName) -> void:
+	var press: InputEventAction = InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	get_viewport().push_input(press)
+	var release: InputEventAction = InputEventAction.new()
+	release.action = action
+	release.pressed = false
+	get_viewport().push_input(release)
+
+
+## A real left click on a control, through the viewport like the mouse.
+func _click(control: Control) -> void:
+	var at: Vector2 = control.get_global_rect().get_center()
+	for pressed: bool in [true, false]:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		click.global_position = at
+		get_viewport().push_input(click, true)
+		await get_tree().process_frame
+
+
+func _harvest_one(prefix: String, storage: Inventory, item_id: String, panel: ResourcePanel) -> void:
 	var target: Prop = _nearest_prop_with_prefix(prefix, _level.spawn_point.global_position)
 	if target == null:
 		_check("found a %s to harvest" % prefix, false)
@@ -279,7 +351,10 @@ func _harvest_one(prefix: String, storage: ResourceStorage, item_id: String, pan
 	var kind: String = prefix.trim_suffix("_")
 	var entities: Node = target.get_parent()
 	var before: int = storage.get_amount(item_id)
-	var hits: int = target.definition.harvest.max_health
+	var max_hp: int = target.definition.harvest.max_health
+	var damage: int = _player.combat.weapon.damage_against(target.definition.harvest.kind)
+	var hits: int = ceili(float(max_hp) / float(damage))
+	var tool_name: String = _player.combat.weapon.display_name
 	var harvested: Array[int] = [0]
 	target.harvested.connect(func(_p: Prop, _h: HarvestableDefinition) -> void: harvested[0] += 1)
 	var foot: float = target.definition.footprint.y * 0.5
@@ -294,11 +369,12 @@ func _harvest_one(prefix: String, storage: ResourceStorage, item_id: String, pan
 	if kind == "tree":
 		await _shot("08_chopping_tree")
 	await _wait(0.3)
-	_check("sword damages the %s" % kind, target.harvest_health() == hits - 1, "hp %d / %d" % [target.harvest_health(), hits])
+	_check("%s damages the %s" % [tool_name, kind], target.harvest_health() == max_hp - damage,
+		"hp %d / %d" % [target.harvest_health(), max_hp])
 	for i: int in hits - 1:
 		_script_input.press(InputProvider.ATTACK)
 		await _wait(0.4)
-	_check("%s breaks after %d hits" % [kind, hits], harvested[0] == 1)
+	_check("%s breaks after %d %s hits" % [kind, hits, tool_name], harvested[0] == 1)
 	var drops: Array[ResourceDrop] = []
 	for child: Node in entities.get_children():
 		if child is ResourceDrop and not child.is_queued_for_deletion():

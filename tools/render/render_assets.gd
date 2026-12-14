@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --path . --script res://tools/render/render_assets.gd                 # props
 ##   godot --path . --script res://tools/render/render_assets.gd -- --characters-preview
 ##   godot --path . --script res://tools/render/render_assets.gd -- --character=<id from CHARACTERS> [--preview]
+##   godot --path . --script res://tools/render/render_assets.gd -- --icons   # item icons
 ##
 ## Output: assets/sprites/env/<id>.png and manifest.json
 ## (pivot = ground contact pixel, footprint, height) consumed by build_world.gd.
@@ -131,7 +132,9 @@ func _run() -> void:
 	for arg: String in args:
 		if arg.begins_with("--only="):
 			only = arg.trim_prefix("--only=").split(",")
-	if args.has("--characters-preview"):
+	if args.has("--icons"):
+		await _render_icons()
+	elif args.has("--characters-preview"):
 		await _characters_preview(only)
 	elif character != "":
 		await _render_character(character, args.has("--preview"))
@@ -190,6 +193,42 @@ func _arr(v: Vector2) -> Array:
 	return [snappedf(v.x, 1.0), snappedf(v.y, 1.0)]
 
 
+# ------------------------------------------------------------------ item icons
+
+const ICON_OUT: String = "res://assets/sprites/items/"
+const ICON_SIZE: int = 128
+## Inventory / toolbar icons: [id, model, tilt in the picture (degrees)].
+const ICONS: Array = [
+	["sword", "mini_dungeon/weapon-sword", -45.0],
+	["axe", "survival/tool-axe", -40.0],
+	["pickaxe", "survival/tool-pickaxe", -40.0],
+]
+
+
+## Tools laid flat in the picture plane, diagonally, cropped to a square.
+func _render_icons() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ICON_OUT))
+	var pitch: float = deg_to_rad(studio.PITCH_DEGREES)
+	var view_axis: Vector3 = Vector3(0.0, sin(pitch), cos(pitch))
+	for entry: Array in ICONS:
+		var scene: PackedScene = load(SRC + String(entry[1]) + ".glb") as PackedScene
+		var model: Node3D = studio.place(scene, 1.0, 0.0)
+		var basis: Basis = Basis(view_axis, deg_to_rad(float(entry[2]))) * Basis(Vector3.RIGHT, -pitch)
+		var box: AABB = U.world_aabb(model)
+		model.transform.basis = basis.scaled(Vector3.ONE * (2.6 / maxf(box.size.y, 0.01)))
+		box = U.world_aabb(model)
+		studio.aim(box.get_center())
+		var img: Image = await studio.capture(model, false)
+		var rect: Rect2i = studio.opaque_rect(img)
+		var side: int = maxi(rect.size.x, rect.size.y) + 8
+		var square: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+		square.blit_rect(img, rect, Vector2i((side - rect.size.x) / 2, (side - rect.size.y) / 2))
+		square.resize(ICON_SIZE, ICON_SIZE, Image.INTERPOLATE_LANCZOS)
+		square.save_png(ICON_OUT + String(entry[0]) + ".png")
+		print("  icon ", entry[0])
+	studio.clear_stage()
+
+
 # ------------------------------------------------------------------ characters
 
 const CHARACTER_CANDIDATES: Array[String] = [
@@ -227,15 +266,29 @@ func _characters_preview(only: PackedStringArray) -> void:
 ## Character sprite sets. Key = output id (sheets: <id>_<anim>.png + <id>.json).
 ## anims: output name -> [source animation, frame count, start (0..1), end (0..1)].
 ## weapon (optional): model attached to a bone, offset in bone space.
+const ARCHER_ANIMS: Dictionary = {
+	"idle": ["idle", 8, 0.0, 1.0], "walk": ["walk", 10, 0.0, 1.0],
+	"sprint": ["sprint", 10, 0.0, 1.0], "attack": ["attack-melee-right", 8, 0.0, 1.0],
+}
+## The player is rendered once per tool held (data/characters/archer_<tool>.tres).
 const CHARACTERS: Dictionary = {
 	"character_archer": {
 		"model": "mini_forest/character-archer", "height": 118.0,
 		"weapon": {"model": "mini_dungeon/weapon-sword", "bone": "arm-right",
 			"position": Vector3(0.0, -0.13, 0.03), "rotation": Vector3(115, 0, 0), "scale": 1.35},
-		"anims": {
-			"idle": ["idle", 8, 0.0, 1.0], "walk": ["walk", 10, 0.0, 1.0],
-			"sprint": ["sprint", 10, 0.0, 1.0], "attack": ["attack-melee-right", 8, 0.0, 1.0],
-		},
+		"anims": ARCHER_ANIMS,
+	},
+	"character_archer_axe": {
+		"model": "mini_forest/character-archer", "height": 118.0,
+		"weapon": {"model": "survival/tool-axe", "bone": "arm-right",
+			"position": Vector3(0.0, -0.12, 0.04), "rotation": Vector3(115, 0, 0), "scale": 1.75},
+		"anims": ARCHER_ANIMS,
+	},
+	"character_archer_pickaxe": {
+		"model": "mini_forest/character-archer", "height": 118.0,
+		"weapon": {"model": "survival/tool-pickaxe", "bone": "arm-right",
+			"position": Vector3(0.0, -0.12, 0.04), "rotation": Vector3(115, 0, 0), "scale": 1.75},
+		"anims": ARCHER_ANIMS,
 	},
 	"minion_goblin": {
 		"model": "mini_dungeon/character-orc", "height": 92.0,

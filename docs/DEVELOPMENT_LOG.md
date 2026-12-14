@@ -1,5 +1,28 @@
 # OATHLESS – Development Log
 
+## Sprint 04 – Inventory, toolbar, tools (2026-12-14)
+
+- `ResourceStorage` became the player's slot **Inventory** (24 slots, stacks up to
+  `ItemDefinition.max_stack`: wood/stone 50, tools 1). Pickups only fly in when there's room;
+  otherwise drops stay on the ground. Same signals as before, plus `slot_changed`.
+- **Inventory window** (I / Tab, Esc closes): centered 6×4 grid of reusable `ItemSlot`s with icons,
+  counts, tooltips. World keeps running; clicks don't reach the game while open.
+- **Toolbar** bottom centre: sword, pickaxe, axe on keys 1–3 or by click; gold highlight.
+  `ToolBelt` (on the player) references items in the Inventory – only owned tools are selectable.
+- **Tools change gameplay:** each is an `ItemDefinition` → `WeaponDefinition` with its own timing
+  and `harvest_damage` per harvestable `kind`. Axe fells a tree in 2 hits (sword 5), pickaxe breaks
+  a rock in 3 (sword 8); sword is fastest with widest arc for combat. `HitInfo.weapon` carries it.
+- **Tool in hand:** archer re-rendered holding the axe / pickaxe (`character_archer_axe|pickaxe`
+  sheets, `CharacterSheets` data); `PlayerCombat.equip()` → `weapon_changed` → `PlayerVisual.set_sheets()`.
+  Swapping mid-swing finishes the swing first. Tool icons rendered by `render_assets.gd -- --icons`.
+- Hint line moved above the toolbar.
+- Tests: new `tools/tests/test_inventory.gd` 24/24; smoke 58/58 (+13: real key/click/I-Tab input,
+  axe & pickaxe harvesting, window contents, wiring); combat 24/24; harvest 28/28.
+- Bug found by the smoke test and fixed: node exports in `player.tscn` need `node_paths` or the
+  reference silently stays null.
+- Known limits: no drag & drop / moving items yet, no equipment slots or item descriptions panel
+  (tooltip only), hotbar is fixed to the three tools, tools still hit goblins (1 damage, slower).
+
 ## Sprint 03 – Resource gathering (2026-12-14)
 
 - Every tree (474) and rock (79) on the map can be chopped / mined with the existing sword attack.

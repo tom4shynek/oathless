@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="Resource" path="res://data/characters/archer_sword.tres" id="2_sheets"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -16,3 +17,8 @@ knockback = 430.0
 move_multiplier = 0.8
 lunge_speed = 110.0
 hitstop = 0.045
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+character_sheets = ExtResource("2_sheets")

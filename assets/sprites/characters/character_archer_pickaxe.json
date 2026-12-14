@@ -1,0 +1,33 @@
+{
+	"anims": {
+		"attack": {
+			"frames": 8,
+			"length": 0.417,
+			"sheet": "res://assets/sprites/characters/character_archer_pickaxe_attack.png"
+		},
+		"idle": {
+			"frames": 8,
+			"length": 1.333,
+			"sheet": "res://assets/sprites/characters/character_archer_pickaxe_idle.png"
+		},
+		"sprint": {
+			"frames": 10,
+			"length": 0.5,
+			"sheet": "res://assets/sprites/characters/character_archer_pickaxe_sprint.png"
+		},
+		"walk": {
+			"frames": 10,
+			"length": 0.667,
+			"sheet": "res://assets/sprites/characters/character_archer_pickaxe_walk.png"
+		}
+	},
+	"frame_size": [
+		187,
+		186
+	],
+	"model": "mini_forest/character-archer",
+	"pivot": [
+		93.0,
+		130.5
+	]
+}

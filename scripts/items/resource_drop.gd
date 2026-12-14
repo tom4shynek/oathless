@@ -83,7 +83,17 @@ func _physics_process(delta: float) -> void:
 func _collect() -> void:
 	if _collected:
 		return
+	if _collector.has_method("collect") and not _collector.call("collect", self):
+		_drop_back()  # no room: fall back onto the ground
+		return
 	_collected = true
-	if _collector.has_method("collect"):
-		_collector.call("collect", self)
 	queue_free()
+
+
+func _drop_back() -> void:
+	_collector = null
+	_speed = 0.0
+	_age = 0.0
+	_shadow.modulate.a = 0.75
+	var away: Vector2 = Vector2.from_angle(randf() * TAU) * 40.0
+	launch(global_position, global_position + away)
