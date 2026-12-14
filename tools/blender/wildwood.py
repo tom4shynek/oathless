@@ -48,6 +48,8 @@ BLEND = os.path.join(HERE, "wildwood.blend")
 UP = Vector((0, 0, 1))
 # Direction towards the sprite camera (Godot looks down 48 deg from +Z = Blender -Y).
 CAM = Vector((0, -math.cos(math.radians(48)), math.sin(math.radians(48))))
+# "3d" build: models for a real 3D world seen from any yaw, cards not turned to one camera.
+MODE3D = False
 
 
 # ================================================================ colour
@@ -427,7 +429,10 @@ def crown_ao(p, centre, radius, floor=0.5):
 
 
 def facing(out, rng, k=0.75):
-    """Card facing: mostly towards the camera, partly out of the crown, a bit random."""
+    """Card facing: mostly towards the camera, partly out of the crown, a bit random.
+    3D build: out of the crown and up (the game camera looks down from any side)."""
+    if MODE3D:
+        return (out * 0.55 + UP * 0.45 + rand_unit(rng) * 0.35).normalized()
     return (CAM * k + out * (1 - k) + rand_unit(rng) * 0.3).normalized()
 
 
@@ -470,14 +475,16 @@ def gen_spruce(rng, v, kind="spruce"):
             bp = path(p0, d0, L, 4, rng, wobble=0.05, gravity=droop * 1.3)
             br = max(0.018, r0 * 0.35 * (1 - t))
             if L > 0.6:
-                tube(m, bp, taper(len(bp), br, br * 0.25), "bark_oak", sides=5,
+                tube(m, bp, taper(len(bp), br, br * 0.25), "bark_oak", sides=3 if MODE3D else 5,
                      colfn=lambda f, th, co: C("#8a7a6a"))
             # fronds along the branch: hanging sprays, tips outwards
-            nf = max(2, int(L / 0.32))
+            nf = max(2, int(L / (0.42 if MODE3D else 0.32)))
             for j in range(nf):
                 f = 0.25 + 0.75 * (j + rng.random() * 0.5) / nf
                 p, d = point_on(bp, min(f, 0.999))
                 size = rng.uniform(0.9, 1.35) * (0.65 + 0.35 * (1 - t)) * (0.75 + 0.25 * f)
+                if MODE3D:
+                    size *= 1.15
                 fd = (d + out * 0.4 - UP * rng.uniform(0.15, 0.55)).normalized()
                 side = out.cross(UP).normalized()
                 side = (side + UP * rng.uniform(-0.6, 0.6)).normalized()
@@ -1310,11 +1317,18 @@ def build(only=None):
             cat[name] = category
     with open(cat_path, "w") as fh:
         json.dump(dict(sorted(cat.items())), fh, indent=1)
-    bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+    if not MODE3D:
+        bpy.ops.wm.save_as_mainfile(filepath=BLEND)
 
 
 def run_cli():
+    global MODE3D, OUT, TEX_DIR
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "3d" in argv:  # -> assets/source_models/wildwood_3d (own copy of the model textures)
+        MODE3D = True
+        OUT = os.path.join(PROJECT, "assets", "source_models", "wildwood_3d")
+        TEX_DIR = os.path.join(OUT, "textures")
+        argv = [a for a in argv if a != "3d"]
     only = None
     for a in argv:
         if a.startswith("only="):

@@ -1,5 +1,22 @@
 # OATHLESS – Development Log
 
+## Proto 3D – 3D forest prototype (2026-12-14)
+
+- Question: does a real 3D world get us closer to V Rising than 2D sprites? Look only, no mechanics.
+- `prototypes/forest_3d/` (Forward+ only, run with `--rendering-method forward_plus`): 160 × 160 m
+  terrain with height (granite plateau with a cliff ringed by big rocks, a hill, a pond hollow,
+  a clearing with a campfire, a dirt path), splat-mapped with the 7 Wildwood ground textures plus
+  triplanar mossy granite on steep ground. ~800 trees in stands by region, undergrowth round
+  trunks, rocks with moss/stones/ferns at their feet, deadwood, ~25,000 grass/plant instances
+  (chunked MultiMeshes).
+- Look: low sun with long soft shadows, SSAO, volumetric fog + low ground mist, glow, AgX tonemap,
+  teal/warm grade with vignette; wind sway + leaf flutter, light through leaves, fireflies, falling
+  leaves, dust, campfire with flickering light and smoke, glowing teal mushrooms, a dark pond.
+- `wildwood.py -- 3d`: 3D build of the kit → `assets/source_models/wildwood_3d` (cards face up and
+  out instead of the sprite camera; spruce/fir lighter).
+- Screenshots: `docs/forest_3d/`. ~25–30 FPS on an M1 (shadows and SSAO are the big costs).
+- Game untouched; smoke test 94/94.
+
 ## Art 02 + World 02 – Wildwood kit (realistic forest, V Rising-like mood) and the big map (2026-12-14)
 
 - The old procedural kits (classic `forest_kit` from Art 01 and its lush restyle) are **deleted**

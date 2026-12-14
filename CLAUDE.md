@@ -58,6 +58,10 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- textures models
 # then re-import, render (add -- --only=ww_ to render just the kit) and refresh the contact sheets → docs/wildwood
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet.gd
+# 3D forest prototype (look only; Forward+; WASD/QE/wheel; see prototypes/forest_3d/README.md)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --rendering-method forward_plus res://prototypes/forest_3d/forest_3d.tscn
+# its models: the 3D build of the Wildwood kit → assets/source_models/wildwood_3d
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- 3d models
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/map_overview.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn
@@ -75,6 +79,7 @@ look – never pixel art. PC first, iOS later.
 | `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition), `characters/` (CharacterSheets), `recipes/` (RecipeDefinition), `building/` (BuildPieceDefinition), `stations/` |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `blender/` (procedural Wildwood kit + textures, Blender-only, ignored by Godot), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
+| `prototypes/` | Experiments outside the game (`forest_3d/`: 3D look prototype) |
 | `docs/` | Spec and development log |
 
 ## Conventions
