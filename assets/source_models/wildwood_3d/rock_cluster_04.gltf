@@ -63,73 +63,73 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1405,
+			"count":6908,
 			"max":[
-				1.5450835227966309,
-				1.8176618814468384,
-				1.3265655040740967
+				1.5674011707305908,
+				1.7400543689727783,
+				2.202918291091919
 			],
 			"min":[
-				-1.500477910041809,
+				-1.9693571329116821,
 				-0.2087802290916443,
-				-2.5996317863464355
+				-1.7733211517333984
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1405,
+			"count":6908,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1405,
+			"count":6908,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":1405,
+			"count":6908,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":5760,
+			"count":7680,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":16860,
+			"byteLength":82896,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":16860,
-			"byteOffset":16860,
+			"byteLength":82896,
+			"byteOffset":82896,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11240,
-			"byteOffset":33720,
+			"byteLength":55264,
+			"byteOffset":165792,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":16860,
-			"byteOffset":44960,
+			"byteLength":82896,
+			"byteOffset":221056,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11520,
-			"byteOffset":61820,
+			"byteLength":15360,
+			"byteOffset":303952,
 			"target":34963
 		}
 	],
@@ -141,7 +141,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":73340,
+			"byteLength":319312,
 			"uri":"rock_cluster_04.bin"
 		}
 	]

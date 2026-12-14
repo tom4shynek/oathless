@@ -12,7 +12,7 @@ config_version=5
 
 config/name="OATHLESS"
 config/description="Premium 2D top-down survival RPG."
-run/main_scene="res://scenes/main/main.tscn"
+run/main_scene="res://scenes/main3d/main_3d.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 
@@ -700,5 +700,13 @@ common/physics_interpolation=true
 
 [rendering]
 
-renderer/rendering_method="mobile"
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
 environment/defaults/default_clear_color=Color(0.09, 0.13, 0.09, 1)
+
+[shader_globals]
+
+player_world={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}

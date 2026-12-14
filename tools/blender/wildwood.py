@@ -142,8 +142,10 @@ class M:
     def face(self, idx, uvs, cols, mat, nrm=None):
         self.faces.append((tuple(idx), tuple(uvs), tuple(cols), mat, None if nrm is None else tuple(nrm)))
 
-    def add_bm(self, bm, mat, uvfn, colfn):
-        """Adds a bmesh: uvfn(face, loop) -> (u, v), colfn(vert_co, vert_normal) -> rgb. Smooth normals."""
+    def add_bm(self, bm, mat, uvfn, colfn, sharp=None):
+        """Adds a bmesh: uvfn(face, loop) -> (u, v), colfn(vert_co, vert_normal) -> rgb. Smooth normals;
+        with sharp (radians) a corner whose face turns further than that from the smooth normal keeps
+        the face's own normal (crisp edges between facets)."""
         base = len(self.verts)
         bm.verts.index_update()
         for v in bm.verts:
@@ -151,7 +153,11 @@ class M:
         cols = {v.index: colfn(v.co, v.normal) for v in bm.verts}
         for f in bm.faces:
             idx = [base + l.vert.index for l in f.loops]
-            self.face(idx, [uvfn(f, l) for l in f.loops], [cols[l.vert.index] for l in f.loops], mat)
+            nrm = None
+            if sharp is not None:
+                nrm = [f.normal.copy() if l.vert.normal.angle(f.normal, 0.0) > sharp
+                       else (l.vert.normal * 0.6 + f.normal * 0.4).normalized() for l in f.loops]
+            self.face(idx, [uvfn(f, l) for l in f.loops], [cols[l.vert.index] for l in f.loops], mat, nrm)
 
     def object(self, name, coll):
         mats = []
@@ -993,6 +999,10 @@ def box_uv(scale):
 
 
 def rock_bm(rng, size, cuts=6, roughness=0.12, flat_top=0.0, subdiv=4):
+    """3D build: more fracture planes cut fully flat, rough horizontal ledges
+    (granite splits in layers) and finer cracks, for sharp broken rock."""
+    if MODE3D:
+        cuts += 6
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
     sx, sy, sz = size
@@ -1004,15 +1014,24 @@ def rock_bm(rng, size, cuts=6, roughness=0.12, flat_top=0.0, subdiv=4):
         elif k < 2:  # broad, gently sloping top facets
             n = Vector((rng.gauss(0, 0.5), rng.gauss(0, 0.5), 1)).normalized()
         d = rng.uniform(0.5, 0.8) if not (k == 0 and flat_top) else 1.0 - flat_top
+        if MODE3D and k >= 2:
+            d = rng.uniform(0.45, 0.78)
         planes.append((n, d))
     seed = Vector((rng.uniform(0, 99), rng.uniform(0, 99), rng.uniform(0, 99)))
+    ledge = rng.uniform(0.26, 0.4)
     for v in bm.verts:
         co = v.co.copy()
         for n, d in planes:
             dist = co.dot(n) - d
             if dist > 0:
-                co -= n * dist * 0.94
-        co += co.normalized() * (noise.noise(co * 1.6 + seed) * roughness + noise.noise(co * 5 + seed) * roughness * 0.3)
+                co -= n * dist * (1.0 if MODE3D else 0.94)
+        if MODE3D:
+            q = round((co.z + noise.noise(co * 0.7 + seed) * 0.08) / ledge) * ledge
+            co.z += (q - co.z) * 0.5
+            co += co.normalized() * (noise.noise(co * 1.6 + seed) * roughness * 0.7
+                                     + noise.noise(co * 9 + seed) * roughness * 0.25)
+        else:
+            co += co.normalized() * (noise.noise(co * 1.6 + seed) * roughness + noise.noise(co * 5 + seed) * roughness * 0.3)
         v.co = Vector((co.x * sx, co.y * sy, co.z * sz))
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
@@ -1045,7 +1064,7 @@ def add_rock(m, rng, size, offset=Vector(), moss=0.5, **kw):
     rot = Matrix.Rotation(rng.uniform(0, math.tau), 4, "Z")
     bmesh.ops.transform(bm, matrix=Matrix.Translation(offset) @ rot, verts=bm.verts)
     bm.normal_update()
-    m.add_bm(bm, "granite", box_uv(2.2), rock_colour(rng, moss))
+    m.add_bm(bm, "granite", box_uv(2.2), rock_colour(rng, moss), sharp=math.radians(28) if MODE3D else None)
     bm.free()
 
 

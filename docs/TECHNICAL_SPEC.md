@@ -2,12 +2,45 @@
 
 _Last updated: Sprint 02 – Basic combat, bigger world_
 
+## 0. The 3D world (main scene since "World 3D")
+
+The game is moving to real 3D. Today the 3D main scene has the forest world and a walking
+player; combat, harvesting, building, inventory and HUD still live only in the 2D game
+(`scenes/main/main.tscn`, sections 2–7), which stays runnable and tested until they move over.
+
+| Piece | File | Role |
+|---|---|---|
+| `Main3D` | `scenes/main3d/main_3d.tscn`, `scripts/main3d/main_3d.gd` | Composition root: render settings, `ForestWorld`, `PlayerInput` (InputRouter + Keyboard), `Player3D`, `FollowCamera3D`, hint label. `-- --autotest` forwards to the 2D scene (smoke test); `-- --shots=/abs/dir` walks a short loop and saves screenshots |
+| `ForestWorld` | `scripts/world3d/forest_world.gd` | Builds the 160 × 160 m forest at start (seeded): terrain mesh, pond, chunked MultiMesh forest, collision, sun/sky/fog/SSAO/glow, effects, colour grade. Queries: `height_at()`, `is_walkable()` (map edge, pond, slope > `max_walk_slope`), `spawn_point()`. `apply_render_settings()` = FXAA, 2048 shadow atlas, cheap SSAO/fog |
+| `ForestTerrain` | `scripts/world3d/forest_terrain.gd` | Height field (plateau + cliff, hill, pond hollow, clearing, path), normals/slope, splat maps |
+| `ForestScatter` | `scripts/world3d/forest_scatter.gd` | Places the Wildwood 3D kit by forest rules; `trees`, `obstacles` (x, z, radius), `glow_spots`; draws 32 m chunks of MultiMeshes |
+| `ForestFx` | `scripts/world3d/forest_fx.gd` | Campfire, glowing mushrooms, fireflies, leaves, dust, ground mist |
+| `Player3D` | `scenes/player3d/player_3d.tscn`, `scripts/player3d/player_3d.gd` | CharacterBody3D (capsule, layer 2, mask 1), Kenney archer ×2.1 with idle/walk. Moves by `InputProvider.get_move_vector()` (up = north, `view_yaw` turns it), `max_speed` 4.2 m/s, height from the terrain, stops where `is_walkable()` is false (per axis, so it slides along edges). Sets the global shader parameter `player_world` |
+| `FollowCamera3D` | `scripts/camera3d/follow_camera_3d.gd` | Fixed yaw 0 / pitch 55°, fov 34, distance 24 (12–42, wheel), eases after the player |
+| Forest viewer | `scenes/world3d/forest_viewer.tscn`, `scripts/world3d/forest_viewer.gd`, `viewer_camera.gd` | Same world with a free camera; screenshots and performance probes (see `docs/forest_3d/README.md`) |
+
+Collision: one `StaticBody3D` "Obstacles" (layer 1) with a vertical cylinder per trunk, rock,
+stump, log and the campfire. Terrain has no collider: height comes from the height field.
+
+Shaders (`assets/shaders/world3d/`): `terrain`, `foliage` (wind) / `foliage_static` (low plants:
+clover, ivy, flowers, dock, mushrooms, stones, twigs – no vertex work) sharing
+`foliage_common.gdshaderinc`, `surface` (bark, rock), `wind.gdshaderinc` (gentle: trunk 0.16,
+flutter 0.01, grass 0.03), `water` (depth tint, refraction, screen-space reflections of the
+banks and a cloudy sky where rays leave the screen, sun glint), `post`, and
+`occlusion_fade.gdshaderinc`: crowns and tall rocks between the camera and the player are
+dithered away (not in the shadow pass, so their shadows stay). Global shader parameter
+`player_world` (project setting `shader_globals`), y < −500 = off.
+
+Performance (Apple M1, 1600×900): ~38–43 ms GPU (~23–27 FPS). Shadows ~12–17 ms and SSAO ~7–9 ms
+are the big costs; wind is negligible (static grass measured 37.7 vs 38.0 ms).
+
 ## 1. Platform & rendering
 
 | Setting | Value | Why |
 |---|---|---|
 | Engine | Godot 4.8 stable | |
-| Renderer | Mobile (Metal on macOS/iOS, Vulkan elsewhere) | Same renderer on PC and iOS; full 2D lights/shaders support |
+| Renderer | **Forward+** on desktop (main scene is the 3D world: volumetric fog, SSAO), Mobile override on mobile (`rendering_method.mobile`) | The 3D forest needs Forward+; the 2D game runs on either |
+| Main scene | `scenes/main3d/main_3d.tscn` (3D world, walk only). The 2D game: `scenes/main/main.tscn` | See §0 below |
 | Base resolution | 1920×1080, stretch `canvas_items`, aspect `expand` | Crisp illustrated art on any aspect ratio (incl. phones) |
 | Window (desktop) | 1600×900 | Fits laptop screens |
 | Texture filter | Linear | Painted art, not pixel art |

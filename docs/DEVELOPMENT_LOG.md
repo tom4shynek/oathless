@@ -1,5 +1,29 @@
 # OATHLESS – Development Log
 
+## World 3D – the 3D forest is the main world, walking player (2026-12-14)
+
+- **Main scene is now 3D**: `scenes/main3d/main_3d.tscn` – the forest world + `Player3D` (Kenney
+  archer, idle/walk, 4.2 m/s, keyboard/gamepad through the usual `InputRouter`) + `FollowCamera3D`
+  (55°, wheel zoom). The player follows the terrain, stops at cliffs, the pond and the map edge,
+  and walks round trunks, rocks, stumps and logs (1,115 cylinder colliders).
+- Prototype code moved into the game: `scripts/world3d/` (`ForestWorld`, `ForestTerrain`,
+  `ForestScatter`, `ForestFx`, viewer), `assets/shaders/world3d/`; `prototypes/` removed. The
+  forest viewer is `scenes/world3d/forest_viewer.tscn`.
+- Renderer: Forward+ on desktop (Mobile override for mobile). The 2D game (`scenes/main/main.tscn`)
+  is unchanged and still has all mechanics; `-- --autotest` from the main scene forwards there.
+- **See-through crowns**: foliage and rocks between the camera and the player are dithered away
+  above head height; their shadows stay (`occlusion_fade.gdshaderinc`, global `player_world`).
+- **Rocks**: 3D build has more, deeper cuts, stepped ledges and crisp facets (sharp-edge normals).
+- **Pond**: screen-space reflections of the banks/trees plus a cloudy sky reflection, Fresnel,
+  sun glint (the ReflectionProbe was tried and dropped: no visible gain at this camera angle).
+- **Wind** gentler (trunk sway ×0.35, flutter ×0.4, grass ×0.5); low plants (clover, ivy, flowers,
+  dock, mushrooms, stones, twigs) use a static shader. Measured: wind is not a real cost (static
+  grass 37.7 vs 38.0 ms GPU) – shadows and SSAO are. ~23–27 FPS on an M1.
+- Tests: new `tools/tests/test_world3d.gd` 12/12; smoke 94/94, combat 24/24, harvest 28/28,
+  inventory 24/24, building 63/63.
+- Known: combat, harvesting, building, inventory and HUD are not in 3D yet; the character is the
+  low-poly Kenney archer (placeholder); no sprint/dodge in 3D yet.
+
 ## Proto 3D – 3D forest prototype (2026-12-14)
 
 - Question: does a real 3D world get us closer to V Rising than 2D sprites? Look only, no mechanics.

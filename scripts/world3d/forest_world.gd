@@ -1,0 +1,232 @@
+class_name ForestWorld
+extends Node3D
+## The 3D forest (the game's main world): a 160 × 160 m piece of forest built
+## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
+## a hill, a pond and a clearing with a campfire; stands of trees, undergrowth,
+## rocks and deadwood; low sun with soft shadows, fog and ground mist, SSAO,
+## glow and a colour grade; wind, fireflies, falling leaves.
+##
+## Gameplay asks it: height_at(), is_walkable(), spawn_point(). Trunks, rocks
+## and stumps get collision on layer 1 (world). Needs the Forward+ renderer.
+
+const TERRAIN_SHADER: Shader = preload("res://assets/shaders/world3d/terrain.gdshader")
+const WATER_SHADER: Shader = preload("res://assets/shaders/world3d/water.gdshader")
+const POST_SHADER: Shader = preload("res://assets/shaders/world3d/post.gdshader")
+const GROUND_DIR: String = "res://assets/textures/ground/"
+
+@export var seed_value: int = 4242
+## Debug: parts not to build ("forest", "env", "fx").
+@export var skip: String = ""
+## Steepest ground a walker can stand on (0 flat .. 1 vertical).
+@export var max_walk_slope: float = 0.45
+
+var terrain: ForestTerrain
+var scatter: ForestScatter
+var fx: ForestFx
+var sun: DirectionalLight3D
+var environment: Environment
+var instances: int = 0
+var _time: float = 0.0
+
+
+func _ready() -> void:
+	var t0: int = Time.get_ticks_msec()
+	terrain = ForestTerrain.new(seed_value)
+	scatter = ForestScatter.new(terrain, seed_value)
+	scatter.run()
+	_add_terrain()
+	_add_water()
+	var props: Node3D = Node3D.new()
+	props.name = "Forest"
+	add_child(props)
+	if not skip.contains("forest"):
+		instances = scatter.build_nodes(props)
+	_add_obstacles()
+	if not skip.contains("env"):
+		_add_light_and_air()
+	fx = ForestFx.new()
+	var fx_root: Node3D = Node3D.new()
+	fx_root.name = "Fx"
+	add_child(fx_root)
+	if not skip.contains("fx"):
+		fx.build(fx_root, terrain, scatter.glow_spots)
+	_add_post()
+	print("Forest world: %d instances, %d trees, %d obstacles, built in %d ms" % [
+		instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
+
+
+## Graphics settings for this world (call once from the scene that shows it).
+static func apply_render_settings(viewport: Viewport, high_quality: bool = false) -> void:
+	# FXAA + a 2048 shadow atlas: ~30 FPS on an M1. High: MSAA 2x (alpha to coverage) + 4096 atlas.
+	viewport.msaa_3d = Viewport.MSAA_2X if high_quality else Viewport.MSAA_DISABLED
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if high_quality else Viewport.SCREEN_SPACE_AA_FXAA
+	RenderingServer.directional_shadow_atlas_set_size(4096 if high_quality else 2048, true)
+	RenderingServer.environment_set_volumetric_fog_volume_size(48, 48)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, 0.5, 2, 50.0, 300.0)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if fx:
+		fx.process(_time)
+
+
+# ---------------------------------------------------------------- queries
+
+func height_at(x: float, z: float) -> float:
+	return terrain.height(x, z)
+
+
+## Can a walker stand here? Not on cliffs, in the pond or outside the map.
+func is_walkable(x: float, z: float) -> bool:
+	if absf(x) > ForestTerrain.HALF - 2.0 or absf(z) > ForestTerrain.HALF - 2.0:
+		return false
+	if terrain.pond_dist(Vector2(x, z)) < 1.0:
+		return false
+	return terrain.slope(x, z) <= max_walk_slope
+
+
+## Where the player starts: by the campfire, facing the clearing.
+func spawn_point() -> Vector3:
+	var p: Vector2 = ForestTerrain.CLEARING_C + Vector2(-2.5, 4.0)
+	return Vector3(p.x, terrain.height(p.x, p.y), p.y)
+
+
+# ---------------------------------------------------------------- building
+
+func _add_terrain() -> void:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.name = "Terrain"
+	mi.mesh = terrain.build_mesh()
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = TERRAIN_SHADER
+	for t: String in ["grass", "grass_dry", "floor", "moss", "dirt", "mud", "gravel"]:
+		mat.set_shader_parameter("tex_" + t, load(GROUND_DIR + ("forest_floor" if t == "floor" else t) + ".png"))
+	mat.set_shader_parameter("tex_rock", load("res://assets/source_models/wildwood_3d/textures/granite.png"))
+	var splats: Array[ImageTexture] = terrain.splat_textures()
+	mat.set_shader_parameter("splat_a", splats[0])
+	mat.set_shader_parameter("splat_b", splats[1])
+	mat.set_shader_parameter("world_half", ForestTerrain.HALF)
+	mi.material_override = mat
+	add_child(mi)
+
+
+func _add_water() -> void:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.name = "Pond"
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = ForestTerrain.POND_R * 3.2
+	plane.subdivide_width = 8
+	plane.subdivide_depth = 8
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = WATER_SHADER
+	plane.material = mat
+	mi.mesh = plane
+	mi.position = Vector3(ForestTerrain.POND_C.x, terrain.water_y, ForestTerrain.POND_C.y)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## One static body with a vertical cylinder per trunk, rock and stump.
+func _add_obstacles() -> void:
+	var body: StaticBody3D = StaticBody3D.new()
+	body.name = "Obstacles"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	add_child(body)
+	for o: Vector3 in scatter.obstacles:
+		var shape: CylinderShape3D = CylinderShape3D.new()
+		shape.radius = o.z
+		shape.height = 8.0
+		var cs: CollisionShape3D = CollisionShape3D.new()
+		cs.shape = shape
+		cs.position = Vector3(o.x, terrain.height(o.x, o.y) + 2.0, o.y)
+		body.add_child(cs)
+
+
+func _add_light_and_air() -> void:
+	sun = DirectionalLight3D.new()
+	sun.name = "Sun"
+	# Low afternoon sun from behind-left: long shadows across the view.
+	sun.rotation_degrees = Vector3(-34.0, -140.0, 0.0)
+	sun.light_color = Color("#ffe2bd")
+	sun.light_energy = 2.1
+	sun.light_angular_distance = 0.0  # PCSS soft shadows cost ~5 ms on M1; blur instead
+	sun.shadow_enabled = true
+	sun.shadow_blur = 2.0
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.35
+	sun.directional_shadow_max_distance = 60.0
+	sun.light_volumetric_fog_energy = 1.6
+	add_child(sun)
+
+	var sky_mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("#4f6f80")
+	sky_mat.sky_horizon_color = Color("#a7b7b2")
+	sky_mat.ground_horizon_color = Color("#6d7a70")
+	sky_mat.ground_bottom_color = Color("#2a3229")
+	sky_mat.sun_angle_max = 20.0
+	var sky: Sky = Sky.new()
+	sky.sky_material = sky_mat
+
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.65
+	env.ambient_light_sky_contribution = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.05
+	env.ssao_enabled = true
+	env.ssao_radius = 1.4
+	env.ssao_intensity = 2.6
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color("#7f9690")
+	env.fog_density = 0.0022
+	env.fog_aerial_perspective = 0.25
+	env.fog_sky_affect = 0.6
+	env.fog_height = 0.0
+	env.fog_height_density = 0.03
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.0035
+	env.volumetric_fog_albedo = Color("#c4d2cc")
+	env.volumetric_fog_emission = Color("#0c1513")
+	env.volumetric_fog_emission_energy = 1.0
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_length = 64.0
+	env.volumetric_fog_detail_spread = 2.0
+	env.volumetric_fog_ambient_inject = 0.35
+	env.volumetric_fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.97
+	env.adjustment_contrast = 1.08
+	environment = env
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	add_child(we)
+
+
+func _add_post() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "Grade"
+	layer.layer = -1  # under the HUD
+	var rect: ColorRect = ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = POST_SHADER
+	rect.material = mat
+	layer.add_child(rect)
+	add_child(layer)

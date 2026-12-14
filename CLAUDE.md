@@ -4,7 +4,9 @@ Premium-feeling 2D top-down survival RPG (open world, base building, crafting,
 action RPG combat, progression, gathering). Modern **hand-painted illustration**
 look – never pixel art. PC first, iOS later.
 
-- Engine: **Godot 4.8**, typed GDScript, Mobile renderer (Metal on macOS/iOS).
+- Engine: **Godot 4.8**, typed GDScript. Main scene = the **3D forest world**
+  (`scenes/main3d/main_3d.tscn`, Forward+; walk only so far). The 2D game with all its
+  systems is `scenes/main/main.tscn` until they move to 3D (see TECHNICAL_SPEC §0).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
   *what* to build; working title in it is WILDEROOT), `docs/TECHNICAL_SPEC.md`
@@ -28,11 +30,17 @@ look – never pixel art. PC first, iOS later.
 ```bash
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
-# Play
+# Play (the 3D world; add -- --hq for MSAA + sharper shadows)
 /Applications/Godot.app/Contents/MacOS/Godot --path .
+# Play the 2D game
+/Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/main/main.tscn
+# 3D world: screenshots of a short walk, then quit
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
+# Isolated 3D world / walking tests
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
 # Re-import after adding/changing assets (also refreshes class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
-# Automated smoke test (exit code 0 = all checks passed)
+# Automated smoke test of the 2D game (exit code 0 = all checks passed; the 3D main scene forwards it)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -- --autotest
 # Isolated combat tests (health, melee arc, enemy lifecycle)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_combat.gd
@@ -58,8 +66,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- textures models
 # then re-import, render (add -- --only=ww_ to render just the kit) and refresh the contact sheets → docs/wildwood
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet.gd
-# 3D forest prototype (look only; Forward+; WASD/QE/wheel; see prototypes/forest_3d/README.md)
-/Applications/Godot.app/Contents/MacOS/Godot --path . --rendering-method forward_plus res://prototypes/forest_3d/forest_3d.tscn
+# 3D forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world3d/forest_viewer.tscn -- --shots=/abs/dir
 # its models: the 3D build of the Wildwood kit → assets/source_models/wildwood_3d
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- 3d models
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)
@@ -74,12 +82,11 @@ look – never pixel art. PC first, iOS later.
 |---|---|
 | `assets/` | `source_models/` (Kenney CC0 3D models, input of the render tool), `sprites/env` (rendered props + `manifest.json`), `sprites/characters` (8-direction sheets), `sprites/decor|fx` (painted bits), `shaders/` |
 | `scenes/` | `.tscn` files: `main/`, `player/`, `world/` (reusable pieces), `levels/` |
-| `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/` |
+| `scripts/` | Behaviour attached to scenes: `main/`, `player/`, `camera/`, `world/`, `combat/`, `enemies/`, `ui/`, `debug/`; 3D: `main3d/`, `world3d/` (forest world), `player3d/`, `camera3d/` |
 | `systems/` | Cross-cutting game systems independent of any scene (today: `input/`) |
 | `data/` | Content as resources: `props/` (PropDefinition), `weapons/` (WeaponDefinition), `enemies/` (EnemyDefinition), `items/` (ItemDefinition), `harvestables/` (HarvestableDefinition), `characters/` (CharacterSheets), `recipes/` (RecipeDefinition), `building/` (BuildPieceDefinition), `stations/` |
 | `tools/` | Editor/CLI-only scripts: `render/` (3D→2D sprite studio), `art/` (painted placeholders), `blender/` (procedural Wildwood kit + textures, Blender-only, ignored by Godot), `build_world.gd` (level builder). Not used at runtime |
 | `game-assets-test/` | Raw downloaded packs. Ignored by Godot (`.gdignore`) and git; copy what you need into `assets/source_models/` |
-| `prototypes/` | Experiments outside the game (`forest_3d/`: 3D look prototype) |
 | `docs/` | Spec and development log |
 
 ## Conventions

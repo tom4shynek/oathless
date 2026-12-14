@@ -63,35 +63,35 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":867,
+			"count":2800,
 			"max":[
-				1.0311698913574219,
-				0.7875565886497498,
-				1.4347599744796753
+				1.454028844833374,
+				0.6500868797302246,
+				1.281292200088501
 			],
 			"min":[
-				-1.2618982791900635,
+				-1.3357350826263428,
 				-0.08719310164451599,
-				-1.5660961866378784
+				-0.9784837961196899
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":867,
+			"count":2800,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":867,
+			"count":2800,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":867,
+			"count":2800,
 			"type":"VEC3"
 		},
 		{
@@ -104,32 +104,32 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":10404,
+			"byteLength":33600,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10404,
-			"byteOffset":10404,
+			"byteLength":33600,
+			"byteOffset":33600,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6936,
-			"byteOffset":20808,
+			"byteLength":22400,
+			"byteOffset":67200,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10404,
-			"byteOffset":27744,
+			"byteLength":33600,
+			"byteOffset":89600,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":7680,
-			"byteOffset":38148,
+			"byteOffset":123200,
 			"target":34963
 		}
 	],
@@ -141,7 +141,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":45828,
+			"byteLength":130880,
 			"uri":"slab_02.bin"
 		}
 	]
