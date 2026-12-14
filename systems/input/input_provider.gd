@@ -17,6 +17,8 @@ const INTERACT: StringName = &"interact"
 ## Building mode: rotate the preview, next piece, cancel.
 const BUILD_ROTATE: StringName = &"build_rotate"
 const BUILD_NEXT: StringName = &"build_next"
+## Building mode: take the piece under the pointer back into the inventory.
+const BUILD_PICKUP: StringName = &"build_pickup"
 const CANCEL: StringName = &"cancel"
 
 ## Disabled providers report no intent.

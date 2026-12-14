@@ -7,8 +7,11 @@ extends Node2D
 
 signal toggled(open: bool)
 
-const GHOST_VALID: Color = Color(0.55, 1.0, 0.6, 0.6)
+## Ghost: the piece's own colours, see-through (the outline says valid/invalid).
+const GHOST_VALID: Color = Color(1.15, 1.15, 1.15, 0.72)
 const GHOST_INVALID: Color = Color(1.0, 0.35, 0.3, 0.6)
+## Tint of the piece under the cursor in building mode (RMB picks it up).
+const HOVER_TINT: Color = Color(1.35, 1.25, 0.8, 1.0)
 ## Edge collision thickness, pixels.
 const WALL_THICKNESS: float = 16.0
 ## Width of a door opening (fraction of the edge), matches the model.
@@ -20,6 +23,11 @@ var cell: Vector2i = Vector2i.ZERO
 var edge: Vector3i = BuildPlacement.NO_EDGE
 var is_open: bool = false
 var ghost: bool = false
+## Inventory item this piece came from (given back when picked up).
+var source_item: ItemDefinition
+## Walk-through decor (ferns, flowers) hidden under this floor; shown again on removal.
+var cleared_decor: Array[Node2D] = []
+var hovered: bool = false
 
 var _cell_size: Vector2 = Vector2(182.0, 135.25)
 var _occluders: int = 0
@@ -55,6 +63,33 @@ func set_valid(valid: bool) -> void:
 	_sprite.modulate = GHOST_VALID if valid else GHOST_INVALID
 
 
+## Highlight while the cursor is over it in building mode.
+func set_hovered(on: bool) -> void:
+	if on == hovered or ghost:
+		return
+	hovered = on
+	self_modulate = Color.WHITE
+	modulate = HOVER_TINT if on else Color.WHITE
+
+
+## Short "just built" flash + bounce so you see where it went.
+func play_placed() -> void:
+	modulate = Color(2.2, 2.2, 1.8, 1.0)
+	_sprite.scale = Vector2(1.08, 0.9)
+	var tween: Tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate", Color.WHITE, 0.45).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	DebrisBurst.spawn(get_parent(), global_position, Color(0.85, 0.7, 0.5), 10, 140.0)
+
+
+## Does the visible sprite cover this world point? (picking with the mouse)
+func covers(world: Vector2) -> bool:
+	if definition == null:
+		return false
+	var art: String = definition.open_art_id if is_open and definition.open_art_id != "" else definition.art_id
+	return BuildArt.is_opaque_at(art, rotation_index, world - global_position - _sprite.position)
+
+
 ## Doors only: open (walk through) or close.
 func toggle() -> void:
 	if definition == null or definition.open_art_id == "":
@@ -74,7 +109,7 @@ func _apply() -> void:
 	if ghost:
 		_body.collision_layer = 0
 		_occlusion.monitoring = false
-		z_index = maxi(definition.z_layer, 0) + 30
+		z_index = 60  # above everything in the world
 		return
 	add_to_group("building")
 	_body.add_to_group("building")

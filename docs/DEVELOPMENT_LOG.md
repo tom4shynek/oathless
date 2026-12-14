@@ -1,5 +1,25 @@
 # OATHLESS – Development Log
 
+## Sprint 05.1 – Building mode visibility + pick up (2026-12-14)
+
+- **Problem (user):** couldn't see where a piece would go nor where it went. Causes: the ghost was
+  only a tinted, see-through sprite (green planks on green grass), and placed floors (z −3) lay
+  *under* walk-through plants (ferns, flowers, z 0) that covered them; the dense camp next to the
+  spawn made most nearby cells red without saying why at the cursor.
+- **Ghost / pre-placer:** piece in its own colours above everything + a pulsing footprint drawn on
+  the ground (cell rectangle or edge line with end dots) in green / red with a dark outline, and the
+  reason written above the target when invalid ("Something is in the way", "Too far away" …).
+  Grid lines brighter.
+- **Placed feedback:** the new piece flashes, bounces and puffs dust. Floors and stairs hide the
+  walk-through decor on their cell (brought back when the floor is picked up). Floor obstacle check
+  uses 80 % of the cell (was 90 %).
+- **Pick up (RMB):** the piece under the cursor (pixel-accurate on its sprite, topmost first) is
+  highlighted; RMB returns it to the inventory as its item. Refused, with a message, if something
+  rests on it (roof on a floor, wall on a floor edge, stairs leading onto it, door in a wall, the
+  roof a wall/roof holds up), if it's too far, or if the inventory is full.
+- Tests: building 59/59 (+14: pick-up order, rules, decor, full inventory), smoke 94/94 (+4: hover,
+  RMB pick-up, refusal, rebuild); verified with the real mouse (warped cursor + real clicks).
+
 ## Sprint 05 – Crafting, building mode, base construction (2026-12-14)
 
 - **Crafting table** (`scenes/crafting/crafting_table.tscn`) at the camp and in the combat arena.

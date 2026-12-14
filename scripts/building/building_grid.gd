@@ -9,6 +9,7 @@ extends Node2D
 ## not per piece, so a stone wall or a fence reuse them.
 
 signal piece_placed(piece: BuildPiece)
+signal piece_removed(piece: BuildPiece)
 
 const PIECE_SCENE: PackedScene = preload("res://scenes/building/build_piece.tscn")
 ## Physics: world props (1), player (2), enemies (3).
@@ -180,9 +181,13 @@ func _rule(p: BuildPlacement) -> String:
 	return ""
 
 
-func _roof_supported(c: Vector2i) -> bool:
+## A roof needs a wall on one of its cell's edges or a roofed neighbour
+## (`ignore`: pretend this piece is gone – used when removing).
+func _roof_supported(c: Vector2i, ignore: BuildPiece = null) -> bool:
 	for r: int in 4:
-		if piece_on_edge(edge_of(c, r), "wall") != null or piece_in_cell(c + DIRECTIONS[r], "roof") != null:
+		var wall: BuildPiece = piece_on_edge(edge_of(c, r), "wall")
+		var roof: BuildPiece = piece_in_cell(c + DIRECTIONS[r], "roof")
+		if (wall != null and wall != ignore) or (roof != null and roof != ignore):
 			return true
 	return false
 
@@ -195,7 +200,7 @@ func _blocked(p: BuildPlacement) -> bool:
 	var mask: int = MASK_WORLD
 	match def.placement:
 		BuildPieceDefinition.Placement.FLOOR, BuildPieceDefinition.Placement.STAIRS:
-			rects.append(Rect2(-cell_size * 0.45, cell_size * 0.9))  # walkable: only props block
+			rects.append(Rect2(-cell_size * 0.4, cell_size * 0.8))  # walkable: only props block
 		BuildPieceDefinition.Placement.ROOF:
 			return false  # up in the air
 		_:
@@ -232,8 +237,101 @@ func place(p: BuildPlacement) -> BuildPiece:
 		if not _cells.has(p.cell):
 			_cells[p.cell] = {}
 		_cells[p.cell][slot] = piece
+	if p.definition.placement == BuildPieceDefinition.Placement.FLOOR \
+			or p.definition.placement == BuildPieceDefinition.Placement.STAIRS:
+		piece.cleared_decor = _clear_decor(cell_rect(p.cell))
 	piece_placed.emit(piece)
 	return piece
+
+
+# ------------------------------------------------------------------ picking / removal
+
+## The topmost placed piece whose visible sprite is under `world` (null if none).
+func piece_at(world: Vector2) -> BuildPiece:
+	var best: BuildPiece = null
+	for piece: BuildPiece in pieces():
+		if piece.is_queued_for_deletion() or not piece.covers(world):
+			continue
+		if best == null or _drawn_above(piece, best):
+			best = piece
+	return best
+
+
+func _drawn_above(a: BuildPiece, b: BuildPiece) -> bool:
+	if a.z_index != b.z_index:
+		return a.z_index > b.z_index
+	if not is_equal_approx(a.global_position.y, b.global_position.y):
+		return a.global_position.y > b.global_position.y
+	return a.definition.placement == BuildPieceDefinition.Placement.DOOR  # door in front of its wall
+
+
+## "" if the piece can be taken away, else why not (something rests on it).
+func removal_blocker(piece: BuildPiece) -> String:
+	var def: BuildPieceDefinition = piece.definition
+	match def.placement:
+		BuildPieceDefinition.Placement.FLOOR:
+			if piece_in_cell(piece.cell, "roof") != null:
+				return "Take the roof off first"
+			for r: int in 4:
+				var e: Vector3i = edge_of(piece.cell, r)
+				var other: Vector2i = piece.cell + DIRECTIONS[r]
+				if piece_on_edge(e, "wall") != null and not has_floor(other):
+					return "Take the walls off this floor first"
+				var stairs: BuildPiece = piece_in_cell(other, "ground")
+				if stairs != null and stairs.definition.placement == BuildPieceDefinition.Placement.STAIRS \
+						and other + DIRECTIONS[stairs.rotation_index] == piece.cell:
+					return "Take the stairs off first"
+		BuildPieceDefinition.Placement.WALL:
+			if piece_on_edge(piece.edge, "door") != null:
+				return "Take the door out first"
+			for c: Vector2i in edge_cells(piece.edge):
+				if piece_in_cell(c, "roof") != null and not _roof_supported(c, piece):
+					return "The roof rests on this wall"
+		BuildPieceDefinition.Placement.ROOF:
+			for r: int in 4:
+				var n: Vector2i = piece.cell + DIRECTIONS[r]
+				if piece_in_cell(n, "roof") != null and not _roof_supported(n, piece):
+					return "Another roof rests on this one"
+	return ""
+
+
+## Takes a placed piece off the grid and frees it. Hidden decor comes back.
+func remove(piece: BuildPiece) -> void:
+	var slot: String = piece.definition.slot()
+	if piece.definition.is_edge_piece():
+		_edges.get(piece.edge, {}).erase(slot)
+	else:
+		_cells.get(piece.cell, {}).erase(slot)
+	for decor: Node2D in piece.cleared_decor:
+		if is_instance_valid(decor):
+			decor.visible = true
+	piece_removed.emit(piece)
+	DebrisBurst.spawn(self, piece.global_position, Color(0.85, 0.7, 0.5), 8, 120.0)
+	piece.queue_free()
+
+
+## Hides walk-through decor (ferns, flowers, grass props) on a cell so the
+## floor isn't buried under plants. Returns what was hidden.
+func _clear_decor(rect: Rect2) -> Array[Node2D]:
+	var hidden: Array[Node2D] = []
+	var area: Rect2 = rect.grow(6.0)
+	var parent: Node = get_parent()
+	if parent == null:
+		return hidden
+	var candidates: Array[Node] = parent.get_children()
+	for child: Node in parent.get_children():
+		if not (child is Prop) and not (child is BuildingGrid):
+			candidates.append_array(child.get_children())
+	for node: Node in candidates:
+		var prop: Prop = node as Prop
+		if prop == null or not prop.visible or prop.definition == null:
+			continue
+		if prop.definition.footprint != Vector2.ZERO or prop.is_harvestable():
+			continue
+		if area.has_point(prop.global_position):
+			prop.visible = false
+			hidden.append(prop)
+	return hidden
 
 
 ## A ghost piece for previews (not registered, no collision).

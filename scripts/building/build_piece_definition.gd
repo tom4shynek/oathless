@@ -4,6 +4,7 @@ extends Resource
 ## places it points here (ItemDefinition.build_piece). New piece = new .tres in
 ## data/building/, reusing scenes/building/build_piece.tscn.
 ##
+## Placed pieces can be picked back up (RMB) unless something rests on them.
 ## Placement says where it goes on the BuildingGrid and what it needs:
 ##   FLOOR  – a cell; free ground (no trees/rocks)
 ##   WALL   – a cell edge; a floor on at least one side

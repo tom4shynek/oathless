@@ -14,6 +14,7 @@ const STAIRS_ITEM: ItemDefinition = preload("res://data/items/wooden_stairs.tres
 const TABLE_SCENE: PackedScene = preload("res://scenes/crafting/crafting_table.tscn")
 const PROP_SCENE: PackedScene = preload("res://scenes/world/prop.tscn")
 const ROCK: PropDefinition = preload("res://data/props/rock_a_1.tres")
+const BUSH: PropDefinition = preload("res://data/props/bush_leafy_1.tres")
 
 const COSTS: Dictionary = {
 	"wooden_floor": 10, "wooden_wall": 10, "wooden_wall_doorway": 10, "wooden_wall_window": 10,
@@ -34,6 +35,7 @@ func _run() -> void:
 	_test_crafting()
 	await _test_grid_rules()
 	await _test_builder()
+	await _test_pick_up()
 	print("BUILDING TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -215,6 +217,74 @@ func _test_builder() -> void:
 	_check("leaving building mode removes the ghost", grid.get_node_or_null("BuildPreview") == null)
 	builder.queue_free()
 	inv.queue_free()
+	grid.queue_free()
+
+
+func _test_pick_up() -> void:
+	var grid: BuildingGrid = _grid()
+	var inv: Inventory = _inventory(8)
+	var builder: Builder = Builder.new()
+	builder.grid = grid
+	builder.inventory = inv
+	builder.build_range = 2000.0
+	root.add_child(builder)
+	var bush: Node2D = PROP_SCENE.instantiate() as Node2D
+	bush.set("definition", BUSH)
+	var c: Vector2 = grid.cell_center(Vector2i(20, 20))
+	bush.position = c + Vector2(20, 10)
+	grid.get_parent().add_child(bush)
+	await physics_frame
+	await physics_frame
+	inv.add(FLOOR_ITEM, 2)
+	inv.add(WALL_ITEM, 1)
+	inv.add(ROOF_ITEM, 1)
+	builder.set_active(true)
+	builder.select(FLOOR_ITEM)
+	builder.update_preview(c, c)
+	builder.try_place()
+	_check("walk-through decor under a new floor is hidden", not bush.visible)
+	var floor_piece: BuildPiece = grid.piece_in_cell(Vector2i(20, 20), "ground")
+	_check("piece remembers its item", floor_piece.source_item == FLOOR_ITEM)
+	_check("piece_at finds the floor under the cursor", grid.piece_at(c) == floor_piece)
+	_check("piece_at misses empty ground", grid.piece_at(grid.cell_center(Vector2i(25, 25))) == null)
+	builder.select(WALL_ITEM)
+	builder.rotation = 2
+	builder.update_preview(c - Vector2(grid.cell_size.x * 0.5, 0), c)
+	builder.try_place()
+	builder.select(ROOF_ITEM)
+	builder.update_preview(c, c)
+	builder.try_place()
+	var wall_piece: BuildPiece = grid.piece_on_edge(BuildingGrid.edge_of(Vector2i(20, 20), 2), "wall")
+	var roof_piece: BuildPiece = grid.piece_in_cell(Vector2i(20, 20), "roof")
+	_check("roof is the topmost piece under the cursor", grid.piece_at(c + Vector2(0, -60)) == roof_piece)
+	_check("floor under a roof can't be picked up", grid.removal_blocker(floor_piece) != "")
+	_check("wall holding the only roof can't be picked up", grid.removal_blocker(wall_piece) == "The roof rests on this wall")
+	_check("RMB on the roof takes the roof back (it's on top)", builder.try_pick_up(c + Vector2(0, -60), c)
+		and inv.get_amount("wooden_roof") == 1)
+	await process_frame
+	var before: int = grid.pieces().size()
+	_check("floor with a wall on its edge can't be picked up", not builder.try_pick_up(c, c)
+		and grid.pieces().size() == before and inv.get_amount("wooden_floor") == 1)
+	_check("then the wall", builder.try_pick_up(wall_piece.global_position + Vector2(0, -60), c)
+		and inv.get_amount("wooden_wall") == 1)
+	await process_frame
+	_check("then the floor; the bush comes back", builder.try_pick_up(c, c) and inv.get_amount("wooden_floor") == 2
+		and bush.visible)
+	await process_frame
+	_check("grid slots are free again", grid.piece_in_cell(Vector2i(20, 20), "ground") == null and grid.pieces().is_empty())
+	builder.select(FLOOR_ITEM)
+	builder.update_preview(c, c)
+	_check("cell can be built on again", builder.placement.valid)
+	var full: Inventory = _inventory(1)
+	full.add(WOOD, 50)
+	builder.inventory = full
+	inv.remove("wooden_floor", 1)
+	builder.inventory = inv
+	builder.try_place()
+	builder.inventory = full
+	_check("no room in the inventory -> piece stays", not builder.try_pick_up(c, c) and grid.pieces().size() == 1)
+	builder.queue_free()
+	bush.queue_free()
 	grid.queue_free()
 
 

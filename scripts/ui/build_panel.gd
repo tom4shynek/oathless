@@ -61,7 +61,7 @@ func _ready() -> void:
 	UiStyle.label(_empty_label, 18, UiStyle.TEXT_DIM)
 	box.add_child(_empty_label)
 	var keys: Label = Label.new()
-	keys.text = "LMB place     R rotate     Q next piece     Esc cancel"
+	keys.text = "LMB place     RMB pick up     R rotate     Q next piece     Esc cancel"
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiStyle.label(keys, 16, UiStyle.TEXT_DIM)
 	box.add_child(keys)

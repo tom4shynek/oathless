@@ -46,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _one_shot_actions() -> Array[StringName]:
-	var actions: Array[StringName] = [ATTACK, DODGE, INTERACT, BUILD_ROTATE, BUILD_NEXT, CANCEL]
+	var actions: Array[StringName] = [ATTACK, DODGE, INTERACT, BUILD_ROTATE, BUILD_NEXT, BUILD_PICKUP, CANCEL]
 	for i: int in HOTBAR_SLOTS:
 		actions.append(hotbar_action(i))
 	return actions

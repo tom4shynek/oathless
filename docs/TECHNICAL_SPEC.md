@@ -274,7 +274,14 @@ BuildPanel (HUD) listens to Builder + Inventory.
   side pieces leaving a 40 % opening; door panel fills it when closed (E toggles, sprite
   `door_wood_open`); floors, stairs and roofs walkable. Walls/doors/roofs fade when the player is
   behind/under them. Floors z −3, stairs z −2, walls y-sort, roofs y-sort at their cell's south edge.
-- **Input:** `interact` E, `build_rotate` R, `build_next` Q, `cancel` Esc (first Esc deselects the
+- **Ghost / feedback:** ghost sprite in its own colours (z 60) + `GridOverlay` (z 59): grid lines,
+  pulsing footprint (cell or edge) green/red, reason text when invalid. New pieces flash + dust.
+  Floors/stairs hide walk-through decor (`footprint == 0`, not harvestable) on their cell.
+- **Pick up:** `BuildingGrid.piece_at()` = topmost piece whose sprite has an opaque pixel under the
+  cursor (`BuildArt.is_opaque_at`, ±6 px so plank gaps count); hovered piece is tinted.
+  `removal_blocker()` refuses when something rests on it; `remove()` frees it and restores decor;
+  `Builder.try_pick_up()` adds `piece.source_item` back to the inventory.
+- **Input:** `interact` E, `build_rotate` R, `build_next` Q, `build_pickup` RMB, `cancel` Esc (first Esc deselects the
   piece, second leaves building mode back to the previous tool), place = attack (LMB). Debug
   builds: F9 gives 100 wood + 40 stone (`debug_give_resources`).
 - **Crafting UI:** recipe list left (icons, dimmed when you can't afford), details right

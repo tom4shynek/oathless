@@ -454,6 +454,27 @@ func _craft_and_build() -> void:
 	await _build_at(c.call(origin + Vector2i(3, 3)))
 	_check("nothing left: 'craft them' feedback", hud.build_panel().feedback_text().contains("Crafting Table"),
 		hud.build_panel().feedback_text())
+	# RMB: take the stairs back, the hovered piece is highlighted, then rebuild them.
+	var stairs_cell: Vector2 = c.call(origin + Vector2i(2, 1))
+	_script_input.set_pointer(stairs_cell)
+	await _physics_frames(2)
+	_check("piece under the cursor is highlighted", builder.hovered != null
+		and builder.hovered.definition.id == "stairs_wood" and builder.hovered.hovered)
+	_script_input.press(InputProvider.BUILD_PICKUP)
+	await _physics_frames(3)
+	_check("RMB picks the stairs back into the inventory", inv.get_amount("wooden_stairs") == 1
+		and grid.piece_in_cell(origin + Vector2i(2, 1), "ground") == null, hud.build_panel().feedback_text())
+	_script_input.set_pointer(c.call(origin + Vector2i(0, 1)) + Vector2(20, 20))
+	await _physics_frames(1)
+	var before_pickup: int = grid.pieces().size()
+	_script_input.press(InputProvider.BUILD_PICKUP)
+	await _physics_frames(3)
+	_check("RMB on a piece something rests on is refused", grid.pieces().size() == before_pickup,
+		hud.build_panel().feedback_text())
+	await _select_piece(builder, "wooden_stairs")
+	builder.rotation = 2
+	await _build_at(stairs_cell)
+	_check("stairs built again", inv.get_amount("wooden_stairs") == 0)
 	_camera.set_zoom_level(_camera.zoom_min)
 	await _wait(0.8)
 	await _shot("13_house")

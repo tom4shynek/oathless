@@ -10,6 +10,7 @@ signal selection_changed(item: ItemDefinition)
 ## Short message for the HUD: success (good = true) or why not.
 signal feedback(message: String, good: bool)
 signal placed(piece: BuildPiece)
+signal picked_up(item: ItemDefinition)
 ## Esc with nothing selected: leave building mode (the Player switches tool).
 signal exit_requested
 
@@ -26,6 +27,8 @@ var placement: BuildPlacement
 
 var _ghost: BuildPiece
 var _overlay: GridOverlay
+## Placed piece under the cursor (RMB takes it back).
+var hovered: BuildPiece
 
 
 func set_active(on: bool) -> void:
@@ -39,6 +42,7 @@ func set_active(on: bool) -> void:
 			feedback.emit("No building pieces – craft them at a Crafting Table", false)
 	else:
 		_remove_preview()
+		_set_hovered(null)
 	mode_changed.emit(active)
 
 
@@ -92,10 +96,53 @@ func tick(input: InputProvider, builder_position: Vector2) -> void:
 		else:
 			exit_requested.emit()
 	var place_pressed: bool = input.consume_action(InputProvider.ATTACK)
+	var pickup_pressed: bool = input.consume_action(InputProvider.BUILD_PICKUP)
 	var pointer: Vector2 = input.get_pointer_world_position()
-	update_preview(pointer if pointer != Vector2.INF else builder_position, builder_position)
+	if pointer == Vector2.INF:
+		pointer = builder_position
+	update_preview(pointer, builder_position)
+	_set_hovered(grid.piece_at(pointer) if grid != null else null)
 	if place_pressed:
 		try_place()
+	if pickup_pressed:
+		try_pick_up(pointer, builder_position)
+
+
+## Takes the piece under `pointer` back into the inventory (RMB).
+func try_pick_up(pointer: Vector2, builder_position: Vector2) -> bool:
+	var piece: BuildPiece = grid.piece_at(pointer) if grid != null else null
+	if piece == null:
+		feedback.emit("Nothing to pick up here", false)
+		return false
+	if builder_position.distance_to(piece.global_position) > build_range + 80.0:
+		feedback.emit("Too far away", false)
+		return false
+	var blocker: String = grid.removal_blocker(piece)
+	if blocker != "":
+		feedback.emit(blocker, false)
+		return false
+	var item: ItemDefinition = piece.source_item
+	if item != null and inventory.space_for(item) < 1:
+		feedback.emit("Inventory full", false)
+		return false
+	if piece == hovered:
+		_set_hovered(null)
+	grid.remove(piece)
+	if item != null:
+		inventory.add(item, 1)
+		picked_up.emit(item)
+		feedback.emit("Picked up %s (%d)" % [item.display_name, inventory.get_amount(item.id)], true)
+	return true
+
+
+func _set_hovered(piece: BuildPiece) -> void:
+	if piece == hovered:
+		return
+	if hovered != null and is_instance_valid(hovered):
+		hovered.set_hovered(false)
+	hovered = piece
+	if hovered != null:
+		hovered.set_hovered(true)
 
 
 ## Recomputes the placement under `pointer` and moves the ghost there.
@@ -116,7 +163,6 @@ func update_preview(pointer: Vector2, builder_position: Vector2) -> void:
 		_overlay = GridOverlay.new()
 		_overlay.name = "BuildGridOverlay"
 		_overlay.grid = grid
-		_overlay.z_index = -1
 		grid.add_child(_overlay)
 	_ghost.configure(def, placement, grid.cell_size, true)
 	_ghost.set_valid(placement.valid)
@@ -137,6 +183,8 @@ func try_place() -> bool:
 		return false
 	var item: ItemDefinition = selected
 	var piece: BuildPiece = grid.place(placement)
+	piece.source_item = item
+	piece.play_placed()
 	inventory.remove(item.id, 1)
 	placed.emit(piece)
 	if inventory.has(item.id):
