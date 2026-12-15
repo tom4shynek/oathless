@@ -1,5 +1,29 @@
 # OATHLESS – Development Log
 
+## Gathering in 3D – axe, pickaxe, felling, mining, pickup (2026-12-15)
+
+The first gameplay of the 3D world, reusing the 2D game's gathering data and systems.
+
+- Hotbar with a stone axe (1) and a stone pickaxe (2) – the 2D `Toolbar`, `ToolBelt`,
+  `Inventory`; the tool is held in the hero's right hand (new Blender models,
+  `tools/blender/tools3d.py`).
+- Left click / J swings (new `chop` animation in `hero.py`): the hero turns to the nearest
+  tree or rock in reach and the blow lands half way through. Axe: 3 damage to trees, 1 to
+  rocks; pickaxe the other way round (the existing `harvest_damage`).
+- Trees (all 9 families, 10 hp: 4 axe swings) shake and throw chips, then topple away from the
+  player with dust, leave a stump and drop 3–5 wood; free-standing rocks (9 / 15 hp) crumble
+  and drop 2–3 / 4–6 stone. Cliff rocks and settlement stones are not mineable.
+- Drops hover and glint over the grass; walking within 2.4 m pulls them in; wood and stone
+  counts top right (`ResourcePanel`). A full inventory leaves them on the ground.
+- New data: `data/harvestables/forest_tree|rock|boulder.tres` (`families_3d`, drop model,
+  stump family); `WeaponDefinition` 3D fields (reach_m, arc, swing time, hit moment, model).
+- `--shots` now also fells the tree nearest the spawn and picks up its wood (06–11).
+- Tests: test_world3d 34/34 (11 new: tools, facing, felling in 3–5 swings, stump collision,
+  drops, pickup, pickaxe on rock, axe weak on rock); smoke 94, harvest 28, inventory 24,
+  combat 24, building 63 – all pass.
+- Known: no regrowth yet; felled trees don't remember across runs (no saving); the swing
+  is one-handed; holding the button doesn't repeat (press again, one press is queued).
+
 ## Wildwood – realistic huts and ruins (2026-12-15)
 
 Brightwood's buildings brought over to the main (Wildwood) world, remade in

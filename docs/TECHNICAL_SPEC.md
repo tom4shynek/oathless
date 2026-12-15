@@ -4,9 +4,13 @@ _Last updated: Sprint 02 – Basic combat, bigger world_
 
 ## 0. The 3D world (main scene since "World 3D")
 
-The game is moving to real 3D. Today the 3D main scene has the forest world and a walking
-player; combat, harvesting, building, inventory and HUD still live only in the 2D game
+The game is moving to real 3D. Today the 3D main scene has the forest world, a walking player
+and primitive gathering (stone axe + pickaxe on a hotbar, felling trees, mining rocks, drops,
+pickup into the inventory). Combat, crafting and building still live only in the 2D game
 (`scenes/main/main.tscn`, sections 2–7), which stays runnable and tested until they move over.
+The 3D gathering reuses the 2D data and systems: `ItemDefinition`, `WeaponDefinition`
+(`harvest_damage`), `HarvestableDefinition`, `Inventory`, `ToolBelt`, the `Toolbar` and
+`ResourcePanel` UI.
 
 | Piece | File | Role |
 |---|---|---|
@@ -17,6 +21,8 @@ player; combat, harvesting, building, inventory and HUD still live only in the 2
 | `ForestFx` | `scripts/world3d/forest_fx.gd` | Campfire, glowing mushrooms, fireflies, leaves, dust, ground mist |
 | `Player3D` | `scenes/player3d/player_3d.tscn`, `scripts/player3d/player_3d.gd` | CharacterBody3D (capsule, layer 2, mask 1), the hero model `assets/source_models/hero/hero.glb` (from `tools/blender/hero.py`: hooded wool cloak, linen tunic, boots; 19 bones, idle + walk, ~19k tris) – walk anim speed scaled by ground speed / 2.7 m/s. Moves by `InputProvider.get_move_vector()` (up = north, `view_yaw` turns it), `max_speed` 4.2 m/s, height from the terrain, stops where `is_walkable()` is false (per axis, so it slides along edges). Sets the global shader parameter `player_world` |
 | Hero generator | `tools/blender/hero.py` | Lofted body and clothes, numpy textures + normal maps (in `hero/textures`, embedded in the GLB), distance-to-bone skinning, keyframed idle (3 s) and walk (0.72 s) actions. Faces Blender −Y = Godot +Z. Check renders: `docs/hero/` |
+| Gathering (3D) | `scripts/world3d/forest_harvest.gd` (`ForestHarvest`, `world.harvest`), `scripts/player3d/gatherer_3d.gd`, `scripts/items/resource_drop_3d.gd`, `pickup_collector_3d.gd` | `ForestScatter` records trees and free-standing rocks it places (`harvest_refs`: model, chunk, MultiMesh index, obstacle) and the chunk nodes. `ForestHarvest` turns them into targets with health from the `HarvestableDefinition`s whose `families_3d` name the family (`data/harvestables/forest_tree|rock|boulder.tres`); `find_target()` (reach to the edge + arc), `hit()` (tool damage by `kind`, chips, shake). At 0 hp the instance is hidden in its MultiMesh and a stand-in falls (trees: topple away from the player, bounce, sink after 2 s; a stump from the kit stays and the collision shrinks to it) or crumbles (rocks: collision off); the drop item spills as `ResourceDrop3D` (hovering, glinting `drop_model_3d`, group `drops_3d`). `Gatherer3D` on the player: hotbar keys → `ToolBelt.select`, attack → swing: turns to the nearest target, `Player3D.play_action("chop", swing_time_3d)`, blow at `hit_at_3d`, a press during a swing queues one more. The tool shows in the right hand (`Player3D.hold()` → BoneAttachment3D on `hand.R`, `Player3D.grip`). `PickupCollector3D` pulls drops within 2.4 m into the `Inventory`. Player scene: `Inventory` (starts with stone axe + pickaxe), `Tools` (slots 1 axe, 2 pickaxe), `Gatherer`, `Pickup`. HUD: `Toolbar` + `ResourcePanel` (wood, stone) |
+| Tools and drops (Blender) | `tools/blender/tools3d.py` | Stone axe, stone pickaxe (grip at origin, haft +Y, edge +Z), drop_wood (log length with sawn ends), drop_stone → `assets/source_models/tools/`. The hero has a `chop` action (0.8 s, blow at 0.5) |
 | `FollowCamera3D` | `scripts/camera3d/follow_camera_3d.gd` | Fixed yaw 0 / pitch 55°, fov 34, distance 24 (12–42, wheel), eases after the player |
 | Forest viewer | `scenes/world3d/forest_viewer.tscn`, `scripts/world3d/forest_viewer.gd`, `viewer_camera.gd` | Same world with a free camera; screenshots and performance probes (see `docs/forest_3d/README.md`) |
 

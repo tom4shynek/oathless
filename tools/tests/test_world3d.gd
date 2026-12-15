@@ -7,6 +7,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player3d/player_3d.tscn"
 
 var _passed: int = 0
 var _failed: int = 0
+var _faced: Array[float] = [0.0]
 
 
 func _initialize() -> void:
@@ -20,6 +21,7 @@ func _run() -> void:
 	root.add_child(world)
 	_test_world(world)
 	await _test_player(world)
+	await _test_gathering(world)
 	_test_brightwood(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -81,6 +83,111 @@ func _test_player(world: ForestWorld) -> void:
 	_check("a trunk blocks the way", player.global_position.x > tree.x + 0.2, "x %.2f vs trunk %.2f" % [player.global_position.x, tree.x])
 	scripted.set_move_vector(Vector2.ZERO)
 	player.queue_free()
+
+
+## Tools, felling, mining, drops, pickup.
+func _test_gathering(world: ForestWorld) -> void:
+	var h: ForestHarvest = world.harvest
+	var spilled: Array[int] = [0]
+	h.harvested.connect(func(_t: Dictionary, _item: ItemDefinition, amount: int) -> void: spilled[0] += amount)
+	_check("trees and rocks are harvestable", h.targets.size() > 400, str(h.targets.size()))
+	var router: InputRouter = InputRouter.new()
+	var scripted: ScriptedInputProvider = ScriptedInputProvider.new()
+	router.add_child(scripted)
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	await physics_frame
+	_check("starts with an axe and a pickaxe", player.inventory.has("stone_axe") and player.inventory.has("stone_pickaxe"))
+	_check("axe in hand", player.tools.selected_item().id == "stone_axe" and player.held_tool() != null)
+	# Fell a tree.
+	var tree: Dictionary = _reachable(world, "tree")
+	_check("found a tree to fell", not tree.is_empty())
+	if tree.is_empty():
+		return
+	var swings: int = await _work(world, player, scripted, tree)
+	_check("the swing turns the player to the tree", _faced[0] > 0.9, "dot %.2f" % _faced[0])
+	_check("the axe fells a tree in 3-5 swings", not tree["alive"] and swings >= 3 and swings <= 5, "%d swings" % swings)
+	var o: int = tree["obstacle"]
+	_check("a felled tree leaves only a stump to bump into",
+		(world.obstacle_shapes[o].shape as CylinderShape3D).radius <= 0.41)
+	for i: int in 150:  # the fall
+		await physics_frame
+	var drops: int = spilled[0]
+	_check("wood drops out of the tree", drops >= 3 and drops <= 5, str(drops))
+	await _collect_all(player)
+	var wood: int = player.inventory.get_amount("wood")
+	_check("walking over the drops puts the wood in the inventory", wood == drops and get_nodes_in_group(ResourceDrop3D.GROUP).is_empty(),
+		"%d wood of %d" % [wood, drops])
+	# Mine a rock with the pickaxe.
+	scripted.press(InputProvider.hotbar_action(1))
+	await physics_frame
+	await physics_frame
+	_check("2 selects the pickaxe", player.tools.selected_item().id == "stone_pickaxe" and player.held_tool() != null)
+	var rock: Dictionary = _reachable(world, "rock")
+	_check("found a rock to mine", not rock.is_empty())
+	if rock.is_empty():
+		return
+	swings = await _work(world, player, scripted, rock)
+	var def: HarvestableDefinition = rock["def"]
+	_check("the pickaxe breaks a rock", not rock["alive"], "%d swings for %d hp" % [swings, def.max_health])
+	for i: int in 60:
+		await physics_frame
+	drops = spilled[0] - drops
+	await _collect_all(player)
+	_check("stone goes into the inventory", drops >= def.drop_min and player.inventory.get_amount("stone") == drops,
+		"%d stone of %d" % [player.inventory.get_amount("stone"), drops])
+	var axe: WeaponDefinition = (load("res://data/items/stone_axe.tres") as ItemDefinition).weapon
+	_check("the axe is poor at mining", axe.damage_against("rock") < axe.damage_against("tree"))
+	player.queue_free()
+	router.queue_free()
+
+
+## A living target of this kind with walkable ground beside it (near the spawn first).
+func _reachable(world: ForestWorld, kind: String) -> Dictionary:
+	var sp: Vector3 = world.spawn_point()
+	var best: Dictionary = {}
+	var bd: float = INF
+	for t: Dictionary in world.harvest.targets:
+		if not t["alive"] or (t["def"] as HarvestableDefinition).kind != kind:
+			continue
+		var p: Vector2 = t["pos"]
+		var d: float = p.distance_to(Vector2(sp.x, sp.z))
+		if d < bd and world.is_walkable(p.x + float(t["radius"]) + 1.0, p.y):
+			best = t
+			bd = d
+	return best
+
+
+## Stands beside the target and swings until it is gone. Returns the swings used.
+func _work(world: ForestWorld, player: Player3D, scripted: ScriptedInputProvider, t: Dictionary) -> int:
+	var p: Vector2 = t["pos"]
+	var x: float = p.x + float(t["radius"]) + 0.9
+	player.global_position = Vector3(x, world.height_at(x, p.y), p.y)
+	var swings: int = 0
+	while t["alive"] and swings < 12:
+		scripted.press(InputProvider.ATTACK)
+		swings += 1
+		for i: int in 60:
+			await physics_frame
+			if i == 22 and swings == 1:
+				var to: Vector2 = (p - Vector2(player.global_position.x, player.global_position.z)).normalized()
+				_faced[0] = player.facing().dot(to)
+	return swings
+
+
+## Walks the player onto every drop lying around.
+func _collect_all(player: Player3D) -> void:
+	for k: int in 3:
+		for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+			if not is_instance_valid(d) or d.is_queued_for_deletion():
+				continue
+			var drop: Node3D = d as Node3D
+			player.global_position = Vector3(drop.global_position.x, drop.global_position.y, drop.global_position.z)
+			for i: int in 40:
+				await physics_frame
 
 
 ## The Brightwood copy: same terrain, its own kit; both kits build the same

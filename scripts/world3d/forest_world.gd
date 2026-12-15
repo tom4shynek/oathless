@@ -34,6 +34,10 @@ var fx: ForestFx
 var sun: DirectionalLight3D
 var environment: Environment
 var instances: int = 0
+## Felling and mining (trees and rocks with health, drops).
+var harvest: ForestHarvest
+## One collision cylinder per scatter.obstacles entry (same order).
+var obstacle_shapes: Array[CollisionShape3D] = []
 var _time: float = 0.0
 
 
@@ -52,6 +56,10 @@ func _ready() -> void:
 	if not skip.contains("forest"):
 		instances = scatter.build_nodes(props)
 	_add_obstacles()
+	harvest = ForestHarvest.new()
+	harvest.name = "Harvest"
+	add_child(harvest)
+	harvest.setup(self)
 	if not skip.contains("env"):
 		_add_light_and_air()
 	fx = ForestFx.new()
@@ -170,6 +178,7 @@ func _add_obstacles() -> void:
 		cs.shape = shape
 		cs.position = Vector3(o.x, terrain.height(o.x, o.y) + 2.0, o.y)
 		body.add_child(cs)
+		obstacle_shapes.append(cs)
 
 
 func _add_light_and_air() -> void:

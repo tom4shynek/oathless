@@ -29,6 +29,17 @@ extends Resource
 ## (e.g. {"tree": 3, "rock": 1} for an axe). Kinds not listed use `damage`.
 @export var harvest_damage: Dictionary = {}
 
+@export_group("3D")
+## Reach of a swing in the 3D world, metres from the player's feet.
+@export var reach_m: float = 1.9
+## Width of the 3D swing in degrees, centred on where the player faces.
+@export var arc_degrees_3d: float = 110.0
+## Length of one swing in the 3D world (seconds) and when in it the blow lands (0..1).
+@export var swing_time_3d: float = 0.78
+@export var hit_at_3d: float = 0.5
+## Model held in the hand (glTF / glb). Empty = nothing shown.
+@export_file("*.gltf", "*.glb") var model_3d: String = ""
+
 @export_group("Visuals")
 ## Player sheets showing this weapon in hand. Null = keep the current ones.
 @export var character_sheets: CharacterSheets

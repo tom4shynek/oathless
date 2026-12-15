@@ -44,6 +44,11 @@ var glow_spots: Array[Vector3] = []
 ## Solid things the player walks round: x, z, radius (trunks, rocks, stumps, the campfire).
 var obstacles: Array[Vector3] = []
 var counts: Dictionary = {}
+## Trees and rocks that can be felled / mined: {name, family, chunk, index,
+## pos (Vector2), obstacle (index in obstacles or -1)}. ForestHarvest reads it.
+var harvest_refs: Array[Dictionary] = []
+## MultiMeshInstance3D per "name|cx|cz" (filled by build_nodes).
+var chunk_nodes: Dictionary = {}
 
 
 func _init(t: ForestTerrain, seed_value: int, dir: String = KIT_DIR) -> void:
@@ -107,8 +112,9 @@ func _inside(x: float, z: float, margin: float = 1.0) -> bool:
 
 
 ## Adds one instance. tilt: 0 = upright, 1 = follow the ground normal.
+## Returns [name, chunk, index in that chunk's MultiMesh].
 func place(name: String, x: float, z: float, scale: float = 1.0, tilt: float = 0.0, sink: float = 0.0,
-		yaw: float = -1.0) -> void:
+		yaw: float = -1.0) -> Array:
 	var y: float = terrain.height(x, z)
 	var basis: Basis = Basis(Vector3.UP, rng.randf() * TAU if yaw < 0.0 else yaw)
 	if tilt > 0.0:
@@ -117,10 +123,10 @@ func place(name: String, x: float, z: float, scale: float = 1.0, tilt: float = 0
 		if axis.length() > 0.001:
 			basis = Basis(axis.normalized(), Vector3.UP.angle_to(n)) * basis
 	basis = basis.scaled(Vector3.ONE * scale)
-	_add(name, Transform3D(basis, Vector3(x, y - sink, z)))
+	return _add(name, Transform3D(basis, Vector3(x, y - sink, z)))
 
 
-func _add(name: String, t: Transform3D) -> void:
+func _add(name: String, t: Transform3D) -> Array:
 	var x: float = t.origin.x
 	var z: float = t.origin.z
 	if not buckets.has(name):
@@ -132,6 +138,14 @@ func _add(name: String, t: Transform3D) -> void:
 	(b[c] as Array).append(t)
 	var fam: String = name.substr(0, name.rfind("_"))
 	counts[fam] = counts.get(fam, 0) + 1
+	return [name, c, (b[c] as Array).size() - 1]
+
+
+## Remembers a placed instance as harvestable (see harvest_refs).
+func _harvestable(ref: Array, x: float, z: float, obstacle: int) -> void:
+	var name: String = ref[0]
+	harvest_refs.append({"name": name, "family": name.substr(0, name.rfind("_")), "chunk": ref[1],
+		"index": ref[2], "pos": Vector2(x, z), "obstacle": obstacle})
 
 
 # ---------------------------------------------------------------- world rules
@@ -237,12 +251,13 @@ func _campfire() -> void:
 ## A rock and what gathers at its foot.
 func _rock(fam: String, x: float, z: float, scale: float) -> void:
 	var name: String = _pick(fam)
-	place(name, x, z, scale, 0.6, 0.15 * scale)
+	var ref: Array = place(name, x, z, scale, 0.6, 0.15 * scale)
 	var r: float = {"boulder": 1.0, "boulder_large": 1.8, "rock_tall": 1.1, "rock_cluster": 2.2}.get(fam, 1.0) * scale
 	_reserve(x, z, r * 0.8)
 	_reserve(x, z, r, "under")
 	if r > 0.5:
 		obstacles.append(Vector3(x, z, r * 0.75))
+	_harvestable(ref, x, z, obstacles.size() - 1 if r > 0.5 else -1)
 	terrain.paint(Vector2(x, z), r * 1.6, terrain.CH_MOSS, 0.8, 0.45)
 	for k: int in rng.randi_range(1, 3):
 		var a: float = rng.randf() * TAU
@@ -364,7 +379,7 @@ func _forest() -> void:
 
 func _tree(fam: String, x: float, z: float, spacing: float, scale: float = -1.0) -> void:
 	var sc: float = rng.randf_range(0.85, 1.12) if scale < 0.0 else scale
-	place(_pick(fam), x, z, sc, 0.0, 0.1)
+	var ref: Array = place(_pick(fam), x, z, sc, 0.0, 0.1)
 	_reserve(x, z, spacing, "tree")
 	_reserve(x, z, 0.7)
 	var crown: float = {"oak": 4.5, "beech": 4.0, "autumn": 4.0, "spruce": 3.0, "fir": 3.0,
@@ -373,6 +388,7 @@ func _tree(fam: String, x: float, z: float, spacing: float, scale: float = -1.0)
 	var trunk: float = {"oak": 0.55, "beech": 0.5, "autumn": 0.5, "spruce": 0.42, "fir": 0.42,
 		"pine": 0.38, "birch": 0.3, "twisted": 0.4, "snag": 0.38}.get(fam, 0.4) * sc
 	obstacles.append(Vector3(x, z, trunk))
+	_harvestable(ref, x, z, obstacles.size() - 1)
 	var conifer: bool = fam in ["spruce", "fir", "pine"]
 	terrain.paint(Vector2(x, z), crown * 1.1, terrain.CH_FLOOR, 0.85 if conifer else 0.65, 0.5)
 	if fam in ["oak", "beech", "autumn", "spruce"] and rng.randf() < 0.4:
@@ -621,6 +637,7 @@ func build_nodes(parent: Node3D) -> int:
 			var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 			node.multimesh = mm
 			node.name = "%s_%d_%d" % [name, c.x, c.y]
+			chunk_nodes["%s|%d|%d" % [name, c.x, c.y]] = node
 			if small:
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				node.visibility_range_end = 70.0

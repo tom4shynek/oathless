@@ -1,7 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player3d/player_3d.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/source_models/hero/hero.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="3_inv"]
+[ext_resource type="Script" path="res://scripts/player/tool_belt.gd" id="4_tools"]
+[ext_resource type="Script" path="res://scripts/player3d/gatherer_3d.gd" id="5_gather"]
+[ext_resource type="Script" path="res://scripts/items/pickup_collector_3d.gd" id="6_pickup"]
+[ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="7_axe"]
+[ext_resource type="Resource" path="res://data/items/stone_pickaxe.tres" id="8_pick"]
 
 [sub_resource type="CapsuleShape3D" id="1_cap"]
 radius = 0.35
@@ -20,3 +26,21 @@ shape = SubResource("1_cap")
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="Model" parent="Visual" instance=ExtResource("2")]
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("3_inv")
+starting_items = Array[Resource]([ExtResource("7_axe"), ExtResource("8_pick")])
+
+[node name="Tools" type="Node" parent="." node_paths=PackedStringArray("inventory")]
+script = ExtResource("4_tools")
+slots = Array[Resource]([ExtResource("7_axe"), ExtResource("8_pick")])
+inventory = NodePath("../Inventory")
+
+[node name="Gatherer" type="Node" parent="." node_paths=PackedStringArray("player", "tools")]
+script = ExtResource("5_gather")
+player = NodePath("..")
+tools = NodePath("../Tools")
+
+[node name="Pickup" type="Node3D" parent="." node_paths=PackedStringArray("inventory")]
+script = ExtResource("6_pickup")
+inventory = NodePath("../Inventory")

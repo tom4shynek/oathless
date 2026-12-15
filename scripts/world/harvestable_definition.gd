@@ -26,6 +26,16 @@ extends Resource
 ## Seconds until it regrows. -1 = never. (Not implemented yet.)
 @export var respawn_time: float = -1.0
 
+@export_group("3D world")
+## Families of the 3D forest kit this applies to (e.g. "spruce", "oak", "boulder").
+## Empty = a 2D-only definition.
+@export var families_3d: PackedStringArray = []
+## Model of one dropped unit: a glTF path (res://…) or a kit family (e.g. "log"), and its scale.
+@export var drop_model_3d: String = ""
+@export var drop_scale_3d: float = 0.2
+## Kit family left behind when it's gone (trees: "stump"). Empty = nothing.
+@export var leaves_family_3d: String = ""
+
 @export_group("Feedback")
 ## fall = topples over (trees), crumble = collapses (rocks).
 @export_enum("fall", "crumble") var destroy_effect: String = "crumble"

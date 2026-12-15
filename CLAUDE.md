@@ -5,7 +5,8 @@ action RPG combat, progression, gathering). Modern **hand-painted illustration**
 look – never pixel art. PC first, iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript. Main scene = the **3D forest world**
-  (`scenes/main3d/main_3d.tscn`, Forward+; walk only so far). The 2D game with all its
+  (`scenes/main3d/main_3d.tscn`, Forward+; walking and gathering – axe / pickaxe, felling,
+  mining, pickup – so far). The 2D game with all its
   systems is `scenes/main/main.tscn` until they move to 3D (see TECHNICAL_SPEC §0).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
@@ -36,7 +37,7 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/main/main.tscn
 # 3D world: screenshots of a short walk, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# Isolated 3D world / walking tests
+# Isolated 3D world / walking / gathering tests
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
 # Re-import after adding/changing assets (also refreshes class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
@@ -80,6 +81,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- 3d models
 # + its built things (huts, fences, ruins, well...; realistic) into the same folder
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood_build.py -- textures models
+# Hand tools + dropped wood/stone models (3D gathering) → assets/source_models/tools
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/map_overview.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn

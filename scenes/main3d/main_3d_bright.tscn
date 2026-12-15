@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/main3d/main_3d.gd" id="1"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2"]
 [ext_resource type="Script" path="res://systems/input/keyboard_input_provider.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toolbar.tscn" id="4_toolbar"]
+[ext_resource type="Script" path="res://scripts/ui/resource_panel.gd" id="5_res"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="6_wood"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="7_stone"]
 
 [node name="Main3D" type="Node3D"]
 script = ExtResource("1")
@@ -24,7 +28,22 @@ offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 22
-text = "WASD / stick – walk    wheel – zoom    (3D world preview: combat, harvesting and building come next)"
+text = "WASD – walk    left click / J – swing    1 axe  2 pickaxe    wheel – zoom"
+
+[node name="Resources" type="VBoxContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("5_res")
+always_show = Array[Resource]([ExtResource("6_wood"), ExtResource("7_stone")])
+
+[node name="Toolbar" parent="HUD" instance=ExtResource("4_toolbar")]
 
 [node name="Loading" type="CanvasLayer" parent="."]
 layer = 10

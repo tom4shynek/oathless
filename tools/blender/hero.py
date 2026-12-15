@@ -585,13 +585,50 @@ def idle_pose(t):
     return r, 0.004 * b
 
 
-def make_action(arm, name, fn, frames):
+CHOP_KEYS = [
+    # (t, upper_arm.R, forearm.R, upper_arm.L, forearm.L, spine, chest, thigh.L, thigh.R)
+    (0.00, 0, -10, 0, -10, 0, 0, 0, 0),
+    (0.40, -165, -55, -40, -50, -10, -8, -14, 10),  # wind up: tool raised over the right shoulder
+    (0.50, -55, -8, -20, -30, 16, 10, -18, 12),  # the blow lands in front, at about knee height
+    (0.62, -45, -12, -15, -30, 14, 8, -16, 10),
+    (1.00, 0, -10, 0, -10, 0, 0, 0, 0),
+]
+
+
+def chop_pose(t):
+    """One swing of an axe / pickaxe with the right hand (t in [0, 1])."""
+    for k in range(len(CHOP_KEYS) - 1):
+        a, b = CHOP_KEYS[k], CHOP_KEYS[k + 1]
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / (b[0] - a[0])
+            u = u * u * (3 - 2 * u) if k != 1 else u * u  # the blow accelerates
+            v = [a[i] + (b[i] - a[i]) * u for i in range(1, 9)]
+            break
+    else:
+        v = list(CHOP_KEYS[-1][1:])
+    r = {
+        "upper_arm.R": [(X, v[0]), (Z, -6)],
+        "forearm.R": [(X, v[1])],
+        "upper_arm.L": [(X, v[2]), (Z, 8)],
+        "forearm.L": [(X, v[3])],
+        "spine": [(X, v[4]), (Z, 6 * math.sin(math.pi * t))],
+        "chest": [(X, v[5]), (Z, 10 * math.sin(math.pi * t))],
+        "thigh.L": [(X, v[6])],
+        "thigh.R": [(X, v[7])],
+        "shin.L": [(X, -v[6] * 0.8)],
+        "shin.R": [(X, v[7] * 0.4)],
+        "head": [(X, -v[4] * 0.4)],
+    }
+    return r, -0.03 * max(0.0, math.sin(math.pi * t))
+
+
+def make_action(arm, name, fn, frames, loop=True):
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
     arm.animation_data_create()
     arm.animation_data.action = act
     for f in range(frames + 1):
-        rots, up = fn((f % frames) / frames)
+        rots, up = fn((f % frames) / frames if loop else f / frames)
         pose(arm, f, rots, up)
     track = arm.animation_data.nla_tracks.new()
     track.name = name
@@ -646,6 +683,7 @@ def build():
     mod.object = arm
     make_action(arm, "idle", idle_pose, 75)
     make_action(arm, "walk", walk_pose, 18)  # 0.72 s per stride, ~2.7 m/s at speed 1
+    make_action(arm, "chop", chop_pose, 20, loop=False)  # 0.8 s; the game scales it to the tool's swing time
     tris = sum(len(p.vertices) - 2 for p in hero.data.polygons)
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
@@ -707,6 +745,8 @@ def preview(hero, arm):
     shot("walk_a", 90, 8, 5.2, "walk", 5)
     shot("walk_b", 90, 8, 5.2, "walk", 15)
     shot("game_view", 0, 55, 9.0, "walk", 3, (640, 640))
+    shot("chop_windup", 90, 8, 5.2, "chop", 8)
+    shot("chop_hit", 90, 8, 5.2, "chop", 10)
 
 
 if __name__ == "__main__":

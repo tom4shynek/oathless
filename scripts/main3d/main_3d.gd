@@ -1,6 +1,7 @@
 extends Node3D
 ## Composition root of the 3D game (the main scene): the forest world, the
-## player with keyboard/gamepad input and the follow camera. The 2D game is
+## player with keyboard/gamepad input, tools and inventory, the follow camera
+## and the HUD (tool hotbar, resource counts). The 2D game is
 ## still in res://scenes/main/main.tscn (its smoke test: `-- --autotest`,
 ## which this scene forwards there).
 
@@ -39,6 +40,8 @@ func _ready() -> void:
 	player.world = world
 	add_child(player)
 	player.global_position = world.spawn_point()
+	($HUD/Toolbar as Toolbar).setup(player.tools, player.inventory)
+	($HUD/Resources as ResourcePanel).setup(player.inventory)
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
 	camera.fov = 34.0
@@ -80,8 +83,60 @@ func _take_shots(dir: String) -> void:
 	for i: int in 60:
 		await get_tree().process_frame
 	_save(dir, "05_zoomed_out")
+	await _gather_shots(dir, scripted)
 	print("Main 3D shots saved to %s; player at %s; %.1f FPS" % [dir, player.global_position, Engine.get_frames_per_second()])
 	get_tree().quit()
+
+
+## Fells the tree nearest the spawn and picks up its wood, with pictures.
+func _gather_shots(dir: String, scripted: ScriptedInputProvider) -> void:
+	camera.distance = 16.0
+	var sp: Vector3 = world.spawn_point()
+	var tree: Dictionary = {}
+	var bd: float = INF
+	for t: Dictionary in world.harvest.targets:
+		var p: Vector2 = t["pos"]
+		var d: float = p.distance_to(Vector2(sp.x, sp.z))
+		if (t["def"] as HarvestableDefinition).kind == "tree" and d < bd and world.is_walkable(p.x + 1.5, p.y):
+			tree = t
+			bd = d
+	if tree.is_empty():
+		return
+	var tp: Vector2 = tree["pos"]
+	var x: float = tp.x + float(tree["radius"]) + 0.9
+	player.global_position = Vector3(x, world.height_at(x, tp.y), tp.y)
+	camera.snap()
+	for i: int in 40:
+		await get_tree().process_frame
+	_save(dir, "06_at_tree")
+	var k: int = 0
+	while tree["alive"] and k < 10:
+		scripted.press(InputProvider.ATTACK)
+		for i: int in 18:
+			await get_tree().physics_frame
+		if k == 0:
+			_save(dir, "07_windup")
+		for i: int in 8:
+			await get_tree().physics_frame
+		if k == 0:
+			_save(dir, "08_blow")
+		for i: int in 22:
+			await get_tree().physics_frame
+		k += 1
+	for i: int in 50:
+		await get_tree().physics_frame
+	_save(dir, "09_falling")
+	for i: int in 130:
+		await get_tree().physics_frame
+	_save(dir, "10_wood_on_ground")
+	for d: Node in get_tree().get_nodes_in_group(ResourceDrop3D.GROUP):
+		if is_instance_valid(d) and not d.is_queued_for_deletion():
+			player.global_position = (d as Node3D).global_position
+			for i: int in 30:
+				await get_tree().physics_frame
+	for i: int in 30:
+		await get_tree().physics_frame
+	_save(dir, "11_collected")
 
 
 func _save(dir: String, name: String) -> void:
