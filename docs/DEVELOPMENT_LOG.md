@@ -1,5 +1,26 @@
 # OATHLESS – Development Log
 
+## Wildwood – realistic huts and ruins (2026-12-15)
+
+Brightwood's buildings brought over to the main (Wildwood) world, remade in
+Wildwood's realistic style so they fit its trees and rocks.
+
+- `tools/blender/wildwood_build.py`: 13 built families (33 models, 48k tris) –
+  log cabin, well, firewood stack, crates and barrel, hay rick, split-rail
+  fence, signpost, ruined walls / arch / pillars, standing stones, reeds, lily
+  pads. Reuses the kit's textures plus new `planks`, `thatch`, `stone_block`.
+- The Wildwood world now runs `ForestSettlement` too (same sites as
+  Brightwood); flagstones on the path and extra flowers stay Brightwood-only
+  (they need `paving`). Trees 791 → 747, as in Brightwood.
+- `ForestScatter.sites` names the built places; the forest viewer adds
+  close-up shots of them (08_homestead … 11_stone_ring).
+- `kit_sheet_3d.gd`: `built` group (own sheet), `--groups=`, Wildwood output
+  to `docs/wildwood_3d/` so it doesn't overwrite the 2D kit sheets.
+- Tests: test_world3d 20/20 (Wildwood now checked for homesteads and ruins),
+  smoke test 94/94. Viewer: ~30 ms GPU per frame at the clearing, unchanged.
+- Known: the farm sits deep in the forest and is hard to see from above; the
+  plateau ruins are partly under the canopy.
+
 ## Brightwood – second look for the 3D world (2026-12-14)
 
 A sunny, painterly, saturated variant of the 3D forest, inspired by the look of modern

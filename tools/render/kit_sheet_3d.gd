@@ -1,8 +1,9 @@
 extends SceneTree
 ## Contact sheets of a 3D kit (glTF models as the 3D world shows them, with the
-## world's foliage / surface shaders, sunny light): docs/<kit>/<kit>_<group>.png.
+## world's foliage / surface shaders, sunny light): docs/<kit>/<kit>_<group>.png
+## (the Wildwood 3D kit → docs/wildwood_3d/, next to the 2D kit's docs/wildwood/).
 ## One row per family, up to 8 variants, labelled. Needs a window and Forward+:
-##   Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd -- --kit=brightwood
+##   Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd -- --kit=brightwood [--groups=built,wood]
 
 const FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world3d/foliage_static.gdshader")
 const SURFACE_SHADER: Shader = preload("res://assets/shaders/world3d/surface.gdshader")
@@ -12,8 +13,12 @@ const GROUPS: Dictionary = {
 	"trees": [["tree"], 260, "Trees"],
 	"undergrowth": [["bush", "plant"], 170, "Saplings, bushes, ferns, grass, plants, flowers, reeds"],
 	"rocks": [["rock", "ground_rock"], 170, "Rocks, stones, paving, standing stones"],
-	"wood": [["structure", "ground_wood", "decor"], 190, "Logs, stumps, roots, mushrooms, buildings, ruins, props"],
+	"wood": [["structure", "ground_wood", "decor"], 190, "Logs, stumps, roots, branches, mushrooms, lily pads"],
+	"built": [["built"], 260, "Huts, yard props, fences, ruins, standing stones"],
 }
+## Families of built things: their own sheet.
+const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",
+	"ruin_arch", "ruin_pillar", "standing_stone"]
 const ROCKY: Array[String] = ["slab", "stones", "mossy_stone", "paving"]
 const PAD: int = 14
 const LABEL_H: int = 20
@@ -21,6 +26,7 @@ const ROW_LABEL_W: int = 150
 const MAX_VARIANTS: int = 8
 
 var kit: String = "brightwood"
+var only_groups: PackedStringArray = []
 var kit_dir: String
 var _materials: Dictionary = {}
 
@@ -29,17 +35,21 @@ func _init() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--kit="):
 			kit = a.substr(6)
+		elif a.begins_with("--groups="):
+			only_groups = a.substr(9).split(",")
 	kit_dir = "res://assets/source_models/%s/" % ("wildwood_3d" if kit == "wildwood" else kit)
 	_run.call_deferred()
 
 
 func _run() -> void:
-	var out_dir: String = "res://docs/%s/" % kit
+	var out_dir: String = "res://docs/%s/" % ("wildwood_3d" if kit == "wildwood" else kit)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(kit_dir + "catalog.json"))
 	var studio: SubViewport = _studio()
 	var made: Array[String] = []
 	for group: String in GROUPS:
+		if not only_groups.is_empty() and not only_groups.has(group):
+			continue
 		var spec: Array = GROUPS[group]
 		var families: Dictionary = {}
 		var models: Array = catalog.keys()
@@ -67,6 +77,8 @@ func _run() -> void:
 
 
 func _group_category(model: String, category: String) -> String:
+	if BUILT.has(model.left(model.rfind("_"))):
+		return "built"
 	if category == "ground" or category == "decor":
 		for r: String in ROCKY:
 			if model.begins_with(r):

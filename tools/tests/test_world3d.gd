@@ -83,10 +83,19 @@ func _test_player(world: ForestWorld) -> void:
 	player.queue_free()
 
 
-## The Brightwood copy: same terrain, its own kit, plus buildings and ruins.
+## The Brightwood copy: same terrain, its own kit; both kits build the same
+## homesteads and ruins.
 func _test_brightwood(wild: ForestWorld) -> void:
 	_check("default kit is wildwood", wild.kit == "wildwood")
-	_check("wildwood has no buildings", not wild.scatter.counts.has("hut"))
+	var wc: Dictionary = wild.scatter.counts
+	_check("wildwood: homesteads and ruins built", wc.get("hut", 0) == 2 and wc.get("ruin_wall", 0) >= 4
+		and wc.get("standing_stone", 0) >= 6, "%d huts, %d walls" % [wc.get("hut", 0), wc.get("ruin_wall", 0)])
+	_check("wildwood: no painterly extras", not wc.has("paving"))
+	var wild_ok: bool = true
+	for fam: String in wc:
+		if not wild.scatter.families.has(fam):
+			wild_ok = false
+	_check("wildwood: every placed family exists in the kit", wild_ok)
 	var t: ForestTerrain = ForestTerrain.new(4242)
 	var s: ForestScatter = ForestScatter.new(t, 4242, ForestWorld.KITS["brightwood"][0])
 	s.run()

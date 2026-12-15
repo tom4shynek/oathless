@@ -1,9 +1,9 @@
 class_name ForestSettlement
 extends RefCounted
-## Built things for kits that have them (Brightwood): a homestead by the
-## clearing, a small farm up the path, ruins on the plateau and by the pond, a
-## ring of standing stones on the hill, flagstones along the path, reeds and
-## lily pads on the pond. Uses the scatter's own second random stream (srng),
+## Built things for kits that have them (both Wildwood and Brightwood): a
+## homestead by the clearing, a small farm up the path, ruins on the plateau and
+## by the pond, a ring of standing stones on the hill, reeds and lily pads on the
+## pond; in a kit with paving, flagstones along the path and extra flowers. Uses the scatter's own second random stream (srng),
 ## so the trees, rocks and plants of the shared layout keep their places.
 
 var s: ForestScatter
@@ -64,8 +64,8 @@ func _put(name: String, p: Vector2, yaw: float, radius: float, scale: float = 1.
 # ---------------------------------------------------------------- passes
 
 func build() -> void:
-	_homestead(t.CLEARING_C, 16.0, 24.0, true)
-	_homestead(Vector2(16.0, 52.0), 4.0, 16.0, false)
+	_homestead(t.CLEARING_C, 16.0, 24.0, true, "homestead")
+	_homestead(Vector2(16.0, 52.0), 4.0, 16.0, false, "farm")
 	_plateau_ruins()
 	_stone_ring()
 	_pond_ruin()
@@ -75,11 +75,12 @@ func build() -> void:
 
 ## A cottage facing the clearing with its yard: well, wood pile, crates, hay,
 ## a split-rail fence with the front left open, a signpost on the path.
-func _homestead(centre: Vector2, rmin: float, rmax: float, full: bool) -> void:
+func _homestead(centre: Vector2, rmin: float, rmax: float, full: bool, label: String) -> void:
 	var p: Vector2 = _site(centre, rmin, rmax, 6.5, 0.14)
 	if p == Vector2.INF:
 		push_warning("ForestSettlement: no homestead site near %s" % centre)
 		return
+	s.sites[label] = p
 	t.flatten(p, 7.0, 4.0)
 	var to_path: Vector2 = _closest_on_path(p) - p
 	var f: Vector2 = ((centre - p).normalized() if full else to_path.normalized())
@@ -118,6 +119,7 @@ func _plateau_ruins() -> void:
 	if p == Vector2.INF:
 		push_warning("ForestSettlement: no plateau ruin site")
 		return
+	s.sites["ruins"] = p
 	var rot: float = rng.randf() * TAU
 	var f: Vector2 = Vector2.from_angle(rot)
 	var r: Vector2 = f.orthogonal()
@@ -139,6 +141,7 @@ func _plateau_ruins() -> void:
 func _stone_ring() -> void:
 	var c: Vector2 = t.HILL_C + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3))
 	t.flatten(c, 6.0, 5.0)
+	s.sites["stone_ring"] = c
 	var n: int = 7
 	var ph: float = rng.randf() * TAU
 	for i: int in n:
@@ -191,10 +194,11 @@ func _closest_on_path(p: Vector2) -> Vector2:
 	return best
 
 
-## After the shared passes: flagstones on the path, reeds round the pond, lily
-## pads on it, and more flower patches (a sunnier, more colourful forest).
+## After the shared passes: reeds round the pond and lily pads on it; with a
+## painterly kit (it has paving) also flagstones on the path and more flowers.
 func details() -> void:
-	var path: PackedVector2Array = t.path
+	var lush: bool = s.families.has("paving")
+	var path: PackedVector2Array = t.path if lush else PackedVector2Array()
 	for i: int in path.size() - 1:
 		var a: Vector2 = path[i]
 		var b: Vector2 = path[i + 1]
@@ -218,7 +222,7 @@ func details() -> void:
 		var tr: Transform3D = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.3)),
 			Vector3(p.x, t.water_y + 0.015, p.y))
 		s._add(_pick("lilypads"), tr)
-	for i: int in 40:
+	for i: int in (40 if lush else 0):
 		var p: Vector2 = Vector2(rng.randf_range(-75, 75), rng.randf_range(-75, 75))
 		if s.density(p.x, p.y) > 0.3 or t.pond_dist(p) < 1.3 or t.path_dist(p) < 2.0 or not s._free(p.x, p.y, 1.0):
 			continue

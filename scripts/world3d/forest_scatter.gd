@@ -12,10 +12,12 @@ const FOLIAGE_STATIC_SHADER: Shader = preload("res://assets/shaders/world3d/foli
 ## Set false to give low plants wind too (performance probe).
 static var static_small_plants: bool = true
 var kit_dir: String = KIT_DIR
-## Extra families of the Brightwood kit (buildings, ruins, reeds...): placed by
+## The kit has built things (huts, ruins, fences, reeds...; both kits do): placed by
 ## their own pass with their own random stream, so the shared layout stays put.
 var extras: bool = false
 var srng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Built places by name (homestead, farm, ruins, stone ring), for cameras and tests.
+var sites: Dictionary = {}
 const SURFACE_SHADER: Shader = preload("res://assets/shaders/world3d/surface.gdshader")
 
 ## Families too small to cast a useful shadow; drawn only near the camera.

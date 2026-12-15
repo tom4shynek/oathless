@@ -91,7 +91,13 @@ func _switch_off(what: PackedStringArray) -> void:
 func _take_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var only_first: bool = OS.get_cmdline_user_args().has("--fps")
-	for s: Array in (SHOTS.slice(0, 1) if only_first else SHOTS):
+	var shots: Array = SHOTS.duplicate()
+	var k: int = 8
+	for site: String in world.scatter.sites:  # close-ups of the built places
+		var q: Vector2 = world.scatter.sites[site]
+		shots.append([q.x, q.y, 25.0, 48.0, 22.0, "%02d_%s" % [k, site]])
+		k += 1
+	for s: Array in (shots.slice(0, 1) if only_first else shots):
 		cam.look_at_spot(Vector3(s[0], 0.0, s[1]), s[2], s[3], s[4])
 		for i: int in 45:
 			await get_tree().process_frame
