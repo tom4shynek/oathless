@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/branch.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+id = "branch"
+display_name = "Branch"
+description = "Straight enough for a handle."
+icon = ExtResource("2_icon")
+max_stack = 50
+category = "material"
+model_3d = "res://assets/source_models/items/branch.gltf"
+model_scale = 1.0

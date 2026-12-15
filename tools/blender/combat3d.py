@@ -768,7 +768,7 @@ def coin_icon():
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only = [a[5:].split(",") for a in argv if a.startswith("only=")]
-    only = only[0] if only else ["warrior", "shaman", "sword", "coins"]
+    only = only[0] if only else ["sword", "coins", "wand"]  # the goblins made here are retired: creatures.py has the new ones
     for kind in ("warrior", "shaman"):
         if kind in only:
             g, a = build_goblin(kind)

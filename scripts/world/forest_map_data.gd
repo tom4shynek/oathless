@@ -11,7 +11,7 @@ var heights: ImageTexture
 var splat_a: Texture2D
 var splat_b: Texture2D
 var canopy: ImageTexture
-var water_y: float = 0.0
+var pond_levels: PackedFloat32Array = []
 
 
 func _init(world: ForestWorld) -> void:
@@ -26,7 +26,7 @@ func _init(world: ForestWorld) -> void:
 		var blank: Image = Image.create(4, 4, false, Image.FORMAT_RGBA8)
 		splat_a = ImageTexture.create_from_image(blank)
 		splat_b = splat_a
-	water_y = t.water_y
+	pond_levels = t.pond_levels
 	canopy = ImageTexture.create_from_image(_bake_canopy(world.scatter))
 
 
@@ -64,9 +64,11 @@ func apply(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("splat_b", splat_b)
 	mat.set_shader_parameter("canopy_tex", canopy)
 	mat.set_shader_parameter("world_size", ForestTerrain.SIZE)
-	mat.set_shader_parameter("water_y", water_y)
-	mat.set_shader_parameter("pond_c", ForestTerrain.POND_C)
-	mat.set_shader_parameter("pond_r", ForestTerrain.POND_R)
+	var ponds: PackedVector4Array = []
+	for pond: Dictionary in WorldPlaces.PONDS:
+		ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
+	mat.set_shader_parameter("ponds", ponds)
+	mat.set_shader_parameter("pond_levels", pond_levels)
 	mat.set_shader_parameter("encamp_c", ForestTerrain.ENCAMP_C)
 	mat.set_shader_parameter("encamp_r", ForestTerrain.ENCAMP_R)
 	mat.set_shader_parameter("encamp_gate", (ForestTerrain.encamp_gate() - ForestTerrain.ENCAMP_C).normalized())

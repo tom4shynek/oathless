@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## The player in the 3D world: walks where the InputProvider says (camera-
 ## relative: up on screen = north), follows the terrain height, stops at
 ## cliffs, the pond and the map edge, and slides round trunks and rocks
-## (collision layer 1). The hero model (tools/blender/hero.py) turns to the walking direction and plays
+## (collision layer 1). The hero model (tools/blender/hero_sculpt.py) turns to the walking direction and plays
 ## idle / walk, and one-shot actions (the tool swing) for its Gatherer3D.
 ## Holds the selected tool in the right hand.
 ## Health: a HealthComponent ($Health); hits come through receive_hit() (a
@@ -25,7 +25,7 @@ extends CharacterBody3D
 ## Where a held tool sits in the right hand (bone "hand.R" space). Tools have
 ## the grip at their origin, the haft up +Y, the edge towards +Z.
 @export var grip: Transform3D = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90.0), 0.0, 0.0)),
-	Vector3(0.0, 0.09, 0.0))
+	Vector3(0.016, 0.09, 0.0))
 
 ## After a hit: no further damage for this long (s).
 @export var hit_invulnerability: float = 0.5
@@ -61,6 +61,7 @@ var _invulnerable_left: float = 0.0
 var _since_hit: float = 100.0
 var _regen_time: float = 0.0
 @onready var health: HealthComponent = $Health
+@onready var status: StatusEffects = $Status
 
 
 func _ready() -> void:
@@ -79,7 +80,7 @@ func _physics_process(delta: float) -> void:
 	var move: Vector2 = input_provider.get_move_vector() if input_provider and not _dead else Vector2.ZERO
 	move = move.rotated(-deg_to_rad(view_yaw))
 	if move.length() > 0.01:
-		_planar = _planar.move_toward(move * max_speed * move_scale, acceleration * delta)
+		_planar = _planar.move_toward(move * max_speed * move_scale * status.speed_scale(), acceleration * delta)
 	else:
 		_planar = _planar.move_toward(Vector2.ZERO, friction * delta)
 	# Stop at ground a walker can't stand on, axis by axis so it slides along edges.
@@ -111,11 +112,25 @@ func play_action(anim_name: StringName, duration: float) -> void:
 		_anim.speed_scale = _anim.get_animation(anim_name).length / maxf(duration, 0.05)
 
 
+## Leans down to the ground and up again (picking something).
+func bend_down(duration: float) -> void:
+	var model: Node3D = _visual.get_child(0)
+	var tw: Tween = create_tween()
+	tw.set_trans(Tween.TRANS_SINE)
+	tw.tween_property(model, "rotation:x", 0.6, duration * 0.45)
+	tw.parallel().tween_property(model, "position:y", -0.22, duration * 0.45)
+	tw.tween_property(model, "rotation:x", 0.0, duration * 0.55)
+	tw.parallel().tween_property(model, "position:y", 0.0, duration * 0.55)
+
+
 ## Anything hittable: true when the hit was taken.
 func receive_hit(hit: HitInfo) -> bool:
 	if _dead or _invulnerable_left > 0.0:
 		return false
-	return health.apply_hit(hit)
+	var taken: bool = health.apply_hit(hit)
+	if taken and not _dead:
+		status.take(hit)
+	return taken
 
 
 func is_dead() -> bool:
@@ -127,6 +142,7 @@ func revive(at: Vector3) -> void:
 	_dead = false
 	health.reset()
 	health.invulnerable = false
+	status.clear()
 	global_position = at
 	_planar = Vector2.ZERO
 	_push = Vector2.ZERO
@@ -150,8 +166,10 @@ func _tick_health(delta: float) -> void:
 
 
 func _on_damaged(hit: HitInfo) -> void:
-	_invulnerable_left = hit_invulnerability
 	_since_hit = 0.0
+	if hit.lingering:
+		return
+	_invulnerable_left = hit_invulnerability
 	var away: Vector2 = Vector2(global_position.x, global_position.z) - hit.source_position
 	if away.length() > 0.01:
 		_push = away.normalized() * hit.knockback
@@ -162,6 +180,7 @@ func _on_damaged(hit: HitInfo) -> void:
 
 func _on_died() -> void:
 	_dead = true
+	status.clear()
 	move_scale = 0.0
 	_planar = Vector2.ZERO
 	_action_left = 0.0

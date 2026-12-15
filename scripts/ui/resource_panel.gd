@@ -1,15 +1,20 @@
 class_name ResourcePanel
 extends VBoxContainer
-## Top-right list of collected resources: icon + "Wood  12".
-## Listens to Inventory.item_added / changed; a new resource type gets
-## its own row automatically. `always_show` items are listed from the start.
+## Top-right list of what the player carries: wood, stone and coin (category
+## "resource") as rows, icon + "Wood  12"; plants, ores and materials as a
+## grid of small icons with their counts below. Listens to
+## Inventory.item_added / changed; a new kind shows up by itself.
+## `always_show` items are listed from the start.
 
 @export var always_show: Array[ItemDefinition] = []
 
 const ICON_SIZE: float = 40.0
+const SMALL_ICON: float = 44.0
+const COLUMNS: int = 5
 
 var _inventory: Inventory
 var _rows: Dictionary = {}  # item id -> Label (amount)
+var _grid: GridContainer
 
 
 func setup(inventory: Inventory) -> void:
@@ -32,9 +37,12 @@ func amount_text(item_id: String) -> String:
 
 
 func _on_item_added(item: ItemDefinition, _amount: int, total: int) -> void:
-	if item.category != "resource":  # tools and building pieces live in the inventory / build panel
+	if item.weapon != null:  # tools live in the toolbar
 		return
-	_ensure_row(item)
+	if item.category == "resource":
+		_ensure_row(item)
+	else:
+		_ensure_cell(item)
 	_set_amount(item.id, total)
 	_pulse(_rows[item.id])
 
@@ -43,6 +51,8 @@ func _set_amount(item_id: String, total: int) -> void:
 	var label: Label = _rows.get(item_id, null)
 	if label != null:
 		label.text = str(total)
+		if label.get_parent() is TextureRect:  # a used up material leaves the grid
+			(label.get_parent() as Control).visible = total > 0
 
 
 func _ensure_row(item: ItemDefinition) -> void:
@@ -67,6 +77,39 @@ func _ensure_row(item: ItemDefinition) -> void:
 	icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	row.add_child(icon)
 	add_child(row)
+	if _grid != null:
+		move_child(row, _grid.get_index())
+	_rows[item.id] = amount
+
+
+func _ensure_cell(item: ItemDefinition) -> void:
+	if _rows.has(item.id):
+		return
+	if _grid == null:
+		_grid = GridContainer.new()
+		_grid.name = "Materials"
+		_grid.columns = COLUMNS
+		_grid.layout_direction = Control.LAYOUT_DIRECTION_RTL
+		_grid.size_flags_horizontal = Control.SIZE_FILL
+		_grid.add_theme_constant_override("h_separation", 4)
+		_grid.add_theme_constant_override("v_separation", 4)
+		_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_grid)
+	var cell: TextureRect = TextureRect.new()
+	cell.name = item.id
+	cell.texture = item.icon
+	cell.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cell.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cell.custom_minimum_size = Vector2(SMALL_ICON, SMALL_ICON)
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grid.add_child(cell)
+	var amount: Label = _make_label("0", 17, Color.WHITE)
+	amount.set_anchors_preset(Control.PRESET_FULL_RECT)
+	amount.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	amount.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	amount.pivot_offset = Vector2(SMALL_ICON, SMALL_ICON) * 0.8
+	cell.add_child(amount)
 	_rows[item.id] = amount
 
 

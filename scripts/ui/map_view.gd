@@ -14,13 +14,14 @@ const BLOOD: Color = Color(0.62, 0.13, 0.08)
 const PLACES: Dictionary = {
 	"homestead": ["Old Homestead", "house"],
 	"farm": ["Hollow Farm", "house"],
+	"lake_cabin": ["Lake Cabin", "house"],
 	"ruins": ["Plateau Ruins", "ruin"],
 	"stone_ring": ["Ring of Stones", "ring"],
 }
 
 ## World point (x, z) in the middle of the view, and metres across its shorter side.
 var view_center: Vector2 = Vector2.ZERO
-var view_size: float = 240.0
+var view_size: float = ForestTerrain.SIZE
 ## Round view (minimap): markers outside the circle are hidden, the encampment
 ## sticks to the rim as a pointer.
 var circle: bool = false
@@ -112,6 +113,13 @@ func _draw_marks() -> void:
 				_place_icon(p, spec[1], k)
 				if show_labels:
 					_label(p + Vector2(0, 16 * k), spec[0], 15, Color(0.25, 0.18, 0.1))
+	for id: String in WorldPlaces.PLACES:
+		var place: Dictionary = WorldPlaces.PLACES[id]
+		var p: Vector2 = world_to_local(place["at"])
+		if _visible(p, 12.0):
+			place_icon(_marks, p, place["icon"], k)
+			if show_labels:
+				_label(p + Vector2(0, 22 * k), place["name"], 16, Color(0.36, 0.1, 0.05))
 	if camps != null:
 		for i: int in camps.camps.size():
 			if camps.stronghold_camps.has(i):
@@ -136,9 +144,11 @@ func _draw_marks() -> void:
 			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
 			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
 	if show_labels:
-		_label(world_to_local(ForestTerrain.POND_C), "Still Pond", 15, Color(0.12, 0.25, 0.3))
-		for o: Vector3 in ForestTerrain.MEADOWS:
-			_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
+		for pond: Dictionary in WorldPlaces.PONDS:
+			_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
+		if view_size < ForestTerrain.SIZE * 0.6:  # the small names once zoomed in
+			for o: Vector3 in ForestTerrain.MEADOWS:
+				_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
 	if player != null and is_instance_valid(player):
 		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
 			player.facing(), k)
@@ -187,6 +197,40 @@ func _place_icon(p: Vector2, kind: String, k: float) -> void:
 				var a: float = TAU * i / 7.0
 				_marks.draw_circle(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, Color(0.6, 0.58, 0.54))
 				_marks.draw_arc(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, 0, TAU, 10, INK, 1.0, true)
+
+
+## A parchment seal with a small drawing: the places of WorldPlaces.
+static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
+	var tint: Color = {"shrine": Color(0.42, 0.22, 0.5), "ruin": Color(0.3, 0.45, 0.42), "cave": Color(0.36, 0.34, 0.33),
+		"bandit": Color(0.5, 0.36, 0.2)}.get(kind, Color(0.55, 0.3, 0.16))
+	ci.draw_circle(p, 12.0 * k, tint)
+	ci.draw_arc(p, 12.0 * k, 0, TAU, 28, INK, 1.8, true)
+	var at: Callable = func(x: float, y: float) -> Vector2: return p + Vector2(x, y) * k
+	match kind:
+		"wolf", "bear":  # a paw, the bear's with claws
+			ci.draw_circle(at.call(0, 3), 4.2 * k, BONE)
+			for i: int in 4:
+				var a: float = -PI * 0.5 + (i - 1.5) * 0.52
+				ci.draw_circle(at.call(cos(a) * 7.0, 3.0 + sin(a) * 8.0), 1.9 * k, BONE)
+				if kind == "bear":
+					ci.draw_line(at.call(cos(a) * 8.0, 3.0 + sin(a) * 9.5), at.call(cos(a) * 9.5, 3.0 + sin(a) * 12.5), BONE, 1.3 * k, true)
+		"ruin":
+			for x: float in [-5.0, 5.0]:
+				ci.draw_rect(Rect2(at.call(x - 1.6, -5), Vector2(3.2, 11) * k), BONE)
+			ci.draw_line(at.call(-8, -6), at.call(8, -6), BONE, 2.4 * k, true)
+		"cave":
+			ci.draw_circle(at.call(0, 1), 6.5 * k, BONE)
+			ci.draw_rect(Rect2(at.call(-6.5, 1), Vector2(13, 5) * k), BONE)
+			ci.draw_circle(at.call(0, 2.5), 3.6 * k, INK)
+			ci.draw_rect(Rect2(at.call(-3.6, 2.5), Vector2(7.2, 3.5) * k), INK)
+		"shrine":
+			ci.draw_line(at.call(0, 7), at.call(0, -1), BONE, 2.6 * k, true)
+			for s: float in [-1.0, 1.0]:
+				ci.draw_polyline(PackedVector2Array([at.call(0, 1), at.call(s * 4.0, -3), at.call(s * 3.5, -8)]), BONE, 1.7 * k, true)
+				ci.draw_line(at.call(s * 4.0, -3), at.call(s * 7.5, -5), BONE, 1.4 * k, true)
+		"bandit":
+			ci.draw_line(at.call(-6, 6), at.call(5, -6), BONE, 2.2 * k, true)
+			ci.draw_line(at.call(6, 6), at.call(-5, -6), BONE, 2.2 * k, true)
 
 
 ## Gold arrow pointing the way the player faces, on a soft glow.

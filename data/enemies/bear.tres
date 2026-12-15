@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/bear_hide.tres" id="item_bear_hide"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
+
+[sub_resource type="Resource" id="loot_raw_meat"]
+script = ExtResource("2_loot")
+item = ExtResource("item_raw_meat")
+min_amount = 5
+max_amount = 5
+
+[sub_resource type="Resource" id="loot_bear_hide"]
+script = ExtResource("2_loot")
+item = ExtResource("item_bear_hide")
+min_amount = 2
+max_amount = 2
+
+[sub_resource type="Resource" id="loot_animal_bone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_animal_bone")
+min_amount = 3
+max_amount = 3
+
+[resource]
+script = ExtResource("1_def")
+id = "bear"
+display_name = "Bear"
+model_3d = "res://assets/source_models/creatures/bear.gltf"
+max_health_3d = 30
+body_radius_3d = 0.55
+height_3d = 1.6
+body_length_3d = 0.65
+poise_3d = 0.65
+aggro_radius_3d = 9.0
+leash_radius_3d = 26.0
+wander_speed_3d = 0.6
+chase_speed_3d = 3.8
+walk_anim_speed_3d = 0.62
+run_anim_speed_3d = 3.37
+attack_range_3d = 2.1
+attack_damage_3d = 5
+attack_time_3d = 1.15
+attack_cooldown_3d = 1.4
+loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_bear_hide"), SubResource("loot_animal_bone")])

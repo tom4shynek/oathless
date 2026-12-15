@@ -9,7 +9,10 @@ extends Resource
 @export var icon: Texture2D
 ## How many fit in one inventory slot. Tools and weapons: 1 (they don't stack).
 @export var max_stack: int = 99
-## resource | tool | weapon | food | material | furniture | equipment | quest
+## resource (always in the HUD's list) | tool | weapon | food | material | plant | furniture | equipment | quest
 @export var category: String = "resource"
 ## Set for tools and weapons: what attacking with this item in hand does.
 @export var weapon: WeaponDefinition
+## What lies on the ground when it is dropped: a glTF / glb path, or a model of the forest kit ("greenleaf_01").
+@export var model_3d: String = ""
+@export var model_scale: float = 1.0

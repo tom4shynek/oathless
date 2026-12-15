@@ -66,7 +66,7 @@ func _flash() -> void:
 	if _vignette == null:
 		return
 	var tw: Tween = create_tween()
-	_vignette.color.a = 0.32
+	_vignette.color.a = 0.42
 	tw.tween_property(_vignette, "color:a", 0.0, 0.45)
 
 

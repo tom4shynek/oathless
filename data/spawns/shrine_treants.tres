@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/corrupted_treant.tres" id="corrupted_treant"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "shrine_treants"
+members = Array[ExtResource("2_def")]([ExtResource("corrupted_treant"), ExtResource("corrupted_treant"), ExtResource("corrupted_treant")])
+place = "ancient_forest_shrine"
+spread = 11.0
+respawn_time = 360.0

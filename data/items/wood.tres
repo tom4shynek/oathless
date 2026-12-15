@@ -10,3 +10,4 @@ display_name = "Wood"
 description = "Chopped from trees. Used for almost everything."
 icon = ExtResource("2_icon")
 max_stack = 50
+model_3d = "res://assets/source_models/items/wood.gltf"

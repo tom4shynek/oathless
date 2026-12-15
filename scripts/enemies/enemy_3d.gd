@@ -1,52 +1,67 @@
 class_name Enemy3D
 extends CharacterBody3D
-## An enemy in the 3D world, everything from its EnemyDefinition (3D group):
-## the skinned model, health, speeds, the attack (a melee blow or a
-## Fireball3D) and the loot.
+## A creature of the 3D world, friend of nobody: everything from its
+## EnemyDefinition – the skinned model, health, speeds, temper, attacks
+## (EnemyAttacks3D does them) and the loot.
 ##
-## Behaviour: idles and wanders round its home; notices the player within
-## aggro_radius_3d (or when hit, and then calls its camp mates in), chases,
-## attacks when in range – melee: walks up and swings, the blow lands at
-## attack_hit_at_3d if the player is still in reach and in front; ranged:
-## keeps keep_distance_3d, casts from attack_range_3d. Gives up and walks home
-## (healing) when the player leaves leash_radius_3d round the home or dies.
+## Behaviour: idles, grazes or howls and wanders round its home. What it does
+## about the player is its temper: the aggressive chase whoever comes within
+## aggro_radius_3d, the neutral only who hurts them, the skittish run when hurt,
+## the timid when someone comes near; its band does the same with it. Chasing,
+## it attacks when in range – melee: walks up, the blow lands at
+## attack_hit_at_3d if the player is still in reach and in front; ranged: keeps
+## keep_distance_3d, throws from attack_range_3d – and now and then uses its
+## second attack. Gives up and walks home (healing) when the player leaves
+## leash_radius_3d round the home or dies.
 ## Hits (receive_hit) flash it, stagger it briefly and shove it back. At 0
-## health it falls, spills its coins as ResourceDrop3Ds and sinks away.
+## health it falls, spills its loot as ResourceDrop3Ds and sinks away.
+## Far from the player its band puts it to sleep (set_awake).
 ## Group "enemies_3d"; never subtracts health itself (HealthComponent).
 
 signal died(enemy: Enemy3D)
 signal attacked(enemy: Enemy3D)
 
 const GROUP: StringName = &"enemies_3d"
-enum State { IDLE, WANDER, CHASE, ATTACK, HURT, RETURN, DEAD }
+const AWAKE: StringName = &"enemies_awake"
+enum State { IDLE, WANDER, CHASE, ATTACK, HURT, RETURN, FLEE, DEAD }
+
+const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline_3d.gdshader")
+## Fleeing: until this far away, and at least this long.
+const SAFE_DISTANCE: float = 24.0
+## Driven on by a howl: faster for this long.
+const RAGE_TIME: float = 8.0
 
 @export var definition: EnemyDefinition
 ## Who it hunts (the player); set by whoever spawns it.
 var target: Player3D
 var world: ForestWorld
 var home: Vector3
-## Camp it belongs to (mates are alerted together).
+## Band it belongs to (mates are alerted together) and the spawner it came from.
 var camp: int = -1
 
 var state: State = State.IDLE
+var marks: EnemyMarks3D
 var _state_time: float = 0.0
 var _wait: float = 1.0
 var _goal: Vector2
 var _cooldown: float = 0.0
+var _special_cooldown: float = 0.0
+var _special: bool = false  # the attack under way is the second one
 var _attack_done: bool = false
+var _pastime_left: float = 0.0
+var _rage: float = 0.0
 var _push: Vector2 = Vector2.ZERO
+# Getting round trunks and rocks: how long it has been stuck, and the detour under way.
+var _stuck: float = 0.0
+var _detour: float = 0.0
+var _detour_side: float = 1.0
 var _planar: Vector2 = Vector2.ZERO
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _anim: AnimationPlayer
+var _model: Node3D
 var _flash: StandardMaterial3D
-var _bar: Node3D
-var _bar_fill: MeshInstance3D
-var _bar_time: float = 0.0
-var _targeted: bool = false
 var _outline: ShaderMaterial
-var _ring: MeshInstance3D
-
-const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline_3d.gdshader")
+var _targeted: bool = false
 
 @onready var health: HealthComponent = $Health
 @onready var _visual: Node3D = $Visual
@@ -54,23 +69,26 @@ const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline_3d.gdshader
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(AWAKE)
 	_rng.randomize()
 	if definition == null:
 		return
 	health.reset(definition.max_health_3d)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-	health.health_changed.connect(func(_c: int, _m: int) -> void: _refresh_bar())
 	var shape: CollisionShape3D = $Shape
 	shape.shape = shape.shape.duplicate()
-	(shape.shape as CapsuleShape3D).radius = definition.body_radius_3d
+	var capsule: CapsuleShape3D = shape.shape
+	capsule.radius = minf(definition.body_radius_3d, 0.8)
+	capsule.height = maxf(capsule.height, capsule.radius * 2.0)
+	shape.position.y = capsule.height * 0.5
 	if ResourceLoader.exists(definition.model_3d):
-		var model: Node3D = (load(definition.model_3d) as PackedScene).instantiate()
-		model.scale = Vector3.ONE * definition.model_scale_3d
-		_visual.add_child(model)
-		_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_model = (load(definition.model_3d) as PackedScene).instantiate()
+		_model.scale = Vector3.ONE * definition.model_scale_3d
+		_visual.add_child(_model)
+		_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if _anim:
-			for a: String in ["idle", "walk"]:
+			for a: String in ["idle", "walk", "run"]:
 				if _anim.has_animation(a):
 					_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 			_anim.play("idle")
@@ -82,11 +100,14 @@ func _ready() -> void:
 	_outline = ShaderMaterial.new()
 	_outline.shader = OUTLINE_SHADER
 	_outline.next_pass = _flash
-	_apply_overlay()
-	_build_bar()
-	_build_ring()
+	_outline.set_shader_parameter("behind", clampf(definition.body_radius_3d * 1.1, 0.3, 0.9))
+	marks = EnemyMarks3D.new()
+	marks.name = "Marks"
+	add_child(marks)
+	marks.setup(definition, health)
 	_visual.rotation.y = _rng.randf() * TAU
 	home = global_position
+	_special_cooldown = _rng.randf_range(0.5, 1.5)
 	_wait = _rng.randf_range(0.5, 2.5)
 
 
@@ -94,30 +115,41 @@ func is_dead() -> bool:
 	return state == State.DEAD
 
 
+## Asleep it neither thinks, moves nor shows: for enemies far from the player.
+func set_awake(on: bool) -> void:
+	if on == is_in_group(AWAKE) or is_dead():
+		return
+	visible = on
+	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	if on:
+		add_to_group(AWAKE)
+	else:
+		remove_from_group(AWAKE)
+		if state != State.IDLE:  # back home meanwhile
+			global_position = home
+			health.reset()
+			_set_state(State.IDLE)
+
+
 ## Marks it as the player's auto-target: an outline, a ring at its feet and
 ## its health bar (TargetSelector3D).
 func set_targeted(on: bool) -> void:
 	_targeted = on and not is_dead()
-	_apply_overlay()
-	if _ring:
-		_ring.visible = _targeted
-	if _targeted:
-		_show_bar()
-	elif _bar and _bar_time <= 0.0:
-		_bar.visible = false
+	_show_overlay(_outline if _targeted else null)
+	marks.set_targeted(_targeted)
 
 
 func is_targeted() -> bool:
 	return _targeted
 
 
-func _apply_overlay() -> void:
-	for mi: Node in _visual.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).material_overlay = _outline if _targeted else _flash
-
-
 func is_hostile() -> bool:
-	return state in [State.CHASE, State.ATTACK, State.HURT]
+	return state in [State.CHASE, State.ATTACK] or (state == State.HURT and not _runs())
+
+
+## How much it matters as a target: 2 = fighting, 1 = would attack, 0 = leaves the player alone.
+func threat() -> int:
+	return 2 if is_hostile() else 1 if definition.temper == "aggressive" else 0
 
 
 ## Anything hittable: true when the hit was taken.
@@ -127,20 +159,41 @@ func receive_hit(hit: HitInfo) -> bool:
 	return health.apply_hit(hit)
 
 
-## Starts hunting the player (when a camp mate is hit or spots them).
+## Stirred up by a mate that was hit or spotted the player.
 func alert() -> void:
 	if state in [State.IDLE, State.WANDER, State.RETURN] and _target_ok():
-		_set_state(State.CHASE)
+		_set_state(State.FLEE if _runs() else State.CHASE)
+
+
+## A howl: the whole band runs faster for a while.
+func drive_band() -> void:
+	for e: Enemy3D in _band():
+		e._rage = RAGE_TIME
+		e.alert()
+
+
+func ground() -> Vector2:
+	return Vector2(global_position.x, global_position.z)
+
+
+func target_ground() -> Vector2:
+	return Vector2(target.global_position.x, target.global_position.z)
+
+
+func facing() -> Vector2:
+	return Vector2(sin(_visual.rotation.y), cos(_visual.rotation.y))
 
 
 func _physics_process(delta: float) -> void:
-	if definition == null:
+	if definition == null or is_dead():
 		return
 	_state_time += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
+	_special_cooldown = maxf(0.0, _special_cooldown - delta)
+	_rage = maxf(0.0, _rage - delta)
 	var desired: Vector2 = Vector2.ZERO
 	var speed: float = 0.0
-	var me: Vector2 = _ground()
+	var me: Vector2 = ground()
 	match state:
 		State.IDLE:
 			if _state_time >= _wait:
@@ -148,115 +201,134 @@ func _physics_process(delta: float) -> void:
 			_look_for_player()
 		State.WANDER:
 			if me.distance_to(_goal) < 0.4 or _state_time > 8.0:
-				_set_state(State.IDLE)
-				_wait = _rng.randf_range(1.5, 4.0)
+				_rest()
 			desired = me.direction_to(_goal)
 			speed = definition.wander_speed_3d
 			_look_for_player()
 		State.RETURN:
 			var h: Vector2 = Vector2(home.x, home.z)
-			if me.distance_to(h) < 1.0:
+			if me.distance_to(h) < 1.0 or _state_time > 40.0:
 				health.reset()
-				_set_state(State.IDLE)
+				_rest()
 			desired = me.direction_to(h)
 			speed = definition.wander_speed_3d * 1.8
+		State.FLEE:
+			if not _target_ok() or (_state_time > 2.5 and me.distance_to(target_ground()) > SAFE_DISTANCE):
+				_settle(me)
+			else:
+				desired = target_ground().direction_to(me)
+				speed = definition.chase_speed_3d
 		State.CHASE:
-			if not _target_ok() or _target_ground().distance_to(Vector2(home.x, home.z)) > definition.leash_radius_3d:
+			if not _target_ok() or target_ground().distance_to(Vector2(home.x, home.z)) > definition.leash_radius_3d:
 				_set_state(State.RETURN)
 			else:
 				var r: Array = _chase(me)
 				desired = r[0]
-				speed = r[1]
+				speed = float(r[1]) * (1.3 if _rage > 0.0 else 1.0)
 		State.ATTACK:
-			_face(_target_ground() - me if _target_ok() else Vector2.ZERO, delta, 10.0)
-			var t: float = _state_time / definition.attack_time_3d
-			if not _attack_done and t >= definition.attack_hit_at_3d:
-				_attack_done = true
-				_strike()
-			if t >= 1.0:
-				_cooldown = definition.attack_cooldown_3d * _rng.randf_range(0.85, 1.2)
-				_set_state(State.CHASE)
+			_attack(me, delta)
 		State.HURT:
 			if _state_time >= 0.35:
-				_set_state(State.CHASE if _target_ok() else State.RETURN)
-		State.DEAD:
-			pass
+				_set_state(State.RETURN if not _target_ok() else State.FLEE if _runs() else State.CHASE)
+	if speed > 0.0:
+		desired = _steer(me, _round_obstacles(desired, speed, delta))
 	_move(desired, speed, delta)
-	_update_anim(delta, speed)
-	if _bar and _bar.visible and not _targeted:
-		_bar_time -= delta
-		if _bar_time <= 0.0:
-			_bar.visible = false
-	if _ring and _ring.visible:
-		_ring.rotate_y(delta * 1.2)
+	_update_anim(delta)
+	marks.tick(delta)
 
 
 # ---------------------------------------------------------------- behaviour
 
 func _chase(me: Vector2) -> Array:
-	var tp: Vector2 = _target_ground()
-	var to: Vector2 = tp - me
+	var to: Vector2 = target_ground() - me
 	var d: float = to.length()
 	var dir: Vector2 = to / maxf(d, 0.001)
+	if definition.special != "none" and _special_cooldown <= 0.0 and d >= definition.special_min and d <= definition.special_max \
+			and (definition.special != "bolt" or _clear_shot()):
+		_start_attack(true)
+		return [Vector2.ZERO, 0.0]
 	if definition.attack_kind_3d == "ranged":
 		if d < definition.keep_distance_3d:
 			return [-dir, definition.chase_speed_3d * 0.8]  # back off (facing kept below)
 		if d > definition.attack_range_3d * 0.85:
 			return [dir, definition.chase_speed_3d]
 		if _cooldown <= 0.0 and _clear_shot():
-			_start_attack()
+			_start_attack(false)
 			return [Vector2.ZERO, 0.0]
 		return [dir.orthogonal() * (1.0 if int(_state_time) % 4 < 2 else -1.0), definition.wander_speed_3d]
-	var reach: float = definition.attack_range_3d
-	if d <= reach:
+	if d <= definition.attack_range_3d:
 		if _cooldown <= 0.0:
-			_start_attack()
+			_start_attack(false)
 		return [Vector2.ZERO, 0.0]
 	return [dir, definition.chase_speed_3d]
 
 
-func _start_attack() -> void:
+func _start_attack(second: bool) -> void:
 	_set_state(State.ATTACK)
+	_special = second
 	_attack_done = false
-	_play(definition.attack_anim_3d, definition.attack_time_3d)
+	if second:
+		_play(definition.special_anim, definition.special_time)
+	else:
+		_play(definition.attack_anim_3d, definition.attack_time_3d)
 	attacked.emit(self)
 
 
-func _strike() -> void:
-	if not _target_ok():
-		return
-	if definition.attack_kind_3d == "ranged":
-		var fb: Fireball3D = Fireball3D.new()
-		fb.damage = definition.attack_damage_3d
-		fb.world = world
-		fb.source = self
-		fb.target = target
-		get_parent().add_child(fb)
-		var f: Vector2 = _facing()
-		var from: Vector3 = global_position + Vector3(f.x * 0.45 + f.y * 0.15, 1.05, f.y * 0.45 - f.x * 0.15)
-		var aim: Vector3 = target.global_position + Vector3(0.0, 0.95, 0.0)
-		aim += target.velocity * (from.distance_to(aim) / definition.projectile_speed_3d) * 0.5
-		fb.launch(from, aim, definition.projectile_speed_3d)
-		return
-	var to: Vector2 = _target_ground() - _ground()
-	if to.length() > definition.attack_range_3d + 0.45:
-		return
-	if to.length() > 0.2 and rad_to_deg(_facing().angle_to(to.normalized())) > 70.0:
-		return
-	var hit: HitInfo = HitInfo.new(definition.attack_damage_3d, _ground(), 3.0, self)
-	target.receive_hit(hit)
+func _attack(me: Vector2, delta: float) -> void:
+	var length: float = definition.special_time if _special else definition.attack_time_3d
+	var lands: float = definition.special_hit_at if _special else definition.attack_hit_at_3d
+	var t: float = _state_time / length
+	if _target_ok() and t < lands:  # commits to a direction once the blow falls
+		_face(target_ground() - me, delta, 10.0)
+	if not _attack_done and t >= lands:
+		_attack_done = true
+		if _target_ok():
+			if _special:
+				EnemyAttacks3D.special(self)
+			else:
+				EnemyAttacks3D.strike(self)
+	if t >= 1.0:
+		_cooldown = definition.attack_cooldown_3d * _rng.randf_range(0.85, 1.2) * (0.5 if _special else 1.0)
+		if _special:
+			_special_cooldown = definition.special_cooldown * _rng.randf_range(0.85, 1.25)
+		_set_state(State.CHASE)
 
 
 func _look_for_player() -> void:
-	if _target_ok() and _ground().distance_to(_target_ground()) <= definition.aggro_radius_3d \
-			and _target_ground().distance_to(Vector2(home.x, home.z)) < definition.leash_radius_3d:
+	if definition.temper not in ["aggressive", "timid"] or not _target_ok():
+		return
+	if ground().distance_to(target_ground()) > definition.aggro_radius_3d:
+		return
+	if definition.temper == "timid":
+		_set_state(State.FLEE)
+	elif target_ground().distance_to(Vector2(home.x, home.z)) < definition.leash_radius_3d:
 		_set_state(State.CHASE)
-		_alert_camp()
+	else:
+		return
+	_alert_band()
+
+
+## Stands a while, maybe with its pastime.
+func _rest() -> void:
+	_set_state(State.IDLE)
+	_wait = _rng.randf_range(1.5, 4.0)
+	if definition.pastime != &"" and _anim and _anim.has_animation(definition.pastime) and _rng.randf() < 0.55:
+		_pastime_left = _anim.get_animation(definition.pastime).length
+		_wait = _pastime_left + 0.3
+		_play(definition.pastime, _pastime_left)
+
+
+## Got away: lives on where it stands if that is far from its old home's danger, else walks back.
+func _settle(me: Vector2) -> void:
+	if _target_ok() and target_ground().distance_to(Vector2(home.x, home.z)) < SAFE_DISTANCE and me.distance_to(Vector2(home.x, home.z)) < 60.0:
+		home = global_position
+	health.reset()
+	_set_state(State.RETURN)
 
 
 func _pick_wander() -> void:
 	for i: int in 6:
-		var q: Vector2 = Vector2(home.x, home.z) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(1.0, 5.0)
+		var q: Vector2 = Vector2(home.x, home.z) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(1.0, 5.0 + definition.body_radius_3d * 3.0)
 		if world == null or world.is_walkable(q.x, q.y):
 			_goal = q
 			_set_state(State.WANDER)
@@ -265,11 +337,24 @@ func _pick_wander() -> void:
 	_state_time = 0.0
 
 
-func _alert_camp() -> void:
-	for n: Node in get_tree().get_nodes_in_group(GROUP):
+func _runs() -> bool:
+	return definition.temper in ["skittish", "timid"]
+
+
+## The living of its own band, itself included.
+func _band() -> Array[Enemy3D]:
+	var out: Array[Enemy3D] = []
+	for n: Node in get_tree().get_nodes_in_group(AWAKE):
 		var e: Enemy3D = n as Enemy3D
-		if e != self and e != null and not e.is_dead() and (e.camp == camp and camp >= 0
-				or e.global_position.distance_to(global_position) < 9.0):
+		if e != null and not e.is_dead() and (e == self or (e.get_parent() == get_parent() and e.camp == camp and camp >= 0)
+				or (e.definition == definition and e.global_position.distance_to(global_position) < 9.0)):
+			out.append(e)
+	return out
+
+
+func _alert_band() -> void:
+	for e: Enemy3D in _band():
+		if e != self:
 			e.alert()
 
 
@@ -283,98 +368,151 @@ func _clear_shot() -> bool:
 # ---------------------------------------------------------------- hits
 
 func _on_damaged(hit: HitInfo) -> void:
-	_show_bar()
-	var tw: Tween = create_tween()
+	marks.show_bar()
 	_flash.albedo_color.a = 0.5
+	_show_overlay(_outline if _targeted else _flash)
+	var tw: Tween = create_tween()
 	tw.tween_property(_flash, "albedo_color:a", 0.0, 0.18)
-	var away: Vector2 = _ground() - hit.source_position
+	tw.tween_callback(func() -> void: _show_overlay(_outline if _targeted else null))
+	var away: Vector2 = ground() - hit.source_position
 	if away.length() < 0.01:
-		away = -_facing()
+		away = -facing()
 	_push = away.normalized() * hit.knockback * (1.0 - definition.poise_3d)
 	if health.is_dead():
 		return
-	_alert_camp()
 	if hit.attacker is Player3D and target == null:
 		target = hit.attacker
+	_alert_band()
 	# A blow interrupts an attack before it lands; after the blow it is ignored.
 	if (state != State.ATTACK or not _attack_done) and _rng.randf() >= definition.poise_3d:
 		_set_state(State.HURT)
 		_play(&"hurt", 0.35)
+	else:
+		alert()
 
 
 func _on_died() -> void:
-	_set_state(State.DEAD)
 	set_targeted(false)
+	_set_state(State.DEAD)
 	remove_from_group(GROUP)
+	remove_from_group(AWAKE)
 	collision_layer = 0
-	_play(&"die", 1.3)
-	if _bar:
-		_bar.visible = false
+	_play(&"die", _anim.get_animation(&"die").length if _anim and _anim.has_animation(&"die") else 1.3)
+	marks.hide_bar()
 	_drop_loot()
 	died.emit(self)
 	var tw: Tween = create_tween()
 	tw.tween_interval(5.0)
-	tw.tween_property(_visual, "position:y", -0.9, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(_visual, "position:y", -0.9 - definition.body_radius_3d, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(queue_free)
 
 
 func _drop_loot() -> void:
-	if definition.drop_item == null:
-		return
-	var amount: int = definition.roll_drop_amount(_rng)
-	if amount <= 0:
-		return
-	ResourceDrop3D.spill(get_parent(), world, definition.drop_item, amount,
-		ResourceDrop3D.mesh_from(definition.drop_model_3d), 1.0, global_position, definition.drop_piles_3d, _rng)
+	for entry: LootEntry in definition.loot:
+		var amount: int = entry.roll(_rng)
+		if amount > 0:
+			ResourceDrop3D.spill(get_parent(), world, entry.item, amount, ResourceDrop3D.mesh_from(entry.item.model_3d),
+				entry.item.model_scale, global_position, 3, _rng)
 
 
 # ---------------------------------------------------------------- movement / visuals
 
+## Held up by a trunk or a rock it walks aside for a moment, then tries again.
+func _round_obstacles(dir: Vector2, speed: float, delta: float) -> Vector2:
+	if _detour > 0.0:
+		_detour -= delta
+		return dir.rotated(_detour_side * 1.35)
+	var got: float = Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	_stuck = _stuck + delta if got < speed * 0.35 and _planar.length() > speed * 0.6 else 0.0
+	if _stuck > 0.25:
+		_stuck = 0.0
+		_detour = _rng.randf_range(0.4, 0.8)
+		_detour_side = -_detour_side if _rng.randf() < 0.7 else _detour_side
+	return dir
+
+
+## The way there round ponds and cliffs: the direction itself or the nearest one that can be walked.
+func _steer(me: Vector2, dir: Vector2) -> Vector2:
+	if world == null or dir == Vector2.ZERO:
+		return dir
+	for a: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
+		var d: Vector2 = dir.rotated(a)
+		var near: Vector2 = me + d * 0.8
+		var far: Vector2 = me + d * 2.2
+		if world.is_walkable(near.x, near.y) and world.is_walkable(far.x, far.y):
+			return d
+	return dir
+
+
 func _move(desired: Vector2, speed: float, delta: float) -> void:
 	var want: Vector2 = desired * speed
-	# Keep off camp mates and the player.
-	for n: Node in get_tree().get_nodes_in_group(GROUP):
-		var e: Node3D = n as Node3D
+	# Keep off mates and the player.
+	var me: Vector2 = ground()
+	for n: Node in get_tree().get_nodes_in_group(AWAKE):
+		var e: Enemy3D = n as Enemy3D
 		if e != self:
-			var d: Vector2 = _ground() - Vector2(e.global_position.x, e.global_position.z)
-			if d.length() < 0.9 and d.length() > 0.001:
-				want += d.normalized() * (0.9 - d.length()) * 4.0
+			want += _elbow(me - e.ground(), 0.28 + definition.body_radius_3d + e.definition.body_radius_3d, 4.0)
 	if _target_ok():
-		var d: Vector2 = _ground() - _target_ground()
-		if d.length() < 0.8 and d.length() > 0.001:
-			want += d.normalized() * (0.8 - d.length()) * 6.0
+		want += _elbow(me - target_ground(), 0.48 + definition.body_radius_3d, 6.0)
 	_planar = _planar.move_toward(want, 14.0 * delta)
 	var v: Vector2 = _planar + _push
 	_push = _push.move_toward(Vector2.ZERO, 12.0 * delta)
-	if world:
-		var p: Vector2 = _ground()
-		if v.x != 0.0 and not world.is_walkable(p.x + signf(v.x) * 0.4 + v.x * delta, p.y):
-			v.x = 0.0
-		if v.y != 0.0 and not world.is_walkable(p.x, p.y + signf(v.y) * 0.4 + v.y * delta):
-			v.y = 0.0
-	velocity = Vector3(v.x, 0.0, v.y)
-	move_and_slide()
+	if v.length() > 0.01:
+		if world:
+			if v.x != 0.0 and not world.is_walkable(me.x + signf(v.x) * 0.4 + v.x * delta, me.y):
+				v.x = 0.0
+			if v.y != 0.0 and not world.is_walkable(me.x, me.y + signf(v.y) * 0.4 + v.y * delta):
+				v.y = 0.0
+		velocity = Vector3(v.x, 0.0, v.y)
+		move_and_slide()
+	else:
+		velocity = Vector3.ZERO
 	if world:
 		global_position.y = world.height_at(global_position.x, global_position.z)
-	if state in [State.CHASE] and _target_ok():
-		_face(_target_ground() - _ground(), delta, 8.0)
-	elif _planar.length() > 0.3 and state != State.DEAD:
+		_lean(delta)
+	if state == State.CHASE and _target_ok():
+		_face(target_ground() - me, delta, 8.0)
+	elif _planar.length() > 0.3:
 		_face(_planar, delta, 8.0)
 
 
-func _update_anim(_delta: float, _speed: float) -> void:
+func _elbow(away: Vector2, room: float, force: float) -> Vector2:
+	var d: float = away.length()
+	return away / d * (room - d) * force if d < room and d > 0.001 else Vector2.ZERO
+
+
+## Four legs follow the slope of the ground.
+func _lean(delta: float) -> void:
+	if definition.body_length_3d <= 0.0 or _model == null:
+		return
+	var f: Vector2 = facing() * definition.body_length_3d
+	var rise: float = world.height_at(global_position.x + f.x, global_position.z + f.y) - world.height_at(global_position.x - f.x, global_position.z - f.y)
+	_model.rotation.x = lerp_angle(_model.rotation.x, clampf(-atan2(rise, definition.body_length_3d * 2.0), -0.5, 0.5), 1.0 - exp(-8.0 * delta))
+
+
+func _update_anim(delta: float) -> void:
 	if _anim == null or state in [State.ATTACK, State.HURT, State.DEAD]:
 		return
 	var speed: float = _planar.length()
-	var want: StringName = &"walk" if speed > 0.4 else &"idle"
+	if _pastime_left > 0.0:
+		_pastime_left -= delta
+		if state == State.IDLE and speed < 0.6:
+			return
+		_pastime_left = 0.0
+	var want: StringName = &"idle"
+	var pace: float = 1.0
+	if speed > 0.25:
+		var runs: bool = _anim.has_animation(&"run") and speed > lerpf(definition.walk_anim_speed_3d, definition.run_anim_speed_3d, 0.35)
+		want = &"run" if runs else &"walk"
+		pace = clampf(speed / (definition.run_anim_speed_3d if runs else definition.walk_anim_speed_3d), 0.5, 2.0)
 	if _anim.current_animation != want:
-		_anim.play(want, 0.15)
-	_anim.speed_scale = clampf(speed / definition.walk_anim_speed_3d, 0.5, 1.8) if want == &"walk" else 1.0
+		_anim.play(want, 0.18)
+	_anim.speed_scale = pace
 
 
 func _play(anim_name: StringName, duration: float) -> void:
 	if _anim and _anim.has_animation(anim_name):
-		_anim.play(anim_name, 0.06)
+		_anim.play(anim_name, 0.08)
 		_anim.seek(0.0, true)
 		_anim.speed_scale = _anim.get_animation(anim_name).length / maxf(duration, 0.05)
 
@@ -384,107 +522,46 @@ func _face(dir: Vector2, delta: float, rate: float) -> void:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-rate * delta))
 
 
-func _facing() -> Vector2:
-	return Vector2(sin(_visual.rotation.y), cos(_visual.rotation.y))
-
-
-func _build_bar() -> void:
-	_bar = Node3D.new()
-	_bar.name = "HealthBar"
-	_bar.position.y = definition.height_3d + 0.2
-	_bar.visible = false
-	add_child(_bar)
-	var mk: Callable = func(color: Color, size: Vector2, z: float) -> MeshInstance3D:
-		var mi: MeshInstance3D = MeshInstance3D.new()
-		var q: QuadMesh = QuadMesh.new()
-		q.size = size
-		mi.mesh = q
-		var m: StandardMaterial3D = StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		m.no_depth_test = true
-		m.albedo_color = color
-		m.render_priority = int(z)
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_bar.add_child(mi)
-		return mi
-	mk.call(Color(0.06, 0.05, 0.04), Vector2(0.74, 0.11), 0)
-	_bar_fill = mk.call(Color(0.84, 0.2, 0.17), Vector2(0.7, 0.07), 1)
-
-
-func _build_ring() -> void:
-	_ring = MeshInstance3D.new()
-	_ring.name = "TargetRing"
-	var t: TorusMesh = TorusMesh.new()
-	t.inner_radius = definition.body_radius_3d + 0.22
-	t.outer_radius = definition.body_radius_3d + 0.3
-	t.rings = 32
-	t.ring_segments = 4
-	_ring.mesh = t
-	_ring.scale = Vector3(1.0, 0.15, 1.0)
-	_ring.position.y = 0.06
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(1.0, 0.82, 0.38, 0.85)
-	_ring.material_override = m
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ring.visible = false
-	add_child(_ring)
-
-
-func _show_bar() -> void:
-	if _bar == null:
-		return
-	_bar.visible = true
-	_bar_time = 4.0
-	_refresh_bar()
-
-
-func _refresh_bar() -> void:
-	if _bar_fill == null:
-		return
-	var f: float = float(health.current) / float(maxi(health.max_health, 1))
-	# Billboards ignore node scale: resize the quad, shifted so it shrinks to the left.
-	var q: QuadMesh = _bar_fill.mesh as QuadMesh
-	q.size.x = 0.7 * maxf(f, 0.001)
-	q.center_offset = Vector3(-0.35 * (1.0 - f), 0.0, 0.0)
+## The flash of a hit or the target's outline, drawn over the model; null most of the time (it costs a second drawing).
+func _show_overlay(material: Material) -> void:
+	for mi: Node in _visual.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_overlay = material
 
 
 func _set_state(s: State) -> void:
 	state = s
 	_state_time = 0.0
+	_pastime_left = 0.0
 
 
 func _target_ok() -> bool:
 	return target != null and is_instance_valid(target) and not target.is_dead()
 
 
-func _ground() -> Vector2:
-	return Vector2(global_position.x, global_position.z)
-
-
-func _target_ground() -> Vector2:
-	return Vector2(target.global_position.x, target.global_position.z)
+## The most dangerous of `found` (nearest first), the nearest of those.
+static func worst(found: Array[Enemy3D]) -> Enemy3D:
+	var best: Enemy3D = null
+	for e: Enemy3D in found:
+		if best == null or e.threat() > best.threat():
+			best = e
+	return best
 
 
 ## Living enemies within `reach` (metres to their edge) of `origin`, and inside
-## `arc_degrees` round `facing` (Vector2.ZERO = any direction). Nearest first.
-static func find_in_arc(tree: SceneTree, origin: Vector2, facing: Vector2, reach: float, arc_degrees: float = 360.0) -> Array[Enemy3D]:
+## `arc_degrees` round `direction` (Vector2.ZERO = any direction). Nearest first.
+static func find_in_arc(tree: SceneTree, origin: Vector2, direction: Vector2, reach: float, arc_degrees: float = 360.0) -> Array[Enemy3D]:
 	var out: Array[Enemy3D] = []
-	for n: Node in tree.get_nodes_in_group(GROUP):
+	for n: Node in tree.get_nodes_in_group(AWAKE):
 		var e: Enemy3D = n as Enemy3D
 		if e == null or e.is_dead():
 			continue
-		var to: Vector2 = Vector2(e.global_position.x, e.global_position.z) - origin
+		var to: Vector2 = e.ground() - origin
 		var r: float = e.definition.body_radius_3d if e.definition else 0.3
 		if to.length() - r > reach:
 			continue
-		if facing != Vector2.ZERO and to.length() > r + 0.3 and rad_to_deg(absf(facing.angle_to(to))) > arc_degrees * 0.5:
+		if direction != Vector2.ZERO and to.length() > r + 0.3 and rad_to_deg(absf(direction.angle_to(to))) > arc_degrees * 0.5:
 			continue
 		out.append(e)
 	out.sort_custom(func(a: Enemy3D, b: Enemy3D) -> bool:
-		return a.global_position.distance_squared_to(Vector3(origin.x, a.global_position.y, origin.y)) \
-			< b.global_position.distance_squared_to(Vector3(origin.x, b.global_position.y, origin.y)))
+		return a.ground().distance_squared_to(origin) < b.ground().distance_squared_to(origin))
 	return out

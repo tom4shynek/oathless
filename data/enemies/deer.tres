@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/animal_hide.tres" id="item_animal_hide"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
+
+[sub_resource type="Resource" id="loot_raw_meat"]
+script = ExtResource("2_loot")
+item = ExtResource("item_raw_meat")
+min_amount = 2
+max_amount = 3
+
+[sub_resource type="Resource" id="loot_animal_hide"]
+script = ExtResource("2_loot")
+item = ExtResource("item_animal_hide")
+min_amount = 1
+max_amount = 2
+
+[sub_resource type="Resource" id="loot_animal_bone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_animal_bone")
+min_amount = 1
+max_amount = 1
+
+[resource]
+script = ExtResource("1_def")
+id = "deer"
+display_name = "Deer"
+model_3d = "res://assets/source_models/creatures/deer.gltf"
+max_health_3d = 8
+body_radius_3d = 0.35
+height_3d = 1.75
+body_length_3d = 0.55
+temper = "skittish"
+aggro_radius_3d = 0.0
+leash_radius_3d = 60.0
+wander_speed_3d = 0.7
+chase_speed_3d = 6.2
+walk_anim_speed_3d = 0.67
+run_anim_speed_3d = 5.21
+pastime = &"graze"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_animal_hide"), SubResource("loot_animal_bone")])

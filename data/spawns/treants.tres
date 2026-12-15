@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/corrupted_treant.tres" id="corrupted_treant"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "treants"
+members = Array[ExtResource("2_def")]([ExtResource("corrupted_treant")])
+habitats = PackedStringArray("blight")
+bands = 4
+spread = 2.0
+apart = 24.0
+min_from_spawn = 110.0
+respawn_time = 300.0

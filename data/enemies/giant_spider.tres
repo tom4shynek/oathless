@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="item_spider_silk"]
+[ext_resource type="Resource" path="res://data/items/venom_sac.tres" id="item_venom_sac"]
+[ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+
+[sub_resource type="Resource" id="loot_spider_silk"]
+script = ExtResource("2_loot")
+item = ExtResource("item_spider_silk")
+min_amount = 2
+max_amount = 4
+
+[sub_resource type="Resource" id="loot_venom_sac"]
+script = ExtResource("2_loot")
+item = ExtResource("item_venom_sac")
+min_amount = 1
+max_amount = 1
+
+[sub_resource type="Resource" id="loot_monster_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_monster_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.1
+
+[resource]
+script = ExtResource("1_def")
+id = "giant_spider"
+display_name = "Giant Spider"
+model_3d = "res://assets/source_models/creatures/giant_spider.gltf"
+max_health_3d = 22
+body_radius_3d = 0.6
+height_3d = 1.2
+body_length_3d = 0.5
+poise_3d = 0.4
+aggro_radius_3d = 12.0
+leash_radius_3d = 26.0
+wander_speed_3d = 0.8
+chase_speed_3d = 3.3
+walk_anim_speed_3d = 0.88
+run_anim_speed_3d = 3.1
+attack_range_3d = 1.9
+attack_damage_3d = 2
+attack_time_3d = 0.8
+attack_cooldown_3d = 1.4
+attack_poison = 4
+projectile_speed_3d = 11.0
+special = "bolt"
+special_anim = &"cast"
+special_min = 3.5
+special_max = 9.5
+special_damage = 1
+special_time = 1.0
+special_cooldown = 6.0
+special_style = "web"
+special_count = 1
+special_slow = 0.35
+special_slow_time = 2.5
+loot = Array[ExtResource("2_loot")]([SubResource("loot_spider_silk"), SubResource("loot_venom_sac"), SubResource("loot_monster_essence")])

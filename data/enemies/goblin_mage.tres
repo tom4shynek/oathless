@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="item_crystal_shard"]
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 4
+max_amount = 8
+
+[sub_resource type="Resource" id="loot_crystal_shard"]
+script = ExtResource("2_loot")
+item = ExtResource("item_crystal_shard")
+min_amount = 1
+max_amount = 1
+chance = 0.15
+
+[resource]
+script = ExtResource("1_def")
+id = "goblin_mage"
+display_name = "Goblin Mage"
+model_3d = "res://assets/source_models/creatures/goblin_mage.gltf"
+max_health_3d = 7
+body_radius_3d = 0.32
+height_3d = 1.5
+aggro_radius_3d = 12.0
+leash_radius_3d = 26.0
+wander_speed_3d = 0.7
+chase_speed_3d = 2.9
+walk_anim_speed_3d = 0.57
+run_anim_speed_3d = 2.25
+attack_kind_3d = "ranged"
+attack_anim_3d = &"cast"
+attack_range_3d = 11.0
+attack_damage_3d = 4
+attack_time_3d = 1.0
+attack_cooldown_3d = 2.0
+keep_distance_3d = 5.0
+projectile_speed_3d = 10.0
+projectile_style = "fire"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_crystal_shard")])

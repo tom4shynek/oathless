@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/deer.tres" id="deer"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "deer_pairs"
+members = Array[ExtResource("2_def")]([ExtResource("deer"), ExtResource("deer")])
+habitats = PackedStringArray("wood")
+bands = 6
+spread = 5.0
+apart = 60.0
+min_from_spawn = 30.0
+respawn_time = 150.0

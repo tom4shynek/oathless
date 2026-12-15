@@ -129,7 +129,7 @@ func _ranged_target() -> Enemy3D:
 	if targeting != null and targeting.target != null and is_instance_valid(targeting.target) and not targeting.target.is_dead():
 		return targeting.target
 	var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), _ground_pos(), Vector2.ZERO, _weapon.range_3d)
-	return found[0] if not found.is_empty() else null
+	return Enemy3D.worst(found)
 
 
 func _harvest() -> ForestHarvest:

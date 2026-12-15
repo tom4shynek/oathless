@@ -1,5 +1,140 @@
 # OATHLESS – Development Log
 
+## A living world: places, creatures, gathering (2026-12-15)
+
+- **World 480 × 480 m** (was 240): 13 meadows, 34 glades, three ponds, named woods, a third homestead, and the six places
+  of `WorldPlaces` (Wolf Territory, Ancient Ruins, Forest Cave, Ancient Forest Shrine, Bear Territory, Bandit Hideout) on
+  side paths. Danger grows outwards. Built from `LocationLayouts` by `ForestLocations`; objects block by their real
+  outline (`tools/world/bake_footprints.gd`). All are on the map and minimap.
+- **All 16 creatures move**: `tools/blender/creatures_rig.py` adds skeletons, weights and clips (idle, walk, run, attack,
+  cast, hurt, die, graze, howl) to the finished models in ~10 s. Sheets: `tools/render/anim_sheet.gd`.
+- **Enemies** (17 `EnemyDefinition`s, the Chieftain is a big Forest Goblin): four tempers (aggressive, neutral, skittish,
+  timid), run and walk clips, second attacks (web, roots that hold, stomp, howl, crystal volley, thrown knife), poison and
+  slowing (`StatusEffects`), loot tables from the Content Bible, elites with a name over a wide bar. The old goblin
+  models are gone.
+- **Who lives where**: `EnemyCamps3D` = 15 goblin camps + the encampment (Chieftain, Goblin Shaman); `WildSpawns3D` = 96
+  bands, 229 creatures from `data/spawns/`. Those more than ~66 m away sleep (hidden, no processing).
+- **Gathering**: 7 ores (pickaxe), 12 plants and loose things (branches, flint, feathers...) grow by region; E picks what
+  the prompt offers. 60 inventory slots; plants and materials show as a grid of icons with counts.
+- A faint light goes with the player so creatures read in the shade; the target outline draws only the silhouette; the red
+  flash when hurt keeps to the screen's edges. Screenshots moved to `scripts/main/showcase.gd` → `docs/living_world/`.
+- Tests: 115 checks (tempers, every enemy's clips and loot, second attacks, spawns, sleeping, picking).
+- Known: felled trees, ores and plants don't grow back; the bible's drops without a model (Goblin Ear, Spirit Essence,
+  Alpha Fang, Bear and Giant Claw, Shaman Staff) are left out; the shrine has no boss (no model); no path finding,
+  creatures only side-step trunks; loading takes ~10 s.
+
+## Goblin Mage, model only (2026-12-15)
+
+- `creatures/goblin_mage.gltf`: the Forest Goblin (the warrior) with an ember staff and an autumn-red leaf mantle,
+  12.7 k triangles. Made by `goblin(mage=True)` in `creatures.py`, so both goblins share one body.
+- The pair is meant to replace the game's older `goblins/goblin_warrior.glb` and `goblin_shaman.glb`.
+- Not done: no skeletons or animations, so the older pair stays in the game for now.
+
+## Small locations, object sets (2026-12-15)
+
+- Content Bible chapter 13: 64 models in 37 families in the wildwood kit, made by `tools/blender/locations.py` from the
+  kit's own granite, cut stone, bark and foliage, at most 15 k triangles: Wolf Territory `wolf_*` (13), Ancient Ruins
+  `anc_*` (16), Forest Cave `cave_*` (19), Ancient Forest Shrine `shrine_*` (16). The goblin camp keeps `gob_*`.
+- `cave_entrance` and `wolf_den` are really hollow (the cave is 4 m wide and 8 m deep). Teal signs = the old people,
+  crimson = the corruption.
+- `tools/render/location_sheet.gd` puts each location together with its inhabitants -> `docs/locations/`; its layouts
+  are a starting point for placing them in the world. Single models: `kit_sheet_3d.gd` (wolf, ancient, cave, shrine).
+- Not done: not placed in the world (`ForestSettlement`), no collisions, spawns or lights in the game.
+
+## Elite enemies, models only (2026-12-15)
+
+- Content Bible chapter 9.3: `alpha_wolf`, `giant_bear`, `goblin_shaman`, `ancient_guardian` in
+  `assets/source_models/creatures/`, 18-27 k triangles, front = +Z, real size (1.7-2.7 m tall).
+- `tools/blender/elites.py` takes the finished parts of the wolf, bear, goblin and skeleton, reshapes and recolours
+  them and adds their own gear, so a change in `creatures.py` carries over. Sheet: `docs/creatures/elites.png`.
+- The game's current shaman (`goblins/goblin_shaman.glb`, rigged) is a different, older model and stays in use.
+- Not done: no skeletons or animations, no `EnemyDefinition`s, drops or places in the world.
+
+## Chests, unique finds and processed materials, models only (2026-12-15)
+
+- Content Bible chapter 12: `chests/<id>.gltf` (`wooden_chest`, `bandit_chest`, `ancient_chest`, `boss_chest`), 9-17 k
+  triangles, loot inside; nodes `Body` and `Lid` (origin = hinge, about -105 degrees round x opens it). 7 finds and the
+  5 materials of chapter 5.1 in `items/<id>.gltf` with icons. Generator `tools/blender/treasure3d.py`, sheet
+  `docs/wildwood/wildwood_treasure.png` (`model_sheet.gd -- --sheet=treasure`).
+- Not done: no opening, loot tables, `ItemDefinition`s or effects; nothing placed in the world.
+
+## Weapons and armour, models only (2026-12-15)
+
+- 22 weapons, arrows and shields (`tools/blender/arms3d.py` -> `weapons/`), sheet `wildwood_weapons.png`.
+- 3 armour sets of 4 pieces (`tools/blender/armor3d.py` -> `armor/<set>.gltf`), worn through `HeroOutfit`.
+  Pieces are skinned meshes named by item id; they replace the hero's clothes of that part. Sheet `wildwood_armor.png`.
+- Icons of all 34 from `tools/render/item_icons.gd`.
+- Trap: DECIMATE gets stuck on thin or ragged shells and leaves them both heavy and crumpled. Plates are therefore
+  thick inside, and mail is baked onto a smooth body (`mail_body`); the script warns when a part did not get lighter.
+- Not done: no `ItemDefinition`s, equipping, armour values, shooting or recipes.
+
+## Crafting stations, models only (2026-12-15)
+
+- The 8 stations of the Content Bible's chapter 5 as `assets/source_models/stations/<id>.gltf`: `workbench`, `campfire`,
+  `furnace`, `tanning_rack`, `alchemy_table`, `anvil`, `enchanting_table`, `cooking_station`. Life-sized, one mesh each,
+  3–10 k triangles, front = +Z, feet at y = 0.
+- `tools/blender/stations3d.py`: the kit's timber, granite and crystals, plus two new textures (`timber`, sawn wood;
+  `suede`, scraped skin). Sheet with the hero: `docs/wildwood/wildwood_stations.png`.
+- Fires are embers only; flames, smoke and light belong to the game (`ForestFx`).
+- Not done: no crafting, recipes, building or collision; no station stands in the world yet.
+
+## New hero (2026-12-15)
+
+- `tools/blender/hero_sculpt.py` → `assets/source_models/hero/wanderer.gltf`: the hero sculpted and baked like the
+  creatures (36 k triangles, one 2048 px texture set + fur). Same bones and animations as `hero.glb`; arms
+  off the body, feet apart, and the feet meet the ground while walking.
+- Clothes are separate meshes (`Head Torso Belt Arms Hands Legs Boots Cloak`) so armour can replace a piece.
+- In the game since the user approved it: model path in `scenes/player/player_3d.tscn`, `Player3D.grip` moved to the
+  new fist. The old `hero.glb` stays only for the comparison sheet and a test.
+- Pictures: `docs/hero/hero_sheet.png` (`tools/render/hero_sheet.gd`), `docs/hero/hero_in_game.png`.
+
+## Raw materials: ground models and icons (2026-12-15)
+
+- The 30 items of the Content Bible's chapter 2 (`Forest_Biome_Content_Bible_v1.pdf`, the user's) as
+  `assets/source_models/items/<id>.gltf` (0.1–6 k triangles) and `assets/icons/<id>.png` (128 px).
+- `tools/blender/items3d.py` makes the models, `tools/render/item_icons.gd` photographs the icons from
+  them. Sheets: `docs/wildwood/wildwood_items.png`, `docs/wildwood/item_icons.png`.
+- The old `tools/drop_*` models moved here. Visible in the game: dropped wood is now split firewood, and the
+  wood and stone icons left over from the 2D game are replaced.
+- `slime_gel` uses the slime's jelly shader through its import settings (material `WW_slime`).
+- Not done: no `ItemDefinition`s for the 28 new items, nothing drops them yet.
+
+## Minerals and plants to gather, models only (2026-12-15)
+
+- 7 minerals (`ore_stone|flint|coal|copper|iron|crystal|ancient`) and 12 plants (`greenleaf`, `bloodroot`,
+  `moonflower`, `glowcap`, `sunpetal`, `thornweed`, `frost_fern`, `wild_berry`, `white_blossom`,
+  `nightshade`, `spirit_bloom`, `ancient_flower`), 3 variants each, in the Wildwood kit and its
+  catalog (categories `ore`, `herb`); lumps to pick up in `items/`. 0.3–7 k triangles.
+- `tools/blender/resources3d.py`: the rocks are the kit's own broken granite with ore seated in it; the
+  plants are bent cards from a new painted atlas (`textures/herbs.png`). Builds in seconds.
+- `ForestScatter` keeps the original material of surfaces named `glow`, `metal` or `gloss`.
+- `creature_sheet.gd` became `model_sheet.gd` (creatures, minerals, plants) → `docs/wildwood/wildwood_minerals.png`,
+  `wildwood_plants.png`, with a group picture among the older kit.
+- Trap: Godot doesn't re-import a glTF when only its `.bin` changed; `resources3d.py` drops the cached import.
+- Not done: no items, icons or `HarvestableDefinition`s yet, nothing placed in the world.
+
+## Creature kit, game-ready (2026-12-15)
+
+- The 11 creatures as light models in `assets/source_models/creatures/<id>.gltf`: 12–26 k triangles
+  (were 46–110 k; the hero has 19 k), 2–3 surfaces each, real size, feet on the origin, facing +Z.
+- `tools/blender/creatures_game.py`: bodies and gear decimated, with colour, normals, roughness/metal and
+  glow baked from the detailed models into one texture set per creature; every fur lock, leaf and
+  moss blade keeps its place as 3 triangles, with the shading between locks painted on the roots.
+- The slime's jelly has its own see-through shader (`assets/shaders/world/slime.gdshader`), assigned in
+  the import settings of `forest_slime.gltf`. Textures import VRAM-compressed with mipmaps.
+- `tools/render/model_sheet.gd` → `docs/creatures/godot_sheet.png`; new check in test_world3d (80).
+- Not done: no skeletons or animations, no `EnemyDefinition`s, not placed in the world.
+
+## Creature kit: 11 animals and enemies, models only (2026-12-15)
+
+- Deer, Wild Boar, Wolf, Rabbit, Bear, Forest Goblin, Forest Skeleton, Giant Spider, Corrupted
+  Treant, Forest Slime, Forest Bandit in `tools/blender/creatures.blend`; pictures in
+  `docs/creatures/` (`lineup.png` at true relative sizes, `creatures.png` the labelled sheet).
+- New technique, `tools/blender/sculpt.py`: bodies are signed distance fields (parts melt into each
+  other, get carved and displaced), meshed, decimated and painted per vertex with occlusion; fur,
+  leaves and moss are real layered locks that follow the surface. `creatures.py` holds the designs.
+- Look: dark fantasy with heavy silhouettes and muted colours; only what is hostile has glowing eyes.
+
 ## Cleanup: Wildwood 3D is the only version (2026-12-15)
 
 - Removed the 2D game: its scenes, scripts (2D player, camera, level, props, building,

@@ -11,3 +11,4 @@ description = "Goblin silver… no, gold. Crude, but it spends."
 icon = ExtResource("2_icon")
 max_stack = 9999
 category = "resource"
+model_3d = "res://assets/source_models/gear/coins.glb"

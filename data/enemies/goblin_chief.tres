@@ -1,32 +1,49 @@
 [gd_resource type="Resource" script_class="EnemyDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
-[ext_resource type="Resource" path="res://data/items/coin.tres" id="2_coin"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 25
+max_amount = 40
+
+[sub_resource type="Resource" id="loot_leather"]
+script = ExtResource("2_loot")
+item = ExtResource("item_leather")
+min_amount = 1
+max_amount = 2
 
 [resource]
 script = ExtResource("1_def")
 id = "goblin_chief"
 display_name = "Goblin Chieftain"
-max_health_3d = 34
-wander_speed_3d = 0.9
-chase_speed_3d = 3.0
-walk_anim_speed_3d = 2.4
-aggro_radius_3d = 12.0
-leash_radius_3d = 22.0
+model_3d = "res://assets/source_models/creatures/forest_goblin.gltf"
+elite = true
+model_scale_3d = 1.4
+max_health_3d = 48
 body_radius_3d = 0.46
 height_3d = 2.0
-model_scale_3d = 1.4
-poise_3d = 0.6
-attack_kind_3d = "melee"
-attack_anim_3d = &"attack"
-attack_range_3d = 1.9
+poise_3d = 0.7
+aggro_radius_3d = 12.0
+leash_radius_3d = 24.0
+wander_speed_3d = 0.9
+chase_speed_3d = 3.1
+walk_anim_speed_3d = 0.91
+run_anim_speed_3d = 3.47
+attack_range_3d = 1.95
 attack_damage_3d = 6
 attack_time_3d = 1.15
-attack_hit_at_3d = 0.55
 attack_cooldown_3d = 1.4
-drop_min = 25
-drop_max = 40
-model_3d = "res://assets/source_models/goblins/goblin_warrior.glb"
-drop_item = ExtResource("2_coin")
-drop_model_3d = "res://assets/source_models/gear/coins.glb"
-drop_piles_3d = 6
+special = "shock"
+special_anim = &"attack"
+special_min = 0.0
+special_max = 2.8
+special_damage = 5
+special_time = 1.4
+special_cooldown = 8.0
+special_radius = 2.8
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather")])

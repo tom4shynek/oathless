@@ -4,8 +4,10 @@ extends Node3D
 ## and rocks (ForestScatter.harvest_refs) into targets with health, using the
 ## HarvestableDefinitions in data/harvestables/ that name 3D kit families
 ## (families_3d). A hit shakes the target and throws chips; at zero health a
-## tree topples away from the player and leaves a stump, a rock crumbles; then
-## the drop item spills out as ResourceDrop3D pieces to pick up.
+## tree topples away from the player and leaves a stump, a rock or ore crumbles,
+## a plant is plucked; then the drops (the main item and the lucky finds of
+## extra_drops) spill out as ResourceDrop3D pieces to pick up. Plants and loose
+## things are gathered by hand: find_gatherable() + gather().
 ##
 ## Trees and rocks are MultiMesh instances: a felled one is hidden in its
 ## MultiMesh (zero scale) and, for the fall, stood in for by its own
@@ -14,7 +16,6 @@ extends Node3D
 signal hit_landed(target: Dictionary, damage: int)
 signal harvested(target: Dictionary, item: ItemDefinition, amount: int)
 
-const DEFS_DIR: String = "res://data/harvestables/"
 const CELL: float = 8.0
 
 var world: ForestWorld
@@ -24,7 +25,6 @@ var targets: Array[Dictionary] = []
 var _grid: Dictionary = {}  # Vector2i -> Array[int] (indices into targets)
 var _defs: Dictionary = {}  # family -> HarvestableDefinition
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _drop_meshes: Dictionary = {}  # model path -> Mesh
 var _chip_mesh: BoxMesh
 var _chip_material: StandardMaterial3D
 
@@ -56,12 +56,7 @@ func setup(w: ForestWorld) -> void:
 
 
 func _load_defs() -> void:
-	for file: String in DirAccess.get_files_at(DEFS_DIR):
-		if not file.ends_with(".tres"):
-			continue
-		var def: HarvestableDefinition = load(DEFS_DIR + file) as HarvestableDefinition
-		if def == null:
-			continue
+	for def: HarvestableDefinition in HarvestableDefinition.load_all():
 		for fam: String in def.families_3d:
 			_defs[fam] = def
 
@@ -74,8 +69,10 @@ func _cell(p: Vector2) -> Vector2i:
 
 ## The living target a swing from `origin` facing `facing` (both on the ground
 ## plane) would hit: inside reach (to its edge) and the arc, nearest first.
-## Empty dictionary = nothing.
-func find_target(origin: Vector2, facing: Vector2, reach: float, arc_degrees: float = 360.0) -> Dictionary:
+## Empty dictionary = nothing. Tools don't see plants and loose things; with
+## `by_hand` those are all it looks for.
+func find_target(origin: Vector2, facing: Vector2, reach: float, arc_degrees: float = 360.0,
+		by_hand: bool = false) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d: float = INF
 	var c: Vector2i = _cell(origin)
@@ -84,7 +81,7 @@ func find_target(origin: Vector2, facing: Vector2, reach: float, arc_degrees: fl
 		for dx: int in range(-1, 2):
 			for i: int in _grid.get(c + Vector2i(dx, dz), []):
 				var t: Dictionary = targets[i]
-				if not t["alive"]:
+				if not t["alive"] or (t["def"] as HarvestableDefinition).by_hand() != by_hand:
 					continue
 				var to: Vector2 = (t["pos"] as Vector2) - origin
 				var d: float = to.length() - float(t["radius"])
@@ -95,6 +92,16 @@ func find_target(origin: Vector2, facing: Vector2, reach: float, arc_degrees: fl
 				best = t
 				best_d = d
 	return best
+
+
+## The nearest plant or loose thing within reach of the hand.
+func find_gatherable(origin: Vector2, reach: float) -> Dictionary:
+	return find_target(origin, Vector2.ZERO, reach, 360.0, true)
+
+
+## Picks a plant or loose thing by hand.
+func gather(target: Dictionary, from: Vector2) -> void:
+	hit(target, null, from)
 
 
 func alive_count() -> int:
@@ -176,6 +183,8 @@ func _destroy(target: Dictionary, away: Vector2) -> void:
 	_collision(target, def)
 	if def.destroy_effect == "fall":
 		_fall(target, def, stand_in, base, away)
+	elif def.destroy_effect == "pick":
+		_pluck(target, def, stand_in, base, away)
 	else:
 		_crumble(target, def, stand_in, base, away)
 
@@ -252,35 +261,39 @@ func _crumble(target: Dictionary, def: HarvestableDefinition, rock: MeshInstance
 	_spill(target, def, pos, away, 0.0)
 
 
+## Comes up out of the ground and is gone.
+func _pluck(target: Dictionary, def: HarvestableDefinition, plant: MeshInstance3D, base: Transform3D, away: Vector2) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_method(func(k: float) -> void:
+		plant.global_transform = Transform3D(base.basis.scaled(Vector3.ONE * maxf(1.0 - k * k, 0.01)),
+			base.origin + Vector3(0.0, k * 0.5, 0.0)), 0.0, 1.0, 0.22)
+	tween.tween_callback(plant.queue_free)
+	_spill(target, def, target["pos"], away, 0.0)
+
+
 ## The drop item comes out as single pieces, spread round `at` (along `away`
 ## for `length` metres: a fallen trunk).
 func _spill(target: Dictionary, def: HarvestableDefinition, at: Vector2, away: Vector2, length: float) -> void:
-	if def.drop_item == null:
-		return
-	var amount: int = def.roll_drop_amount(_rng)
-	var mesh: Mesh = _drop_meshes.get(def.drop_model_3d, null)
-	if mesh == null and def.drop_model_3d.begins_with("res://") and ResourceLoader.exists(def.drop_model_3d):
-		var root: Node = (load(def.drop_model_3d) as PackedScene).instantiate()
-		mesh = scatter._find_mesh(root).mesh
-		root.free()
-		for i: int in mesh.get_surface_count():  # lit like the kit (world surface shader)
-			mesh.surface_set_material(i, scatter._material(mesh.surface_get_material(i), false, true))
-		_drop_meshes[def.drop_model_3d] = mesh
-	elif mesh == null and scatter.families.has(def.drop_model_3d):
-		var names: Array = scatter.families[def.drop_model_3d]
-		mesh = scatter._mesh(names[0], false, false)
-	for k: int in amount:
-		var drop: ResourceDrop3D = ResourceDrop3D.new()
-		drop.item = def.drop_item
-		drop.mesh = mesh
-		drop.mesh_scale = def.drop_scale_3d
-		drop.world = world
-		add_child(drop)
-		var along: float = (float(k) + 0.5) / float(amount) * length
-		var q: Vector2 = at + away * along + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.6, 1.5)
-		var from: Vector3 = Vector3(at.x, world.height_at(at.x, at.y) + 0.8, at.y)
-		drop.launch(from, Vector3(q.x, world.height_at(q.x, q.y), q.y))
-	harvested.emit(target, def.drop_item, amount)
+	var finds: Array = [[def.drop_item, def.roll_drop_amount(_rng)]]
+	for extra: LootEntry in def.extra_drops:
+		finds.append([extra.item, extra.roll(_rng)])
+	for find: Array in finds:
+		var item: ItemDefinition = find[0]
+		var amount: int = find[1]
+		if item == null or amount <= 0:
+			continue
+		for k: int in amount:
+			var drop: ResourceDrop3D = ResourceDrop3D.new()
+			drop.item = item
+			drop.mesh = scatter.item_mesh(item)
+			drop.mesh_scale = item.model_scale
+			drop.world = world
+			add_child(drop)
+			var along: float = (float(k) + 0.5) / float(amount) * length
+			var q: Vector2 = at + away * along + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.6, 1.5) * (0.5 if def.by_hand() else 1.0)
+			var from: Vector3 = Vector3(at.x, world.height_at(at.x, at.y) + (0.3 if def.by_hand() else 0.8), at.y)
+			drop.launch(from, Vector3(q.x, world.height_at(q.x, q.y), q.y))
+		harvested.emit(target, item, amount)
 
 
 # ---------------------------------------------------------------- particles

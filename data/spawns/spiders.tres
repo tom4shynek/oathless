@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/giant_spider.tres" id="giant_spider"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "spiders"
+members = Array[ExtResource("2_def")]([ExtResource("giant_spider")])
+habitats = PackedStringArray("oldwood", "blight", "wood")
+bands = 8
+spread = 2.0
+apart = 38.0
+min_from_spawn = 115.0
+respawn_time = 240.0

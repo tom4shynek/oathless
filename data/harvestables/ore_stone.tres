@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="i_stone"]
+
+[resource]
+script = ExtResource("1_def")
+id = "ore_stone"
+kind = "rock"
+max_health = 9
+drop_item = ExtResource("i_stone")
+drop_min = 3
+drop_max = 5
+families_3d = PackedStringArray("ore_stone")
+destroy_effect = "crumble"
+chip_color = Color(0.6, 0.61, 0.63, 1)
+solid_radius = 0.85
+patch_radius = 3.5
+patches_per_hectare = 1.0
+patch_min = 1
+patch_max = 2

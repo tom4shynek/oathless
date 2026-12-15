@@ -10,9 +10,17 @@
 [ext_resource type="Resource" path="res://data/items/coin.tres" id="8_coin"]
 [ext_resource type="Script" path="res://scripts/ui/player_health_bar.gd" id="9_hp"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_camps_3d.gd" id="10_camps"]
-[ext_resource type="Resource" path="res://data/enemies/goblin_warrior.tres" id="11_gw"]
-[ext_resource type="Resource" path="res://data/enemies/goblin_shaman.tres" id="12_gs"]
+[ext_resource type="Resource" path="res://data/enemies/forest_goblin.tres" id="11_gw"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_mage.tres" id="12_gm"]
 [ext_resource type="Resource" path="res://data/enemies/goblin_chief.tres" id="13_gc"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_shaman.tres" id="14_gs"]
+[ext_resource type="Script" path="res://scripts/enemies/wild_spawns_3d.gd" id="15_wild"]
+[ext_resource type="Script" path="res://scripts/ui/forage_prompt.gd" id="16_prompt"]
+[ext_resource type="Script" path="res://scripts/ui/status_icons.gd" id="17_status"]
+[ext_resource type="Shader" path="res://assets/shaders/ui/hurt_vignette.gdshader" id="18_hurt"]
+
+[sub_resource type="ShaderMaterial" id="hurt"]
+shader = ExtResource("18_hurt")
 
 [node name="Main3D" type="Node3D"]
 script = ExtResource("1")
@@ -25,13 +33,17 @@ script = ExtResource("3")
 
 [node name="Enemies" type="Node3D" parent="."]
 script = ExtResource("10_camps")
-members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gs")])
-stronghold_members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gs")])
-stronghold_boss = ExtResource("13_gc")
+members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gm")])
+stronghold_members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gm")])
+stronghold_elites = Array[Resource]([ExtResource("13_gc"), ExtResource("14_gs")])
+
+[node name="Wildlife" type="Node3D" parent="."]
+script = ExtResource("15_wild")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Vignette" type="ColorRect" parent="HUD"]
+material = SubResource("hurt")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -73,7 +85,28 @@ offset_bottom = 98.0
 theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 22
-text = "WASD – walk    left click / J – attack / swing    1 sword  2 wand (auto-aims)  3 axe  4 pickaxe    wheel – zoom    M – map"
+text = "WASD – walk    left click / J – attack / swing    1 sword  2 wand (auto-aims)  3 axe  4 pickaxe    E – pick    wheel – zoom    M – map"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 336.0
+offset_top = 20.0
+offset_right = 700.0
+offset_bottom = 50.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_font_sizes/font_size = 20
+script = ExtResource("17_status")
+
+[node name="Prompt" type="PanelContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -190.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("16_prompt")
 
 [node name="Resources" type="VBoxContainer" parent="HUD"]
 anchors_preset = 1

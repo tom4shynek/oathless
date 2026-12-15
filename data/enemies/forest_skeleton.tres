@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
+
+[sub_resource type="Resource" id="loot_animal_bone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_animal_bone")
+min_amount = 2
+max_amount = 3
+
+[sub_resource type="Resource" id="loot_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_fragment")
+min_amount = 1
+max_amount = 1
+chance = 0.05
+
+[resource]
+script = ExtResource("1_def")
+id = "forest_skeleton"
+display_name = "Forest Skeleton"
+model_3d = "res://assets/source_models/creatures/forest_skeleton.gltf"
+max_health_3d = 12
+body_radius_3d = 0.34
+height_3d = 1.9
+aggro_radius_3d = 10.0
+leash_radius_3d = 24.0
+wander_speed_3d = 0.8
+chase_speed_3d = 3.0
+walk_anim_speed_3d = 0.81
+run_anim_speed_3d = 3.26
+attack_range_3d = 1.75
+attack_damage_3d = 3
+attack_time_3d = 0.95
+attack_cooldown_3d = 1.2
+loot = Array[ExtResource("2_loot")]([SubResource("loot_animal_bone"), SubResource("loot_ancient_fragment")])

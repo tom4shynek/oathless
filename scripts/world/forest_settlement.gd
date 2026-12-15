@@ -1,6 +1,6 @@
 class_name ForestSettlement
 extends RefCounted
-## Built things: a homestead by the clearing, a small farm up the path, ruins on
+## Built things: a homestead by the clearing, a small farm up the path, a cabin by Silver Lake, ruins on
 ## the plateau and by the pond, a ring of standing stones on the hill, the goblin
 ## encampment, reeds and lily pads on the pond. Uses the scatter's own second random stream (srng),
 ## so the trees, rocks and plants of the shared layout keep their places.
@@ -29,7 +29,7 @@ func _site(centre: Vector2, rmin: float, rmax: float, clear: float, max_slope: f
 		var p: Vector2 = centre + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(rmin, rmax)
 		if not s._inside(p.x, p.y, clear + 2.0):
 			continue
-		if t.path_dist(p) < clear + 1.5 or t.pond_dist(p) < 1.5 + clear * 0.1:
+		if t.path_dist(p) < clear + 1.5 or t.pond_dist(p) < 1.5 + clear * 0.1 or t.place_mask(p) > 0.0:
 			continue
 		if t.slope(p.x, p.y) > max_slope or t.slope(p.x + clear * 0.7, p.y) > max_slope * 1.5 \
 				or t.slope(p.x - clear * 0.7, p.y) > max_slope * 1.5:
@@ -86,7 +86,8 @@ func build() -> void:
 	_stone_ring()
 	_pond_ruin()
 	_goblin_encampment()
-	for i: int in 12:
+	_homestead(Vector2(-34.0, -196.0), 6.0, 22.0, false, "lake_cabin")
+	for i: int in int(12 * ForestScatter.AREA):
 		_lone_ruin()
 
 
@@ -298,17 +299,15 @@ func _closest_on_path(p: Vector2) -> Vector2:
 	return best
 
 
-## After the shared passes: reeds round the pond and lily pads on it.
+## After the shared passes: reeds round the ponds and lily pads on them.
 func details() -> void:
-	var c: Vector2 = t.POND_C
-	var r: Vector2 = t.POND_R
-	for i: int in 34:
-		var ang: float = rng.randf() * TAU
-		var p: Vector2 = c + Vector2(cos(ang) * r.x, sin(ang) * r.y) * rng.randf_range(0.9, 1.06)
-		s.place(_pick("reeds"), p.x, p.y, rng.randf_range(0.8, 1.2), 0.3, 0.1, rng.randf() * TAU)
-	for i: int in 9:
-		var ang: float = rng.randf() * TAU
-		var p: Vector2 = c + Vector2(cos(ang) * r.x, sin(ang) * r.y) * rng.randf_range(0.25, 0.75)
-		var tr: Transform3D = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.3)),
-			Vector3(p.x, t.water_y + 0.015, p.y))
-		s._add(_pick("lilypads"), tr)
+	for i: int in WorldPlaces.PONDS.size():
+		var c: Vector2 = WorldPlaces.PONDS[i]["at"]
+		var r: Vector2 = WorldPlaces.PONDS[i]["size"]
+		for k: int in int(1.7 * (r.x + r.y)):
+			var p: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.9, 1.06)
+			s.place(_pick("reeds"), p.x, p.y, rng.randf_range(0.8, 1.2), 0.3, 0.1, rng.randf() * TAU)
+		for k: int in int(0.45 * (r.x + r.y)):
+			var p: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.25, 0.75)
+			s._add(_pick("lilypads"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.3)),
+				Vector3(p.x, t.pond_levels[i] + 0.015, p.y)))

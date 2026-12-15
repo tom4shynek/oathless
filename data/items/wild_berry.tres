@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/wild_berry.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+id = "wild_berry"
+display_name = "Wild Berries"
+description = "Sour, filling, safe."
+icon = ExtResource("2_icon")
+max_stack = 50
+category = "food"
+model_3d = "wild_berry_01"
+model_scale = 0.7

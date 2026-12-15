@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/thornweed.tres" id="i_thornweed"]
+
+[resource]
+script = ExtResource("1_def")
+id = "thornweed"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_thornweed")
+drop_min = 1
+drop_max = 2
+families_3d = PackedStringArray("thornweed")
+destroy_effect = "pick"
+chip_color = Color(0.35, 0.5, 0.25, 1)
+patch_min = 2
+patch_max = 4
+patches_per_hectare = 0.7
+regions = PackedStringArray("wolfwood", "mixed", "autumn")
+shade_min = 0.4
+places = {"wolf_territory": 1}

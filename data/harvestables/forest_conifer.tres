@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="i_wood"]
+[ext_resource type="Resource" path="res://data/items/resin.tres" id="i_resin"]
+[ext_resource type="Resource" path="res://data/items/pine_cone.tres" id="i_pine_cone"]
+[ext_resource type="Resource" path="res://data/items/branch.tres" id="i_branch"]
+[ext_resource type="Resource" path="res://data/items/bark.tres" id="i_bark"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_resin")
+min_amount = 1
+max_amount = 2
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_pine_cone")
+min_amount = 1
+max_amount = 3
+chance = 0.6
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_branch")
+min_amount = 1
+max_amount = 2
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_bark")
+min_amount = 1
+max_amount = 1
+chance = 0.3
+
+[resource]
+script = ExtResource("1_def")
+id = "forest_conifer"
+kind = "tree"
+max_health = 10
+drop_item = ExtResource("i_wood")
+drop_min = 3
+drop_max = 5
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])
+families_3d = PackedStringArray("spruce", "fir", "pine")
+destroy_effect = "fall"
+chip_color = Color(0.62, 0.42, 0.24, 1)
+leaves_family_3d = "stump"

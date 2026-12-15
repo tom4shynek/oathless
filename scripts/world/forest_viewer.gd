@@ -81,7 +81,7 @@ func _switch_off(what: PackedStringArray) -> void:
 			"terrain":
 				world.get_node("Terrain").visible = false
 			"water":
-				world.get_node("Pond").visible = false
+				world.get_node("Ponds").visible = false
 			"sky":
 				env.background_mode = Environment.BG_COLOR
 				env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

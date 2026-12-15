@@ -1,7 +1,8 @@
 class_name TargetSelector3D
 extends Node
 ## Auto-targeting for ranged weapons: while the item in hand has a ranged_3d
-## weapon, the nearest living Enemy3D within its range_3d is the target –
+## weapon, the nearest living Enemy3D within its range_3d is the target (those
+## that fight before those that would, peaceful animals last) –
 ## outlined, a ring at its feet, its health bar shown (Enemy3D.set_targeted).
 ## Sticks to the current target unless another is clearly closer (1.5 m) or
 ## it leaves range / dies. Nothing is marked with a melee weapon or a tool.
@@ -23,8 +24,8 @@ func _physics_process(_delta: float) -> void:
 		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
 		var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, Vector2.ZERO, w.range_3d)
 		if not found.is_empty():
-			best = found[0]
-			if _valid(target) and found.has(target) and best != target:
+			best = Enemy3D.worst(found)
+			if _valid(target) and found.has(target) and best != target and best.threat() <= target.threat():
 				var dt: float = _dist(target, me)
 				if _dist(best, me) > dt - switch_margin:
 					best = target

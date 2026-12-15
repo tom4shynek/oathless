@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // The world as a hand-painted map on old paper: ground colours from the
 // terrain's splat maps, hill shading and contour lines from the height field,
-// painterly tree crowns, the pond, built things, a faint survey grid, paper
+// painterly tree crowns, the ponds, built things, a faint survey grid, paper
 // grain. Shared by the minimap (circle = true) and the full map (M).
 
 uniform sampler2D height_tex : filter_linear, repeat_disable;
@@ -9,9 +9,9 @@ uniform sampler2D splat_a : filter_linear, repeat_disable;   // floor, dirt, mos
 uniform sampler2D splat_b : filter_linear, repeat_disable;   // dry grass, mud
 uniform sampler2D canopy_tex : filter_linear, repeat_disable; // r crowns, g built things
 uniform float world_size = 240.0;
-uniform float water_y = 0.0;
-uniform vec2 pond_c = vec2(-20.0, 14.0);
-uniform vec2 pond_r = vec2(12.0, 8.5);
+// Ponds (WorldPlaces.PONDS): centre, half axes; their water levels.
+uniform vec4 ponds[3];
+uniform float pond_levels[3];
 // The encampment's palisade ring, open at the gate.
 uniform vec2 encamp_c = vec2(84.0, 44.0);
 uniform float encamp_r = 19.0;
@@ -103,8 +103,15 @@ void fragment() {
 		// Contour lines, every fifth stronger.
 		float cl = iso_line(h / contour, 0.9) * 0.22 + iso_line(h / (contour * 5.0), 1.1) * 0.25;
 		col = mix(col, INK, cl * (1.0 - cliff * 0.5));
-		// The pond.
-		vec2 pd = (w - pond_c) / pond_r;
+		// The ponds: at most one is near.
+		int near = 0;
+		for (int i = 1; i < 3; i++) {
+			if (length((w - ponds[i].xy) / ponds[i].zw) < length((w - ponds[near].xy) / ponds[near].zw)) {
+				near = i;
+			}
+		}
+		vec2 pd = (w - ponds[near].xy) / ponds[near].zw;
+		float water_y = pond_levels[near];
 		float in_pond = (length(pd) < 1.4 && h < water_y) ? 1.0 : 0.0;
 		float depth = clamp((water_y - h) / 1.6, 0.0, 1.0);
 		if (in_pond > 0.5) {

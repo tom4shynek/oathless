@@ -54,8 +54,8 @@ func _process(delta: float) -> void:
 	if move != Vector2.ZERO:
 		var speed: float = distance * 0.9 * (2.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
 		var v: Vector2 = move.normalized().rotated(-deg_to_rad(yaw_deg)) * speed * delta
-		position.x = clampf(position.x + v.x, -75.0, 75.0)
-		position.z = clampf(position.z + v.y, -75.0, 75.0)
+		position.x = clampf(position.x + v.x, -ForestTerrain.HALF, ForestTerrain.HALF)
+		position.z = clampf(position.z + v.y, -ForestTerrain.HALF, ForestTerrain.HALF)
 	if terrain:
 		_ground_y = lerpf(_ground_y, terrain.height(position.x, position.z), minf(1.0, delta * 3.0))
 	_apply()

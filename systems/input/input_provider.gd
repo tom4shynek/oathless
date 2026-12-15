@@ -9,6 +9,7 @@ extends Node
 
 ## One-shot actions (pressed, not held). Gameplay asks consume_action().
 const ATTACK: StringName = &"attack"
+const INTERACT: StringName = &"interact"
 ## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
 const HOTBAR_SLOTS: int = 4
 

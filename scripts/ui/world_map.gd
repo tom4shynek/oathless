@@ -152,7 +152,7 @@ func _on_map_input(event: InputEvent) -> void:
 func _legend() -> Control:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.custom_minimum_size = Vector2(300, 0)
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 7)
 	var title: Label = Label.new()
 	title.text = "WILDWOOD"
 	title.add_theme_font_override("font", MapView.map_font())
@@ -170,7 +170,8 @@ func _legend() -> Control:
 	col.add_child(_where)
 	col.add_child(_rule())
 	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
-			["encampment", "Goblin encampment"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
+			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
 			["contour", "Contours (1.5 m)"]]:
 		col.add_child(_legend_row(entry[0], entry[1]))
@@ -218,6 +219,8 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.camp_icon(ci, c, false, 1.0)
 		"encampment":
 			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
+		"wolf", "cave", "ruin", "shrine", "bandit":
+			MapView.place_icon(ci, c, kind, 0.95)
 		"house":
 			var s: float = 8.0
 			var body: PackedVector2Array = [c + Vector2(-s, s * 0.9), c + Vector2(-s, -s * 0.1), c + Vector2(0, -s),

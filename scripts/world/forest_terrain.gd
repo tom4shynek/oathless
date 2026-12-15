@@ -1,22 +1,26 @@
 class_name ForestTerrain
 extends RefCounted
 ## Height field of the 3D forest: rolling ground, a granite plateau with cliffs
-## (north-east), a hill (south-west), a pond hollow and a clearing in the middle;
-## round them open meadows and small glades, and a levelled spot in the east for
-## the goblin encampment, reached by a side path.
+## (north-east of the middle), a hill (south-west), a clearing in the middle;
+## round them open meadows and small glades, a levelled spot for the goblin
+## encampment, and further out the places of WorldPlaces: its levelled clearings,
+## ponds, paths and the crag over the cave. The baking runs on all cores.
 ## Also owns the splat maps that tell the terrain shader where forest floor,
 ## dirt, moss, gravel, dry grass and mud lie (painted by the scatter pass).
 
-const SIZE: float = 240.0
-const HALF: float = 120.0
+const SIZE: float = 480.0
+const HALF: float = 240.0
 const STEP: float = 0.5
-const RES: int = 481  # vertices per side (SIZE / STEP + 1)
-const SPLAT_RES: int = 480  # 0.5 m per splat pixel
+const RES: int = 961  # vertices per side (SIZE / STEP + 1)
+const SPLAT_RES: int = 480  # 1 m per splat pixel (drawn twice as fine, smoothed)
+## Side of one terrain mesh tile in grid cells (48 m).
+const TILE: int = 96
 
 const PLATEAU_C: Vector2 = Vector2(34.0, -36.0)
 const PLATEAU_R: float = 34.0
 const HILL_C: Vector2 = Vector2(-46.0, 42.0)
 const HILL_R: float = 42.0
+## The pond by the Clearing (the first of WorldPlaces.PONDS).
 const POND_C: Vector2 = Vector2(-20.0, 14.0)
 const POND_R: Vector2 = Vector2(12.0, 8.5)
 const CLEARING_C: Vector2 = Vector2(4.0, 10.0)
@@ -26,8 +30,9 @@ const ENCAMP_C: Vector2 = Vector2(84.0, 44.0)
 const ENCAMP_R: float = 19.0
 ## Open meadows: x, z, radius.
 const MEADOWS: Array[Vector3] = [Vector3(-84, -8, 22), Vector3(38, 98, 20), Vector3(-28, -98, 17),
-	Vector3(96, -48, 20), Vector3(-72, 92, 18)]
-const GLADES: int = 10
+	Vector3(96, -48, 20), Vector3(-72, 92, 18), Vector3(34, -206, 20), Vector3(-200, -56, 22), Vector3(206, 30, 20),
+	Vector3(96, 222, 16), Vector3(-104, 208, 20), Vector3(-206, -196, 18), Vector3(176, -132, 21), Vector3(-128, 62, 16)]
+const GLADES: int = 34
 
 const CH_FLOOR: int = 0
 const CH_DIRT: int = 1
@@ -45,24 +50,34 @@ var path: PackedVector2Array
 var paths: Array[PackedVector2Array] = []
 ## Meadows and small glades: x, z, radius.
 var openings: Array[Vector3] = []
-var water_y: float = 0.0
+## Water level of each pond (WorldPlaces.PONDS).
+var pond_levels: PackedFloat32Array = []
 var splat: Array[PackedFloat32Array] = []
+# WorldPlaces in packed form for the baking: (x, z, radius) and the level of each place, ponds as (x, z, a, b) and depths.
+var _places: PackedVector3Array = []
+var _levels: PackedFloat32Array = []
+var _ponds: PackedVector4Array = []
+var _depths: PackedFloat32Array = []
 
 
 func _init(seed_value: int) -> void:
 	n_base = _noise(seed_value, 0.011, 4)
 	n_detail = _noise(seed_value + 1, 0.06, 3)
 	n_rim = _noise(seed_value + 2, 0.035, 3)
-	path = PackedVector2Array([
-		Vector2(14, 124), Vector2(12, 102), Vector2(8, 82), Vector2(10, 62), Vector2(4, 44), Vector2(6, 28), Vector2(3, 16),
-		Vector2(-4, 4), Vector2(-6, -12), Vector2(2, -30), Vector2(-4, -50), Vector2(-14, -66),
-		Vector2(-22, -82), Vector2(-30, -100), Vector2(-34, -124)])
-	paths = [path, PackedVector2Array([Vector2(10, 62), Vector2(28, 64), Vector2(46, 58), Vector2(60, 50),
-		encamp_gate() + Vector2(-3.0, 0.0)])]
+	paths = WorldPlaces.paths()
+	path = paths[0]
+	for id: String in WorldPlaces.PLACES:
+		var c: Vector2 = WorldPlaces.centre(id)
+		_places.append(Vector3(c.x, c.y, WorldPlaces.PLACES[id]["radius"]))
+		_levels.append(n_base.get_noise_2d(c.x, c.y) * 2.4 + 0.4)
+	for pond: Dictionary in WorldPlaces.PONDS:
+		_ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
+		_depths.append(pond["depth"])
 	_pick_openings(seed_value)
 	_bake_fields()
 	_bake_heights()
-	water_y = _pond_level()
+	for i: int in WorldPlaces.PONDS.size():
+		pond_levels.append(_pond_level(i))
 	for c: int in 6:
 		var arr: PackedFloat32Array = PackedFloat32Array()
 		arr.resize(SPLAT_RES * SPLAT_RES)
@@ -77,6 +92,12 @@ static func _noise(s: int, f: float, octaves: int) -> FastNoiseLite:
 	n.frequency = f
 	n.fractal_octaves = octaves
 	return n
+
+
+## Runs `row` (one call per row index) on all cores and waits.
+static func parallel(row: Callable, rows: int) -> void:
+	var id: int = WorkerThreadPool.add_group_task(row, rows, -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(id)
 
 
 ## Distance from a point to the nearest path (exact up to PATH_FIELD_MAX m,
@@ -96,12 +117,15 @@ func path_dist_exact(p: Vector2) -> float:
 
 
 const PATH_FIELD_MAX: float = 24.0
+const POND_FAR: float = 2.6
 var _path_field: PackedFloat32Array
 var _open_field: PackedFloat32Array
+var _pond_field: PackedFloat32Array
+var _place_field: PackedFloat32Array
 
 
-## Path distance and meadow mask on the height grid: only cells near a path /
-## an opening are computed, the rest keep the far value.
+## Path distance, meadow mask, pond distance and place mask on the height grid: only
+## cells near a path, an opening … are computed, the rest keep the far value.
 func _bake_fields() -> void:
 	_path_field = PackedFloat32Array()
 	_path_field.resize(RES * RES)
@@ -133,6 +157,20 @@ func _bake_fields() -> void:
 				d += n_rim.get_noise_2d(p.x * 1.5, p.y * 1.5) * 0.22
 				var k: int = z * RES + x
 				_open_field[k] = maxf(_open_field[k], 1.0 - smoothstep(0.75, 1.15, d))
+	_pond_field.resize(RES * RES)
+	_pond_field.fill(POND_FAR)
+	for q: Vector4 in _ponds:
+		for z: int in range(_cell(q.y - q.w * POND_FAR), _cell(q.y + q.w * POND_FAR) + 1):
+			for x: int in range(_cell(q.x - q.z * POND_FAR), _cell(q.x + q.z * POND_FAR) + 1):
+				var d: float = Vector2((-HALF + x * STEP - q.x) / q.z, (-HALF + z * STEP - q.y) / q.w).length()
+				_pond_field[z * RES + x] = minf(_pond_field[z * RES + x], d)
+	_place_field.resize(RES * RES)
+	_place_field.fill(0.0)
+	for q: Vector3 in _places:
+		for z: int in range(_cell(q.y - q.z - 5.0), _cell(q.y + q.z + 5.0) + 1):
+			for x: int in range(_cell(q.x - q.z - 5.0), _cell(q.x + q.z + 5.0) + 1):
+				var d: float = Vector2(-HALF + x * STEP - q.x, -HALF + z * STEP - q.y).length()
+				_place_field[z * RES + x] = maxf(_place_field[z * RES + x], 1.0 - smoothstep(q.z + 0.5, q.z + 5.0, d))
 
 
 func _cell(v: float) -> int:
@@ -162,10 +200,15 @@ func _pick_openings(seed_value: int) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value + 7
 	var keep_off: Array[Vector3] = [Vector3(CLEARING_C.x, CLEARING_C.y, CLEARING_R + 6.0),
-		Vector3(POND_C.x, POND_C.y, 16.0), Vector3(PLATEAU_C.x, PLATEAU_C.y, PLATEAU_R + 4.0),
+		Vector3(WorldPlaces.CRAG_C.x, WorldPlaces.CRAG_C.y, 32.0), Vector3(PLATEAU_C.x, PLATEAU_C.y, PLATEAU_R + 4.0),
 		Vector3(HILL_C.x, HILL_C.y, HILL_R * 0.7), Vector3(ENCAMP_C.x, ENCAMP_C.y, ENCAMP_R + 10.0)]
+	for pond: Dictionary in WorldPlaces.PONDS:
+		keep_off.append(Vector3(pond["at"].x, pond["at"].y, pond["size"].x + 4.0))
+	for id: String in WorldPlaces.PLACES:
+		var c: Vector2 = WorldPlaces.centre(id)
+		keep_off.append(Vector3(c.x, c.y, float(WorldPlaces.PLACES[id]["radius"]) + 8.0))
 	var made: int = 0
-	for i: int in 400:
+	for i: int in 1600:
 		if made >= GLADES:
 			break
 		var g: Vector3 = Vector3(rng.randf_range(-HALF + 14.0, HALF - 14.0), rng.randf_range(-HALF + 14.0, HALF - 14.0),
@@ -190,23 +233,43 @@ func encamp_mask(p: Vector2) -> float:
 	return 1.0 - smoothstep(ENCAMP_R + 1.0, ENCAMP_R + 7.0, p.distance_to(ENCAMP_C))
 
 
-## 0 inside the plateau rim, 1 outside; the cliff is where it changes.
+## 1 inside the encampment or the clearing of a place of WorldPlaces, fading out over its margin: no forest there.
+func place_mask(p: Vector2) -> float:
+	return maxf(encamp_mask(p), _field(_place_field, p))
+
+
+## 1 on the plateau (and the crag over the cave), 0 outside; the cliff is where it changes.
 func plateau_mask(p: Vector2) -> float:
+	if p.distance_to(PLATEAU_C) > PLATEAU_R + 13.0:
+		return crag_mask(p)
 	var d: float = p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0
-	return 1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, d)
+	return maxf(1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, d), crag_mask(p))
 
 
+func crag_mask(p: Vector2) -> float:
+	var q: Vector2 = (p - WorldPlaces.CRAG_C) / WorldPlaces.CRAG_R
+	if q.length() > 1.5:
+		return 0.0
+	return 1.0 - smoothstep(0.9, 1.1, q.length() + n_rim.get_noise_2d(p.x, p.y) * 0.14)
+
+
+## Distance to the nearest pond in its own half axes: below 1 = in the water (POND_FAR = far away).
 func pond_dist(p: Vector2) -> float:
-	return ((p - POND_C) / POND_R).length()
+	return _field(_pond_field, p)
 
 
 func _raw_height(p: Vector2) -> float:
 	var h: float = n_base.get_noise_2d(p.x, p.y) * 2.4 + n_detail.get_noise_2d(p.x, p.y) * 0.3
 	var hd: float = p.distance_to(HILL_C) / HILL_R
-	h += 6.5 * (1.0 - smoothstep(0.0, 1.0, hd)) * (0.85 + 0.15 * n_detail.get_noise_2d(p.y, p.x))
-	var top: float = 8.0 + n_base.get_noise_2d(p.x * 2.5, p.y * 2.5) * 1.6
-	h += plateau_mask(p) * top
-	h -= 2.8 * (1.0 - smoothstep(0.45, 1.3, pond_dist(p)))
+	if hd < 1.0:
+		h += 6.5 * (1.0 - smoothstep(0.0, 1.0, hd)) * (0.85 + 0.15 * n_detail.get_noise_2d(p.y, p.x))
+	if p.distance_to(PLATEAU_C) < PLATEAU_R + 13.0:
+		var top: float = 8.0 + n_base.get_noise_2d(p.x * 2.5, p.y * 2.5) * 1.6
+		h += (1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0)) * top
+	if pond_dist(p) < 1.4:
+		for i: int in _ponds.size():
+			var q: Vector4 = _ponds[i]
+			h -= _depths[i] * (1.0 - smoothstep(0.45, 1.3, Vector2((p.x - q.x) / q.z, (p.y - q.y) / q.w).length()))
 	# Clearing a little flatter, path slightly sunk.
 	var cd: float = p.distance_to(CLEARING_C) / CLEARING_R
 	h = lerpf(h, h * 0.5 + 0.2, 1.0 - smoothstep(0.6, 1.2, cd))
@@ -216,25 +279,48 @@ func _raw_height(p: Vector2) -> float:
 	if ed < ENCAMP_R + 14.0:
 		var flat: float = n_base.get_noise_2d(ENCAMP_C.x, ENCAMP_C.y) * 2.4 + 0.4
 		h = lerpf(h, flat + n_detail.get_noise_2d(p.x, p.y) * 0.12, 1.0 - smoothstep(ENCAMP_R + 2.0, ENCAMP_R + 14.0, ed))
+	for i: int in _places.size():
+		var q: Vector3 = _places[i]
+		var d: float = Vector2(p.x - q.x, p.y - q.y).length()
+		if d < q.z + 12.0:
+			h = lerpf(h, _levels[i] + n_detail.get_noise_2d(p.x, p.y) * 0.05, 1.0 - smoothstep(q.z + 1.0, q.z + 12.0, d))
+	var crag: float = crag_mask(p)
+	if crag > 0.0:
+		h += crag * (7.0 + n_base.get_noise_2d(p.x * 2.5, p.y * 2.5) * 1.6)
 	return h
 
 
+## The shape is worked out every metre; the half metres between are a smooth curve through it.
 func _bake_heights() -> void:
 	heights.resize(RES * RES)
-	for z: int in RES:
-		for x: int in RES:
-			var p: Vector2 = Vector2(-HALF + x * STEP, -HALF + z * STEP)
-			var h: float = _raw_height(p)
-			var pd: float = path_dist(p)
-			h -= 0.18 * (1.0 - smoothstep(0.6, 2.0, pd))
-			heights[z * RES + x] = h
+	parallel(_height_row, (RES + 1) / 2)
+	parallel(_between_row, RES / 2)
 
 
-func _pond_level() -> float:
+func _height_row(i: int) -> void:
+	var row: int = i * 2 * RES
+	for x: int in range(0, RES, 2):
+		var p: Vector2 = Vector2(-HALF + x * STEP, -HALF + i * 2 * STEP)
+		heights[row + x] = _raw_height(p) - 0.18 * (1.0 - smoothstep(0.6, 2.0, path_dist(p)))
+	for x: int in range(1, RES, 2):
+		heights[row + x] = (heights[row + x - 1] + heights[row + x + 1]) * 0.5625 \
+			- (heights[row + maxi(x - 3, 0)] + heights[row + mini(x + 3, RES - 1)]) * 0.0625
+
+
+func _between_row(i: int) -> void:
+	var z: int = i * 2 + 1
+	var row: int = z * RES
+	var far_up: int = maxi(z - 3, 0) * RES
+	var far_down: int = mini(z + 3, RES - 1) * RES
+	for x: int in RES:
+		heights[row + x] = (heights[row + x - RES] + heights[row + x + RES]) * 0.5625 - (heights[far_up + x] + heights[far_down + x]) * 0.0625
+
+
+func _pond_level(i: int) -> float:
+	var pond: Dictionary = WorldPlaces.PONDS[i]
 	var low: float = 1e9
-	for i: int in 64:
-		var a: float = TAU * i / 64.0
-		var p: Vector2 = POND_C + Vector2(cos(a) * POND_R.x, sin(a) * POND_R.y) * 1.05
+	for k: int in 64:
+		var p: Vector2 = (pond["at"] as Vector2) + Vector2.from_angle(TAU * k / 64.0) * (pond["size"] as Vector2) * 1.05
 		low = minf(low, height(p.x, p.y))
 	return low - 0.15
 
@@ -284,36 +370,56 @@ func slope(x: float, z: float) -> float:
 	return 1.0 - normal(x, z).y
 
 
-func build_mesh() -> ArrayMesh:
+var _tiles: Array[Array] = []
+
+
+## The ground as square tiles (culled one by one), their arrays made on all cores.
+func build_meshes() -> Array[ArrayMesh]:
+	var side: int = (RES - 1) / TILE
+	_tiles.resize(side * side)
+	parallel(_tile_arrays, side * side)
+	var out: Array[ArrayMesh] = []
+	for arrays: Array in _tiles:
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.append(mesh)
+	_tiles.clear()
+	return out
+
+
+func _tile_arrays(tile: int) -> void:
+	var side: int = (RES - 1) / TILE
+	var x0: int = (tile % side) * TILE
+	var z0: int = (tile / side) * TILE
+	var n: int = TILE + 1
 	var verts: PackedVector3Array = PackedVector3Array()
 	var norms: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
-	verts.resize(RES * RES)
-	norms.resize(RES * RES)
-	uvs.resize(RES * RES)
-	for z: int in RES:
-		for x: int in RES:
-			var i: int = z * RES + x
+	verts.resize(n * n)
+	norms.resize(n * n)
+	uvs.resize(n * n)
+	for j: int in n:
+		for i: int in n:
+			var x: int = x0 + i
+			var z: int = z0 + j
+			var k: int = j * n + i
 			var wx: float = -HALF + x * STEP
 			var wz: float = -HALF + z * STEP
-			verts[i] = Vector3(wx, heights[i], wz)
+			verts[k] = Vector3(wx, heights[z * RES + x], wz)
 			var l: float = heights[z * RES + maxi(x - 1, 0)]
 			var r: float = heights[z * RES + mini(x + 1, RES - 1)]
 			var u: float = heights[maxi(z - 1, 0) * RES + x]
 			var d: float = heights[mini(z + 1, RES - 1) * RES + x]
-			norms[i] = Vector3(l - r, 2.0 * STEP, u - d).normalized()
-			uvs[i] = Vector2(wx, wz)
+			norms[k] = Vector3(l - r, 2.0 * STEP, u - d).normalized()
+			uvs[k] = Vector2(wx, wz)
 	var idx: PackedInt32Array = PackedInt32Array()
-	idx.resize((RES - 1) * (RES - 1) * 6)
+	idx.resize(TILE * TILE * 6)
 	var k: int = 0
-	for z: int in RES - 1:
-		for x: int in RES - 1:
-			var a: int = z * RES + x
-			var b: int = a + 1
-			var c: int = a + RES
-			var d: int = c + 1
-			idx[k] = a; idx[k + 1] = b; idx[k + 2] = c
-			idx[k + 3] = b; idx[k + 4] = d; idx[k + 5] = c
+	for j: int in TILE:
+		for i: int in TILE:
+			var a: int = j * n + i
+			idx[k] = a; idx[k + 1] = a + 1; idx[k + 2] = a + n
+			idx[k + 3] = a + 1; idx[k + 4] = a + n + 1; idx[k + 5] = a + n
 			k += 6
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -321,9 +427,7 @@ func build_mesh() -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = norms
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = idx
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	_tiles[tile] = arrays
 
 
 # ---------------------------------------------------------------- splat
@@ -355,41 +459,49 @@ func paint_fields() -> void:
 			var steps: int = int(a.distance_to(b) / 0.5) + 1
 			for s: int in steps + 1:
 				paint(a.lerp(b, float(s) / steps), 1.9 + n_detail.get_noise_2d(a.x + s, b.y) * 0.5, CH_DIRT, 1.0, 0.35)
+	parallel(_paint_row, SPLAT_RES)
+
+
+func _paint_row(y: int) -> void:
 	var px: float = SIZE / SPLAT_RES
-	for y: int in SPLAT_RES:
-		for x: int in SPLAT_RES:
-			var p: Vector2 = Vector2(-HALF + (x + 0.5) * px, -HALF + (y + 0.5) * px)
-			var i: int = y * SPLAT_RES + x
-			var pd: float = pond_dist(p) + n_detail.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.12
-			splat[CH_MUD][i] = maxf(splat[CH_MUD][i], 1.0 - smoothstep(0.95, 1.15, pd))
-			var s: float = slope(p.x, p.y)
-			var pm: float = plateau_mask(p)
-			# Scree at the cliff foot and rock debris on the plateau.
-			var foot: float = smoothstep(0.05, 0.25, s) * (1.0 - pm * 0.6)
-			splat[CH_GRAVEL][i] = maxf(splat[CH_GRAVEL][i], foot * 0.8 + pm * 0.25 * smoothstep(0.3, 0.7, n_detail.get_noise_2d(p.x, p.y) + 0.5))
-			var hill: float = 1.0 - smoothstep(0.2, 0.75, p.distance_to(HILL_C) / HILL_R)
-			splat[CH_DRY][i] = maxf(splat[CH_DRY][i], hill * smoothstep(0.35, 0.65, n_base.get_noise_2d(p.x * 3.0, p.y * 3.0) + 0.5))
-			# Meadows: grass going golden in drifts.
-			var om: float = opening_mask(p)
-			if om > 0.0:
-				splat[CH_FLOOR][i] *= 1.0 - om
-				splat[CH_DRY][i] = maxf(splat[CH_DRY][i], om * 0.75 * smoothstep(0.4, 0.75, n_detail.get_noise_2d(p.x * 0.8, p.y * 0.8) + 0.5))
-			var damp: float = smoothstep(0.55, 0.8, n_base.get_noise_2d(p.y * 2.0, p.x * 2.0) + 0.5)
-			splat[CH_MOSS][i] = maxf(splat[CH_MOSS][i], damp * 0.6 * splat[CH_FLOOR][i])
+	for x: int in SPLAT_RES:
+		var p: Vector2 = Vector2(-HALF + (x + 0.5) * px, -HALF + (y + 0.5) * px)
+		var i: int = y * SPLAT_RES + x
+		var pd: float = pond_dist(p) + n_detail.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.12
+		splat[CH_MUD][i] = maxf(splat[CH_MUD][i], 1.0 - smoothstep(0.95, 1.15, pd))
+		var s: float = slope(p.x, p.y)
+		var pm: float = plateau_mask(p)
+		# Scree at the cliff foot and rock debris on the plateau.
+		var foot: float = smoothstep(0.05, 0.25, s) * (1.0 - pm * 0.6)
+		splat[CH_GRAVEL][i] = maxf(splat[CH_GRAVEL][i], foot * 0.8 + pm * 0.25 * smoothstep(0.3, 0.7, n_detail.get_noise_2d(p.x, p.y) + 0.5))
+		var hill: float = 1.0 - smoothstep(0.2, 0.75, p.distance_to(HILL_C) / HILL_R)
+		splat[CH_DRY][i] = maxf(splat[CH_DRY][i], hill * smoothstep(0.35, 0.65, n_base.get_noise_2d(p.x * 3.0, p.y * 3.0) + 0.5))
+		# Meadows: grass going golden in drifts.
+		var om: float = opening_mask(p)
+		if om > 0.0:
+			splat[CH_FLOOR][i] *= 1.0 - om
+			splat[CH_DRY][i] = maxf(splat[CH_DRY][i], om * 0.75 * smoothstep(0.4, 0.75, n_detail.get_noise_2d(p.x * 0.8, p.y * 0.8) + 0.5))
+		var damp: float = smoothstep(0.55, 0.8, n_base.get_noise_2d(p.y * 2.0, p.x * 2.0) + 0.5)
+		splat[CH_MOSS][i] = maxf(splat[CH_MOSS][i], damp * 0.6 * splat[CH_FLOOR][i])
 
 
 func splat_textures() -> Array[ImageTexture]:
 	var out: Array[ImageTexture] = []
 	for group: Array in [[CH_FLOOR, CH_DIRT, CH_MOSS, CH_GRAVEL], [CH_DRY, CH_MUD, -1, -1]]:
-		var bytes: PackedByteArray = PackedByteArray()
-		var n: int = SPLAT_RES * SPLAT_RES
-		bytes.resize(n * 4)
-		for i: int in n:
-			for c: int in 4:
-				var ch: int = group[c]
-				bytes[i * 4 + c] = int(clampf(splat[ch][i], 0.0, 1.0) * 255.0) if ch >= 0 else 0
-		var img: Image = Image.create_from_data(SPLAT_RES, SPLAT_RES, false, Image.FORMAT_RGBA8, bytes)
-		img.resize(SPLAT_RES / 2, SPLAT_RES / 2, Image.INTERPOLATE_BILINEAR)
-		img.resize(SPLAT_RES, SPLAT_RES, Image.INTERPOLATE_CUBIC)
+		_bytes.resize(SPLAT_RES * SPLAT_RES * 4)
+		parallel(_bytes_row.bind(group), SPLAT_RES)
+		var img: Image = Image.create_from_data(SPLAT_RES, SPLAT_RES, false, Image.FORMAT_RGBA8, _bytes)
+		img.resize(SPLAT_RES * 2, SPLAT_RES * 2, Image.INTERPOLATE_CUBIC)
 		out.append(ImageTexture.create_from_image(img))
+	_bytes.clear()
 	return out
+
+
+var _bytes: PackedByteArray = []
+
+
+func _bytes_row(y: int, group: Array) -> void:
+	for i: int in range(y * SPLAT_RES, (y + 1) * SPLAT_RES):
+		for c: int in 4:
+			var ch: int = group[c]
+			_bytes[i * 4 + c] = int(clampf(splat[ch][i], 0.0, 1.0) * 255.0) if ch >= 0 else 0

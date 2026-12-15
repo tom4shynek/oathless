@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/greenleaf.tres" id="i_greenleaf"]
+
+[resource]
+script = ExtResource("1_def")
+id = "greenleaf"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_greenleaf")
+drop_min = 1
+drop_max = 2
+families_3d = PackedStringArray("greenleaf")
+destroy_effect = "pick"
+chip_color = Color(0.35, 0.5, 0.25, 1)
+patch_min = 3
+patch_max = 6
+patches_per_hectare = 2.6
+regions = PackedStringArray("meadow", "mixed", "birchwood")
+shade_max = 0.75

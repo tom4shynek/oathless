@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/pine_cone.tres" id="i_pine_cone"]
+
+[resource]
+script = ExtResource("1_def")
+id = "loose_pine_cone"
+kind = "loose"
+max_health = 1
+drop_item = ExtResource("i_pine_cone")
+drop_min = 1
+drop_max = 2
+families_3d = PackedStringArray("item:pine_cone")
+destroy_effect = "pick"
+chip_color = Color(0.5, 0.45, 0.35, 1)
+patch_min = 1
+patch_max = 3
+patch_radius = 2.0
+scale_min = 1.1
+scale_max = 1.4
+patches_per_hectare = 1.2
+shade_min = 0.4
+regions = PackedStringArray("mixed", "wolfwood", "hill")

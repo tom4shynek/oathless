@@ -88,16 +88,6 @@ def gen_pickaxe(rng):
     return m
 
 
-def gen_drop_wood(rng):
-    """A chopped length of log lying on its side: bark, pale sawn ends (reads from above)."""
-    m = M()
-    L, r = 0.55, 0.12
-    pts = [Vector((-L / 2 + L * k / 3, 0, r)) for k in range(4)]
-    tube(m, pts, [r, r * 1.02, r * 0.98, r], "bark_pine", sides=10,
-         colfn=lambda f, th, co: C("#e0d6c8"), cap0="flat", cap1="flat", rng=rng)
-    return m
-
-
 def gen_drop_stone(rng):
     """A fist-sized lump of granite with a fresh, pale broken face."""
     m = M()
@@ -109,8 +99,7 @@ def gen_drop_stone(rng):
     return m
 
 
-TOOLS = [("stone_axe", gen_axe), ("stone_pickaxe", gen_pickaxe), ("drop_wood", gen_drop_wood),
-         ("drop_stone", gen_drop_stone)]
+TOOLS = [("stone_axe", gen_axe), ("stone_pickaxe", gen_pickaxe)]  # dropped wood and stone: items3d.py
 
 
 def main():

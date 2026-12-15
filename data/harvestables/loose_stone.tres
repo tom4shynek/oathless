@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="i_stone"]
+
+[resource]
+script = ExtResource("1_def")
+id = "loose_stone"
+kind = "loose"
+max_health = 1
+drop_item = ExtResource("i_stone")
+drop_min = 1
+drop_max = 1
+families_3d = PackedStringArray("item:stone")
+destroy_effect = "pick"
+chip_color = Color(0.5, 0.45, 0.35, 1)
+patch_min = 1
+patch_max = 2
+patch_radius = 2.0
+scale_min = 1.1
+scale_max = 1.4
+patches_per_hectare = 1.6

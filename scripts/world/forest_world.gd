@@ -1,10 +1,10 @@
 class_name ForestWorld
 extends Node3D
-## The 3D forest (the game's main world): a 240 × 240 m piece of forest built
+## The 3D forest (the game's main world): a 480 × 480 m piece of forest built
 ## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
-## a hill, a pond and a clearing with a campfire, meadows and glades, a goblin
-## encampment in the east; stands of trees, undergrowth,
-## rocks and deadwood; low sun with soft shadows, fog and ground mist, SSAO,
+## hills, ponds, a clearing with a campfire, meadows and glades, the goblin
+## encampment and the places of WorldPlaces (wolves, ruins, cave, shrine …);
+## stands of trees, undergrowth, rocks and deadwood, ores and herbs to gather; low sun with soft shadows, fog and ground mist, SSAO,
 ## glow and a colour grade; wind, fireflies, falling leaves.
 ##
 ## Gameplay asks it: height_at(), is_walkable(), spawn_point(). Trunks, rocks
@@ -16,6 +16,9 @@ const POST_SHADER: Shader = preload("res://assets/shaders/world/post.gdshader")
 ## The Wildwood kit: its models (glTF + catalog.json) and ground textures.
 const MODELS_DIR: String = "res://assets/source_models/wildwood/"
 const GROUND_DIR: String = "res://assets/textures/ground/"
+
+const SITE_NAMES: Dictionary = {"homestead": "Old Homestead", "farm": "Hollow Farm", "lake_cabin": "Lake Cabin",
+	"ruins": "Plateau Ruins", "stone_ring": "Ring of Stones"}
 
 @export var seed_value: int = 4242
 ## Debug: parts not to build ("forest", "env", "fx").
@@ -41,21 +44,30 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	var t0: int = Time.get_ticks_msec()
+	var times: PackedStringArray = []
+	var lap: Callable = func(label: String) -> void:
+		times.append("%s %d" % [label, Time.get_ticks_msec() - t0])
 	terrain = ForestTerrain.new(seed_value)
+	lap.call("heights")
 	scatter = ForestScatter.new(terrain, seed_value, MODELS_DIR)
 	scatter.run()
+	lap.call("scatter")
 	_add_terrain()
+	lap.call("ground")
 	_add_water()
 	var props: Node3D = Node3D.new()
 	props.name = "Forest"
 	add_child(props)
 	if not skip.contains("forest"):
 		instances = scatter.build_nodes(props)
+	lap.call("models")
 	_add_obstacles()
+	lap.call("collision")
 	harvest = ForestHarvest.new()
 	harvest.name = "Harvest"
 	add_child(harvest)
 	harvest.setup(self)
+	lap.call("harvest")
 	if not skip.contains("env"):
 		_add_light_and_air()
 	fx = ForestFx.new()
@@ -63,8 +75,10 @@ func _ready() -> void:
 	fx_root.name = "Fx"
 	add_child(fx_root)
 	if not skip.contains("fx"):
-		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots)
+		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps)
 	_add_post()
+	if OS.get_cmdline_user_args().has("--timings"):
+		print("World, ms since start: ", ", ".join(times))
 	print("Forest world: %d instances, %d trees, %d obstacles, built in %d ms" % [
 		instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
 
@@ -92,7 +106,7 @@ func height_at(x: float, z: float) -> float:
 	return terrain.height(x, z)
 
 
-## Can a walker stand here? Not on cliffs, in the pond or outside the map.
+## Can a walker stand here? Not on cliffs, in a pond or outside the map.
 func is_walkable(x: float, z: float) -> bool:
 	if absf(x) > ForestTerrain.HALF - 2.0 or absf(z) > ForestTerrain.HALF - 2.0:
 		return false
@@ -120,12 +134,15 @@ func place_name(x: float, z: float) -> String:
 	var sites: Dictionary = scatter.sites
 	if p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + 4.0:
 		return "Goblin Encampment"
-	for key: String in ["homestead", "farm", "ruins", "stone_ring"]:
+	var place: String = WorldPlaces.at(p)
+	if place != "":
+		return WorldPlaces.PLACES[place]["name"]
+	for key: String in SITE_NAMES:
 		if sites.has(key) and p.distance_to(sites[key]) < 14.0:
-			return {"homestead": "Old Homestead", "farm": "Hollow Farm", "ruins": "Plateau Ruins",
-				"stone_ring": "Ring of Stones"}[key]
-	if terrain.pond_dist(p) < 1.8:
-		return "Still Pond"
+			return SITE_NAMES[key]
+	for pond: Dictionary in WorldPlaces.PONDS:
+		if ((p - pond["at"]) / pond["size"]).length() < 1.8:
+			return pond["name"]
 	if p.distance_to(ForestTerrain.CLEARING_C) < ForestTerrain.CLEARING_R + 3.0:
 		return "The Clearing"
 	if terrain.opening_mask(p) > 0.5:
@@ -135,20 +152,21 @@ func place_name(x: float, z: float) -> String:
 		return "Glade"
 	match scatter.region(x, z):
 		"plateau":
-			return "Granite Plateau"
+			return "Granite Plateau" if p.distance_to(ForestTerrain.PLATEAU_C) < 60.0 else "Cave Crag"
 		"hill":
 			return "Heath Hill"
-		"autumn":
-			return "Amber Wood"
+	for wood: Dictionary in WorldPlaces.WOODS:
+		if p.distance_to(wood["at"]) < float(wood["radius"]):
+			return wood["name"]
 	return "Wildwood"
 
 
 # ---------------------------------------------------------------- building
 
 func _add_terrain() -> void:
-	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.name = "Terrain"
-	mi.mesh = terrain.build_mesh()
+	var ground: Node3D = Node3D.new()
+	ground.name = "Terrain"
+	add_child(ground)
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = TERRAIN_SHADER
 	for t: String in ["grass", "grass_dry", "floor", "moss", "dirt", "mud", "gravel"]:
@@ -159,42 +177,55 @@ func _add_terrain() -> void:
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
 	mat.set_shader_parameter("world_half", ForestTerrain.HALF)
-	mi.material_override = mat
-	add_child(mi)
+	for mesh: ArrayMesh in terrain.build_meshes():
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = mat
+		ground.add_child(mi)
 
 
 func _add_water() -> void:
-	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.name = "Pond"
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = ForestTerrain.POND_R * 3.2
-	plane.subdivide_width = 8
-	plane.subdivide_depth = 8
-	var mat: ShaderMaterial = ShaderMaterial.new()
-	mat.shader = WATER_SHADER
-	plane.material = mat
-	mi.mesh = plane
-	mi.position = Vector3(ForestTerrain.POND_C.x, terrain.water_y, ForestTerrain.POND_C.y)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	var water: Node3D = Node3D.new()
+	water.name = "Ponds"
+	add_child(water)
+	for i: int in WorldPlaces.PONDS.size():
+		var pond: Dictionary = WorldPlaces.PONDS[i]
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		var plane: PlaneMesh = PlaneMesh.new()
+		plane.size = (pond["size"] as Vector2) * 3.2
+		plane.subdivide_width = 8
+		plane.subdivide_depth = 8
+		var mat: ShaderMaterial = ShaderMaterial.new()
+		mat.shader = WATER_SHADER
+		plane.material = mat
+		mi.mesh = plane
+		mi.position = Vector3(pond["at"].x, terrain.pond_levels[i], pond["at"].y)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.add_child(mi)
 
 
-## One static body with a vertical cylinder per trunk, rock and stump.
+## A vertical cylinder per trunk, rock, ore and wall piece, one static body per 32 m square.
 func _add_obstacles() -> void:
-	var body: StaticBody3D = StaticBody3D.new()
-	body.name = "Obstacles"
-	body.collision_layer = 1
-	body.collision_mask = 0
-	add_child(body)
+	var root: Node3D = Node3D.new()
+	root.name = "Obstacles"
+	var bodies: Dictionary = {}
 	for o: Vector3 in scatter.obstacles:
+		var cell: Vector2i = Vector2i(floori(o.x / 32.0), floori(o.y / 32.0))
+		if not bodies.has(cell):
+			var body: StaticBody3D = StaticBody3D.new()
+			body.collision_layer = 1
+			body.collision_mask = 0
+			root.add_child(body)
+			bodies[cell] = body
 		var shape: CylinderShape3D = CylinderShape3D.new()
 		shape.radius = o.z
 		shape.height = 8.0
 		var cs: CollisionShape3D = CollisionShape3D.new()
 		cs.shape = shape
 		cs.position = Vector3(o.x, terrain.height(o.x, o.y) + 2.0, o.y)
-		body.add_child(cs)
+		(bodies[cell] as StaticBody3D).add_child(cs)
 		obstacle_shapes.append(cs)
+	add_child(root)
 
 
 func _add_light_and_air() -> void:

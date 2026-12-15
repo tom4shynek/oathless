@@ -1,19 +1,26 @@
 [gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
-[ext_resource type="Resource" path="res://data/items/stone.tres" id="2_item"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="i_stone"]
+[ext_resource type="Resource" path="res://data/items/flint.tres" id="i_flint"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_flint")
+min_amount = 1
+max_amount = 1
+chance = 0.12
 
 [resource]
 script = ExtResource("1_def")
 id = "forest_rock"
 kind = "rock"
 max_health = 9
-drop_item = ExtResource("2_item")
+drop_item = ExtResource("i_stone")
 drop_min = 2
 drop_max = 3
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_0")])
 families_3d = PackedStringArray("boulder", "rock_tall")
-drop_model_3d = "res://assets/source_models/tools/drop_stone.gltf"
-drop_scale_3d = 1.0
-leaves_family_3d = ""
 destroy_effect = "crumble"
 chip_color = Color(0.6, 0.61, 0.63, 1)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/flint.tres" id="i_flint"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="i_stone"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_stone")
+min_amount = 1
+max_amount = 2
+chance = 0.5
+
+[resource]
+script = ExtResource("1_def")
+id = "ore_flint"
+kind = "rock"
+max_health = 6
+drop_item = ExtResource("i_flint")
+drop_min = 2
+drop_max = 3
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_0")])
+families_3d = PackedStringArray("ore_flint")
+destroy_effect = "crumble"
+chip_color = Color(0.3, 0.3, 0.32, 1)
+solid_radius = 0.85
+patch_radius = 3.5
+patches_per_hectare = 0.6
+patch_min = 1
+patch_max = 2

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 2
+max_amount = 5
+
+[sub_resource type="Resource" id="loot_wood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_wood")
+min_amount = 1
+max_amount = 2
+chance = 0.5
+
+[resource]
+script = ExtResource("1_def")
+id = "forest_goblin"
+display_name = "Forest Goblin"
+model_3d = "res://assets/source_models/creatures/forest_goblin.gltf"
+max_health_3d = 10
+body_radius_3d = 0.32
+height_3d = 1.45
+aggro_radius_3d = 11.0
+leash_radius_3d = 24.0
+wander_speed_3d = 0.8
+chase_speed_3d = 3.3
+walk_anim_speed_3d = 0.65
+run_anim_speed_3d = 2.48
+attack_range_3d = 1.5
+attack_damage_3d = 3
+attack_time_3d = 0.85
+attack_cooldown_3d = 1.1
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_wood")])

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/slime_gel.tres" id="item_slime_gel"]
+[ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+
+[sub_resource type="Resource" id="loot_slime_gel"]
+script = ExtResource("2_loot")
+item = ExtResource("item_slime_gel")
+min_amount = 2
+max_amount = 3
+
+[sub_resource type="Resource" id="loot_monster_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_monster_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.05
+
+[resource]
+script = ExtResource("1_def")
+id = "forest_slime"
+display_name = "Forest Slime"
+model_3d = "res://assets/source_models/creatures/forest_slime.gltf"
+max_health_3d = 9
+body_radius_3d = 0.6
+height_3d = 0.95
+aggro_radius_3d = 8.0
+leash_radius_3d = 18.0
+wander_speed_3d = 0.8
+chase_speed_3d = 1.9
+walk_anim_speed_3d = 1.0
+run_anim_speed_3d = 2.2
+attack_range_3d = 1.5
+attack_damage_3d = 2
+attack_time_3d = 0.9
+attack_cooldown_3d = 1.4
+loot = Array[ExtResource("2_loot")]([SubResource("loot_slime_gel"), SubResource("loot_monster_essence")])

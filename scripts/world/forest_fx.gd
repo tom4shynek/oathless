@@ -56,7 +56,8 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 
 
 ## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
-func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = []) -> void:
+func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = [],
+		lamps: Array[Dictionary] = []) -> void:
 	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
 	for f: Vector2 in fire_spots:
 		_campfire(parent, terrain, f, 1.4)
@@ -68,11 +69,28 @@ func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], f
 		l.omni_attenuation = 1.6
 		l.light_volumetric_fog_energy = 0.0
 		l.position = s
+		_fade_far(l)
+		parent.add_child(l)
+	for lamp: Dictionary in lamps:
+		var l: OmniLight3D = OmniLight3D.new()
+		l.light_color = lamp["color"]
+		l.light_energy = lamp["energy"]
+		l.omni_range = lamp["range"]
+		l.omni_attenuation = 1.4
+		l.light_volumetric_fog_energy = 0.6
+		l.position = lamp["pos"]
+		_fade_far(l)
 		parent.add_child(l)
 	_fireflies(parent, terrain)
 	_leaves(parent, terrain)
 	_dust(parent, terrain)
 	_mist(parent, terrain)
+
+
+static func _fade_far(l: OmniLight3D) -> void:
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 70.0
+	l.distance_fade_length = 15.0
 
 
 func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float = 1.0) -> void:
@@ -175,9 +193,17 @@ func _fireflies(parent: Node3D, terrain: ForestTerrain) -> void:
 	var at: GradientTexture1D = GradientTexture1D.new()
 	at.gradient = a
 	pm.color_ramp = at
-	for spot: Vector2 in [ForestTerrain.CLEARING_C, ForestTerrain.POND_C, Vector2(-30, -20), Vector2(20, 40)]:
+	var yellow: Color = Color(0.85, 1.0, 0.45)
+	var spots: Array = [[ForestTerrain.CLEARING_C, yellow], [Vector2(-30, -20), yellow], [Vector2(20, 40), yellow],
+		[WorldPlaces.centre("ancient_forest_shrine"), Color(0.75, 0.3, 1.0)], [WorldPlaces.centre("ancient_ruins"), Color(0.4, 1.0, 0.8)]]
+	for pond: Dictionary in WorldPlaces.PONDS:
+		spots.append([pond["at"], yellow])
+	for o: Vector3 in ForestTerrain.MEADOWS:
+		spots.append([Vector2(o.x, o.y), yellow])
+	for s: Array in spots:
+		var spot: Vector2 = s[0]
 		var p: GPUParticles3D = _particles(parent, "Fireflies", 70, 7.0, Vector3(16, 1.2, 16), 0.09,
-			_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(0.85, 1.0, 0.45), 5.0, true), pm)
+			_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), s[1], 5.0, true), pm)
 		p.position = Vector3(spot.x, terrain.height(spot.x, spot.y) + 1.4, spot.y)
 
 
@@ -202,7 +228,11 @@ func _leaves(parent: Node3D, terrain: ForestTerrain) -> void:
 	var mat: StandardMaterial3D = _particle_material(tex, Color(1, 1, 1), 1.0, false)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	for spot: Vector2 in [Vector2(-50, -30), Vector2(0, 0), Vector2(-20, 30), Vector2(30, 20)]:
+	var spots: Array[Vector2] = [Vector2(0, 0), Vector2(-20, 30), Vector2(30, 20)]
+	for wood: Dictionary in WorldPlaces.WOODS:
+		if wood["kind"] in ["autumn", "birchwood", "oldwood"]:
+			spots.append(wood["at"])
+	for spot: Vector2 in spots:
 		var p: GPUParticles3D = _particles(parent, "Leaves", 50, 14.0, Vector3(24, 1, 24), 0.14, mat, pm)
 		p.position = Vector3(spot.x, terrain.height(spot.x, spot.y) + 11.0, spot.y)
 
@@ -233,7 +263,10 @@ func _mist(parent: Node3D, terrain: ForestTerrain) -> void:
 	fm.albedo = Color("#c6d4d0")
 	fm.height_falloff = 0.8
 	fm.edge_fade = 0.6
-	var spots: Array = [[ForestTerrain.POND_C, Vector3(30, 2.0, 22)]]
+	var spots: Array = [[WorldPlaces.centre("ancient_forest_shrine"), Vector3(38, 2.0, 38)]]
+	for pond: Dictionary in WorldPlaces.PONDS:
+		var r: Vector2 = pond["size"]
+		spots.append([pond["at"], Vector3(r.x * 2.5, 2.0, r.y * 2.6)])
 	# Low hollows in the woods.
 	for p: Vector2 in [Vector2(-40, -5), Vector2(-10, -40)]:
 		spots.append([p, Vector3(22, 2.5, 18)])

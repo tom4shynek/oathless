@@ -6,10 +6,10 @@ look: every model and texture is generated in Blender by our own scripts. PC fir
 iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript, **Forward+**. Main scene `scenes/main/main_3d.tscn`:
-  the 240 × 240 m Wildwood world (meadows, glades, pond, plateau, homesteads, ruins, the
-  goblin encampment), walking, gathering (axe / pickaxe, felling, mining, pickup), combat
-  (sword, lightning wand with auto-target, health, goblin camps, the Goblin Chieftain, coin
-  loot), minimap and the full map on M.
+  the 480 × 480 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and six
+  places: wolves, ruins, cave, shrine, bears, bandits), walking, gathering (axe / pickaxe, plants by
+  hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
+  their own tempers, attacks and loot, minimap and the full map on M.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -42,14 +42,20 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
 # Re-import after adding/changing assets (also refreshes the class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
-# Screenshots of a scripted play-through (walk, gather, fight, meadow, encampment, maps), then quit
+# Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... only the meadow / encampment / map screenshots
-/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --world-shots-only
+# ... some parts only: walk, gather, fight, places, wild, maps; perf prints frame costs
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
-# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin)
+# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd
+# The small locations put together from their sets → docs/locations/ (needs a window; --only=forest_cave)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/location_sheet.gd
+# Portraits with triangle counts → docs/ (needs a window; -- --sheet=creatures|minerals|plants|items|stations|weapons|armor|treasure|elites)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/model_sheet.gd
+# Item icons from the models → assets/icons, docs/wildwood/item_icons.png (needs a window; then re-import)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/item_icons.gd
 
 # Blender generators (headless; add only=name,name to rebuild some families/models), then re-import:
 # the Wildwood kit (trees, plants, rocks, logs) → assets/source_models/wildwood, ground → assets/textures/ground
@@ -58,12 +64,38 @@ iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood_build.py -- textures models
 # the goblin encampment (palisade, gate, tents, long hut, tower, totems...) into the same folder
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/goblin_camp.py -- textures models
-# hand tools + dropped wood/stone → assets/source_models/tools
+# sets for the small locations (wolf_, anc_, cave_, shrine_) into the same folder (only=wolf_,anc_gate for some)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/locations.py
+# hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
-# the hero → assets/source_models/hero/hero.glb (preview = check renders → docs/hero)
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero.py -- preview
-# goblins, sword, wand, coins + icons → assets/source_models/goblins|gear, assets/icons
+# the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_sculpt.py
+# sword, wand, coins + icons → assets/source_models/gear, assets/icons
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
+# wildlife and enemies, detailed originals → tools/blender/creatures.blend, pictures → docs/creatures
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/creatures.py -- blend lineup portraits
+# ... and their light game versions (baked textures) → assets/source_models/creatures (only=wolf,bear for some)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/creatures_game.py
+# ... their skeletons and animations (runs after both; needs only Blender's Python) → into the same files
+$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/creatures_rig.py
+# ... frame sheets of every clip → docs/creatures/anim (needs a window; -- --only=wolf)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/anim_sheet.gd
+# outlines that big location objects block by → wildwood/footprints.json (after changing those models)
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/world/bake_footprints.gd
+# elite enemies, built from the parts of the common ones → the same folder (look=/dir = check pictures only)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/elites.py
+# minerals to mine + plants to pick → the wildwood kit
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/resources3d.py -- textures
+# raw materials as they lie on the ground → assets/source_models/items (then item_icons.gd for their icons)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/items3d.py
+# crafting stations → assets/source_models/stations (only=anvil,furnace for some; textures = repaint timber and suede)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/stations3d.py
+# chests (Body + hinged Lid) → assets/source_models/chests; unique finds and processed materials → items
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/treasure3d.py
+# weapons, arrows, shields → assets/source_models/weapons (only=iron_sword,hunter_bow for some)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/arms3d.py
+# armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
 
 ## Folder layout
@@ -73,8 +105,8 @@ iOS later.
 | `scenes/` | `main/` (the main scene), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
 | `scripts/` | `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `ui/` (HUD, minimap, full map) |
 | `systems/` | Cross-cutting systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `items/`, `weapons/`, `enemies/`, `harvestables/` |
-| `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `goblins`, `gear`, `tools`), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
+| `data/` | Content as resources: `items/`, `weapons/`, `enemies/`, `spawns/` (who lives where), `harvestables/` |
+| `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (none in the game yet; armour is put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
 | `docs/` | GDD, spec, development log; screenshots `forest_3d/`, kit sheets `wildwood/`, `hero/`, `goblins/` |
 | `archive/` | Unused material kept for reference (Brightwood kit). Ignored by Godot (`.gdignore`) |
@@ -101,8 +133,10 @@ iOS later.
 - New tool or weapon = `WeaponDefinition` in `data/weapons/` (`harvest_damage` per harvestable
   `kind`, model, swing) + `ItemDefinition` with `weapon` set and `max_stack = 1`; add it to the
   player's `Tools.slots` / `Inventory.starting_items` in `scenes/player/player_3d.tscn`.
-- New enemy = `EnemyDefinition` in `data/enemies/` + a skinned glb; add it to `EnemyCamps3D`
-  (`members`, `stronghold_members`) in the main scene.
+- New enemy = `EnemyDefinition` in `data/enemies/` + a rigged model (`creatures_rig.py`), and a
+  `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene.
+- New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
+  where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
 - Keep `test_world3d.gd` green; extend it when adding systems it can check.
 - Do not implement systems outside the current sprint's scope.

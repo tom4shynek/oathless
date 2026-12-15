@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/small_hide.tres" id="item_small_hide"]
+
+[sub_resource type="Resource" id="loot_raw_meat"]
+script = ExtResource("2_loot")
+item = ExtResource("item_raw_meat")
+min_amount = 1
+max_amount = 1
+
+[sub_resource type="Resource" id="loot_small_hide"]
+script = ExtResource("2_loot")
+item = ExtResource("item_small_hide")
+min_amount = 1
+max_amount = 1
+
+[resource]
+script = ExtResource("1_def")
+id = "rabbit"
+display_name = "Rabbit"
+model_3d = "res://assets/source_models/creatures/rabbit.gltf"
+max_health_3d = 2
+body_radius_3d = 0.16
+height_3d = 0.42
+body_length_3d = 0.18
+temper = "timid"
+aggro_radius_3d = 6.5
+leash_radius_3d = 60.0
+wander_speed_3d = 0.6
+chase_speed_3d = 5.4
+walk_anim_speed_3d = 0.32
+run_anim_speed_3d = 2.45
+pastime = &"graze"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_small_hide")])

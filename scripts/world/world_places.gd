@@ -1,0 +1,78 @@
+class_name WorldPlaces
+extends RefCounted
+## The layout of Wildwood on one page: every named place, pond, path and wood
+## with a character of its own. ForestTerrain levels the ground and paths here,
+## ForestLocations builds the places from LocationLayouts, the spawn groups and
+## the maps refer to a place by its id.
+## Danger grows outwards: meadows and goblin camps round the Clearing, wolves,
+## bears and bandits beyond them, the cave, the ruins and the shrine at the edges.
+
+## id -> name, centre (x, z), radius of the levelled clearing, map icon.
+## The goblin encampment has its own builder (ForestSettlement) and keeps its constants in ForestTerrain.
+const PLACES: Dictionary = {
+	"wolf_territory": {"name": "Wolf Territory", "at": Vector2(-152.0, -128.0), "radius": 12.0, "icon": "wolf"},
+	"ancient_ruins": {"name": "Ancient Ruins", "at": Vector2(98.0, -168.0), "radius": 13.5, "icon": "ruin"},
+	"forest_cave": {"name": "Forest Cave", "at": Vector2(178.0, -44.0), "radius": 12.5, "icon": "cave"},
+	"ancient_forest_shrine": {"name": "Ancient Forest Shrine", "at": Vector2(172.0, 166.0), "radius": 13.5, "icon": "shrine"},
+	"bear_territory": {"name": "Bear Territory", "at": Vector2(-172.0, 18.0), "radius": 10.5, "icon": "bear"},
+	"bandit_hideout": {"name": "Bandit Hideout", "at": Vector2(-52.0, 172.0), "radius": 11.0, "icon": "bandit"},
+}
+
+## Ponds: name, centre, half axes, how deep the hollow is.
+const PONDS: Array[Dictionary] = [
+	{"name": "Still Pond", "at": Vector2(-20.0, 14.0), "size": Vector2(12.0, 8.5), "depth": 2.8},
+	{"name": "Black Mire", "at": Vector2(-164.0, 140.0), "size": Vector2(17.0, 11.0), "depth": 2.0},
+	{"name": "Silver Lake", "at": Vector2(-84.0, -184.0), "size": Vector2(23.0, 15.0), "depth": 3.2},
+]
+
+## Woods with their own trees and undergrowth: kind (ForestScatter.region), name, centre, radius.
+const WOODS: Array[Dictionary] = [
+	{"kind": "autumn", "name": "Amber Wood", "at": Vector2(-52.0, -30.0), "radius": 22.0},
+	{"kind": "autumn", "name": "Amber Wood", "at": Vector2(136.0, 104.0), "radius": 34.0},
+	{"kind": "wolfwood", "name": "Howling Pines", "at": Vector2(-152.0, -128.0), "radius": 46.0},
+	{"kind": "blight", "name": "Blighted Wood", "at": Vector2(172.0, 160.0), "radius": 42.0},
+	{"kind": "mire", "name": "Black Mire", "at": Vector2(-164.0, 140.0), "radius": 38.0},
+	{"kind": "birchwood", "name": "Silver Birches", "at": Vector2(-84.0, -184.0), "radius": 44.0},
+	{"kind": "birchwood", "name": "Silver Birches", "at": Vector2(60.0, 200.0), "radius": 34.0},
+	{"kind": "oldwood", "name": "Old Wood", "at": Vector2(98.0, -168.0), "radius": 44.0},
+]
+
+## The rocky hill the cave opens in: centre and half axes (it ends in a cliff just behind the entrance).
+const CRAG_C: Vector2 = Vector2(178.0, -72.0)
+const CRAG_R: Vector2 = Vector2(31.0, 19.5)
+
+## The main road first (south to north), then the side paths to the places.
+const PATHS: Array[Array] = [
+	[Vector2(18, 246), Vector2(22, 214), Vector2(12, 184), Vector2(20, 152),
+		Vector2(14, 124), Vector2(12, 102), Vector2(8, 82), Vector2(10, 62), Vector2(4, 44), Vector2(6, 28), Vector2(3, 16),
+		Vector2(-4, 4), Vector2(-6, -12), Vector2(2, -30), Vector2(-4, -50), Vector2(-14, -66),
+		Vector2(-22, -82), Vector2(-30, -100), Vector2(-34, -124),
+		Vector2(-28, -150), Vector2(-38, -182), Vector2(-30, -214), Vector2(-36, -246)],
+	[Vector2(10, 62), Vector2(28, 64), Vector2(46, 58), Vector2(60, 50), Vector2(62.3, 47.3)],  # the encampment's gate
+	[Vector2(-34, -124), Vector2(-66, -130), Vector2(-104, -120), Vector2(-134, -108), Vector2(-150, -116)],  # wolves
+	[Vector2(-28, -150), Vector2(4, -158), Vector2(40, -148), Vector2(72, -146), Vector2(94, -150), Vector2(96.8, -158)],  # ruins
+	[Vector2(46, 58), Vector2(62, 22), Vector2(88, -6), Vector2(122, -14), Vector2(154, -18), Vector2(176, -30), Vector2(178, -38)],  # cave
+	[Vector2(12, 184), Vector2(50, 176), Vector2(92, 184), Vector2(134, 194), Vector2(168, 188), Vector2(172, 177)],  # shrine
+	[Vector2(-6, -12), Vector2(-38, -10), Vector2(-84, -2), Vector2(-122, 12), Vector2(-152, 30), Vector2(-168, 26)],  # bears
+	[Vector2(8, 82), Vector2(-28, 100), Vector2(-72, 104), Vector2(-108, 122), Vector2(-138, 130)],  # the mire
+	[Vector2(20, 152), Vector2(-8, 162), Vector2(-34, 182), Vector2(-50, 182)],  # bandits
+]
+
+
+static func paths() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for p: Array in PATHS:
+		out.append(PackedVector2Array(p))
+	return out
+
+
+static func centre(id: String) -> Vector2:
+	return PLACES[id]["at"]
+
+
+## Id of the place a point lies in (with `margin` metres round its clearing), "" = none.
+static func at(p: Vector2, margin: float = 4.0) -> String:
+	for id: String in PLACES:
+		if p.distance_to(PLACES[id]["at"]) < float(PLACES[id]["radius"]) + margin:
+			return id
+	return ""

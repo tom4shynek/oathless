@@ -15,10 +15,16 @@ const GROUPS: Dictionary = {
 	"wood": [["structure", "ground_wood", "decor"], 190, "Logs, stumps, roots, branches, mushrooms, lily pads"],
 	"built": [["built"], 260, "Huts, yard props, fences, ruins, standing stones"],
 	"goblin": [["goblin"], 300, "Goblin encampment: palisade, gate, tents, long hut, tower, totems, fire pit, spikes, racks, banners, bones"],
+	"wolf": [["wolf"], 300, "Wolf Territory"],
+	"ancient": [["anc"], 300, "Ancient Ruins"],
+	"cave": [["cave"], 300, "Forest Cave"],
+	"shrine": [["shrine"], 300, "Ancient Forest Shrine"],
 }
 ## Families of built things: their own sheet.
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",
 	"ruin_arch", "ruin_pillar", "standing_stone"]
+## First word of the location sets (tools/blender/locations.py).
+const LOCATIONS: Array[String] = ["wolf", "anc", "cave", "shrine"]
 const ROCKY: Array[String] = ["slab", "stones", "mossy_stone", "paving"]
 const PAD: int = 14
 const LABEL_H: int = 20
@@ -77,6 +83,8 @@ func _run() -> void:
 func _group_category(model: String, category: String) -> String:
 	if model.begins_with("gob_"):
 		return "goblin"
+	if LOCATIONS.has(model.get_slice("_", 0)):
+		return model.get_slice("_", 0)
 	if BUILT.has(model.left(model.rfind("_"))):
 		return "built"
 	if category == "ground" or category == "decor":
@@ -151,6 +159,8 @@ func _thumb(vp: SubViewport, model: String, px: int, tall: bool) -> ImageTexture
 
 func _material(src: Material) -> Material:
 	var key: String = src.resource_name if src else "none"
+	if key.contains("glow") or key.contains("metal") or key.contains("gloss"):
+		return src  # keeps its own shading, as in the game
 	if _materials.has(key):
 		return _materials[key]
 	var m: ShaderMaterial = ShaderMaterial.new()

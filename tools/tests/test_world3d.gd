@@ -26,7 +26,20 @@ func _run() -> void:
 	await _test_combat(world)
 	await _test_stronghold(world)
 	await _test_maps(world)
+	await _test_foraging(world)
+	_test_enemy_kit()
+	await _test_tempers(world)
+	await _test_wildlife(world)
 	_test_kit(world)
+	_test_creature_kit()
+	_test_location_kit()
+	_test_resource_kit()
+	_test_item_kit()
+	_test_stations()
+	_test_chests()
+	_test_weapon_kit()
+	_test_armor()
+	_test_new_hero()
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -51,7 +64,7 @@ func _test_world(world: ForestWorld) -> void:
 ## The bigger world: meadows and glades, the goblin encampment and its path.
 func _test_expansion(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
-	_check("the world is 240 m across", is_equal_approx(ForestTerrain.SIZE, 240.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
+	_check("the world is 480 m across", is_equal_approx(ForestTerrain.SIZE, 480.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
 	var outer: int = 0
 	for tr: Vector3 in world.scatter.trees:
 		if maxf(absf(tr.x), absf(tr.y)) > 85.0:
@@ -76,7 +89,8 @@ func _test_expansion(world: ForestWorld) -> void:
 	for tr: Vector3 in world.scatter.trees:
 		no_trees = no_trees and Vector2(tr.x, tr.y).distance_to(c) > ForestTerrain.ENCAMP_R - 1.0
 	_check("no trees inside the palisade", no_trees)
-	_check("a camp fire burns in the encampment", world.scatter.fire_spots.size() == 1)
+	var fires: Array = world.scatter.fire_spots.filter(func(f: Vector2) -> bool: return f.distance_to(c) < ForestTerrain.ENCAMP_R)
+	_check("a camp fire burns in the encampment", fires.size() == 1)
 	var gate: Vector2 = ForestTerrain.encamp_gate()
 	var out: Vector2 = (gate - c).normalized()
 	var clear: bool = true
@@ -145,7 +159,7 @@ func _test_player(world: ForestWorld) -> void:
 func _test_gathering(world: ForestWorld) -> void:
 	var h: ForestHarvest = world.harvest
 	var spilled: Array[int] = [0]
-	h.harvested.connect(func(_t: Dictionary, _item: ItemDefinition, amount: int) -> void: spilled[0] += amount)
+	h.harvested.connect(func(_t: Dictionary, item: ItemDefinition, amount: int) -> void: spilled[0] += amount if item.id in ["wood", "stone"] else 0)
 	_check("trees and rocks are harvestable", h.targets.size() > 400, str(h.targets.size()))
 	var router: InputRouter = InputRouter.new()
 	var scripted: ScriptedInputProvider = ScriptedInputProvider.new()
@@ -224,8 +238,8 @@ func _test_combat(world: ForestWorld) -> void:
 	player.global_position = sp
 	await physics_frame
 	_check("the player has 20 health", player.health.current == 20 and player.health.max_health == 20)
-	var warrior_def: EnemyDefinition = load("res://data/enemies/goblin_warrior.tres")
-	var shaman_def: EnemyDefinition = load("res://data/enemies/goblin_shaman.tres")
+	var warrior_def: EnemyDefinition = load("res://data/enemies/forest_goblin.tres")
+	var shaman_def: EnemyDefinition = load("res://data/enemies/goblin_mage.tres")
 	# A goblin warrior notices the player, runs up and hits.
 	var w: Enemy3D = _spawn_enemy(world, warrior_def, player, sp + Vector3(7.0, 0.0, 0.0))
 	await physics_frame
@@ -253,7 +267,7 @@ func _test_combat(world: ForestWorld) -> void:
 	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
 		if (d as ResourceDrop3D).item.id == "coin":
 			dropped += (d as ResourceDrop3D).amount
-	_check("a dead goblin drops coins", dropped >= warrior_def.drop_min and dropped <= warrior_def.drop_max, str(dropped))
+	_check("a dead goblin drops coins", dropped >= warrior_def.loot_for("coin").min_amount and dropped <= warrior_def.loot_for("coin").max_amount, str(dropped))
 	await _collect_all(player)
 	_check("the coins go into the inventory", player.inventory.get_amount("coin") == dropped,
 		"%d of %d" % [player.inventory.get_amount("coin"), dropped])
@@ -300,8 +314,8 @@ func _test_combat(world: ForestWorld) -> void:
 		await physics_frame
 	_check("2 selects the wand", player.tools.selected_item().id == "storm_wand" and player.held_tool() != null)
 	_check("the wand marks the nearest goblin (outline, ring, health bar)", player.targeting.target == near_w
-		and near_w.is_targeted() and not far_w.is_targeted() and (near_w.get_node("HealthBar") as Node3D).visible
-		and (near_w.get_node("TargetRing") as Node3D).visible)
+		and near_w.is_targeted() and not far_w.is_targeted() and (near_w.get_node("Marks/HealthBar") as Node3D).visible
+		and (near_w.get_node("Marks/TargetRing") as Node3D).visible)
 	var bolts: Array[int] = [0]
 	player.gatherer.bolt_fired.connect(func(_b: LightningBolt3D) -> void: bolts[0] += 1)
 	var hp0: int = near_w.health.current
@@ -383,12 +397,12 @@ func _test_stronghold(world: ForestWorld) -> void:
 	root.add_child(player)
 	player.global_position = world.spawn_point()
 	var camps: EnemyCamps3D = EnemyCamps3D.new()
-	var gw: EnemyDefinition = load("res://data/enemies/goblin_warrior.tres")
-	var gs: EnemyDefinition = load("res://data/enemies/goblin_shaman.tres")
+	var gw: EnemyDefinition = load("res://data/enemies/forest_goblin.tres")
+	var gs: EnemyDefinition = load("res://data/enemies/goblin_mage.tres")
 	var chief_def: EnemyDefinition = load("res://data/enemies/goblin_chief.tres")
 	camps.members = [gw, gw, gs]
 	camps.stronghold_members = [gw, gw, gs]
-	camps.stronghold_boss = chief_def
+	camps.stronghold_elites = [chief_def, load("res://data/enemies/goblin_shaman.tres")]
 	root.add_child(camps)
 	camps.setup(world, player)
 	var in_hold: int = 0
@@ -401,14 +415,14 @@ func _test_stronghold(world: ForestWorld) -> void:
 				in_hold -= 100
 		if e.definition == chief_def:
 			chief = e
-	_check("encampment: 4 bands, 13 goblins inside the palisade", camps.stronghold_camps.size() == 4 and in_hold == 13, str(in_hold))
+	_check("encampment: 4 bands, 14 goblins inside the palisade", camps.stronghold_camps.size() == 4 and in_hold == 14, str(in_hold))
 	_check("woodland camps spread over the bigger world", camps.camps.size() - camps.stronghold_camps.size() >= 9,
 		str(camps.camps.size() - camps.stronghold_camps.size()))
 	_check("the chieftain guards the encampment fire", chief != null and camps.stronghold_camps.has(chief.camp)
 		and Vector2(chief.global_position.x, chief.global_position.z).distance_to(world.scatter.sites["encampment_fire"]) < 8.0)
 	if chief != null:
 		var model: Node3D = chief.get_node("Visual").get_child(0)
-		_check("the chieftain is a big goblin", is_equal_approx(model.scale.x, 1.4) and chief.health.current == 34)
+		_check("the chieftain is a big goblin", is_equal_approx(model.scale.x, 1.4) and chief.health.current == chief_def.max_health_3d)
 		var before: Vector3 = chief.global_position
 		chief.receive_hit(HitInfo.new(1, Vector2(before.x - 1.0, before.z), 4.0, null))
 		for i: int in 10:
@@ -540,16 +554,405 @@ func _collect_all(player: Player3D) -> void:
 				await physics_frame
 
 
+## Plants and loose things are picked by hand with the interact action.
+func _test_foraging(world: ForestWorld) -> void:
+	var router: InputRouter = InputRouter.new()
+	var scripted: ScriptedInputProvider = ScriptedInputProvider.new()
+	router.add_child(scripted)
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	var kinds: Dictionary = {}
+	var plant: Dictionary = {}
+	for t: Dictionary in world.harvest.targets:
+		var def: HarvestableDefinition = t["def"]
+		kinds[def.id] = int(kinds.get(def.id, 0)) + 1
+		if plant.is_empty() and def.kind == "plant" and t["alive"] and world.is_walkable((t["pos"] as Vector2).x, (t["pos"] as Vector2).y + 0.5):
+			plant = t
+	var ores: int = 0
+	var plants: int = 0
+	for id: String in kinds:
+		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id)
+		ores += 1 if id.begins_with("ore_") else 0
+		plants += 1 if def.kind == "plant" else 0
+	_check("all 7 ores and 12 plants grow in the world", ores == 7 and plants == 12, "%d ores, %d plants" % [ores, plants])
+	var at: Vector2 = plant["pos"]
+	_check("tools don't see plants", world.harvest.find_target(at, Vector2.ZERO, 0.3).get("name", "") != plant["name"])
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y + 0.5), at.y + 0.5)
+	var forager: Forager3D = player.get_node("Forager")
+	var got: Array[Dictionary] = []
+	forager.picked.connect(func(t: Dictionary) -> void: got.append(t))
+	for i: int in 5:
+		await physics_frame
+	_check("a plant at the feet is offered", not forager.offer.is_empty())
+	scripted.press(InputProvider.INTERACT)
+	for i: int in 60:
+		await physics_frame
+	_check("interact picks it", got.size() == 1 and not got[0]["alive"])
+	if not got.is_empty():
+		var item: ItemDefinition = (got[0]["def"] as HarvestableDefinition).drop_item
+		await _collect_all(player)
+		_check("and it lands in the inventory", player.inventory.get_amount(item.id) >= 1, item.id)
+	_check("E is bound to interact", InputMap.has_action(InputProvider.INTERACT))
+	player.queue_free()
+	router.queue_free()
+	await physics_frame
+
+
+## Every enemy: model with the clips it uses, sane numbers, loot of real items.
+func _test_enemy_kit() -> void:
+	var bad: PackedStringArray = []
+	var n: int = 0
+	for f: String in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		n += 1
+		var def: EnemyDefinition = load("res://data/enemies/" + f)
+		var model: Node = (load(def.model_3d) as PackedScene).instantiate()
+		var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
+		var clips: Array[StringName] = [&"idle", &"walk", &"run", &"hurt", &"die"]
+		if def.temper in ["aggressive", "neutral"]:
+			clips.append(def.attack_anim_3d)
+		if def.special != "none":
+			clips.append(def.special_anim)
+		if def.pastime != &"":
+			clips.append(def.pastime)
+		for clip: StringName in clips:
+			if anim == null or not anim.has_animation(clip):
+				bad.append("%s: no %s" % [def.id, clip])
+		if def.id + ".tres" != f or def.loot.is_empty() or def.loot.any(func(l: LootEntry) -> bool: return l.item == null):
+			bad.append("%s: id or loot" % f)
+		model.free()
+	_check("17 enemies with animated models and loot", n == 17 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
+
+
+func _test_tempers(world: ForestWorld) -> void:
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.world = world
+	root.add_child(player)
+	var sp: Vector3 = world.spawn_point()
+	player.global_position = sp
+	await physics_frame
+	# Timid: runs when someone is near. Skittish: only once hurt. Neutral: fights once hurt.
+	var rabbit: Enemy3D = _spawn_enemy(world, load("res://data/enemies/rabbit.tres"), player, sp + Vector3(4.0, 0.0, 0.0))
+	var deer: Enemy3D = _spawn_enemy(world, load("res://data/enemies/deer.tres"), player, sp + Vector3(0.0, 0.0, 7.0))
+	var boar: Enemy3D = _spawn_enemy(world, load("res://data/enemies/wild_boar.tres"), player, sp + Vector3(0.0, 0.0, -7.0))
+	for i: int in 50:
+		await physics_frame
+	_check("a rabbit runs from the player", rabbit.state == Enemy3D.State.FLEE and rabbit.global_position.distance_to(player.global_position) > 5.0)
+	_check("deer and boar mind their own business", deer.state in [Enemy3D.State.IDLE, Enemy3D.State.WANDER]
+		and boar.state in [Enemy3D.State.IDLE, Enemy3D.State.WANDER])
+	deer.receive_hit(HitInfo.new(1, Vector2(sp.x, sp.z), 0.0, player))
+	boar.receive_hit(HitInfo.new(1, Vector2(sp.x, sp.z), 0.0, player))
+	for i: int in 40:
+		await physics_frame
+	_check("a hurt deer flees, a hurt boar charges", deer.state == Enemy3D.State.FLEE and boar.is_hostile())
+	_check("the wand prefers who fights", Enemy3D.worst([deer, boar] as Array[Enemy3D]) == boar)
+	for e: Enemy3D in [rabbit, deer, boar]:
+		e.queue_free()
+	# The venom of a spider, the roots of a treant, the stomp of a guardian.
+	for spec: Array in [["giant_spider", 2.0], ["corrupted_treant", 6.0], ["ancient_guardian", 2.4], ["giant_bear", 2.4], ["forest_bandit", 7.0], ["alpha_wolf", 3.0], ["forest_slime", 2.0]]:
+		player.revive(sp)
+		for i: int in 40:
+			await physics_frame
+		var e: Enemy3D = _spawn_enemy(world, load("res://data/enemies/%s.tres" % spec[0]), player, sp + Vector3(spec[1], 0.0, 0.0))
+		var poisoned: bool = false
+		var slowed: bool = false
+		var t: int = 0
+		while t < 420 and not player.is_dead():
+			await physics_frame
+			t += 1
+			poisoned = poisoned or player.status.poison_left > 0
+			slowed = slowed or player.status.speed_scale() < 1.0
+		var ok: bool = player.is_dead() or player.health.current < 20
+		if spec[0] == "giant_spider":
+			ok = ok and poisoned
+		if spec[0] in ["corrupted_treant"]:
+			ok = ok and slowed
+		_check("%s hurts the player" % spec[0], ok, "hp %d, poison %s, slow %s" % [player.health.current, poisoned, slowed])
+		e.queue_free()
+	player.queue_free()
+	await physics_frame
+
+
+## Animals and monsters live where they should, those far away sleep.
+func _test_wildlife(world: ForestWorld) -> void:
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.world = world
+	root.add_child(player)
+	player.global_position = world.spawn_point()
+	var wild: WildSpawns3D = WildSpawns3D.new()
+	root.add_child(wild)
+	wild.setup(world, player)
+	var wanted: int = 0
+	var elites: Dictionary = {}
+	var kinds: Dictionary = {}
+	for g: SpawnGroup in wild.groups:
+		wanted += 1 if g.place != "" else g.bands
+	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
+	var near_danger: int = 0
+	var in_rock: PackedStringArray = []
+	var sp: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	var awake: int = 0
+	for e: Enemy3D in wild.enemies():
+		kinds[e.definition.id] = true
+		if e.definition.elite:
+			elites[e.definition.id] = WorldPlaces.at(e.ground(), 2.0)
+		if e.definition.temper == "aggressive" and e.ground().distance_to(sp) < 35.0:
+			near_danger += 1
+		if not wild._open_ground(e.ground(), 0.1):
+			in_rock.append(e.name)
+		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
+	_check("13 kinds of creatures live in the wild", kinds.size() == 13, str(kinds.size()))
+	_check("elites rule their places", elites == {"alpha_wolf": "wolf_territory", "giant_bear": "bear_territory", "ancient_guardian": "ancient_ruins"}, str(elites))
+	_check("no wild danger at the spawn", near_danger == 0, str(near_danger))
+	_check("nobody stands in a rock", in_rock.is_empty(), ", ".join(in_rock))
+	_check("creatures far away sleep", awake < wild.enemies().size() / 3, "%d of %d awake" % [awake, wild.enemies().size()])
+	# The wolf pack comes to life when someone walks in, the alpha too.
+	var c: Vector2 = WorldPlaces.centre("wolf_territory")
+	player.global_position = Vector3(c.x, world.height_at(c.x, c.y + 8.0), c.y + 8.0)
+	for i: int in 90:
+		player.health.reset()
+		await physics_frame
+	var hunting: int = 0
+	var alpha: bool = false
+	for e: Enemy3D in wild.enemies():
+		if e.definition.id in ["wolf", "alpha_wolf"] and e.is_hostile():
+			hunting += 1
+			alpha = alpha or e.definition.elite
+	_check("the whole pack hunts with its alpha", hunting >= 5 and alpha, "%d wolves" % hunting)
+	wild.queue_free()
+	player.queue_free()
+	await physics_frame
+
+
 ## Everything placed comes from the Wildwood kit.
 func _test_kit(wild: ForestWorld) -> void:
 	var wc: Dictionary = wild.scatter.counts
-	_check("homesteads and ruins built", wc.get("hut", 0) == 2 and wc.get("ruin_wall", 0) >= 4
+	_check("homesteads and ruins built", wc.get("hut", 0) == 4 and wc.get("ruin_wall", 0) >= 4
 		and wc.get("standing_stone", 0) >= 6, "%d huts, %d walls" % [wc.get("hut", 0), wc.get("ruin_wall", 0)])
 	var wild_ok: bool = true
 	for fam: String in wc:
-		if not wild.scatter.families.has(fam):
+		if not wild.scatter.families.has(fam) and not fam.begins_with("item:"):
 			wild_ok = false
+			print("    not in the kit: ", fam)
 	_check("every placed family exists in the kit", wild_ok)
+
+
+## The creature models (not in the world yet): all there, light, real size, standing on the ground.
+## 7 minerals and 12 plants to gather, 3 variants each.
+func _test_resource_kit() -> void:
+	var ores: PackedStringArray = ["ore_stone", "ore_flint", "ore_coal", "ore_copper", "ore_iron", "ore_crystal", "ore_ancient"]
+	var herbs: PackedStringArray = ["greenleaf", "bloodroot", "moonflower", "glowcap", "sunpetal", "thornweed", "frost_fern",
+		"wild_berry", "white_blossom", "nightshade", "spirit_bloom", "ancient_flower"]
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/source_models/wildwood/catalog.json"))
+	var paths: Dictionary = {}  # path -> [min size, max size]
+	var bad: PackedStringArray = []
+	for family: String in ores + herbs:
+		for v: int in 3:
+			var id: String = "%s_%02d" % [family, v + 1]
+			paths["wildwood/" + id] = [0.9, 3.2] if ores.has(family) else [0.2, 1.8]
+			if catalog.get(id, "") != ("ore" if ores.has(family) else "herb"):
+				bad.append(id + " not in the catalog")
+	for path: String in paths:
+		var scene: PackedScene = load("res://assets/source_models/%s.gltf" % path) as PackedScene
+		if scene == null:
+			bad.append(path + " missing")
+			continue
+		var model: Node = scene.instantiate()
+		var mi: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var size: float = mi.mesh.get_aabb().get_longest_axis_size()
+		var triangles: int = floori(mi.mesh.get_faces().size() / 3.0)
+		if size < paths[path][0] or size > paths[path][1] or triangles > 8000:
+			bad.append("%s (%.2f m, %d tris)" % [path, size, triangles])
+		model.free()
+	_check("resource kit: %d minerals and plants" % paths.size(), bad.is_empty(), ", ".join(bad))
+
+
+## The 30 raw materials (Content Bible, chapter 2): a light model for the ground and an icon each.
+func _test_item_kit() -> void:
+	var ids: PackedStringArray = ["wood", "wooden_log", "branch", "bark", "resin", "plant_fiber", "dry_grass", "pine_cone",
+		"stone", "flint", "coal", "copper_ore", "iron_ore", "crystal_shard", "ancient_stone",
+		"raw_meat", "animal_hide", "small_hide", "wolf_pelt", "bear_hide", "animal_bone", "feather", "spider_silk", "venom_sac",
+		"monster_essence", "ancient_fragment", "slime_gel", "ancient_bark", "treant_core", "guardian_core",
+		"leather", "copper_ingot", "iron_ingot", "wood_plank", "monster_glue",
+		"ring_of_vitality", "hunters_pendant", "forest_amulet", "ancient_ring", "goblins_lucky_coin", "guardians_heart", "explorers_map"]
+	var bad: PackedStringArray = []
+	for id: String in ids:
+		var scene: PackedScene = load("res://assets/source_models/items/%s.gltf" % id) as PackedScene
+		var icon: Texture2D = load("res://assets/icons/%s.png" % id) as Texture2D
+		if scene == null or icon == null or icon.get_size() != Vector2(128, 128):
+			bad.append(id + " has no model or icon")
+			continue
+		var model: Node = scene.instantiate()
+		var mesh: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		var size: float = mesh.get_aabb().get_longest_axis_size()
+		if size < 0.1 or size > 1.5 or mesh.get_faces().size() > 3 * 6000:
+			bad.append("%s (%.2f m)" % [id, size])
+		model.free()
+	_check("item kit: %d materials and finds with icons" % ids.size(), bad.is_empty(), ", ".join(bad))
+
+
+## The crafting stations: all there, standing on the ground, life-sized and light.
+func _test_stations() -> void:
+	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station"]
+	var bad: PackedStringArray = []
+	for id: String in ids:
+		var scene: PackedScene = load("res://assets/source_models/stations/%s.gltf" % id) as PackedScene
+		if scene == null:
+			bad.append(id + " has no model")
+			continue
+		var model: Node = scene.instantiate()
+		var mesh: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		var box: AABB = mesh.get_aabb()
+		if box.position.y < -0.2 or box.position.y > 0.01 or box.end.y < 0.8 or box.end.y > 2.3 or box.get_longest_axis_size() > 3.0 or mesh.get_faces().size() > 3 * 11000:
+			bad.append("%s %s" % [id, box])
+		model.free()
+	_check("%d crafting stations" % ids.size(), bad.is_empty(), ", ".join(bad))
+
+
+## Chests: a body on the ground and a lid that turns on its back edge.
+func _test_chests() -> void:
+	var bad: PackedStringArray = []
+	for id: String in ["wooden_chest", "bandit_chest", "ancient_chest", "boss_chest"]:
+		var chest: Node = (load("res://assets/source_models/chests/%s.gltf" % id) as PackedScene).instantiate()
+		var body: MeshInstance3D = chest.find_child("Body", true, false) as MeshInstance3D
+		var lid: MeshInstance3D = chest.find_child("Lid", true, false) as MeshInstance3D
+		if body == null or lid == null or lid.position.y < 0.3 or lid.position.z > -0.2:
+			bad.append(id + " has no hinged lid")
+		elif body.mesh.get_faces().size() + lid.mesh.get_faces().size() > 3 * 18000:
+			bad.append(id + " is too heavy")
+		chest.free()
+	_check("4 chests with hinged lids", bad.is_empty(), ", ".join(bad))
+
+
+## Weapons, arrows and shields: a model and an icon for each, true size, held at the origin.
+func _test_weapon_kit() -> void:
+	var lengths: Dictionary[String, Vector2] = {"sword": Vector2(0.8, 1.2), "forestblade": Vector2(0.9, 1.3), "dagger": Vector2(0.35, 0.65), "spear": Vector2(1.6, 2.3), "bow": Vector2(1.2, 1.7),
+		"staff": Vector2(1.5, 2.2), "wand": Vector2(0.4, 0.8), "arrow": Vector2(0.65, 0.85), "shield": Vector2(0.6, 1.1)}
+	var ids: PackedStringArray = ["wooden_sword", "stone_sword", "copper_sword", "iron_sword", "forestblade", "copper_dagger", "iron_dagger", "bone_dagger", "bone_spear", "bear_claw_dagger",
+		"wooden_bow", "hunter_bow", "wooden_staff", "forest_staff", "shaman_wand", "wooden_arrow", "stone_arrow", "iron_arrow", "poison_arrow", "wooden_shield", "reinforced_shield", "iron_shield"]
+	var bad: PackedStringArray = []
+	for id: String in ids:
+		var scene: PackedScene = load("res://assets/source_models/weapons/%s.gltf" % id) as PackedScene
+		var icon: Texture2D = load("res://assets/icons/%s.png" % id) as Texture2D
+		if scene == null or icon == null or icon.get_size() != Vector2(128, 128):
+			bad.append(id + " has no model or icon")
+			continue
+		var model: Node = scene.instantiate()
+		var mesh: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		var box: AABB = mesh.get_aabb()
+		var span: Vector2 = lengths[id.get_slice("_", id.get_slice_count("_") - 1)]
+		var size: float = box.get_longest_axis_size()
+		if size < span.x or size > span.y or not box.grow(0.08).has_point(Vector3.ZERO) or mesh.get_faces().size() > 3 * 7100:
+			bad.append("%s %s" % [id, box])
+		model.free()
+	_check("weapon kit: %d weapons, arrows and shields with icons" % ids.size(), bad.is_empty(), ", ".join(bad))
+
+
+## Each armour piece goes onto the hero's bones, hides the clothes it covers and comes off again.
+func _test_armor() -> void:
+	var hero: Node3D = (load("res://assets/source_models/hero/wanderer.gltf") as PackedScene).instantiate()
+	var skeleton: Skeleton3D = hero.find_child("Skeleton3D", true, false) as Skeleton3D
+	var bad: PackedStringArray = []
+	var triangles: int = 0
+	for id: String in HeroOutfit.PIECES:
+		HeroOutfit.dress(hero, [id])
+		var worn: MeshInstance3D = skeleton.get_node_or_null(id) as MeshInstance3D
+		if worn == null or worn.skin == null or load("res://assets/icons/%s.png" % id) == null:
+			bad.append(id + " has no skinned mesh or icon")
+			continue
+		triangles = maxi(triangles, floori(worn.mesh.get_faces().size() / 3.0))
+		for i: int in worn.skin.get_bind_count():
+			var bone: int = skeleton.find_bone(worn.skin.get_bind_name(i))
+			if bone < 0 or not (skeleton.get_bone_global_rest(bone) * worn.skin.get_bind_pose(i)).is_equal_approx(Transform3D.IDENTITY):
+				bad.append("%s does not fit bone %s" % [id, worn.skin.get_bind_name(i)])
+				break
+		for covered: String in HeroOutfit.HIDES.get(id.get_slice("_", 1), PackedStringArray()):
+			if (skeleton.get_node(covered) as MeshInstance3D).visible:
+				bad.append("%s leaves %s visible" % [id, covered])
+	_check("12 armour pieces fit the hero", bad.is_empty() and HeroOutfit.PIECES.size() == 12, ", ".join(bad))
+	_check("armour pieces are light", triangles > 0 and triangles < 21000, "%d triangles at most" % triangles)
+	HeroOutfit.undress(hero)
+	var clothed: bool = true
+	for piece: String in ["Torso", "Belt", "Arms", "Cloak", "Legs", "Boots"]:
+		clothed = clothed and (skeleton.get_node(piece) as MeshInstance3D).visible
+	_check("taking the armour off brings the clothes back", clothed)
+	hero.free()
+
+
+## The sculpted hero can stand in for the first one: same bones and motions, clothes in separate pieces.
+func _test_new_hero() -> void:
+	var old: Node = (load("res://assets/source_models/hero/hero.glb") as PackedScene).instantiate()
+	var hero: Node = (load("res://assets/source_models/hero/wanderer.gltf") as PackedScene).instantiate()
+	var missing: PackedStringArray = []
+	var a: Skeleton3D = old.find_child("Skeleton3D", true, false) as Skeleton3D
+	var b: Skeleton3D = hero.find_child("Skeleton3D", true, false) as Skeleton3D
+	for i: int in a.get_bone_count():
+		if b.find_bone(a.get_bone_name(i)) < 0:
+			missing.append(a.get_bone_name(i))
+	for anim: String in (old.find_child("AnimationPlayer", true, false) as AnimationPlayer).get_animation_list():
+		if not (hero.find_child("AnimationPlayer", true, false) as AnimationPlayer).has_animation(anim):
+			missing.append(anim)
+	for piece: String in ["Head", "Torso", "Belt", "Arms", "Hands", "Legs", "Boots", "Cloak"]:
+		if hero.find_child(piece, true, false) == null:
+			missing.append(piece)
+	_check("sculpted hero has all bones, motions and pieces", missing.is_empty(), ", ".join(missing))
+	old.free()
+	hero.free()
+
+
+func _test_location_kit() -> void:
+	var sets: Dictionary = {"wolf_": 13, "anc_": 16, "cave_": 19, "shrine_": 16}
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/source_models/wildwood/catalog.json"))
+	var wrong: PackedStringArray = []
+	for prefix: String in sets:
+		var found: int = 0
+		for id: String in catalog:
+			if not id.begins_with(prefix):
+				continue
+			found += 1
+			var path: String = "res://assets/source_models/wildwood/%s.gltf" % id
+			var model: Node3D = (load(path) as PackedScene).instantiate() if ResourceLoader.exists(path) else Node3D.new()
+			var triangles: int = 0
+			for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				triangles += floori(mi.mesh.get_faces().size() / 3.0)
+				if mi.get_aabb().position.y > 0.05 or mi.get_aabb().end.y < 0.08:
+					wrong.append("%s does not stand on the ground" % id)
+			if triangles == 0 or triangles > 15000:
+				wrong.append("%s (%d tris)" % [id, triangles])
+			model.free()
+		if found != int(sets[prefix]):
+			wrong.append("%s: %d models" % [prefix, found])
+	_check("location kit: 4 sets, 64 light models", wrong.is_empty(), ", ".join(wrong))
+
+
+func _test_creature_kit() -> void:
+	var sizes: Dictionary = {"deer": 2.4, "wild_boar": 1.3, "wolf": 1.15, "rabbit": 0.41, "bear": 1.5, "forest_goblin": 1.4, "goblin_mage": 1.39,
+		"forest_skeleton": 1.85, "giant_spider": 1.3, "corrupted_treant": 3.8, "forest_slime": 1.13, "forest_bandit": 1.85,
+		"alpha_wolf": 1.84, "giant_bear": 2.57, "goblin_shaman": 1.73, "ancient_guardian": 2.65}
+	var wrong: PackedStringArray = []
+	for id: String in sizes:
+		var scene: PackedScene = load("res://assets/source_models/creatures/%s.gltf" % id) as PackedScene
+		if scene == null:
+			wrong.append(id + " missing")
+			continue
+		var model: Node3D = scene.instantiate()
+		var box: AABB = AABB()
+		var triangles: int = 0
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (node as MeshInstance3D).mesh
+			box = box.merge(mesh.get_aabb())
+			for i: int in mesh.get_surface_count():
+				triangles += floori((mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3.0)
+				if mesh.surface_get_material(i) == null:
+					wrong.append(id + " material")
+		if triangles == 0 or triangles > 28000 or absf(box.end.y - float(sizes[id])) > 0.12 or box.position.y > 0.03 or box.position.y < -0.12: # roots may reach into the ground
+			wrong.append("%s (%d tris, %s)" % [id, triangles, box])
+		model.free()
+	_check("creature kit: %d light models at real size" % sizes.size(), wrong.is_empty(), ", ".join(wrong))
 
 
 func _check(label: String, ok: bool, detail: String = "") -> void:

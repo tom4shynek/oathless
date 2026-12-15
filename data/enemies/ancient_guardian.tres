@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/ancient_stone.tres" id="item_ancient_stone"]
+
+[sub_resource type="Resource" id="loot_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_fragment")
+min_amount = 5
+max_amount = 5
+
+[sub_resource type="Resource" id="loot_ancient_stone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_stone")
+min_amount = 1
+max_amount = 2
+
+[resource]
+script = ExtResource("1_def")
+id = "ancient_guardian"
+display_name = "Ancient Guardian"
+model_3d = "res://assets/source_models/creatures/ancient_guardian.gltf"
+elite = true
+max_health_3d = 90
+body_radius_3d = 0.6
+height_3d = 2.7
+poise_3d = 0.95
+aggro_radius_3d = 11.0
+leash_radius_3d = 24.0
+wander_speed_3d = 0.8
+chase_speed_3d = 2.7
+walk_anim_speed_3d = 0.82
+run_anim_speed_3d = 2.95
+attack_range_3d = 2.4
+attack_damage_3d = 7
+attack_time_3d = 1.1
+attack_cooldown_3d = 1.5
+special = "shock"
+special_anim = &"attack"
+special_min = 0.0
+special_max = 3.8
+special_damage = 5
+special_time = 1.5
+special_cooldown = 7.5
+special_radius = 3.8
+special_slow = 0.4
+special_slow_time = 1.6
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone")])
