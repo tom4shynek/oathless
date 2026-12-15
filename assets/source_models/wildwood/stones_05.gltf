@@ -63,35 +63,35 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":365,
+			"count":1114,
 			"max":[
-				0.9540056586265564,
-				0.25206422805786133,
-				0.6737713813781738
+				0.8221660852432251,
+				0.22967836260795593,
+				0.32902592420578003
 			],
 			"min":[
-				0.10816141963005066,
-				-0.02974361926317215,
-				-0.8927299976348877
+				-0.6422703862190247,
+				-0.03007364831864834,
+				-0.8863246440887451
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":365,
+			"count":1114,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":365,
+			"count":1114,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":365,
+			"count":1114,
 			"type":"VEC3"
 		},
 		{
@@ -104,32 +104,32 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":4380,
+			"byteLength":13368,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":4380,
-			"byteOffset":4380,
+			"byteLength":13368,
+			"byteOffset":13368,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2920,
-			"byteOffset":8760,
+			"byteLength":8912,
+			"byteOffset":26736,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":4380,
-			"byteOffset":11680,
+			"byteLength":13368,
+			"byteOffset":35648,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":2400,
-			"byteOffset":16060,
+			"byteOffset":49016,
 			"target":34963
 		}
 	],
@@ -141,7 +141,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":18460,
+			"byteLength":51416,
 			"uri":"stones_05.bin"
 		}
 	]

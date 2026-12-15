@@ -1,12 +1,11 @@
 extends SceneTree
-## Contact sheets of a 3D kit (glTF models as the 3D world shows them, with the
-## world's foliage / surface shaders, sunny light): docs/<kit>/<kit>_<group>.png
-## (the Wildwood 3D kit → docs/wildwood_3d/, next to the 2D kit's docs/wildwood/).
+## Contact sheets of the Wildwood 3D kit (glTF models as the 3D world shows them,
+## with the world's foliage / surface shaders, sunny light): docs/wildwood/wildwood_<group>.png.
 ## One row per family, up to 8 variants, labelled. Needs a window and Forward+:
-##   Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd -- --kit=brightwood [--groups=built,wood]
+##   Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd [-- --groups=built,wood]
 
-const FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world3d/foliage_static.gdshader")
-const SURFACE_SHADER: Shader = preload("res://assets/shaders/world3d/surface.gdshader")
+const FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world/foliage_static.gdshader")
+const SURFACE_SHADER: Shader = preload("res://assets/shaders/world/surface.gdshader")
 const BG: Color = Color(0.16, 0.19, 0.17)
 ## group -> [categories, thumbnail px, title]
 const GROUPS: Dictionary = {
@@ -26,7 +25,7 @@ const LABEL_H: int = 20
 const ROW_LABEL_W: int = 150
 const MAX_VARIANTS: int = 8
 
-var kit: String = "brightwood"
+var kit: String = "wildwood"
 var only_groups: PackedStringArray = []
 var kit_dir: String
 var _materials: Dictionary = {}
@@ -34,16 +33,14 @@ var _materials: Dictionary = {}
 
 func _init() -> void:
 	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("--kit="):
-			kit = a.substr(6)
-		elif a.begins_with("--groups="):
+		if a.begins_with("--groups="):
 			only_groups = a.substr(9).split(",")
-	kit_dir = "res://assets/source_models/%s/" % ("wildwood_3d" if kit == "wildwood" else kit)
+	kit_dir = "res://assets/source_models/wildwood/"
 	_run.call_deferred()
 
 
 func _run() -> void:
-	var out_dir: String = "res://docs/%s/" % ("wildwood_3d" if kit == "wildwood" else kit)
+	var out_dir: String = "res://docs/wildwood/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(kit_dir + "catalog.json"))
 	var studio: SubViewport = _studio()

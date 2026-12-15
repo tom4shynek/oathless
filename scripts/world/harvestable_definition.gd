@@ -1,8 +1,8 @@
 class_name HarvestableDefinition
 extends Resource
-## Makes a prop harvestable: how tough it is and what it drops.
-## Shared by many props (all oaks, all small rocks …); linked from
-## PropDefinition.harvest. Edit the .tres files in data/harvestables/.
+## Makes forest kit families harvestable: how tough they are and what they drop.
+## Shared by many models (all oaks, all boulders …); ForestHarvest finds one by
+## families_3d. Edit the .tres files in data/harvestables/.
 
 @export var id: String = ""
 ## What kind of thing it is for tools: "tree", "rock" … WeaponDefinition.harvest_damage
@@ -19,12 +19,6 @@ extends Resource
 @export var drop_item: ItemDefinition
 @export var drop_min: int = 2
 @export var drop_max: int = 4
-
-@export_group("After harvesting")
-## Prop ids (data/props/<id>.tres) that replace it, e.g. stumps. Empty = it disappears.
-@export var leaves_prop_ids: PackedStringArray = []
-## Seconds until it regrows. -1 = never. (Not implemented yet.)
-@export var respawn_time: float = -1.0
 
 @export_group("3D world")
 ## Families of the 3D forest kit this applies to (e.g. "spruce", "oak", "boulder").

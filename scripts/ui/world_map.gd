@@ -79,7 +79,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ACTION, false):
 		toggle()
 		get_viewport().set_input_as_handled()
-	elif is_open and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"cancel")):
+	elif is_open and event.is_action_pressed(&"ui_cancel"):
 		toggle()
 		get_viewport().set_input_as_handled()
 	elif is_open and event is InputEventKey and (event as InputEventKey).pressed \

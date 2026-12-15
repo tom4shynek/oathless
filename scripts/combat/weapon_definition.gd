@@ -1,35 +1,21 @@
 class_name WeaponDefinition
 extends Resource
-## Data for a melee weapon or tool (sword, axe, pickaxe). Timings are in
-## seconds; one attack is windup (anticipation) -> active (the hit happens at
-## its start) -> recovery. Equipped through an ItemDefinition.weapon.
+## Data for a weapon or tool (sword, wand, axe, pickaxe): the swing, its damage
+## and the model in the hand. Equipped through an ItemDefinition.weapon.
 
 @export var id: String = ""
 @export var display_name: String = ""
-## Damage per hit against enemies (and harvestables not in harvest_damage).
+## Damage per hit against harvestables not in harvest_damage.
 @export var damage: int = 1
-## Radius of the swing around the wielder's chest, in pixels.
-@export var reach: float = 84.0
-## Width of the swing in degrees, centred on the facing direction.
-@export var arc_degrees: float = 130.0
-@export var windup: float = 0.07
-@export var active: float = 0.06
-@export var recovery: float = 0.12
-## Knockback speed given to targets, pixels per second.
-@export var knockback: float = 430.0
-## Movement speed multiplier while swinging.
+## Movement speed multiplier while swinging (halved in 3D).
 @export var move_multiplier: float = 0.8
-## Small forward step at the start of the swing, pixels per second.
-@export var lunge_speed: float = 110.0
-## Freeze-frame on a landed hit, real seconds.
-@export var hitstop: float = 0.045
 
 @export_group("Harvesting")
 ## Damage per hit against harvestables, by HarvestableDefinition.kind
 ## (e.g. {"tree": 3, "rock": 1} for an axe). Kinds not listed use `damage`.
 @export var harvest_damage: Dictionary = {}
 
-@export_group("3D")
+@export_group("Swing")
 ## Reach of a swing in the 3D world, metres from the player's feet.
 @export var reach_m: float = 1.9
 ## Width of the 3D swing in degrees, centred on where the player faces.
@@ -49,14 +35,6 @@ extends Resource
 @export var ranged_3d: bool = false
 @export var range_3d: float = 15.0
 @export var projectile_speed_3d: float = 28.0
-
-@export_group("Visuals")
-## Player sheets showing this weapon in hand. Null = keep the current ones.
-@export var character_sheets: CharacterSheets
-
-
-func total_time() -> float:
-	return windup + active + recovery
 
 
 func damage_against(kind: String) -> int:

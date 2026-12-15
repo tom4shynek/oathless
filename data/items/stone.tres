@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ItemDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/rock_cluster.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/stone.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
@@ -10,4 +10,3 @@ display_name = "Stone"
 description = "Broken off rocks. Good for tools and foundations."
 icon = ExtResource("2_icon")
 max_stack = 50
-category = "resource"

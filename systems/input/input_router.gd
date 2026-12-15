@@ -37,18 +37,6 @@ func consume_action(action: StringName) -> bool:
 	return pressed and enabled
 
 
-## The last-added source with a pointer wins (a scripted pointer overrides the mouse).
-func get_pointer_world_position() -> Vector2:
-	if not enabled:
-		return Vector2.INF
-	var providers: Array[InputProvider] = _providers()
-	for i: int in range(providers.size() - 1, -1, -1):
-		var pointer: Vector2 = providers[i].get_pointer_world_position()
-		if providers[i].enabled and pointer != Vector2.INF:
-			return pointer
-	return Vector2.INF
-
-
 func _providers() -> Array[InputProvider]:
 	var result: Array[InputProvider] = []
 	for child: Node in get_children():

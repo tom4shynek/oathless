@@ -63,35 +63,35 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":937,
+			"count":3359,
 			"max":[
-				0.6082491874694824,
-				3.096573829650879,
-				0.9049528241157532
+				0.6805102825164795,
+				2.5325114727020264,
+				0.698707103729248
 			],
 			"min":[
-				-0.8133975267410278,
+				-0.547938346862793,
 				-0.35386884212493896,
-				-0.940758466720581
+				-0.7127541303634644
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":937,
+			"count":3359,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":937,
+			"count":3359,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":937,
+			"count":3359,
 			"type":"VEC3"
 		},
 		{
@@ -104,32 +104,32 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":11244,
+			"byteLength":40308,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11244,
-			"byteOffset":11244,
+			"byteLength":40308,
+			"byteOffset":40308,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":7496,
-			"byteOffset":22488,
+			"byteLength":26872,
+			"byteOffset":80616,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11244,
-			"byteOffset":29984,
+			"byteLength":40308,
+			"byteOffset":107488,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":7680,
-			"byteOffset":41228,
+			"byteOffset":147796,
 			"target":34963
 		}
 	],
@@ -141,7 +141,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":48908,
+			"byteLength":155476,
 			"uri":"rock_tall_04.bin"
 		}
 	]

@@ -22,7 +22,7 @@ cast (shaman, release at 0.55), hurt, die (non-looping, holds the last pose).
 Run:
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
 Output: assets/source_models/goblins/goblin_*.glb, assets/source_models/gear/{sword,coins,wand}.glb,
-        assets/sprites/items/{coin,wand}.png, check renders → docs/goblins/
+        assets/icons/{coin,wand}.png, check renders → docs/goblins/
 Facing: Blender -Y (= Godot +Z). Feet at the origin.
 """
 import math
@@ -41,7 +41,7 @@ ROOT = H.ROOT
 GOB_DIR = os.path.join(ROOT, "assets", "source_models", "goblins")
 GEAR_DIR = os.path.join(ROOT, "assets", "source_models", "gear")
 DOC_DIR = os.path.join(ROOT, "docs", "goblins")
-ICON_DIR = os.path.join(ROOT, "assets", "sprites", "items")
+ICON_DIR = os.path.join(ROOT, "assets", "icons")
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 
 

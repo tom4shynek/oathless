@@ -1,0 +1,133 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/main_3d.gd" id="1"]
+[ext_resource type="Script" path="res://systems/input/input_router.gd" id="2"]
+[ext_resource type="Script" path="res://systems/input/keyboard_input_provider.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toolbar.tscn" id="4_toolbar"]
+[ext_resource type="Script" path="res://scripts/ui/resource_panel.gd" id="5_res"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="6_wood"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="7_stone"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="8_coin"]
+[ext_resource type="Script" path="res://scripts/ui/player_health_bar.gd" id="9_hp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_camps_3d.gd" id="10_camps"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_warrior.tres" id="11_gw"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_shaman.tres" id="12_gs"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_chief.tres" id="13_gc"]
+
+[node name="Main3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Keyboard" type="Node" parent="PlayerInput"]
+script = ExtResource("3")
+
+[node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("10_camps")
+members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gs")])
+stronghold_members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gs")])
+stronghold_boss = ExtResource("13_gc")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.05, 0.02, 0)
+
+[node name="Health" type="Control" parent="HUD"]
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 324.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("9_hp")
+
+[node name="Fallen" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -60.0
+offset_right = 400.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.9, 0.78, 0.66, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_font_sizes/font_size = 48
+text = "You have fallen"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 58.0
+offset_right = 1100.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 0.85)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 22
+text = "WASD – walk    left click / J – attack / swing    1 sword  2 wand (auto-aims)  3 axe  4 pickaxe    wheel – zoom    M – map"
+
+[node name="Resources" type="VBoxContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 290.0
+offset_right = -28.0
+offset_bottom = 386.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("5_res")
+always_show = Array[Resource]([ExtResource("6_wood"), ExtResource("7_stone"), ExtResource("8_coin")])
+
+[node name="Toolbar" parent="HUD" instance=ExtResource("4_toolbar")]
+
+[node name="Loading" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Screen" type="ColorRect" parent="Loading"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.045, 0.06, 0.05, 1)
+
+[node name="Title" type="Label" parent="Loading/Screen"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -70.0
+offset_right = 400.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.86, 0.82, 0.7, 1)
+theme_override_font_sizes/font_size = 56
+text = "OATHLESS"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Loading/Screen"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 20.0
+offset_right = 400.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.62, 0.66, 0.58, 1)
+theme_override_font_sizes/font_size = 24
+text = "Growing the forest…"
+horizontal_alignment = 1

@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/tests/test_world3d.gd
 ## Exit code 0 = all passed.
 
-const PLAYER_SCENE: PackedScene = preload("res://scenes/player3d/player_3d.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 var _passed: int = 0
 var _failed: int = 0
@@ -26,7 +26,7 @@ func _run() -> void:
 	await _test_combat(world)
 	await _test_stronghold(world)
 	await _test_maps(world)
-	_test_brightwood(world)
+	_test_kit(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -206,7 +206,7 @@ func _test_gathering(world: ForestWorld) -> void:
 	router.queue_free()
 
 
-const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies3d/enemy_3d.tscn")
+const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy_3d.tscn")
 
 
 func _test_combat(world: ForestWorld) -> void:
@@ -540,34 +540,16 @@ func _collect_all(player: Player3D) -> void:
 				await physics_frame
 
 
-## The Brightwood copy: same terrain, its own kit; both kits build the same
-## homesteads and ruins.
-func _test_brightwood(wild: ForestWorld) -> void:
-	_check("default kit is wildwood", wild.kit == "wildwood")
+## Everything placed comes from the Wildwood kit.
+func _test_kit(wild: ForestWorld) -> void:
 	var wc: Dictionary = wild.scatter.counts
-	_check("wildwood: homesteads and ruins built", wc.get("hut", 0) == 2 and wc.get("ruin_wall", 0) >= 4
+	_check("homesteads and ruins built", wc.get("hut", 0) == 2 and wc.get("ruin_wall", 0) >= 4
 		and wc.get("standing_stone", 0) >= 6, "%d huts, %d walls" % [wc.get("hut", 0), wc.get("ruin_wall", 0)])
-	_check("wildwood: no painterly extras", not wc.has("paving"))
 	var wild_ok: bool = true
 	for fam: String in wc:
 		if not wild.scatter.families.has(fam):
 			wild_ok = false
-	_check("wildwood: every placed family exists in the kit", wild_ok)
-	var t: ForestTerrain = ForestTerrain.new(4242)
-	var s: ForestScatter = ForestScatter.new(t, 4242, ForestWorld.KITS["brightwood"][0])
-	s.run()
-	_check("brightwood: homesteads built (+ the encampment's hut)", s.counts.get("hut", 0) == 3, str(s.counts.get("hut", 0)))
-	_check("brightwood: encampment ring of fences without goblin pieces", s.sites.has("encampment")
-		and s.counts.get("fence", 0) >= 30 and not s.counts.has("gob_palisade"), str(s.counts.get("fence", 0)))
-	_check("brightwood: ruins and stone ring", s.counts.get("ruin_wall", 0) >= 4 and s.counts.get("standing_stone", 0) >= 6,
-		"%d walls, %d stones" % [s.counts.get("ruin_wall", 0), s.counts.get("standing_stone", 0)])
-	_check("brightwood: tree count close to wildwood's", absf(s.trees.size() - wild.scatter.trees.size()) < wild.scatter.trees.size() * 0.1,
-		"%d vs %d" % [s.trees.size(), wild.scatter.trees.size()])
-	var models_ok: bool = true
-	for fam: String in s.counts:
-		if not s.families.has(fam):
-			models_ok = false
-	_check("brightwood: every placed family exists in the kit", models_ok)
+	_check("every placed family exists in the kit", wild_ok)
 
 
 func _check(label: String, ok: bool, detail: String = "") -> void:

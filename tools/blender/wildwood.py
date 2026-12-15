@@ -13,13 +13,13 @@ How it looks good with no hand modelling:
   crown, so crowns shade as soft volumes instead of flat paper;
 * everything is seeded by asset name, so reruns are stable.
 
-Output:
-  assets/source_models/wildwood/<asset>.gltf (+ .bin, shared textures/)
-  assets/textures/ground/*.png              (tileable terrain textures)
-  tools/blender/wildwood.blend              (all assets laid out, to look at)
+Output (the 3D game's kit; wildwood_build.py, goblin_camp.py and tools3d.py add to it):
+  assets/source_models/wildwood/<asset>.gltf (+ .bin, textures/, catalog.json)
+  assets/textures/ground/*.png                  (tileable terrain textures)
 
 Usage:
   Blender -b --factory-startup --python tools/blender/wildwood.py -- [textures] [models] [only=name,name]
+(The old "3d" argument is still accepted; 3D is the only mode now.)
 """
 
 import json
@@ -43,13 +43,12 @@ PROJECT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(PROJECT, "assets", "source_models", "wildwood")
 TEX_DIR = os.path.join(OUT, "textures")
 GROUND_DIR = os.path.join(PROJECT, "assets", "textures", "ground")
-BLEND = os.path.join(HERE, "wildwood.blend")
 
 UP = Vector((0, 0, 1))
 # Direction towards the sprite camera (Godot looks down 48 deg from +Z = Blender -Y).
 CAM = Vector((0, -math.cos(math.radians(48)), math.sin(math.radians(48))))
 # "3d" build: models for a real 3D world seen from any yaw, cards not turned to one camera.
-MODE3D = False
+MODE3D = True  # always: the low-poly 2D-render variants are gone with the 2D game
 
 
 # ================================================================ colour
@@ -1336,18 +1335,11 @@ def build(only=None):
             cat[name] = category
     with open(cat_path, "w") as fh:
         json.dump(dict(sorted(cat.items())), fh, indent=1)
-    if not MODE3D:
-        bpy.ops.wm.save_as_mainfile(filepath=BLEND)
 
 
 def run_cli():
-    global MODE3D, OUT, TEX_DIR
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if "3d" in argv:  # -> assets/source_models/wildwood_3d (own copy of the model textures)
-        MODE3D = True
-        OUT = os.path.join(PROJECT, "assets", "source_models", "wildwood_3d")
-        TEX_DIR = os.path.join(OUT, "textures")
-        argv = [a for a in argv if a != "3d"]
+    argv = [a for a in argv if a != "3d"]
     only = None
     for a in argv:
         if a.startswith("only="):

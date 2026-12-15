@@ -1,5 +1,30 @@
 # OATHLESS – Development Log
 
+## Cleanup: Wildwood 3D is the only version (2026-12-15)
+
+- Removed the 2D game: its scenes, scripts (2D player, camera, level, props, building,
+  crafting, interaction, 2D enemies, HUD windows), data (props, recipes, building pieces,
+  characters, stations, 2D harvestables, the hammer), sprites, the Kenney model packs it was
+  rendered from, the sprite render tools, the level builder and the 2D tests.
+- Brightwood is archived, not deleted: models, ground textures, generator and sheets in
+  `archive/brightwood/` (Godot ignores `archive/`; its README says how to bring it back).
+  The world no longer switches kits (`ForestWorld.MODELS_DIR` / `GROUND_DIR`); the
+  encampment fallback and flagstones for kits without goblin pieces are gone.
+- Shared definitions trimmed to what the 3D game uses: `WeaponDefinition` (no 2D reach,
+  windup, hitstop, character sheets), `EnemyDefinition` (no sprite sheets or 2D movement),
+  `HarvestableDefinition` (no prop links), `ItemDefinition` (no building pieces);
+  `InputProvider` (no dodge, interact, building actions or pointer). Project input map and
+  physics layer names to match; renderer pinned to Forward+.
+- Folders without the "3d" suffix now: `scripts/{main,world,player,enemies,camera}`,
+  `scenes/{main,player,enemies,world}`, `assets/shaders/world`,
+  `assets/source_models/wildwood` (was `wildwood_3d`), `docs/wildwood`. Item icons in
+  `assets/icons/`. `wildwood.py` builds only the 3D kit (`3d` arg no longer needed).
+- Fresh kit contact sheets in `docs/wildwood/` (trees, undergrowth, rocks, wood, built,
+  goblin). New README, CREDITS, CLAUDE.md, TECHNICAL_SPEC for the 3D game.
+- Tests: test_world3d 79/79 (the Brightwood checks went with it); main scene, viewer and
+  screenshot run without errors or warnings. Older entries below describe the 2D game
+  and paths as they were.
+
 ## Bigger world: meadows, glades, a goblin encampment; minimap and full map (2026-12-15)
 
 - The world is **240 × 240 m** (was 160): the old forest in the middle, a new ring of woods

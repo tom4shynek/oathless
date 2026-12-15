@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HarvestableDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
 [ext_resource type="Resource" path="res://data/items/stone.tres" id="2_item"]

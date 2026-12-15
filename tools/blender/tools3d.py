@@ -26,7 +26,7 @@ import wildwood as W  # noqa: E402
 from wildwood import M, C, UP, tube, box_uv  # noqa: E402
 
 W.MODE3D = True
-W.TEX_DIR = os.path.join(W.PROJECT, "assets", "source_models", "wildwood_3d", "textures")
+W.TEX_DIR = os.path.join(W.PROJECT, "assets", "source_models", "wildwood", "textures")
 W.OUT = os.path.join(W.PROJECT, "assets", "source_models", "tools")
 
 FWD = Vector((0, -1, 0))  # Blender -Y = Godot +Z: where the edge faces

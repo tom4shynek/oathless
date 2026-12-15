@@ -9,7 +9,7 @@ bark, wood-end, granite and foliage textures, plus three new ones (planks,
 thatch, stone_block) in the same photographic style.
 
 Run after (or instead of) a full `wildwood.py -- 3d models` build: it adds only
-the new families to assets/source_models/wildwood_3d (catalog.json is merged).
+the new families to assets/source_models/wildwood (catalog.json is merged).
 
 Usage:
   Blender -b --factory-startup --python tools/blender/wildwood_build.py -- [textures] [models] [only=name,name]
@@ -33,7 +33,7 @@ from wildwood import (M, C, UP, mixc, mulc, tube, card, path, taper, rand_unit, 
 from wildwood_tex import F, rgb, smooth, lerp, fbm, voronoi, relief, Canvas, branch_path  # noqa: E402
 
 W.MODE3D = True
-W.OUT = os.path.join(W.PROJECT, "assets", "source_models", "wildwood_3d")
+W.OUT = os.path.join(W.PROJECT, "assets", "source_models", "wildwood")
 W.TEX_DIR = os.path.join(W.OUT, "textures")
 W.MATERIALS.update({"planks": ("planks", False), "thatch": ("thatch", False), "stone_block": ("stone_block", False)})
 W.LEAF.setdefault("reed", "#6f7d3c")

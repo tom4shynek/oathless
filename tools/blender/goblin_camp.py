@@ -8,7 +8,7 @@ granite, plus three new photographic textures in wildwood_tex style – patched
 and stitched animal hide, coarse rust-red goblin cloth (the goblins' own
 colour) and weathered bone. Fronts face Blender -Y (= Godot +Z), like the huts.
 
-Writes into assets/source_models/wildwood_3d (catalog.json is merged), as
+Writes into assets/source_models/wildwood (catalog.json is merged), as
 families gob_* that ForestSettlement's goblin encampment places.
 
 Usage:

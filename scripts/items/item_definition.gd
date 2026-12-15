@@ -13,7 +13,3 @@ extends Resource
 @export var category: String = "resource"
 ## Set for tools and weapons: what attacking with this item in hand does.
 @export var weapon: WeaponDefinition
-## Set for building pieces: the Hammer's building mode places this.
-@export var build_piece: BuildPieceDefinition
-## The Hammer: selecting it enters building mode instead of attacking.
-@export var opens_building_mode: bool = false

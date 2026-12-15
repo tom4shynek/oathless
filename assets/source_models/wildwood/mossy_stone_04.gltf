@@ -63,35 +63,35 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":230,
+			"count":874,
 			"max":[
-				0.47863274812698364,
-				0.4166997969150543,
-				0.3657989501953125
+				0.23148131370544434,
+				0.36859792470932007,
+				0.41667574644088745
 			],
 			"min":[
-				-0.47932368516921997,
+				-0.3107048273086548,
 				-0.04801517724990845,
-				-0.35371553897857666
+				-0.518389880657196
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":230,
+			"count":874,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":230,
+			"count":874,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":230,
+			"count":874,
 			"type":"VEC3"
 		},
 		{
@@ -104,32 +104,32 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2760,
+			"byteLength":10488,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2760,
-			"byteOffset":2760,
+			"byteLength":10488,
+			"byteOffset":10488,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1840,
-			"byteOffset":5520,
+			"byteLength":6992,
+			"byteOffset":20976,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2760,
-			"byteOffset":7360,
+			"byteLength":10488,
+			"byteOffset":27968,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":1920,
-			"byteOffset":10120,
+			"byteOffset":38456,
 			"target":34963
 		}
 	],
@@ -141,7 +141,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":12040,
+			"byteLength":40376,
 			"uri":"mossy_stone_04.bin"
 		}
 	]

@@ -1,8 +1,8 @@
 class_name KeyboardInputProvider
 extends InputProvider
 ## Reads the project's InputMap actions. Bound today: WASD + arrow keys for
-## movement, mouse wheel / +/- for zoom, left mouse / J for attack,
-## Space / K for dodge, 1-3 for the hotbar. Gamepad stick events are bound to the
+## movement, mouse wheel / +/- for zoom, left mouse / J for attack / swing,
+## 1-4 for the hotbar. Gamepad stick events are bound to the
 ## same actions, so a controller works through this provider too.
 
 const ACTION_LEFT: StringName = &"move_left"
@@ -46,14 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _one_shot_actions() -> Array[StringName]:
-	var actions: Array[StringName] = [ATTACK, DODGE, INTERACT, BUILD_ROTATE, BUILD_NEXT, BUILD_PICKUP, CANCEL]
+	var actions: Array[StringName] = [ATTACK]
 	for i: int in HOTBAR_SLOTS:
 		actions.append(hotbar_action(i))
 	return actions
-
-
-func get_pointer_world_position() -> Vector2:
-	if not enabled or not is_inside_tree():
-		return Vector2.INF
-	var viewport: Viewport = get_viewport()
-	return viewport.get_canvas_transform().affine_inverse() * viewport.get_mouse_position()
