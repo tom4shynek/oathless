@@ -6,7 +6,7 @@ look – never pixel art. PC first, iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript. Main scene = the **3D forest world**
   (`scenes/main3d/main_3d.tscn`, Forward+; walking, gathering – axe / pickaxe, felling,
-  mining, pickup – and combat – sword, lightning wand with auto-target, health, goblin camps, coin loot – so far). The 2D game with all its
+  mining, pickup – and combat – sword, lightning wand with auto-target, health, goblin camps and the encampment, coin loot – minimap and the full map on M – so far). The 2D game with all its
   systems is `scenes/main/main.tscn` until they move to 3D (see TECHNICAL_SPEC §0).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
@@ -85,6 +85,10 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # Goblins (warrior, shaman), the hero's sword and storm wand, coins + icons (Blender) → assets/source_models/goblins|gear; add only=shaman to rebuild one
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
+# Goblin encampment kit (palisade, gate, tents, long hut, tower, totems...) → wildwood_3d; add only=gob_tent to rebuild one
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/goblin_camp.py -- textures models
+# 3D world: just the meadow / encampment / map screenshots
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --world-shots-only
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/map_overview.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn

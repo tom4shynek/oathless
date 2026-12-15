@@ -20,9 +20,12 @@ func _run() -> void:
 	world.skip = "env,fx"
 	root.add_child(world)
 	_test_world(world)
+	_test_expansion(world)
 	await _test_player(world)
 	await _test_gathering(world)
 	await _test_combat(world)
+	await _test_stronghold(world)
+	await _test_maps(world)
 	_test_brightwood(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -43,6 +46,58 @@ func _test_world(world: ForestWorld) -> void:
 	_check("the cliffs block walking somewhere", steep > 0, "%d steep samples" % steep)
 	_check("trees and rocks have collision", world.scatter.obstacles.size() > 300, str(world.scatter.obstacles.size()))
 	_check("the forest has trees", world.scatter.trees.size() > 300, str(world.scatter.trees.size()))
+
+
+## The bigger world: meadows and glades, the goblin encampment and its path.
+func _test_expansion(world: ForestWorld) -> void:
+	var t: ForestTerrain = world.terrain
+	_check("the world is 240 m across", is_equal_approx(ForestTerrain.SIZE, 240.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
+	var outer: int = 0
+	for tr: Vector3 in world.scatter.trees:
+		if maxf(absf(tr.x), absf(tr.y)) > 85.0:
+			outer += 1
+	_check("forest grows in the new outer ring", outer > 500, "%d trees beyond 85 m" % outer)
+	_check("meadows + glades", t.openings.size() == ForestTerrain.MEADOWS.size() + ForestTerrain.GLADES, str(t.openings.size()))
+	var open_ok: bool = true
+	for m: Vector3 in ForestTerrain.MEADOWS:
+		var inside: int = 0
+		for tr: Vector3 in world.scatter.trees:
+			if Vector2(tr.x, tr.y).distance_to(Vector2(m.x, m.y)) < m.z * 0.6:
+				inside += 1
+		open_ok = open_ok and inside <= 4
+	_check("meadows are open (a few lone trees at most)", open_ok)
+	var c: Vector2 = ForestTerrain.ENCAMP_C
+	var counts: Dictionary = world.scatter.counts
+	_check("encampment built from the goblin kit", world.scatter.sites.has("encampment")
+		and counts.get("gob_palisade", 0) >= 25 and counts.get("gob_gate", 0) == 1 and counts.get("gob_longhut", 0) == 1
+		and counts.get("gob_tower", 0) == 2 and counts.get("gob_tent", 0) >= 5 and counts.get("gob_totem", 0) == 2,
+		"%d palisade, %d tents" % [counts.get("gob_palisade", 0), counts.get("gob_tent", 0)])
+	var no_trees: bool = true
+	for tr: Vector3 in world.scatter.trees:
+		no_trees = no_trees and Vector2(tr.x, tr.y).distance_to(c) > ForestTerrain.ENCAMP_R - 1.0
+	_check("no trees inside the palisade", no_trees)
+	_check("a camp fire burns in the encampment", world.scatter.fire_spots.size() == 1)
+	var gate: Vector2 = ForestTerrain.encamp_gate()
+	var out: Vector2 = (gate - c).normalized()
+	var clear: bool = true
+	for k: int in 12:
+		var q: Vector2 = gate + out * 5.0 - out * k
+		for o: Vector3 in world.scatter.obstacles:
+			if Vector2(o.x, o.y).distance_to(q) < o.z + 0.4:
+				clear = false
+	_check("the gate is open: a clear way in", clear)
+	var walled: bool = true
+	for k: int in 8:  # the palisade blocks everywhere else
+		var a: float = out.angle() + PI * 0.25 + k * PI * 1.5 / 7.0
+		var q: Vector2 = c + Vector2.from_angle(a) * ForestTerrain.ENCAMP_R
+		var hit: bool = false
+		for o: Vector3 in world.scatter.obstacles:
+			if Vector2(o.x, o.y).distance_to(q) < o.z + 0.35:
+				hit = true
+		walled = walled and hit
+	_check("the palisade blocks the way round the ring", walled)
+	_check("the side path leads to the gate", world.terrain.path_dist(gate + out * 4.0) < 2.5)
+	_check("encampment ground is level", absf(world.height_at(c.x, c.y) - world.height_at(gate.x, gate.y)) < 1.2)
 
 
 func _test_player(world: ForestWorld) -> void:
@@ -318,6 +373,111 @@ func _test_combat(world: ForestWorld) -> void:
 	router.queue_free()
 
 
+## The encampment's bands and their chieftain.
+func _test_stronghold(world: ForestWorld) -> void:
+	var router: InputRouter = InputRouter.new()
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	player.global_position = world.spawn_point()
+	var camps: EnemyCamps3D = EnemyCamps3D.new()
+	var gw: EnemyDefinition = load("res://data/enemies/goblin_warrior.tres")
+	var gs: EnemyDefinition = load("res://data/enemies/goblin_shaman.tres")
+	var chief_def: EnemyDefinition = load("res://data/enemies/goblin_chief.tres")
+	camps.members = [gw, gw, gs]
+	camps.stronghold_members = [gw, gw, gs]
+	camps.stronghold_boss = chief_def
+	root.add_child(camps)
+	camps.setup(world, player)
+	var in_hold: int = 0
+	var chief: Enemy3D = null
+	for e: Enemy3D in camps.enemies():
+		if camps.stronghold_camps.has(e.camp):
+			in_hold += 1
+			var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
+			if p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R:
+				in_hold -= 100
+		if e.definition == chief_def:
+			chief = e
+	_check("encampment: 4 bands, 13 goblins inside the palisade", camps.stronghold_camps.size() == 4 and in_hold == 13, str(in_hold))
+	_check("woodland camps spread over the bigger world", camps.camps.size() - camps.stronghold_camps.size() >= 9,
+		str(camps.camps.size() - camps.stronghold_camps.size()))
+	_check("the chieftain guards the encampment fire", chief != null and camps.stronghold_camps.has(chief.camp)
+		and Vector2(chief.global_position.x, chief.global_position.z).distance_to(world.scatter.sites["encampment_fire"]) < 8.0)
+	if chief != null:
+		var model: Node3D = chief.get_node("Visual").get_child(0)
+		_check("the chieftain is a big goblin", is_equal_approx(model.scale.x, 1.4) and chief.health.current == 34)
+		var before: Vector3 = chief.global_position
+		chief.receive_hit(HitInfo.new(1, Vector2(before.x - 1.0, before.z), 4.0, null))
+		for i: int in 10:
+			await physics_frame
+		var moved: float = Vector2(chief.global_position.x - before.x, chief.global_position.z - before.z).length()
+		_check("the chieftain shrugs off most knockback", moved < 0.9, "%.2f m" % moved)
+	camps.queue_free()
+	player.queue_free()
+	router.queue_free()
+	await process_frame
+
+
+## Minimap, full map (M) and the map data they draw from.
+func _test_maps(world: ForestWorld) -> void:
+	var data: ForestMapData = world.map_data()
+	var canopy: Image = data.canopy.get_image()
+	var crowns: int = 0
+	var roofs: int = 0
+	for y: int in range(0, canopy.get_height(), 4):
+		for x: int in range(0, canopy.get_width(), 4):
+			var px: Color = canopy.get_pixel(x, y)
+			crowns += 1 if px.r > 0.5 else 0
+			roofs += 1 if px.g > 0.5 else 0
+	_check("map: canopy has tree crowns and buildings", crowns > 300 and roofs > 3, "%d crowns, %d roofs" % [crowns, roofs])
+	var ec: Vector2 = ForestTerrain.ENCAMP_C
+	_check("map: place names", world.place_name(ec.x, ec.y) == "Goblin Encampment"
+		and world.place_name(ForestTerrain.POND_C.x, ForestTerrain.POND_C.y) == "Still Pond"
+		and world.place_name(ForestTerrain.MEADOWS[0].x, ForestTerrain.MEADOWS[0].y) == "Meadow")
+	var router: InputRouter = InputRouter.new()
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	player.global_position = Vector3(ec.x, world.height_at(ec.x, ec.y), ec.y)
+	var hud: CanvasLayer = CanvasLayer.new()
+	root.add_child(hud)
+	var mini: Minimap = Minimap.new()
+	hud.add_child(mini)
+	mini.setup(world, player, null)
+	for i: int in 40:
+		await process_frame
+	_check("minimap follows the player", mini.view.view_center.distance_to(ec) < 0.5)
+	_check("minimap names the place", mini.place_text() == "Goblin Encampment", mini.place_text())
+	var v: MapView = mini.view
+	var wp: Vector2 = ec + Vector2(7, -3)
+	_check("map view: world <-> screen", v.local_to_world(v.world_to_local(wp)).distance_to(wp) < 0.01
+		and v.world_to_local(ec).distance_to(v.size * 0.5) < 0.5)
+	var wm: WorldMap = WorldMap.new()
+	root.add_child(wm)
+	wm.setup(world, player, null)
+	_check("M is bound to the map", InputMap.has_action(WorldMap.ACTION))
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_M
+	key.pressed = true
+	_check("the M key toggles the map", key.is_action_pressed(WorldMap.ACTION))
+	wm.toggle()
+	await process_frame
+	_check("map open: game paused, whole world shown", wm.is_open and paused and is_equal_approx(wm.view.view_size, ForestTerrain.SIZE))
+	wm.toggle()
+	await process_frame
+	_check("map closed: game runs again", not wm.is_open and not paused)
+	wm.queue_free()
+	hud.queue_free()
+	player.queue_free()
+	router.queue_free()
+	await process_frame
+
+
 func child_entered_tree_watch(booms: Array[int]) -> void:
 	root.child_entered_tree.connect(func(n: Node) -> void:
 		if n is Fireball3D:
@@ -396,7 +556,9 @@ func _test_brightwood(wild: ForestWorld) -> void:
 	var t: ForestTerrain = ForestTerrain.new(4242)
 	var s: ForestScatter = ForestScatter.new(t, 4242, ForestWorld.KITS["brightwood"][0])
 	s.run()
-	_check("brightwood: homesteads built", s.counts.get("hut", 0) == 2, str(s.counts.get("hut", 0)))
+	_check("brightwood: homesteads built (+ the encampment's hut)", s.counts.get("hut", 0) == 3, str(s.counts.get("hut", 0)))
+	_check("brightwood: encampment ring of fences without goblin pieces", s.sites.has("encampment")
+		and s.counts.get("fence", 0) >= 30 and not s.counts.has("gob_palisade"), str(s.counts.get("fence", 0)))
 	_check("brightwood: ruins and stone ring", s.counts.get("ruin_wall", 0) >= 4 and s.counts.get("standing_stone", 0) >= 6,
 		"%d walls, %d stones" % [s.counts.get("ruin_wall", 0), s.counts.get("standing_stone", 0)])
 	_check("brightwood: tree count close to wildwood's", absf(s.trees.size() - wild.scatter.trees.size()) < wild.scatter.trees.size() * 0.1,

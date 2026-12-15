@@ -15,6 +15,7 @@ const GROUPS: Dictionary = {
 	"rocks": [["rock", "ground_rock"], 170, "Rocks, stones, paving, standing stones"],
 	"wood": [["structure", "ground_wood", "decor"], 190, "Logs, stumps, roots, branches, mushrooms, lily pads"],
 	"built": [["built"], 260, "Huts, yard props, fences, ruins, standing stones"],
+	"goblin": [["goblin"], 300, "Goblin encampment: palisade, gate, tents, long hut, tower, totems, fire pit, spikes, racks, banners, bones"],
 }
 ## Families of built things: their own sheet.
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",
@@ -77,6 +78,8 @@ func _run() -> void:
 
 
 func _group_category(model: String, category: String) -> String:
+	if model.begins_with("gob_"):
+		return "goblin"
 	if BUILT.has(model.left(model.rfind("_"))):
 		return "built"
 	if category == "ground" or category == "decor":

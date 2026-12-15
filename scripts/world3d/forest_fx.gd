@@ -55,8 +55,11 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 	return p
 
 
-func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3]) -> void:
-	_campfire(parent, terrain)
+## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
+func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = []) -> void:
+	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
+	for f: Vector2 in fire_spots:
+		_campfire(parent, terrain, f, 1.4)
 	for s: Vector3 in glow_spots:
 		var l: OmniLight3D = OmniLight3D.new()
 		l.light_color = Color("#5ff2d8")
@@ -72,12 +75,12 @@ func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3]) -
 	_mist(parent, terrain)
 
 
-func _campfire(parent: Node3D, terrain: ForestTerrain) -> void:
-	var c2: Vector2 = ForestTerrain.CLEARING_C + Vector2(1.5, 1.0)
+func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float = 1.0) -> void:
 	var c: Vector3 = Vector3(c2.x, terrain.height(c2.x, c2.y), c2.y)
 	var fire: Node3D = Node3D.new()
-	fire.name = "Campfire"
+	fire.name = "Campfire" if size == 1.0 else "CampfireBig"
 	fire.position = c
+	fire.scale = Vector3.ONE * size
 	parent.add_child(fire)
 	# Flames: additive, rising, shrinking.
 	var pm: ParticleProcessMaterial = ParticleProcessMaterial.new()

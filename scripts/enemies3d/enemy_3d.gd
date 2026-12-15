@@ -66,6 +66,7 @@ func _ready() -> void:
 	(shape.shape as CapsuleShape3D).radius = definition.body_radius_3d
 	if ResourceLoader.exists(definition.model_3d):
 		var model: Node3D = (load(definition.model_3d) as PackedScene).instantiate()
+		model.scale = Vector3.ONE * definition.model_scale_3d
 		_visual.add_child(model)
 		_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if _anim:
@@ -289,14 +290,14 @@ func _on_damaged(hit: HitInfo) -> void:
 	var away: Vector2 = _ground() - hit.source_position
 	if away.length() < 0.01:
 		away = -_facing()
-	_push = away.normalized() * hit.knockback
+	_push = away.normalized() * hit.knockback * (1.0 - definition.poise_3d)
 	if health.is_dead():
 		return
 	_alert_camp()
 	if hit.attacker is Player3D and target == null:
 		target = hit.attacker
 	# A blow interrupts an attack before it lands; after the blow it is ignored.
-	if state != State.ATTACK or not _attack_done:
+	if (state != State.ATTACK or not _attack_done) and _rng.randf() >= definition.poise_3d:
 		_set_state(State.HURT)
 		_play(&"hurt", 0.35)
 

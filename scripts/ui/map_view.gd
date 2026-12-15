@@ -1,0 +1,238 @@
+class_name MapView
+extends Control
+## A window onto the painted world map (assets/shaders/ui/world_map.gdshader)
+## with markers on top: the player's arrow, goblin camps (red, grey once
+## cleared), the goblin encampment's banner, homesteads and ruins – and, with
+## `show_labels`, their names in a map hand. Used round (the minimap) and
+## square (the full map). Reads the world; changes nothing.
+
+const SHADER: Shader = preload("res://assets/shaders/ui/world_map.gdshader")
+const INK: Color = Color(0.2, 0.14, 0.09)
+const BONE: Color = Color(0.95, 0.9, 0.78)
+const GOLD: Color = Color(1.0, 0.82, 0.38)
+const BLOOD: Color = Color(0.62, 0.13, 0.08)
+const PLACES: Dictionary = {
+	"homestead": ["Old Homestead", "house"],
+	"farm": ["Hollow Farm", "house"],
+	"ruins": ["Plateau Ruins", "ruin"],
+	"stone_ring": ["Ring of Stones", "ring"],
+}
+
+## World point (x, z) in the middle of the view, and metres across its shorter side.
+var view_center: Vector2 = Vector2.ZERO
+var view_size: float = 240.0
+## Round view (minimap): markers outside the circle are hidden, the encampment
+## sticks to the rim as a pointer.
+var circle: bool = false
+var show_labels: bool = false
+## Follow the player each frame.
+var follow: bool = true
+## Marker scale (the minimap's are smaller).
+var icon_scale: float = 1.0
+
+var world: ForestWorld
+var player: Player3D
+var camps: EnemyCamps3D
+
+var _paper: ColorRect
+var _marks: Control
+var _mat: ShaderMaterial
+static var _font: SystemFont
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = not circle
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	_paper = ColorRect.new()
+	_paper.material = _mat
+	_paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_paper)
+	_marks = Control.new()
+	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+
+
+func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D) -> void:
+	world = p_world
+	player = p_player
+	camps = p_camps
+	world.map_data().apply(_mat)
+	_mat.set_shader_parameter("circle", circle)
+
+
+## A serif face for place names (the OS's book fonts; Godot's default if none).
+static func map_font() -> Font:
+	if _font == null:
+		_font = SystemFont.new()
+		_font.font_names = PackedStringArray(["Palatino", "Book Antiqua", "Georgia", "Times New Roman", "serif"])
+		_font.font_italic = true
+		_font.font_weight = 600
+	return _font
+
+
+func world_to_local(w: Vector2) -> Vector2:
+	var s: float = minf(size.x, size.y)
+	return (w - view_center) / view_size * s + size * 0.5
+
+
+func local_to_world(p: Vector2) -> Vector2:
+	var s: float = minf(size.x, size.y)
+	return (p - size * 0.5) / s * view_size + view_center
+
+
+func _process(_delta: float) -> void:
+	if world == null or not is_visible_in_tree():
+		return
+	if follow and player != null and is_instance_valid(player):
+		view_center = Vector2(player.global_position.x, player.global_position.z)
+	_mat.set_shader_parameter("view_center", view_center)
+	_mat.set_shader_parameter("view_size", view_size)
+	_mat.set_shader_parameter("rect_size", size)
+	_mat.set_shader_parameter("grid", 20.0 if view_size > 90.0 else 10.0)
+	_marks.queue_redraw()
+
+
+# ---------------------------------------------------------------- markers
+
+func _draw_marks() -> void:
+	if world == null:
+		return
+	var k: float = icon_scale
+	var sites: Dictionary = world.scatter.sites
+	for key: String in PLACES:
+		if sites.has(key):
+			var p: Vector2 = world_to_local(sites[key])
+			if _visible(p, 10.0):
+				var spec: Array = PLACES[key]
+				_place_icon(p, spec[1], k)
+				if show_labels:
+					_label(p + Vector2(0, 16 * k), spec[0], 15, Color(0.25, 0.18, 0.1))
+	if camps != null:
+		for i: int in camps.camps.size():
+			if camps.stronghold_camps.has(i):
+				continue
+			var p: Vector2 = world_to_local(camps.camps[i])
+			if _visible(p, 8.0):
+				camp_icon(_marks, p, camps.alive_in(i) > 0, k)
+	if sites.has("encampment"):
+		var c: Vector2 = sites["encampment"]
+		var p: Vector2 = world_to_local(c)
+		var alive: int = 0
+		if camps != null:
+			for i: int in camps.stronghold_camps:
+				alive += camps.alive_in(i)
+		if _visible(p, 14.0):
+			encampment_icon(_marks, p, alive > 0, k * 1.15)
+			if show_labels:
+				_label(p + Vector2(0, 24 * k), "Goblin Encampment", 17, Color(0.45, 0.08, 0.04))
+				_label(p + Vector2(0, 42 * k), "%d goblins" % alive if alive > 0 else "cleared", 13, Color(0.3, 0.2, 0.12))
+		elif circle:  # a pointer on the rim towards it
+			var dir: Vector2 = (p - size * 0.5).normalized()
+			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
+			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
+	if show_labels:
+		_label(world_to_local(ForestTerrain.POND_C), "Still Pond", 15, Color(0.12, 0.25, 0.3))
+		for o: Vector3 in ForestTerrain.MEADOWS:
+			_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
+	if player != null and is_instance_valid(player):
+		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
+			player.facing(), k)
+
+
+func _visible(p: Vector2, margin: float) -> bool:
+	if circle:
+		return p.distance_to(size * 0.5) < minf(size.x, size.y) * 0.5 - margin
+	return Rect2(Vector2.ZERO, size).grow(-margin * 0.5).has_point(p)
+
+
+func _label(p: Vector2, text: String, font_size: int, color: Color) -> void:
+	var f: Font = map_font()
+	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var at: Vector2 = p + Vector2(-w * 0.5, font_size * 0.35)
+	_marks.draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(0.93, 0.88, 0.74, 0.85))
+	_marks.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+func _pointer(p: Vector2, dir: Vector2, color: Color) -> void:
+	var side: Vector2 = dir.orthogonal()
+	var pts: PackedVector2Array = [p + dir * 8.0, p - dir * 5.0 + side * 6.0, p - dir * 2.0, p - dir * 5.0 - side * 6.0]
+	_marks.draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	_marks.draw_polyline(pts, INK, 1.5, true)
+
+
+func _place_icon(p: Vector2, kind: String, k: float) -> void:
+	match kind:
+		"house":
+			var s: float = 7.0 * k
+			var body: PackedVector2Array = [p + Vector2(-s, s * 0.9), p + Vector2(-s, -s * 0.1), p + Vector2(0, -s),
+				p + Vector2(s, -s * 0.1), p + Vector2(s, s * 0.9)]
+			_marks.draw_colored_polygon(body, Color(0.72, 0.52, 0.32))
+			body.append(body[0])
+			_marks.draw_polyline(body, INK, 1.6, true)
+			_marks.draw_rect(Rect2(p + Vector2(-s * 0.25, s * 0.25), Vector2(s * 0.5, s * 0.65)), INK)
+		"ruin":
+			for i: int in 3:
+				var x: float = (i - 1) * 5.0 * k
+				var h: float = [9.0, 13.0, 7.0][i] * k
+				_marks.draw_rect(Rect2(p + Vector2(x - 1.8 * k, 6.0 * k - h), Vector2(3.6 * k, h)), Color(0.62, 0.6, 0.56))
+				_marks.draw_rect(Rect2(p + Vector2(x - 1.8 * k, 6.0 * k - h), Vector2(3.6 * k, h)), INK, false, 1.2)
+		"ring":
+			for i: int in 7:
+				var a: float = TAU * i / 7.0
+				_marks.draw_circle(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, Color(0.6, 0.58, 0.54))
+				_marks.draw_arc(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, 0, TAU, 10, INK, 1.0, true)
+
+
+## Gold arrow pointing the way the player faces, on a soft glow.
+static func player_icon(ci: CanvasItem, p: Vector2, facing: Vector2, k: float = 1.0) -> void:
+	var d: Vector2 = facing.normalized() if facing.length() > 0.01 else Vector2(0, 1)
+	var side: Vector2 = d.orthogonal()
+	ci.draw_circle(p, 11.0 * k, Color(1.0, 0.95, 0.75, 0.25))
+	var pts: PackedVector2Array = [p + d * 10.0 * k, p - d * 6.0 * k + side * 7.0 * k, p - d * 2.5 * k,
+		p - d * 6.0 * k - side * 7.0 * k]
+	ci.draw_colored_polygon(pts, GOLD)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, INK, 2.0, true)
+
+
+## A red badge with crossed blades (grey when the camp is cleared).
+static func camp_icon(ci: CanvasItem, p: Vector2, alive: bool, k: float = 1.0) -> void:
+	var r: float = 8.0 * k
+	if alive:
+		ci.draw_circle(p, r + 3.0 * k, Color(0.8, 0.15, 0.05, 0.22))
+	ci.draw_circle(p, r, BLOOD if alive else Color(0.48, 0.46, 0.42))
+	ci.draw_arc(p, r, 0, TAU, 20, INK, 1.6, true)
+	var blade: Color = BONE if alive else Color(0.78, 0.76, 0.7)
+	for s: float in [-1.0, 1.0]:
+		var a: Vector2 = p + Vector2(-s * 4.5, 4.5) * k
+		var b: Vector2 = p + Vector2(s * 4.5, -4.5) * k
+		ci.draw_line(a, b, blade, 1.8 * k, true)
+		var g: Vector2 = a.lerp(b, 0.25)
+		var n: Vector2 = (b - a).orthogonal().normalized()
+		ci.draw_line(g - n * 2.4 * k, g + n * 2.4 * k, blade, 1.5 * k, true)
+
+
+## A war banner on a pole with a horned skull: the goblin encampment.
+static func encampment_icon(ci: CanvasItem, p: Vector2, alive: bool, k: float = 1.0) -> void:
+	var cloth: Color = BLOOD if alive else Color(0.48, 0.46, 0.42)
+	ci.draw_circle(p, 15.0 * k, Color(0.8, 0.15, 0.05, 0.18) if alive else Color(0, 0, 0, 0.08))
+	ci.draw_line(p + Vector2(-6, 12) * k, p + Vector2(-6, -13) * k, INK, 2.2 * k, true)
+	var flag: PackedVector2Array = [p + Vector2(-6, -11) * k, p + Vector2(9, -11) * k, p + Vector2(9, 5) * k,
+		p + Vector2(5, 2) * k, p + Vector2(1.5, 6) * k, p + Vector2(-2, 2) * k, p + Vector2(-6, 5) * k]
+	ci.draw_colored_polygon(flag, cloth)
+	flag.append(flag[0])
+	ci.draw_polyline(flag, INK, 1.6, true)
+	for i: int in 3:  # claw marks
+		var x: float = -1.5 + i * 3.5
+		ci.draw_line(p + Vector2(x, -8) * k, p + Vector2(x - 1.5, -1) * k, INK, 1.4 * k, true)
+	ci.draw_circle(p + Vector2(-6, -14) * k, 2.8 * k, BONE)
+	ci.draw_arc(p + Vector2(-6, -14) * k, 2.8 * k, 0, TAU, 10, INK, 1.0, true)
+	for s: float in [-1.0, 1.0]:
+		ci.draw_polyline(PackedVector2Array([p + Vector2(-6 + s * 2.5, -15) * k, p + Vector2(-6 + s * 6, -17) * k,
+			p + Vector2(-6 + s * 6.5, -21) * k]), BONE, 1.6 * k, true)

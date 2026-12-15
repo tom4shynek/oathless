@@ -1,0 +1,248 @@
+class_name WorldMap
+extends CanvasLayer
+## The full map (M): the whole painted world on a framed sheet over the dimmed,
+## paused game, with a legend and the place you stand in. Wheel zooms towards
+## the cursor, dragging pans, Space centres on you; M or Esc closes.
+## Owns its key: registers the `toggle_map` action (M) if the project lacks it.
+
+signal toggled(open: bool)
+
+const ACTION: StringName = &"toggle_map"
+const MIN_VIEW: float = 50.0
+
+var view: MapView
+var is_open: bool = false
+var _world: ForestWorld
+var _player: Player3D
+var _dim: ColorRect
+var _sheet: PanelContainer
+var _where: Label
+var _drag: bool = false
+
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_action()
+	_dim = ColorRect.new()
+	_dim.color = Color(0.03, 0.03, 0.02, 0.62)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dim)
+	_sheet = PanelContainer.new()
+	var box: StyleBoxFlat = UiStyle.panel()
+	box.border_color = Color(0.86, 0.74, 0.52, 0.7)
+	box.set_border_width_all(3)
+	box.set_content_margin_all(18)
+	box.shadow_size = 24
+	box.shadow_color = Color(0, 0, 0, 0.5)
+	_sheet.add_theme_stylebox_override("panel", box)
+	_dim.add_child(_sheet)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	_sheet.add_child(row)
+	var frame: PanelContainer = PanelContainer.new()  # thin gold mount round the map
+	var mount: StyleBoxFlat = UiStyle.box(Color(0.15, 0.11, 0.07), UiStyle.SELECTED_BORDER * Color(1, 1, 1, 0.65), 2, 4)
+	mount.set_content_margin_all(5)
+	frame.add_theme_stylebox_override("panel", mount)
+	row.add_child(frame)
+	view = MapView.new()
+	view.follow = false
+	view.show_labels = true
+	view.clip_contents = true
+	view.mouse_filter = Control.MOUSE_FILTER_STOP
+	view.gui_input.connect(_on_map_input)
+	frame.add_child(view)
+	row.add_child(_legend())
+	_dim.visible = false
+
+
+## Adds the M key as `toggle_map` unless the project's input map has it.
+static func ensure_action() -> void:
+	if InputMap.has_action(ACTION):
+		return
+	InputMap.add_action(ACTION)
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_M
+	InputMap.action_add_event(ACTION, key)
+
+
+func setup(world: ForestWorld, player: Player3D, camps: EnemyCamps3D) -> void:
+	_world = world
+	_player = player
+	view.setup(world, player, camps)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _world == null:
+		return
+	if event.is_action_pressed(ACTION, false):
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif is_open and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"cancel")):
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif is_open and event is InputEventKey and (event as InputEventKey).pressed \
+			and (event as InputEventKey).physical_keycode == KEY_SPACE:
+		_centre_on_player()
+		get_viewport().set_input_as_handled()
+
+
+func toggle() -> void:
+	set_open(not is_open)
+
+
+func set_open(open: bool) -> void:
+	if open == is_open or _world == null:
+		return
+	is_open = open
+	get_tree().paused = open
+	if open:
+		_layout()
+		view.view_size = ForestTerrain.SIZE
+		view.view_center = Vector2.ZERO
+		_where.text = "You are in: %s" % _world.place_name(_player.global_position.x, _player.global_position.z)
+		_dim.visible = true
+		_dim.modulate.a = 0.0
+		_sheet.pivot_offset = _sheet.size * 0.5
+		_sheet.scale = Vector2.ONE * 0.96
+		var tw: Tween = create_tween().set_parallel()
+		tw.tween_property(_dim, "modulate:a", 1.0, 0.18)
+		tw.tween_property(_sheet, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		var tw: Tween = create_tween()
+		tw.tween_property(_dim, "modulate:a", 0.0, 0.14)
+		tw.tween_callback(func() -> void: _dim.visible = is_open)
+	toggled.emit(open)
+
+
+func _layout() -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var side: float = floorf(minf(vp.y * 0.84, vp.x - 420.0))
+	view.custom_minimum_size = Vector2(side, side)
+	_sheet.reset_size()
+	_sheet.position = ((vp - _sheet.get_combined_minimum_size()) * 0.5).floor()
+
+
+func _centre_on_player() -> void:
+	view.view_center = _clamp_center(Vector2(_player.global_position.x, _player.global_position.z))
+
+
+func _clamp_center(c: Vector2) -> Vector2:
+	var lim: float = maxf(0.0, (ForestTerrain.SIZE - view.view_size) * 0.5)
+	return c.clamp(Vector2(-lim, -lim), Vector2(lim, lim))
+
+
+func _on_map_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_drag = mb.pressed
+		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			var before: Vector2 = view.local_to_world(mb.position)
+			var f: float = 0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.85
+			view.view_size = clampf(view.view_size * f, MIN_VIEW, ForestTerrain.SIZE)
+			view.view_center += before - view.local_to_world(mb.position)
+			view.view_center = _clamp_center(view.view_center)
+	elif event is InputEventMouseMotion and _drag:
+		var mm: InputEventMouseMotion = event
+		view.view_center = _clamp_center(view.view_center - mm.relative / minf(view.size.x, view.size.y) * view.view_size)
+
+
+func _legend() -> Control:
+	var col: VBoxContainer = VBoxContainer.new()
+	col.custom_minimum_size = Vector2(300, 0)
+	col.add_theme_constant_override("separation", 10)
+	var title: Label = Label.new()
+	title.text = "WILDWOOD"
+	title.add_theme_font_override("font", MapView.map_font())
+	UiStyle.label(title, 40, Color(0.98, 0.88, 0.62))
+	col.add_child(title)
+	var sub: Label = Label.new()
+	sub.text = "A map of the forest and its dangers"
+	sub.add_theme_font_override("font", MapView.map_font())
+	UiStyle.label(sub, 17, UiStyle.TEXT_DIM)
+	col.add_child(sub)
+	col.add_child(_rule())
+	_where = Label.new()
+	_where.add_theme_font_override("font", MapView.map_font())
+	UiStyle.label(_where, 20, UiStyle.TEXT)
+	col.add_child(_where)
+	col.add_child(_rule())
+	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
+			["encampment", "Goblin encampment"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
+			["contour", "Contours (1.5 m)"]]:
+		col.add_child(_legend_row(entry[0], entry[1]))
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	col.add_child(_rule())
+	var keys: Label = Label.new()
+	keys.text = "Wheel – zoom      Drag – pan\nSpace – find yourself\nM / Esc – close"
+	UiStyle.label(keys, 16, UiStyle.TEXT_DIM)
+	col.add_child(keys)
+	return col
+
+
+func _rule() -> Control:
+	var r: ColorRect = ColorRect.new()
+	r.color = Color(0.86, 0.74, 0.52, 0.3)
+	r.custom_minimum_size = Vector2(0, 1)
+	return r
+
+
+func _legend_row(kind: String, text: String) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var icon: Control = Control.new()
+	icon.custom_minimum_size = Vector2(34, 26)
+	icon.draw.connect(func() -> void: _legend_icon(icon, kind))
+	row.add_child(icon)
+	var l: Label = Label.new()
+	l.text = text
+	UiStyle.label(l, 18, UiStyle.TEXT)
+	row.add_child(l)
+	return row
+
+
+func _legend_icon(ci: Control, kind: String) -> void:
+	var c: Vector2 = ci.size * 0.5
+	var paper: Color = Color(0.82, 0.77, 0.63)
+	match kind:
+		"you":
+			MapView.player_icon(ci, c, Vector2(0, -1), 0.9)
+		"camp":
+			MapView.camp_icon(ci, c, true, 1.0)
+		"cleared":
+			MapView.camp_icon(ci, c, false, 1.0)
+		"encampment":
+			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
+		"house":
+			var s: float = 8.0
+			var body: PackedVector2Array = [c + Vector2(-s, s * 0.9), c + Vector2(-s, -s * 0.1), c + Vector2(0, -s),
+				c + Vector2(s, -s * 0.1), c + Vector2(s, s * 0.9)]
+			ci.draw_colored_polygon(body, Color(0.72, 0.52, 0.32))
+			body.append(body[0])
+			ci.draw_polyline(body, MapView.INK, 1.6, true)
+		"roof":
+			ci.draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 14)), Color(0.5, 0.32, 0.22))
+			ci.draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 14)), MapView.INK, false, 1.5)
+		"trees":
+			for o: Vector2 in [Vector2(-7, 2), Vector2(4, -3), Vector2(7, 5)]:
+				ci.draw_circle(c + o, 7.0, Color(0.27, 0.37, 0.24))
+				ci.draw_circle(c + o + Vector2(-1.5, -1.5), 4.0, Color(0.42, 0.5, 0.3))
+		"meadow":
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.78, 0.71, 0.47))
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.62, 0.66, 0.46), false, 3.0)
+		"path":
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.62, 0.66, 0.46))
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-14, 5), c + Vector2(-3, -2), c + Vector2(14, -5)]),
+				Color(0.74, 0.59, 0.4), 5.0, true)
+		"water":
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.4, 0.56, 0.58))
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.2, 0.3, 0.32), false, 1.5)
+		"contour":
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), paper)
+			for i: int in 3:
+				ci.draw_arc(c + Vector2(0, 14), 7.0 + i * 5.0, PI * 1.1, PI * 1.9, 16, MapView.INK * Color(1, 1, 1, 0.6), 1.2, true)

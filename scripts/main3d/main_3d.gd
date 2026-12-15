@@ -23,6 +23,8 @@ const MAIN_2D: String = "res://scenes/main/main.tscn"
 var world: ForestWorld
 var player: Player3D
 var camera: FollowCamera3D
+var minimap: Minimap
+var world_map: WorldMap
 
 
 func _ready() -> void:
@@ -50,6 +52,7 @@ func _ready() -> void:
 	($HUD/Health as PlayerHealthBar).setup(player.health, $HUD/Vignette)
 	player.fell.connect(_on_player_fell)
 	enemies.setup(world, player)
+	_add_maps()
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
 	camera.fov = 34.0
@@ -69,6 +72,24 @@ func _ready() -> void:
 	for a: String in args:
 		if a.begins_with("--shots="):
 			_take_shots.call_deferred(a.substr(8))
+
+
+## Minimap in the top-right corner (resources list below it) and the full map on M.
+func _add_maps() -> void:
+	minimap = Minimap.new()
+	minimap.name = "Minimap"
+	$HUD.add_child(minimap)
+	minimap.anchor_left = 1.0
+	minimap.anchor_right = 1.0
+	minimap.offset_left = -minimap.size.x - 30.0
+	minimap.offset_right = -30.0
+	minimap.offset_top = 18.0
+	minimap.offset_bottom = 18.0 + minimap.size.y
+	minimap.setup(world, player, enemies)
+	world_map = WorldMap.new()
+	world_map.name = "WorldMap"
+	add_child(world_map)
+	world_map.setup(world, player, enemies)
 
 
 func _on_player_fell() -> void:
@@ -91,6 +112,10 @@ func _take_shots(dir: String) -> void:
 	for i: int in 30:
 		await get_tree().process_frame
 	_save(dir, "01_spawn")
+	if OS.get_cmdline_user_args().has("--world-shots-only"):
+		await _world_shots(dir)
+		get_tree().quit()
+		return
 	var legs: Array = [[Vector2(0, -1), "02_walk_north"], [Vector2(-1, 0.3), "03_walk_west"], [Vector2(-0.6, 1), "04_pond"]]
 	for leg: Array in legs:
 		scripted.set_move_vector(leg[0])
@@ -104,6 +129,7 @@ func _take_shots(dir: String) -> void:
 	_save(dir, "05_zoomed_out")
 	await _gather_shots(dir, scripted)
 	await _combat_shots(dir, scripted)
+	await _world_shots(dir)
 	print("Main 3D shots saved to %s; player at %s; %.1f FPS" % [dir, player.global_position, Engine.get_frames_per_second()])
 	get_tree().quit()
 
@@ -240,6 +266,61 @@ func _combat_shots(dir: String, scripted: ScriptedInputProvider) -> void:
 				await get_tree().physics_frame
 			_save(dir, "18_pond_camp")
 			break
+
+
+## A meadow, the goblin encampment (goblins held still) and the maps.
+func _world_shots(dir: String) -> void:
+	enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	player.health.heal(100)
+	var m: Vector3 = ForestTerrain.MEADOWS[0]
+	_put_player(Vector2(m.x, m.y) + Vector2(4, 6))
+	camera.distance = 26.0
+	camera.snap()
+	await _frames(40)
+	_save(dir, "19_meadow")
+	var gate: Vector2 = ForestTerrain.encamp_gate()
+	var out: Vector2 = (gate - ForestTerrain.ENCAMP_C).normalized()
+	_put_player(gate + out * 9.0)
+	camera.distance = 26.0
+	camera.snap()
+	await _frames(40)
+	_save(dir, "20_encampment_gate")
+	_put_player(ForestTerrain.ENCAMP_C + out * 3.0)
+	camera.distance_max = 80.0
+	camera.distance = 58.0
+	camera.snap()
+	await _frames(40)
+	_save(dir, "21_encampment")
+	_put_player(ForestTerrain.ENCAMP_C - out * 6.0 + out.orthogonal() * 4.0)
+	camera.distance = 18.0
+	camera.snap()
+	await _frames(40)
+	_save(dir, "22_encampment_close")
+	camera.distance = 24.0
+	camera.snap()
+	_put_player(Vector2(gate.x, gate.y) + out * 30.0)
+	await _frames(30)
+	_save(dir, "23_minimap_near_encampment")
+	world_map.set_open(true)
+	await _frames(20)
+	_save(dir, "24_world_map")
+	world_map.view.view_size = 70.0
+	world_map.view.view_center = ForestTerrain.ENCAMP_C
+	await _frames(5)
+	_save(dir, "25_world_map_zoom")
+	world_map.set_open(false)
+	camera.distance_max = 42.0
+	enemies.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _put_player(at: Vector2) -> void:
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+	player.velocity = Vector3.ZERO
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().process_frame
 
 
 func _save(dir: String, name: String) -> void:

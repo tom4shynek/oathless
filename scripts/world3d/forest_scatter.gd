@@ -41,6 +41,10 @@ var materials: Dictionary = {}  # source material name -> ShaderMaterial
 var grid: Dictionary = {}  # layer -> {cell Vector2i: Array[Vector3(x, z, r)]}
 var trees: Array[Vector3] = []  # x, z, crown radius
 var glow_spots: Array[Vector3] = []
+## Extra camp fires (x, z): flames, smoke and light from ForestFx.
+var fire_spots: Array[Vector2] = []
+## Built things for the map: x, z, footprint radius.
+var built: Array[Vector3] = []
 ## Solid things the player walks round: x, z, radius (trunks, rocks, stumps, the campfire).
 var obstacles: Array[Vector3] = []
 var counts: Dictionary = {}
@@ -159,6 +163,8 @@ func region(x: float, z: float) -> String:
 		return "hill"
 	if terrain.pond_dist(p) < 2.2:
 		return "wet"
+	if terrain.opening_mask(p) > 0.5:
+		return "meadow"
 	if p.distance_to(Vector2(-52, -30)) < 22.0 + n_species.get_noise_2d(x, z) * 6.0:
 		return "autumn"
 	return "mixed"
@@ -172,6 +178,8 @@ func density(x: float, z: float) -> float:
 	d *= smoothstep(2.5, 5.5, terrain.path_dist(p))
 	d *= smoothstep(1.25, 1.7, terrain.pond_dist(p))
 	d *= 1.0 - smoothstep(0.18, 0.3, terrain.slope(x, z))  # no trees on the cliff faces
+	d *= 1.0 - terrain.opening_mask(p)
+	d *= 1.0 - terrain.encamp_mask(p)
 	if region(x, z) == "hill":
 		d *= 0.55
 	return d
@@ -200,6 +208,8 @@ func tree_for(x: float, z: float) -> Array:
 			if roll < 0.7:
 				return ["snag", 2.0]
 			return ["oak", 5.0]
+		"meadow":
+			return ["birch", 3.0] if roll < 0.4 else ["oak", 6.0]
 		"autumn":
 			if roll < 0.2:
 				return ["birch", 2.4]
@@ -216,19 +226,33 @@ func tree_for(x: float, z: float) -> Array:
 # ---------------------------------------------------------------- passes
 
 func run() -> void:
+	var t0: Array[int] = [Time.get_ticks_msec()]
+	var times: PackedStringArray = []
+	var lap: Callable = func(label: String) -> void:
+		times.append("%s %d" % [label, Time.get_ticks_msec() - t0[0]])
+		t0[0] = Time.get_ticks_msec()
 	_campfire()
 	if extras:
 		ForestSettlement.new(self).build()
+	lap.call("built")
 	_rocks()
+	lap.call("rocks")
 	_forest()
+	_meadows()
+	lap.call("forest")
 	_undergrowth()
 	_deadwood()
 	_pond_shore()
 	_path_details()
+	lap.call("under")
 	if extras:
 		ForestSettlement.new(self).details()
 	_ground_cover()
+	lap.call("cover")
 	terrain.paint_fields()
+	lap.call("splat")
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--timings"):
+		print("Scatter ms: ", ", ".join(times))
 
 
 func _campfire() -> void:
@@ -307,9 +331,9 @@ func _rocks() -> void:
 	_cliff_rocks()
 	# Cliff: big boulders along the plateau rim and scree below it.
 	var placed: int = 0
-	for i: int in 9000:
-		var x: float = rng.randf_range(-78, 78)
-		var z: float = rng.randf_range(-78, 78)
+	for i: int in 20000:
+		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
 		var s: float = terrain.slope(x, z)
 		if s < 0.22 or not _inside(x, z, 2.0):
 			continue
@@ -321,14 +345,15 @@ func _rocks() -> void:
 		else:
 			_rock("boulder" if roll < 0.6 else "rock_cluster", x, z, rng.randf_range(0.8, 1.4))
 		placed += 1
-		if placed > 260:
+		if placed > 560:
 			break
 	# Scattered groups across the forest and on the plateau.
-	for i: int in 70:
-		var x: float = rng.randf_range(-76, 76)
-		var z: float = rng.randf_range(-76, 76)
+	for i: int in 160:
+		var x: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
+		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
 		var p: Vector2 = Vector2(x, z)
-		if terrain.path_dist(p) < 4.0 or terrain.pond_dist(p) < 1.4 or p.distance_to(terrain.CLEARING_C) < 9.0:
+		if terrain.path_dist(p) < 4.0 or terrain.pond_dist(p) < 1.4 or p.distance_to(terrain.CLEARING_C) < 9.0 \
+				or terrain.encamp_mask(p) > 0.0:
 			continue
 		if not _free(x, z, 3.0):
 			continue
@@ -338,9 +363,9 @@ func _rocks() -> void:
 			var q: Vector2 = p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.5, 5.0)
 			if _free(q.x, q.y, 1.0) and _inside(q.x, q.y):
 				_rock("boulder", q.x, q.y, rng.randf_range(0.6, 1.0))
-	for i: int in 160:
-		var x: float = rng.randf_range(-78, 78)
-		var z: float = rng.randf_range(-78, 78)
+	for i: int in 360:
+		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
 		if terrain.pond_dist(Vector2(x, z)) < 1.2 or terrain.path_dist(Vector2(x, z)) < 2.0 or not _free(x, z, 0.8):
 			continue
 		var fam: String = ["mossy_stone", "slab", "boulder"][rng.randi() % 3]
@@ -353,10 +378,10 @@ func _rocks() -> void:
 
 func _forest() -> void:
 	var step: float = 1.5
-	var z: float = -78.0
-	while z < 78.0:
-		var x: float = -78.0
-		while x < 78.0:
+	var z: float = -terrain.HALF + 2.0
+	while z < terrain.HALF - 2.0:
+		var x: float = -terrain.HALF + 2.0
+		while x < terrain.HALF - 2.0:
 			var px: float = x + rng.randf_range(-1.0, 1.0)
 			var pz: float = z + rng.randf_range(-1.0, 1.0)
 			x += step
@@ -375,6 +400,27 @@ func _forest() -> void:
 		var p: Vector2 = terrain.CLEARING_C + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(7.0, 11.0)
 		if terrain.path_dist(p) > 3.5 and _free(p.x, p.y, 4.0, ["tree", "solid"]):
 			_tree("oak", p.x, p.y, 5.0, 1.15)
+
+
+## Lone broad trees out in the meadows, a fallen log or a boulder now and then.
+func _meadows() -> void:
+	for o: Vector3 in terrain.openings:
+		var c: Vector2 = Vector2(o.x, o.y)
+		var n: int = 1 if o.z < 10.0 else rng.randi_range(2, 3)
+		for k: int in n:
+			for t: int in 20:
+				var p: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, o.z * 0.75)
+				if terrain.path_dist(p) < 4.0 or terrain.slope(p.x, p.y) > 0.15 or not _free(p.x, p.y, 6.0, ["tree", "solid"]):
+					continue
+				var oak: bool = rng.randf() < 0.65
+				_tree("oak" if oak else "birch", p.x, p.y, 6.0, rng.randf_range(1.05, 1.3) if oak else 1.1)
+				break
+		var q: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(o.z * 0.3, o.z * 0.8)
+		if _free(q.x, q.y, 2.0) and terrain.path_dist(q) > 3.0:
+			if rng.randf() < 0.5:
+				place(_pick("log"), q.x, q.y, 1.0, 1.0, 0.08)
+			else:
+				_rock("boulder", q.x, q.y, rng.randf_range(0.8, 1.2))
 
 
 func _tree(fam: String, x: float, z: float, spacing: float, scale: float = -1.0) -> void:
@@ -436,13 +482,16 @@ func _undergrowth() -> void:
 			place(name, q.x, q.y, rng.randf_range(0.8, 1.2), 0.4)
 			_reserve(q.x, q.y, 1.0, "under")
 	# Thickets at the forest edge round the clearing and along the path.
-	for i: int in 2500:
-		var x: float = rng.randf_range(-78, 78)
-		var z: float = rng.randf_range(-78, 78)
+	for i: int in 5600:
+		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
 		var p: Vector2 = Vector2(x, z)
 		var cd: float = p.distance_to(terrain.CLEARING_C) / terrain.CLEARING_R
 		var pd: float = terrain.path_dist(p)
-		var edge: bool = (cd > 0.95 and cd < 1.5) or (pd > 2.6 and pd < 5.0)
+		var om: float = terrain.opening_mask(p)
+		var edge: bool = (cd > 0.95 and cd < 1.5) or (pd > 2.6 and pd < 5.0) or (om > 0.08 and om < 0.45)
+		if terrain.encamp_mask(p) > 0.3:
+			continue
 		if not edge or terrain.pond_dist(p) < 1.3 or not _free(x, z, 1.0, ["solid", "under"]):
 			continue
 		place(_bush_for(region(x, z)), x, z, rng.randf_range(0.8, 1.2), 0.4)
@@ -450,9 +499,9 @@ func _undergrowth() -> void:
 
 
 func _deadwood() -> void:
-	for i: int in 70:
-		var x: float = rng.randf_range(-76, 76)
-		var z: float = rng.randf_range(-76, 76)
+	for i: int in 160:
+		var x: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
+		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
 		if density(x, z) < 0.3 or not _free(x, z, 2.5, ["solid", "under"]):
 			continue
 		var is_log: bool = rng.randf() < 0.6
@@ -472,8 +521,8 @@ func _deadwood() -> void:
 			place(_pick(["fern", "grass_tall", "clover"][rng.randi() % 3]), x + rng.randf_range(-2, 2),
 				z + rng.randf_range(-2, 2), rng.randf_range(0.7, 1.1), 0.7)
 	for i: int in 260:
-		var x: float = rng.randf_range(-78, 78)
-		var z: float = rng.randf_range(-78, 78)
+		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
 		if density(x, z) < 0.2 or not _free(x, z, 0.3):
 			continue
 		place(_pick("branch"), x, z, rng.randf_range(0.8, 1.2), 1.0, 0.02)
@@ -529,21 +578,58 @@ func _path_details() -> void:
 			t += 1.2 / a.distance_to(b)
 
 
+## Density and region on a 1 m grid (ground cover asks ~200,000 times).
+var _cover_density: PackedFloat32Array
+var _cover_region: PackedStringArray
+var _cover_res: int = 0
+
+
+func _bake_cover_grid() -> void:
+	_cover_res = int(terrain.SIZE) + 1
+	_cover_density.resize(_cover_res * _cover_res)
+	_cover_region.resize(_cover_res * _cover_res)
+	for z: int in _cover_res:
+		for x: int in _cover_res:
+			var wx: float = -terrain.HALF + x
+			var wz: float = -terrain.HALF + z
+			_cover_density[z * _cover_res + x] = density(wx, wz)
+			_cover_region[z * _cover_res + x] = region(wx, wz)
+
+
+func _cover_at(x: float, z: float) -> float:
+	var fx: float = clampf(x + terrain.HALF, 0.0, _cover_res - 1.001)
+	var fz: float = clampf(z + terrain.HALF, 0.0, _cover_res - 1.001)
+	var ix: int = int(fx)
+	var iz: int = int(fz)
+	var k: int = iz * _cover_res + ix
+	return lerpf(lerpf(_cover_density[k], _cover_density[k + 1], fx - ix),
+		lerpf(_cover_density[k + _cover_res], _cover_density[k + _cover_res + 1], fx - ix), fz - iz)
+
+
+func _region_at(x: float, z: float) -> String:
+	var ix: int = clampi(int(round(x + terrain.HALF)), 0, _cover_res - 1)
+	var iz: int = clampi(int(round(z + terrain.HALF)), 0, _cover_res - 1)
+	return _cover_region[iz * _cover_res + ix]
+
+
 func _ground_cover() -> void:
+	_bake_cover_grid()
 	# Grass thick where the sun reaches, forest floor plants under the trees.
 	var step: float = 0.55
-	var z: float = -79.0
-	while z < 79.0:
-		var x: float = -79.0
-		while x < 79.0:
+	var z: float = -terrain.HALF + 1.0
+	while z < terrain.HALF - 1.0:
+		var x: float = -terrain.HALF + 1.0
+		while x < terrain.HALF - 1.0:
 			var px: float = x + rng.randf_range(-0.3, 0.3)
 			var pz: float = z + rng.randf_range(-0.3, 0.3)
 			x += step
 			var p: Vector2 = Vector2(px, pz)
 			if terrain.pond_dist(p) < 1.05 or terrain.path_dist(p) < 1.3 or terrain.slope(px, pz) > 0.35:
 				continue
-			var shade: float = density(px, pz)
-			var reg: String = region(px, pz)
+			if terrain.encamp_mask(p) > 0.6 and rng.randf() < 0.7:
+				continue  # trampled ground in the goblin encampment
+			var shade: float = _cover_at(px, pz)
+			var reg: String = _region_at(px, pz)
 			var chance: float = lerpf(0.85, 0.06, shade)
 			if rng.randf() > chance:
 				continue
@@ -555,15 +641,29 @@ func _ground_cover() -> void:
 				name = _pick(["clover", "ivy", "grass", "fern"][rng.randi() % 4]) if roll < 0.8 else _pick("dock")
 			elif reg == "hill" or reg == "plateau":
 				name = _pick("grass_dry") if roll < 0.55 else _pick(["grass", "grass_tall"][rng.randi() % 2])
+			elif reg == "meadow":
+				name = _pick(["grass_tall", "grass", "grass_tall", "grass_dry"][rng.randi() % 4]) if roll < 0.86 \
+					else _pick("flowers" if roll < 0.96 else "clover")
 			else:
 				name = _pick(["grass", "grass_tall", "grass"][rng.randi() % 3]) if roll < 0.93 else _pick(["dock", "clover"][rng.randi() % 2])
 			# Grass clumps a bit bigger than the kit's (they read from the game camera).
 			var big: float = 1.6 if name.begins_with("grass") else 1.0
 			place(name, px, pz, rng.randf_range(0.85, 1.35) * big, 0.8)
 		z += step
+	# Drifts of flowers through the meadows.
+	for o: Vector3 in terrain.openings:
+		for i: int in int(o.z * 0.9):
+			var p: Vector2 = Vector2(o.x, o.y) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, o.z * 0.9)
+			if terrain.path_dist(p) < 2.0:
+				continue
+			var kind: String = _pick("flowers")
+			for k: int in rng.randi_range(6, 14):
+				var q: Vector2 = p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 2.2)
+				if _free(q.x, q.y, 0.15):
+					place(kind, q.x, q.y, rng.randf_range(1.0, 1.4), 0.8)
 	# Flower patches of one kind each, in the clearing and on the hill.
-	for i: int in 45:
-		var p: Vector2 = Vector2(rng.randf_range(-75, 75), rng.randf_range(-75, 75))
+	for i: int in 100:
+		var p: Vector2 = Vector2(rng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0), rng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0))
 		if density(p.x, p.y) > 0.35 or terrain.pond_dist(p) < 1.3 or terrain.path_dist(p) < 2.0:
 			continue
 		var kind: String = _pick("flowers")

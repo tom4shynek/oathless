@@ -1,8 +1,9 @@
 class_name ForestWorld
 extends Node3D
-## The 3D forest (the game's main world): a 160 × 160 m piece of forest built
+## The 3D forest (the game's main world): a 240 × 240 m piece of forest built
 ## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
-## a hill, a pond and a clearing with a campfire; stands of trees, undergrowth,
+## a hill, a pond and a clearing with a campfire, meadows and glades, a goblin
+## encampment in the east; stands of trees, undergrowth,
 ## rocks and deadwood; low sun with soft shadows, fog and ground mist, SSAO,
 ## glow and a colour grade; wind, fireflies, falling leaves.
 ##
@@ -38,6 +39,9 @@ var instances: int = 0
 var harvest: ForestHarvest
 ## One collision cylinder per scatter.obstacles entry (same order).
 var obstacle_shapes: Array[CollisionShape3D] = []
+## The terrain's splat maps (ground kinds), also read by the map.
+var splat_textures: Array[ImageTexture] = []
+var _map_data: ForestMapData
 var _time: float = 0.0
 
 
@@ -67,7 +71,7 @@ func _ready() -> void:
 	fx_root.name = "Fx"
 	add_child(fx_root)
 	if not skip.contains("fx"):
-		fx.build(fx_root, terrain, scatter.glow_spots)
+		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots)
 	_add_post()
 	print("Forest world (%s): %d instances, %d trees, %d obstacles, built in %d ms" % [
 		kit, instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
@@ -123,6 +127,42 @@ func spawn_point() -> Vector3:
 	return Vector3(p.x, terrain.height(p.x, p.y), p.y)
 
 
+## Textures the map and minimap draw from (built on first use).
+func map_data() -> ForestMapData:
+	if _map_data == null:
+		_map_data = ForestMapData.new(self)
+	return _map_data
+
+
+## Name of the part of the world at a point, for the minimap's caption.
+func place_name(x: float, z: float) -> String:
+	var p: Vector2 = Vector2(x, z)
+	var sites: Dictionary = scatter.sites
+	if p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + 4.0:
+		return "Goblin Encampment"
+	for key: String in ["homestead", "farm", "ruins", "stone_ring"]:
+		if sites.has(key) and p.distance_to(sites[key]) < 14.0:
+			return {"homestead": "Old Homestead", "farm": "Hollow Farm", "ruins": "Plateau Ruins",
+				"stone_ring": "Ring of Stones"}[key]
+	if terrain.pond_dist(p) < 1.8:
+		return "Still Pond"
+	if p.distance_to(ForestTerrain.CLEARING_C) < ForestTerrain.CLEARING_R + 3.0:
+		return "The Clearing"
+	if terrain.opening_mask(p) > 0.5:
+		for o: Vector3 in ForestTerrain.MEADOWS:
+			if p.distance_to(Vector2(o.x, o.y)) < o.z * 1.3:
+				return "Meadow"
+		return "Glade"
+	match scatter.region(x, z):
+		"plateau":
+			return "Granite Plateau"
+		"hill":
+			return "Heath Hill"
+		"autumn":
+			return "Amber Wood"
+	return "Wildwood" if not is_bright() else "Brightwood"
+
+
 # ---------------------------------------------------------------- building
 
 func _add_terrain() -> void:
@@ -135,6 +175,7 @@ func _add_terrain() -> void:
 		mat.set_shader_parameter("tex_" + t, load(KITS[kit][1] + ("forest_floor" if t == "floor" else t) + ".png"))
 	mat.set_shader_parameter("tex_rock", load(KITS[kit][0] + "textures/granite.png"))
 	var splats: Array[ImageTexture] = terrain.splat_textures()
+	splat_textures = splats
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
 	mat.set_shader_parameter("world_half", ForestTerrain.HALF)

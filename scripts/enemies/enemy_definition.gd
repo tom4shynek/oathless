@@ -59,6 +59,10 @@ extends Resource
 @export var body_radius_3d: float = 0.32
 ## Health bar height above the feet.
 @export var height_3d: float = 1.45
+## Model size (a chief is a bigger warrior).
+@export var model_scale_3d: float = 1.0
+## 0 = full knockback and every blow staggers, 1 = unmoved and never staggered.
+@export_range(0.0, 1.0) var poise_3d: float = 0.0
 @export_subgroup("Attack")
 ## melee: a blow within attack_range_3d in front; ranged: a Fireball3D.
 @export_enum("melee", "ranged") var attack_kind_3d: String = "melee"

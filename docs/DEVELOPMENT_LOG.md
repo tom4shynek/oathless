@@ -1,5 +1,38 @@
 # OATHLESS – Development Log
 
+## Bigger world: meadows, glades, a goblin encampment; minimap and full map (2026-12-15)
+
+- The world is **240 × 240 m** (was 160): the old forest in the middle, a new ring of woods
+  round it, the path runs on to both edges. Five **meadows** (golden grass in drifts,
+  wildflowers, a few big lone oaks and birches, a log or boulder) and ten small **glades**.
+- **Goblin encampment** in the east, up a side path from the farm: a palisade of
+  sharpened logs with skulls, a gate hung with skulls, horns and red banners, spike
+  barricades outside, two watchtowers, the chieftain's long hut, a big fire pit with real
+  flames and smoke, totems, hide tents, drying racks, bone piles. All new models in Blender
+  (`tools/blender/goblin_camp.py`, 20 models), in the Wildwood kit's realistic language –
+  greyed logs, old thatch, granite – plus new hide, goblin-cloth and bone textures.
+- 13 goblins live there in 4 bands (by the fire, under each tower, among the tents), led by
+  the **Goblin Chieftain** – a big warrior (×1.4), 34 HP, hits for 6, barely staggers,
+  drops 25–40 coins. Woodland camps: 10 (was 5) over the bigger world; 43 goblins in all.
+- **Minimap** (top right): the world painted as an old map round you, north up, in a wood
+  ring with gold edges and an N; the name of the place underneath (Meadow, Still Pond,
+  Goblin Encampment...); the encampment is pointed at from the rim. The resource list moved
+  under it.
+- **Full map on M**: the whole world on a framed sheet over the paused game – contour
+  lines, hill shading, painted woods, the pond, paths, buildings, the palisade ring; camps
+  (red, grey once cleared), the encampment with its goblin count, places named in a map
+  hand; legend; wheel zoom, drag, Space finds you, M / Esc closes.
+- World build stays ~5–8 s although the world is 2.25× bigger: path distance and the
+  meadow mask are baked to grids, ground cover reads density from a 1 m grid.
+- Tests: test_world3d 86/86 (+26: world size, meadows open, encampment pieces, no trees
+  inside, the gate open and the ring closed, the side path, level ground, 4 bands and 13
+  goblins, the chieftain, map canopy, place names, minimap follow + caption, map view
+  maths, M binding, map pause); harvest, inventory, combat, building green. The 2D smoke
+  test fails 2 checks (player leaves the 2D world) only with the uncommitted local edits to
+  `scenes/main/main.tscn` & co.; it passes on the committed tree.
+- Known: no fog of war yet; the map's tree crowns are trees only (no bushes); camps are not
+  named; Brightwood has no goblin pieces (its encampment is a fence ring with a hut).
+
 ## Storm wand with auto-targeted lightning, more goblin camps (2026-12-15)
 
 - New weapon on hotbar slot 2 (sword 1, axe 3, pickaxe 4): the **storm wand** – dark ash,
