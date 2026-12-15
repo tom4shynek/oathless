@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://betpcsdd6732e"
-path="res://.godot/imported/hero_hero_leather_albedo.png-d1a2de41486312326f9933adae50d74c.ctex"
+path.s3tc="res://.godot/imported/hero_hero_leather_albedo.png-d1a2de41486312326f9933adae50d74c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4ecd92d23584b494ace81b1b88b4c20a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/source_models/hero/hero_hero_leather_albedo.png"
-dest_files=["res://.godot/imported/hero_hero_leather_albedo.png-d1a2de41486312326f9933adae50d74c.ctex"]
+dest_files=["res://.godot/imported/hero_hero_leather_albedo.png-d1a2de41486312326f9933adae50d74c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

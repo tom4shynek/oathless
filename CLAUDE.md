@@ -5,8 +5,8 @@ action RPG combat, progression, gathering). Modern **hand-painted illustration**
 look – never pixel art. PC first, iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript. Main scene = the **3D forest world**
-  (`scenes/main3d/main_3d.tscn`, Forward+; walking and gathering – axe / pickaxe, felling,
-  mining, pickup – so far). The 2D game with all its
+  (`scenes/main3d/main_3d.tscn`, Forward+; walking, gathering – axe / pickaxe, felling,
+  mining, pickup – and combat – sword, lightning wand with auto-target, health, goblin camps, coin loot – so far). The 2D game with all its
   systems is `scenes/main/main.tscn` until they move to 3D (see TECHNICAL_SPEC §0).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
@@ -37,7 +37,7 @@ look – never pixel art. PC first, iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/main/main.tscn
 # 3D world: screenshots of a short walk, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# Isolated 3D world / walking / gathering tests
+# Isolated 3D world / walking / gathering / combat tests
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
 # Re-import after adding/changing assets (also refreshes class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
@@ -83,6 +83,8 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood_build.py -- textures models
 # Hand tools + dropped wood/stone models (3D gathering) → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
+# Goblins (warrior, shaman), the hero's sword and storm wand, coins + icons (Blender) → assets/source_models/goblins|gear; add only=shaman to rebuild one
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
 # Bird's-eye picture of the whole level → docs/map_overview.png (needs a window)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/map_overview.gd
 # Rebuild the test level – OVERWRITES manual edits to forest_clearing.tscn
@@ -138,6 +140,8 @@ look – never pixel art. PC first, iOS later.
 - Building mode belongs to the `Builder` on the player, active while an item with
   `opens_building_mode` (the Hammer) is selected; place = the attack action.
 - Combat goes through `HealthComponent` + `Hurtbox` + `HitInfo`; never subtract HP directly.
+  3D: new enemy = `EnemyDefinition` (3D group) in `data/enemies/` + a skinned glb; add it to
+  `EnemyCamps3D.members` in the main scenes. Physics layer 3 (`enemies`) = Enemy3D bodies.
 - Headless level builds can't save MultiMesh buffers: store data, build meshes on load
   (see `GroundCoverLayer`).
 - Keep the smoke test green; extend it when adding systems it can check.

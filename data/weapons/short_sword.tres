@@ -21,4 +21,12 @@ harvest_damage = {
 "rock": 1,
 "tree": 1
 }
+reach_m = 2.0
+arc_degrees_3d = 140.0
+swing_time_3d = 0.5
+hit_at_3d = 0.5
+model_3d = "res://assets/source_models/gear/sword.glb"
+damage_3d = 4
+knockback_3d = 4.0
+anim_3d = &"slash"
 character_sheets = ExtResource("2_sheets")

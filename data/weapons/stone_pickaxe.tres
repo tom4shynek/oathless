@@ -22,4 +22,5 @@ harvest_damage = {
 "tree": 1
 }
 model_3d = "res://assets/source_models/tools/stone_pickaxe.gltf"
+damage_3d = 2
 character_sheets = ExtResource("2_sheets")

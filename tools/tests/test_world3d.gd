@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_world(world)
 	await _test_player(world)
 	await _test_gathering(world)
+	await _test_combat(world)
 	_test_brightwood(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -100,8 +101,13 @@ func _test_gathering(world: ForestWorld) -> void:
 	player.world = world
 	root.add_child(player)
 	await physics_frame
-	_check("starts with an axe and a pickaxe", player.inventory.has("stone_axe") and player.inventory.has("stone_pickaxe"))
-	_check("axe in hand", player.tools.selected_item().id == "stone_axe" and player.held_tool() != null)
+	_check("starts with a sword, a wand, an axe and a pickaxe", player.inventory.has("short_sword")
+		and player.inventory.has("storm_wand") and player.inventory.has("stone_axe") and player.inventory.has("stone_pickaxe"))
+	_check("sword in hand at the start", player.tools.selected_item().id == "short_sword" and player.held_tool() != null)
+	scripted.press(InputProvider.hotbar_action(2))
+	await physics_frame
+	await physics_frame
+	_check("3 selects the axe", player.tools.selected_item().id == "stone_axe" and player.held_tool() != null)
 	# Fell a tree.
 	var tree: Dictionary = _reachable(world, "tree")
 	_check("found a tree to fell", not tree.is_empty())
@@ -122,10 +128,10 @@ func _test_gathering(world: ForestWorld) -> void:
 	_check("walking over the drops puts the wood in the inventory", wood == drops and get_nodes_in_group(ResourceDrop3D.GROUP).is_empty(),
 		"%d wood of %d" % [wood, drops])
 	# Mine a rock with the pickaxe.
-	scripted.press(InputProvider.hotbar_action(1))
+	scripted.press(InputProvider.hotbar_action(3))
 	await physics_frame
 	await physics_frame
-	_check("2 selects the pickaxe", player.tools.selected_item().id == "stone_pickaxe" and player.held_tool() != null)
+	_check("4 selects the pickaxe", player.tools.selected_item().id == "stone_pickaxe" and player.held_tool() != null)
 	var rock: Dictionary = _reachable(world, "rock")
 	_check("found a rock to mine", not rock.is_empty())
 	if rock.is_empty():
@@ -143,6 +149,190 @@ func _test_gathering(world: ForestWorld) -> void:
 	_check("the axe is poor at mining", axe.damage_against("rock") < axe.damage_against("tree"))
 	player.queue_free()
 	router.queue_free()
+
+
+const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies3d/enemy_3d.tscn")
+
+
+func _test_combat(world: ForestWorld) -> void:
+	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+		d.queue_free()
+	var router: InputRouter = InputRouter.new()
+	var scripted: ScriptedInputProvider = ScriptedInputProvider.new()
+	router.add_child(scripted)
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	var sp: Vector3 = world.spawn_point()
+	player.global_position = sp
+	await physics_frame
+	_check("the player has 20 health", player.health.current == 20 and player.health.max_health == 20)
+	var warrior_def: EnemyDefinition = load("res://data/enemies/goblin_warrior.tres")
+	var shaman_def: EnemyDefinition = load("res://data/enemies/goblin_shaman.tres")
+	# A goblin warrior notices the player, runs up and hits.
+	var w: Enemy3D = _spawn_enemy(world, warrior_def, player, sp + Vector3(7.0, 0.0, 0.0))
+	await physics_frame
+	_check("the goblin model and its animations load", w.find_child("AnimationPlayer", true, false) != null
+		and (w.find_child("AnimationPlayer", true, false) as AnimationPlayer).has_animation("attack"))
+	var t: int = 0
+	while player.health.current == 20 and t < 600:
+		await physics_frame
+		t += 1
+	_check("the warrior chases and hits the player", player.health.current == 20 - warrior_def.attack_damage_3d,
+		"hp %d after %.1f s" % [player.health.current, t / 60.0])
+	# The sword cuts it down; it drops coins.
+	var coins: Array[int] = [0]
+	w.died.connect(func(_e: Enemy3D) -> void: coins[0] = -1)
+	var swings: int = 0
+	while not w.is_dead() and swings < 10:
+		scripted.press(InputProvider.ATTACK)
+		swings += 1
+		for i: int in 36:
+			await physics_frame
+	_check("the sword kills a warrior in 3 blows", w.is_dead() and swings == 3, "%d swings, hp %d" % [swings, w.health.current])
+	for i: int in 50:
+		await physics_frame
+	var dropped: int = player.inventory.get_amount("coin")  # some fly straight in
+	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+		if (d as ResourceDrop3D).item.id == "coin":
+			dropped += (d as ResourceDrop3D).amount
+	_check("a dead goblin drops coins", dropped >= warrior_def.drop_min and dropped <= warrior_def.drop_max, str(dropped))
+	await _collect_all(player)
+	_check("the coins go into the inventory", player.inventory.get_amount("coin") == dropped,
+		"%d of %d" % [player.inventory.get_amount("coin"), dropped])
+	_check("the dead goblin is no longer a target", Enemy3D.find_in_arc(self, Vector2(sp.x, sp.z), Vector2.ZERO, 30.0).is_empty())
+	# A shaman keeps its distance and throws fireballs.
+	player.global_position = sp
+	player.health.reset()
+	for i: int in 40:  # past the hit invulnerability
+		await physics_frame
+	var s: Enemy3D = _spawn_enemy(world, shaman_def, player, sp + Vector3(0.0, 0.0, -9.0))
+	var booms: Array[int] = [0, 0]
+	child_entered_tree_watch(booms)
+	t = 0
+	while player.health.current == 20 and t < 900:
+		await physics_frame
+		t += 1
+	_check("the shaman casts a fireball", booms[0] > 0, "%d fireballs" % booms[0])
+	_check("a fireball burns the player", player.health.current == 20 - shaman_def.attack_damage_3d,
+		"hp %d after %.1f s" % [player.health.current, t / 60.0])
+	var d2: float = Vector2(s.global_position.x, s.global_position.z).distance_to(Vector2(player.global_position.x, player.global_position.z))
+	_check("the shaman fights from a distance", d2 >= shaman_def.keep_distance_3d - 1.0, "%.1f m" % d2)
+	# Rush it: two cuts.
+	swings = 0
+	while not s.is_dead() and swings < 8:
+		var sg: Vector2 = Vector2(s.global_position.x, s.global_position.z)
+		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+		var at: Vector2 = sg + sg.direction_to(me) * 1.1
+		player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+		scripted.press(InputProvider.ATTACK)
+		swings += 1
+		for i: int in 36:
+			await physics_frame
+	_check("the sword kills a shaman in 2 blows", s.is_dead() and swings == 2, "%d swings" % swings)
+	# The storm wand: auto-targets the nearest goblin and throws lightning at it.
+	player.global_position = sp
+	player.health.reset()
+	var far_w: Enemy3D = _spawn_enemy(world, warrior_def, player, sp + Vector3(-12.0, 0.0, 0.0))
+	var near_w: Enemy3D = _spawn_enemy(world, warrior_def, player, sp + Vector3(9.0, 0.0, 0.0))
+	await physics_frame
+	await physics_frame
+	_check("the sword marks no target", player.targeting.target == null and not near_w.is_targeted())
+	scripted.press(InputProvider.hotbar_action(1))
+	for i: int in 3:
+		await physics_frame
+	_check("2 selects the wand", player.tools.selected_item().id == "storm_wand" and player.held_tool() != null)
+	_check("the wand marks the nearest goblin (outline, ring, health bar)", player.targeting.target == near_w
+		and near_w.is_targeted() and not far_w.is_targeted() and (near_w.get_node("HealthBar") as Node3D).visible
+		and (near_w.get_node("TargetRing") as Node3D).visible)
+	var bolts: Array[int] = [0]
+	player.gatherer.bolt_fired.connect(func(_b: LightningBolt3D) -> void: bolts[0] += 1)
+	var hp0: int = near_w.health.current
+	scripted.press(InputProvider.ATTACK)
+	for i: int in 70:
+		await physics_frame
+	_check("a lightning bolt flies and hits the target", bolts[0] == 1 and near_w.health.current == hp0 - 3,
+		"%d bolts, hp %d -> %d" % [bolts[0], hp0, near_w.health.current])
+	var zaps: int = 1
+	while not near_w.is_dead() and zaps < 8:
+		scripted.press(InputProvider.ATTACK)
+		zaps += 1
+		for i: int in 45:
+			await physics_frame
+		player.health.reset()
+	_check("the wand kills a warrior in 4 bolts", near_w.is_dead() and zaps == 4, "%d bolts" % zaps)
+	for i: int in 3:
+		await physics_frame
+	_check("the dead one loses the mark, the next goblin is marked", not near_w.is_targeted()
+		and player.targeting.target == far_w and far_w.is_targeted())
+	scripted.press(InputProvider.hotbar_action(0))
+	for i: int in 3:
+		await physics_frame
+	_check("back to the sword: the mark goes", player.targeting.target == null and not far_w.is_targeted())
+	far_w.queue_free()
+	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+		d.queue_free()
+	# Falling and getting up.
+	player.health.reset()
+	for i: int in 40:
+		await physics_frame
+	player.receive_hit(HitInfo.new(99, Vector2(sp.x + 1.0, sp.z), 0.0, null))
+	_check("at 0 health the player falls", player.is_dead() and player.health.current == 0)
+	scripted.set_move_vector(Vector2(1, 0))
+	var before: Vector3 = player.global_position
+	for i: int in 30:
+		await physics_frame
+	_check("a fallen player can't move", player.global_position.distance_to(before) < 0.3)
+	scripted.set_move_vector(Vector2.ZERO)
+	player.revive(sp)
+	_check("revive restores full health", not player.is_dead() and player.health.current == 20)
+	# Health comes back out of combat.
+	player.health.apply_hit(HitInfo.new(5, Vector2.ZERO, 0.0, null))
+	for i: int in int((player.regen_delay + player.regen_interval * 2.0 + 0.5) * 60.0):
+		await physics_frame
+	_check("health regenerates out of combat", player.health.current >= 17 and player.health.current < 20, str(player.health.current))
+	# Camps.
+	var camps: EnemyCamps3D = EnemyCamps3D.new()
+	camps.members = [warrior_def, warrior_def, shaman_def]
+	root.add_child(camps)
+	camps.setup(world, player)
+	var far: bool = true
+	for c: Vector2 in camps.camps:
+		far = far and c.distance_to(Vector2(sp.x, sp.z)) >= camps.min_spawn_distance
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var across: bool = false
+	for c: Vector2 in camps.camps:
+		across = across or (world.terrain.pond_dist(c) < 2.2 and (c - ForestTerrain.POND_C).dot(ForestTerrain.POND_C - home) > 0.0)
+	_check("a goblin camp across the pond from the homestead", across)
+	_check("goblin camps: 6+ camps away from the spawn, 3 goblins each", camps.camps.size() >= 6 and far
+		and camps.enemies().size() == camps.camps.size() * 3, "%d camps, %d goblins" % [camps.camps.size(), camps.enemies().size()])
+	await physics_frame
+	var calm: bool = true
+	for e: Enemy3D in camps.enemies():
+		calm = calm and not e.is_hostile()
+	_check("camp goblins leave a player at the spawn alone", calm)
+	camps.queue_free()
+	player.queue_free()
+	router.queue_free()
+
+
+func child_entered_tree_watch(booms: Array[int]) -> void:
+	root.child_entered_tree.connect(func(n: Node) -> void:
+		if n is Fireball3D:
+			booms[0] += 1)
+
+
+func _spawn_enemy(world: ForestWorld, def: EnemyDefinition, player: Player3D, at: Vector3) -> Enemy3D:
+	var e: Enemy3D = ENEMY_SCENE.instantiate() as Enemy3D
+	e.definition = def
+	e.world = world
+	e.target = player
+	root.add_child(e)
+	e.global_position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
+	e.home = e.global_position
+	return e
 
 
 ## A living target of this kind with walkable ground beside it (near the spawn first).

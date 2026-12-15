@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main3d/main_3d.gd" id="1"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2"]
@@ -7,6 +7,11 @@
 [ext_resource type="Script" path="res://scripts/ui/resource_panel.gd" id="5_res"]
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="6_wood"]
 [ext_resource type="Resource" path="res://data/items/stone.tres" id="7_stone"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="8_coin"]
+[ext_resource type="Script" path="res://scripts/ui/player_health_bar.gd" id="9_hp"]
+[ext_resource type="Script" path="res://scripts/enemies3d/enemy_camps_3d.gd" id="10_camps"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_warrior.tres" id="11_gw"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_shaman.tres" id="12_gs"]
 
 [node name="Main3D" type="Node3D"]
 script = ExtResource("1")
@@ -17,17 +22,55 @@ script = ExtResource("2")
 [node name="Keyboard" type="Node" parent="PlayerInput"]
 script = ExtResource("3")
 
+[node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("10_camps")
+members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gs")])
+
 [node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.05, 0.02, 0)
+
+[node name="Health" type="Control" parent="HUD"]
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 324.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("9_hp")
+
+[node name="Fallen" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -60.0
+offset_right = 400.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.9, 0.78, 0.66, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_font_sizes/font_size = 48
+text = "You have fallen"
+horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="HUD"]
 offset_left = 24.0
-offset_top = 20.0
-offset_right = 900.0
-offset_bottom = 60.0
+offset_top = 58.0
+offset_right = 1100.0
+offset_bottom = 98.0
 theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 0.85)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 22
-text = "WASD – walk    left click / J – swing    1 axe  2 pickaxe    wheel – zoom"
+text = "WASD – walk    left click / J – attack / swing    1 sword  2 wand (auto-aims)  3 axe  4 pickaxe    wheel – zoom"
 
 [node name="Resources" type="VBoxContainer" parent="HUD"]
 anchors_preset = 1
@@ -40,7 +83,7 @@ offset_bottom = 120.0
 grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("5_res")
-always_show = Array[Resource]([ExtResource("6_wood"), ExtResource("7_stone")])
+always_show = Array[Resource]([ExtResource("6_wood"), ExtResource("7_stone"), ExtResource("8_coin")])
 
 [node name="Toolbar" parent="HUD" instance=ExtResource("4_toolbar")]
 

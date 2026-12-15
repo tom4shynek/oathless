@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/player3d/player_3d.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/source_models/hero/hero.glb" id="2"]
@@ -8,6 +8,10 @@
 [ext_resource type="Script" path="res://scripts/items/pickup_collector_3d.gd" id="6_pickup"]
 [ext_resource type="Resource" path="res://data/items/stone_axe.tres" id="7_axe"]
 [ext_resource type="Resource" path="res://data/items/stone_pickaxe.tres" id="8_pick"]
+[ext_resource type="Resource" path="res://data/items/short_sword.tres" id="9_sword"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="10_health"]
+[ext_resource type="Resource" path="res://data/items/storm_wand.tres" id="11_wand"]
+[ext_resource type="Script" path="res://scripts/player3d/target_selector_3d.gd" id="12_target"]
 
 [sub_resource type="CapsuleShape3D" id="1_cap"]
 radius = 0.35
@@ -29,18 +33,28 @@ shape = SubResource("1_cap")
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("3_inv")
-starting_items = Array[Resource]([ExtResource("7_axe"), ExtResource("8_pick")])
+starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick")])
 
 [node name="Tools" type="Node" parent="." node_paths=PackedStringArray("inventory")]
 script = ExtResource("4_tools")
-slots = Array[Resource]([ExtResource("7_axe"), ExtResource("8_pick")])
+slots = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick")])
 inventory = NodePath("../Inventory")
 
-[node name="Gatherer" type="Node" parent="." node_paths=PackedStringArray("player", "tools")]
+[node name="Targeting" type="Node" parent="." node_paths=PackedStringArray("player", "tools")]
+script = ExtResource("12_target")
+player = NodePath("..")
+tools = NodePath("../Tools")
+
+[node name="Gatherer" type="Node" parent="." node_paths=PackedStringArray("player", "tools", "targeting")]
 script = ExtResource("5_gather")
 player = NodePath("..")
 tools = NodePath("../Tools")
+targeting = NodePath("../Targeting")
 
 [node name="Pickup" type="Node3D" parent="." node_paths=PackedStringArray("inventory")]
 script = ExtResource("6_pickup")
 inventory = NodePath("../Inventory")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("10_health")
+max_health = 20

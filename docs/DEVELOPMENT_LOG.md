@@ -1,5 +1,56 @@
 # OATHLESS – Development Log
 
+## Storm wand with auto-targeted lightning, more goblin camps (2026-12-15)
+
+- New weapon on hotbar slot 2 (sword 1, axe 3, pickaxe 4): the **storm wand** – dark ash,
+  silver bands, a glowing pale-blue crystal (Blender, `combat3d.py`, + icon). The hero points
+  it (new `zap` animation) and a lightning bolt streaks out: a white-blue spark with a
+  crackling jagged trail and blue light, steering after its target, bursting in sparks.
+  3 damage (warrior in 4 bolts, shaman in 3), range 15 m, 0.6 s per cast; trunks and rocks
+  stop it.
+- Auto-targeting while the wand is in hand: the nearest goblin within range gets a pulsing
+  gold outline, a gold ring at its feet and its health bar; it sticks unless another is
+  clearly closer; the next one is picked when it dies. Nothing is marked with the sword or
+  tools.
+- Goblin camps: 7 instead of 4 – a new one on the far shore of the pond, across from the
+  starting homestead, and 4 random woodland camps instead of 2 (plus the ruins and the
+  stone ring).
+- Tests: test_world3d 60/60 (+8: wand selection, marking, bolt hit, kill, re-targeting,
+  unmarking, the pond camp); all 2D suites green.
+- Known: you can't pick a target yourself yet; the wand doesn't harvest; the outline also
+  wraps the shaman's glowing staff stone.
+
+## Combat in 3D – sword, health, goblin warriors and shamans, coins (2026-12-15)
+
+The first fights of the 3D world, on the 2D game's combat contract (`HealthComponent`,
+`HitInfo`, `receive_hit()`).
+
+- Goblins built in Blender (`tools/blender/combat3d.py`, reusing the hero's builder), after
+  the reference the user gave (a hand-painted goblin on Sketchfab) but in our realistic
+  textured look: hunched, olive warty skin, huge leaf ears, a long hooked nose, tusks,
+  rust-red tunic. Warrior: spiked leather pauldron, round plank shield, crude iron cleaver.
+  Shaman: paler, moss-brown ragged hooded cape, bone necklace, gnarled staff with a glowing
+  ember stone. Actions idle, walk, attack / cast, hurt, die.
+- The hero: a steel short sword (new model) on hotbar slot 1 (axe 2, pickaxe 3), a new
+  `slash` animation, `hurt` and `die`; 20 health with a HUD bar, a red flash when hit, slow
+  regeneration out of combat; falls at 0 and gets up at the spawn ("You have fallen").
+- Enemies: camps of 2 warriors + 1 shaman at the ruins, the stone ring and two more spots in
+  the woods (4 camps). They wander round their camp, notice you at ~11–14 m, alert the camp;
+  warriors charge and hack (3 dmg), shamans keep ~5.5 m away and throw dodgeable fireballs
+  (4 dmg, need a clear line). Sword: 4 dmg, cleaves – warrior (10 hp) in 3 cuts, shaman
+  (7 hp) in 2; axe / pickaxe 2. Hits flash, stagger and shove them; health bars over them.
+  They give up past the leash or when you fall. A cleared camp returns after 2 minutes.
+- Loot: a dead goblin spills 4–9 (warrior) / 6–12 (shaman) gold coins in piles; walking over
+  them adds them to the inventory (new item `coin`, counter top right).
+- `--shots` now also fights the nearest camp (12–17).
+- Fixed on the way: a shove on the player kept adding to their walking speed.
+- Tests: test_world3d 52/52 (+18 for combat: chase + hit, sword kills, coins drop and get
+  collected, fireballs burn, the shaman keeps distance, falling and reviving, regeneration,
+  camps away from the spawn and calm); smoke 94, harvest 28, inventory 24, combat 24,
+  building 63.
+- Known: the shield doesn't block yet; no dodge; goblins path straight (they slide along
+  trunks but can get stuck behind big rocks); coins don't buy anything yet.
+
 ## Gathering in 3D – axe, pickaxe, felling, mining, pickup (2026-12-15)
 
 The first gameplay of the 3D world, reusing the 2D game's gathering data and systems.

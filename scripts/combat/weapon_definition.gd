@@ -39,6 +39,16 @@ extends Resource
 @export var hit_at_3d: float = 0.5
 ## Model held in the hand (glTF / glb). Empty = nothing shown.
 @export_file("*.gltf", "*.glb") var model_3d: String = ""
+## Damage to enemies (Enemy3D) per blow, and how hard it shoves them (m/s).
+@export var damage_3d: int = 1
+@export var knockback_3d: float = 2.5
+## Hero animation of the swing ("chop" for tools, "slash" for the sword, "zap" for the wand).
+@export var anim_3d: StringName = &"chop"
+## Ranged (the wand): at hit_at_3d a LightningBolt3D flies at the auto-target
+## (the nearest enemy within range_3d) instead of a blow in reach.
+@export var ranged_3d: bool = false
+@export var range_3d: float = 15.0
+@export var projectile_speed_3d: float = 28.0
 
 @export_group("Visuals")
 ## Player sheets showing this weapon in hand. Null = keep the current ones.

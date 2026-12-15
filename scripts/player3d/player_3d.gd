@@ -6,6 +6,9 @@ extends CharacterBody3D
 ## (collision layer 1). The hero model (tools/blender/hero.py) turns to the walking direction and plays
 ## idle / walk, and one-shot actions (the tool swing) for its Gatherer3D.
 ## Holds the selected tool in the right hand.
+## Health: a HealthComponent ($Health); hits come through receive_hit() (a
+## short stagger and shove, a moment of invulnerability), health slowly comes
+## back out of combat; at 0 it falls and lies still until revive().
 
 ## Where movement intent comes from (an InputRouter).
 @export var input_provider: InputProvider
@@ -24,6 +27,15 @@ extends CharacterBody3D
 @export var grip: Transform3D = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90.0), 0.0, 0.0)),
 	Vector3(0.0, 0.09, 0.0))
 
+## After a hit: no further damage for this long (s).
+@export var hit_invulnerability: float = 0.5
+## Out of combat (no damage for regen_delay s): +1 health every regen_interval s.
+@export var regen_delay: float = 8.0
+@export var regen_interval: float = 1.5
+
+signal hurt(hit: HitInfo)
+signal fell
+
 ## Ground speed (m/s) at which the walk animation's feet don't slide.
 const WALK_ANIM_SPEED: float = 2.7
 const HAND_BONE: String = "hand.R"
@@ -39,9 +51,16 @@ var _held: Node3D
 @onready var inventory: Inventory = $Inventory
 @onready var tools: ToolBelt = $Tools
 @onready var gatherer: Gatherer3D = $Gatherer
+@onready var targeting: TargetSelector3D = $Targeting
 @onready var pickup: PickupCollector3D = $Pickup
 var _anim: AnimationPlayer
 var _planar: Vector2 = Vector2.ZERO
+var _push: Vector2 = Vector2.ZERO
+var _dead: bool = false
+var _invulnerable_left: float = 0.0
+var _since_hit: float = 100.0
+var _regen_time: float = 0.0
+@onready var health: HealthComponent = $Health
 
 
 func _ready() -> void:
@@ -51,10 +70,13 @@ func _ready() -> void:
 			if _anim.has_animation(a):
 				_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 		_anim.play("idle")
+	health.damaged.connect(_on_damaged)
+	health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
-	var move: Vector2 = input_provider.get_move_vector() if input_provider else Vector2.ZERO
+	_tick_health(delta)
+	var move: Vector2 = input_provider.get_move_vector() if input_provider and not _dead else Vector2.ZERO
 	move = move.rotated(-deg_to_rad(view_yaw))
 	if move.length() > 0.01:
 		_planar = _planar.move_toward(move * max_speed * move_scale, acceleration * delta)
@@ -68,9 +90,11 @@ func _physics_process(delta: float) -> void:
 			_planar.x = 0.0
 		if _planar.y != 0.0 and not world.is_walkable(p.x, p.y + signf(_planar.y) * look + _planar.y * delta):
 			_planar.y = 0.0
-	velocity = Vector3(_planar.x, 0.0, _planar.y)
+	var push: Vector2 = _push
+	_push = _push.move_toward(Vector2.ZERO, 14.0 * delta)
+	velocity = Vector3(_planar.x + push.x, 0.0, _planar.y + push.y)
 	move_and_slide()
-	_planar = Vector2(velocity.x, velocity.z)
+	_planar = Vector2(velocity.x, velocity.z) - push  # the shove is not walking
 	if world:
 		global_position.y = world.height_at(global_position.x, global_position.z)
 	_update_visual(delta)
@@ -85,6 +109,66 @@ func play_action(anim_name: StringName, duration: float) -> void:
 		_anim.play(anim_name, 0.06)
 		_anim.seek(0.0, true)
 		_anim.speed_scale = _anim.get_animation(anim_name).length / maxf(duration, 0.05)
+
+
+## Anything hittable: true when the hit was taken.
+func receive_hit(hit: HitInfo) -> bool:
+	if _dead or _invulnerable_left > 0.0:
+		return false
+	return health.apply_hit(hit)
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+## Back on its feet at `at` with full health.
+func revive(at: Vector3) -> void:
+	_dead = false
+	health.reset()
+	health.invulnerable = false
+	global_position = at
+	_planar = Vector2.ZERO
+	_push = Vector2.ZERO
+	_action_left = 0.0
+	move_scale = 1.0
+	if _anim:
+		_anim.speed_scale = 1.0
+		_anim.play("idle", 0.0)
+
+
+func _tick_health(delta: float) -> void:
+	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
+	_since_hit += delta
+	if _dead or health.current >= health.max_health or _since_hit < regen_delay:
+		_regen_time = 0.0
+		return
+	_regen_time += delta
+	if _regen_time >= regen_interval:
+		_regen_time = 0.0
+		health.heal(1)
+
+
+func _on_damaged(hit: HitInfo) -> void:
+	_invulnerable_left = hit_invulnerability
+	_since_hit = 0.0
+	var away: Vector2 = Vector2(global_position.x, global_position.z) - hit.source_position
+	if away.length() > 0.01:
+		_push = away.normalized() * hit.knockback
+	if not health.is_dead() and not is_acting() and _anim and _anim.has_animation("hurt"):
+		play_action(&"hurt", 0.32)
+	hurt.emit(hit)
+
+
+func _on_died() -> void:
+	_dead = true
+	move_scale = 0.0
+	_planar = Vector2.ZERO
+	_action_left = 0.0
+	if _anim and _anim.has_animation("die"):
+		_anim.play("die", 0.08)
+		_anim.speed_scale = 1.0
+	fell.emit()
 
 
 func is_acting() -> bool:
@@ -130,6 +214,8 @@ func held_tool() -> Node3D:
 
 
 func _update_visual(delta: float) -> void:
+	if _dead:
+		return
 	var speed: float = _planar.length()
 	if _action_left > 0.0:
 		_action_left -= delta

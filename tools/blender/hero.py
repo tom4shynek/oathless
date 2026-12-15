@@ -622,6 +622,102 @@ def chop_pose(t):
     return r, -0.03 * max(0.0, math.sin(math.pi * t))
 
 
+SLASH_KEYS = [
+    # (t, upper_arm.R X, upper_arm.R Y (out), forearm.R, chest Z (twist), spine X, upper_arm.L X, hips up)
+    (0.00, 0, 0, -10, 0, 0, 0, 0.0),
+    (0.35, -115, 55, -75, -32, -4, -25, -0.01),  # sword drawn up and out over the right shoulder
+    (0.50, -78, -28, -6, 34, 12, 12, -0.04),  # cut across to the left, arm straight
+    (0.62, -62, -32, -12, 38, 10, 10, -0.04),
+    (1.00, 0, 0, -10, 0, 0, 0, 0.0),
+]
+
+
+def slash_pose(t):
+    """A forehand diagonal sword cut, right hand (t in [0, 1], the cut at 0.5)."""
+    for k in range(len(SLASH_KEYS) - 1):
+        a, b = SLASH_KEYS[k], SLASH_KEYS[k + 1]
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / (b[0] - a[0])
+            u = u * u if k == 1 else u * u * (3 - 2 * u)
+            v = [a[i] + (b[i] - a[i]) * u for i in range(1, 8)]
+            break
+    else:
+        v = list(SLASH_KEYS[-1][1:])
+    Y = (0, 1, 0)
+    return {
+        "upper_arm.R": [(X, v[0]), (Y, v[1])],
+        "forearm.R": [(X, v[2])],
+        "chest": [(Z, v[3])],
+        "spine": [(X, v[4]), (Z, v[3] * 0.4)],
+        "upper_arm.L": [(X, v[5]), (Y, -10)],
+        "forearm.L": [(X, -30)],
+        "thigh.L": [(X, -18 * max(0.0, v[4]) / 12)],
+        "thigh.R": [(X, 10 * max(0.0, v[4]) / 12)],
+        "shin.L": [(X, 14 * max(0.0, v[4]) / 12)],
+        "head": [(Z, -v[3] * 0.5)],
+    }, v[6]
+
+
+ZAP_KEYS = [
+    # (t, upper_arm.R X, forearm.R, chest Z, spine X, upper_arm.L X, hand.R X (wrist: tool points ahead))
+    (0.00, 0, -10, 0, 0, 0, 0),
+    (0.30, -55, -75, -8, -4, -10, 30),  # wand drawn up by the shoulder
+    (0.45, -88, -2, 14, 6, 8, 80),  # thrust: the arm and the wand point at the target, the bolt leaves
+    (0.62, -78, -14, 10, 4, 6, 75),
+    (1.00, 0, -10, 0, 0, 0, 0),
+]
+
+
+def zap_pose(t):
+    """Points the wand and lets a bolt go (t in [0, 1], release at 0.45)."""
+    for k in range(len(ZAP_KEYS) - 1):
+        a, b = ZAP_KEYS[k], ZAP_KEYS[k + 1]
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / (b[0] - a[0])
+            u = u * u * (3 - 2 * u)
+            v = [a[i] + (b[i] - a[i]) * u for i in range(1, 7)]
+            break
+    else:
+        v = list(ZAP_KEYS[-1][1:])
+    Y = (0, 1, 0)
+    return {
+        "upper_arm.R": [(X, v[0]), (Y, 6)], "forearm.R": [(X, v[1])], "hand.R": [(X, v[5])],
+        "chest": [(Z, v[2])], "spine": [(X, v[3])],
+        "upper_arm.L": [(X, v[4]), (Y, -12)], "forearm.L": [(X, -25)],
+        "thigh.L": [(X, -10 * max(0.0, v[3]) / 6)], "shin.L": [(X, 8 * max(0.0, v[3]) / 6)],
+        "head": [(Z, -v[2] * 0.4)],
+    }, -0.01 * max(0.0, v[3]) / 6
+
+
+def hurt_pose(t):
+    k = math.sin(math.pi * min(1.0, t * 1.6)) * (1 - t * 0.3)
+    Y = (0, 1, 0)
+    return {
+        "spine": [(X, -16 * k)], "chest": [(X, -8 * k), (Z, 6 * k)], "head": [(X, -14 * k)],
+        "upper_arm.L": [(X, -20 * k), (Y, -18 * k)], "upper_arm.R": [(X, -20 * k), (Y, 18 * k)],
+        "forearm.L": [(X, -20 * k)], "forearm.R": [(X, -20 * k)],
+        "thigh.R": [(X, -10 * k)], "shin.R": [(X, 14 * k)],
+    }, -0.02 * k
+
+
+def die_pose(t):
+    """Sinks to the knees, then falls on the back (and stays)."""
+    a = min(1.0, t / 0.3)
+    b = max(0.0, min(1.0, (t - 0.25) / 0.5))
+    b = b * b
+    c = max(0.0, min(1.0, (t - 0.72) / 0.28))
+    Y = (0, 1, 0)
+    return {
+        "hips": [(X, -82 * b)],
+        "spine": [(X, 14 * a - 10 * b)], "chest": [(X, 6 * a)], "head": [(X, 16 * a - 10 * b)],
+        "upper_arm.L": [(X, -10 * a + 10 * b), (Y, -45 * b)], "upper_arm.R": [(X, -15 * a + 20 * b), (Y, 50 * b)],
+        "forearm.L": [(X, -30)], "forearm.R": [(X, -25)],
+        "thigh.L": [(X, -60 * a + 70 * b)], "thigh.R": [(X, -40 * a + 75 * b)],
+        "shin.L": [(X, 100 * a - 50 * b)], "shin.R": [(X, 70 * a - 30 * b)],
+        "foot.L": [(X, -20 * a)], "foot.R": [(X, -20 * a)],
+    }, -0.3 * a - 0.5 * b + math.sin(math.pi * c) * 0.04
+
+
 def make_action(arm, name, fn, frames, loop=True):
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
@@ -684,6 +780,10 @@ def build():
     make_action(arm, "idle", idle_pose, 75)
     make_action(arm, "walk", walk_pose, 18)  # 0.72 s per stride, ~2.7 m/s at speed 1
     make_action(arm, "chop", chop_pose, 20, loop=False)  # 0.8 s; the game scales it to the tool's swing time
+    make_action(arm, "slash", slash_pose, 15, loop=False)  # 0.6 s, the cut at 0.5
+    make_action(arm, "zap", zap_pose, 15, loop=False)  # 0.6 s, the bolt at 0.45
+    make_action(arm, "hurt", hurt_pose, 9, loop=False)
+    make_action(arm, "die", die_pose, 35, loop=False)
     tris = sum(len(p.vertices) - 2 for p in hero.data.polygons)
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
@@ -747,6 +847,11 @@ def preview(hero, arm):
     shot("game_view", 0, 55, 9.0, "walk", 3, (640, 640))
     shot("chop_windup", 90, 8, 5.2, "chop", 8)
     shot("chop_hit", 90, 8, 5.2, "chop", 10)
+    shot("slash_windup", 30, 10, 5.2, "slash", 5)
+    shot("slash_hit", 30, 10, 5.2, "slash", 8)
+    shot("zap", 60, 10, 5.2, "zap", 7)
+    target = Vector((0, 0.5, 0.4))
+    shot("dead", 70, 25, 5.2, "die", 35)
 
 
 if __name__ == "__main__":

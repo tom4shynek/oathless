@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="2_coin"]
+
+[resource]
+script = ExtResource("1_def")
+id = "goblin_shaman"
+display_name = "Goblin Shaman"
+max_health_3d = 7
+chase_speed_3d = 3.0
+aggro_radius_3d = 14.0
+attack_kind_3d = "ranged"
+attack_anim_3d = &"cast"
+attack_range_3d = 11.0
+attack_damage_3d = 4
+attack_time_3d = 1.0
+attack_hit_at_3d = 0.55
+attack_cooldown_3d = 2.2
+keep_distance_3d = 5.5
+projectile_speed_3d = 10.0
+drop_min = 6
+drop_max = 12
+model_3d = "res://assets/source_models/goblins/goblin_shaman.glb"
+drop_item = ExtResource("2_coin")
+drop_model_3d = "res://assets/source_models/gear/coins.glb"
