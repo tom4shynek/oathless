@@ -66,6 +66,12 @@ look – never pixel art. PC first, iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wildwood.py -- textures models
 # then re-import, render (add -- --only=ww_ to render just the kit) and refresh the contact sheets → docs/wildwood
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet.gd
+# Brightwood: the same 3D world in the sunny painterly kit (main scene copy; viewer: -- --kit=brightwood)
+/Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/main3d/main_3d_bright.tscn
+# Regenerate the Brightwood kit (textures + models → assets/source_models/brightwood, ground → assets/textures/ground_bright)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/brightwood.py -- textures models
+# 3D kit contact sheets → docs/<kit>/ (needs a window)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd -- --kit=brightwood
 # 3D forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world3d/forest_viewer.tscn -- --shots=/abs/dir
 # The hero (player model, Blender): → assets/source_models/hero/hero.glb; add -- preview for check renders → docs/hero

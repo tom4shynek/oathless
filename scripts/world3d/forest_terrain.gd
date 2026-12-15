@@ -114,6 +114,24 @@ func _pond_level() -> float:
 	return low - 0.15
 
 
+## Levels the ground round a point (a building site): full inside radius,
+## blended out over edge metres. Call before the mesh is built.
+func flatten(c: Vector2, radius: float, edge: float = 3.0) -> float:
+	var target: float = height(c.x, c.y)
+	var reach: float = radius + edge
+	var x0: int = maxi(0, int((c.x - reach + HALF) / STEP))
+	var x1: int = mini(RES - 1, int((c.x + reach + HALF) / STEP) + 1)
+	var z0: int = maxi(0, int((c.y - reach + HALF) / STEP))
+	var z1: int = mini(RES - 1, int((c.y + reach + HALF) / STEP) + 1)
+	for z: int in range(z0, z1 + 1):
+		for x: int in range(x0, x1 + 1):
+			var d: float = Vector2(-HALF + x * STEP, -HALF + z * STEP).distance_to(c)
+			var w: float = 1.0 - smoothstep(radius, reach, d)
+			if w > 0.0:
+				heights[z * RES + x] = lerpf(heights[z * RES + x], target, w)
+	return target
+
+
 ## Bilinear height at a world point.
 func height(x: float, z: float) -> float:
 	var fx: float = clampf((x + HALF) / STEP, 0.0, RES - 1.001)

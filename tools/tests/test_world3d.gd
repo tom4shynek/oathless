@@ -20,6 +20,7 @@ func _run() -> void:
 	root.add_child(world)
 	_test_world(world)
 	await _test_player(world)
+	_test_brightwood(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -80,6 +81,25 @@ func _test_player(world: ForestWorld) -> void:
 	_check("a trunk blocks the way", player.global_position.x > tree.x + 0.2, "x %.2f vs trunk %.2f" % [player.global_position.x, tree.x])
 	scripted.set_move_vector(Vector2.ZERO)
 	player.queue_free()
+
+
+## The Brightwood copy: same terrain, its own kit, plus buildings and ruins.
+func _test_brightwood(wild: ForestWorld) -> void:
+	_check("default kit is wildwood", wild.kit == "wildwood")
+	_check("wildwood has no buildings", not wild.scatter.counts.has("hut"))
+	var t: ForestTerrain = ForestTerrain.new(4242)
+	var s: ForestScatter = ForestScatter.new(t, 4242, ForestWorld.KITS["brightwood"][0])
+	s.run()
+	_check("brightwood: homesteads built", s.counts.get("hut", 0) == 2, str(s.counts.get("hut", 0)))
+	_check("brightwood: ruins and stone ring", s.counts.get("ruin_wall", 0) >= 4 and s.counts.get("standing_stone", 0) >= 6,
+		"%d walls, %d stones" % [s.counts.get("ruin_wall", 0), s.counts.get("standing_stone", 0)])
+	_check("brightwood: tree count close to wildwood's", absf(s.trees.size() - wild.scatter.trees.size()) < wild.scatter.trees.size() * 0.1,
+		"%d vs %d" % [s.trees.size(), wild.scatter.trees.size()])
+	var models_ok: bool = true
+	for fam: String in s.counts:
+		if not s.families.has(fam):
+			models_ok = false
+	_check("brightwood: every placed family exists in the kit", models_ok)
 
 
 func _check(label: String, ok: bool, detail: String = "") -> void:

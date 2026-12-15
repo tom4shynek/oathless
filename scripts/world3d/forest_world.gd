@@ -12,9 +12,17 @@ extends Node3D
 const TERRAIN_SHADER: Shader = preload("res://assets/shaders/world3d/terrain.gdshader")
 const WATER_SHADER: Shader = preload("res://assets/shaders/world3d/water.gdshader")
 const POST_SHADER: Shader = preload("res://assets/shaders/world3d/post.gdshader")
-const GROUND_DIR: String = "res://assets/textures/ground/"
+## Asset kits the world can be dressed in: [models dir, ground textures dir].
+## Same layout and seed for every kit; pick one with `kit` or `-- --kit=<name>`.
+const KITS: Dictionary = {
+	"wildwood": ["res://assets/source_models/wildwood_3d/", "res://assets/textures/ground/"],
+	"brightwood": ["res://assets/source_models/brightwood/", "res://assets/textures/ground_bright/"],
+}
 
 @export var seed_value: int = 4242
+## "wildwood" (moody, realistic) or "brightwood" (sunny, painterly). Empty = from
+## the command line (--kit=...), else wildwood.
+@export var kit: String = ""
 ## Debug: parts not to build ("forest", "env", "fx").
 @export var skip: String = ""
 ## Steepest ground a walker can stand on (0 flat .. 1 vertical).
@@ -31,8 +39,10 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	var t0: int = Time.get_ticks_msec()
+	if kit == "":
+		kit = kit_from_args()
 	terrain = ForestTerrain.new(seed_value)
-	scatter = ForestScatter.new(terrain, seed_value)
+	scatter = ForestScatter.new(terrain, seed_value, KITS[kit][0])
 	scatter.run()
 	_add_terrain()
 	_add_water()
@@ -51,8 +61,20 @@ func _ready() -> void:
 	if not skip.contains("fx"):
 		fx.build(fx_root, terrain, scatter.glow_spots)
 	_add_post()
-	print("Forest world: %d instances, %d trees, %d obstacles, built in %d ms" % [
-		instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
+	print("Forest world (%s): %d instances, %d trees, %d obstacles, built in %d ms" % [
+		kit, instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
+
+
+## --kit=<name> from the command line, if it names a known kit.
+static func kit_from_args() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--kit=") and KITS.has(a.substr(6)):
+			return a.substr(6)
+	return "wildwood"
+
+
+func is_bright() -> bool:
+	return kit == "brightwood"
 
 
 ## Graphics settings for this world (call once from the scene that shows it).
@@ -102,8 +124,8 @@ func _add_terrain() -> void:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = TERRAIN_SHADER
 	for t: String in ["grass", "grass_dry", "floor", "moss", "dirt", "mud", "gravel"]:
-		mat.set_shader_parameter("tex_" + t, load(GROUND_DIR + ("forest_floor" if t == "floor" else t) + ".png"))
-	mat.set_shader_parameter("tex_rock", load("res://assets/source_models/wildwood_3d/textures/granite.png"))
+		mat.set_shader_parameter("tex_" + t, load(KITS[kit][1] + ("forest_floor" if t == "floor" else t) + ".png"))
+	mat.set_shader_parameter("tex_rock", load(KITS[kit][0] + "textures/granite.png"))
 	var splats: Array[ImageTexture] = terrain.splat_textures()
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
@@ -121,6 +143,11 @@ func _add_water() -> void:
 	plane.subdivide_depth = 8
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = WATER_SHADER
+	if is_bright():  # clear blue-teal water with a bright sky in it
+		mat.set_shader_parameter("shallow", Color(0.2, 0.42, 0.38))
+		mat.set_shader_parameter("deep", Color(0.02, 0.12, 0.16))
+		mat.set_shader_parameter("sky", Color(0.55, 0.74, 0.88))
+		mat.set_shader_parameter("murk", 1.1)
 	plane.material = mat
 	mi.mesh = plane
 	mi.position = Vector3(ForestTerrain.POND_C.x, terrain.water_y, ForestTerrain.POND_C.y)
@@ -146,6 +173,9 @@ func _add_obstacles() -> void:
 
 
 func _add_light_and_air() -> void:
+	if is_bright():
+		_add_bright_light_and_air()
+		return
 	sun = DirectionalLight3D.new()
 	sun.name = "Sun"
 	# Low afternoon sun from behind-left: long shadows across the view.
@@ -227,6 +257,97 @@ func _add_post() -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = POST_SHADER
+	if is_bright():  # cool blue shadows, warm sunlit tops, light vignette, no grain
+		mat.set_shader_parameter("shadow_tint", Color(0.9, 0.97, 1.08))
+		mat.set_shader_parameter("high_tint", Color(1.05, 1.02, 0.94))
+		mat.set_shader_parameter("vignette", 0.25)
+		mat.set_shader_parameter("grain", 0.0)
 	rect.material = mat
 	layer.add_child(rect)
 	add_child(layer)
+
+
+## Brightwood: high midday sun, saturated blue sky, light blue-teal shadows,
+## soft bloom and warm aerial haze in the distance; no gloomy volumetric fog.
+func _add_bright_light_and_air() -> void:
+	sun = DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-48.0, -130.0, 0.0)
+	sun.light_color = Color("#fff1d6")
+	sun.light_energy = 2.6
+	sun.light_angular_distance = 0.0
+	sun.shadow_enabled = true
+	sun.shadow_blur = 1.5
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_opacity = 0.85
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.35
+	sun.directional_shadow_max_distance = 60.0
+	add_child(sun)
+
+	var sky_mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("#2f7fd0")
+	sky_mat.sky_horizon_color = Color("#bfe0f0")
+	sky_mat.sky_curve = 0.12
+	sky_mat.ground_horizon_color = Color("#b8d0c0")
+	sky_mat.ground_bottom_color = Color("#4a6a40")
+	sky_mat.sun_angle_max = 25.0
+	sky_mat.sky_cover = _cloud_texture()
+	sky_mat.sky_cover_modulate = Color(1, 1, 1, 0.9)
+	var sky: Sky = Sky.new()
+	sky.sky_material = sky_mat
+
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.95
+	env.ambient_light_sky_contribution = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.15
+	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.3
+	env.ssao_detail = 0.5
+	env.glow_enabled = true
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 1.0
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color("#b4d2e6")
+	env.fog_density = 0.0028
+	env.fog_aerial_perspective = 0.4
+	env.fog_sky_affect = 0.3
+	env.fog_sun_scatter = 0.25
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.18
+	env.adjustment_contrast = 1.04
+	environment = env
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	add_child(we)
+
+
+## Soft white cumulus for the sky cover (panorama, equirectangular).
+static func _cloud_texture() -> Texture2D:
+	var noise: FastNoiseLite = FastNoiseLite.new()
+	noise.seed = 7
+	noise.frequency = 0.012
+	noise.fractal_octaves = 5
+	var w: int = 512
+	var h: int = 256
+	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y: int in h:
+		var lat: float = 1.0 - float(y) / (h * 0.5)  # 1 zenith .. 0 horizon .. -1 nadir
+		var band: float = smoothstep(0.02, 0.12, lat) * (1.0 - smoothstep(0.55, 0.9, lat))
+		for x: int in w:
+			var n: float = noise.get_noise_3d(cos(TAU * x / w) * 80.0, y * 1.6, sin(TAU * x / w) * 80.0)
+			var c: float = smoothstep(0.08, 0.38, n) * band
+			var shade: float = 0.82 + 0.18 * smoothstep(0.1, 0.5, n)
+			img.set_pixel(x, y, Color(shade, shade, shade * 1.02, c))
+	return ImageTexture.create_from_image(img)

@@ -1,5 +1,32 @@
 # OATHLESS – Development Log
 
+## Brightwood – second look for the 3D world (2026-12-14)
+
+A sunny, painterly, saturated variant of the 3D forest, inspired by the look of modern
+fantasy survival games (style only, all art procedural and original). The Wildwood world
+stays the main scene, unchanged; both can be compared side by side.
+
+- **Kit** `tools/blender/brightwood.py` + `brightwood_tex.py` (215 models, 213k tris):
+  reuses the Wildwood generator so every family and name matches, with new painted
+  textures (smooth grey-olive bark, light chiselled stone, planks, thatch, cut stone blocks),
+  a pale foliage atlas tinted by a saturated palette, a new broadleaf tree (slender trunk
+  forking into puffy leaf clumps lit as balls), chiselled pale rocks with bright moss caps,
+  and new families: fence, ruin wall/arch/pillar, hut, well, signpost, log pile, crates,
+  standing stone, paving, reeds, haystack, lily pads. Ground: lush lawn, golden dry grass,
+  warm tan dirt, pale pebble gravel.
+- **Contact sheets** `tools/render/kit_sheet_3d.gd` (renders the glTF models with the world
+  shaders) → `docs/brightwood/brightwood_*.png`; world shots `docs/brightwood/world_*.jpg`
+  next to `compare_wildwood_*.jpg`.
+- **World**: `ForestWorld.kit` + `KITS`; `scenes/main3d/main_3d_bright.tscn`; viewer takes
+  `-- --kit=brightwood`. Bright sky with procedural clouds, higher sun, light haze, no
+  volumetric fog, blue-teal pond, softer grade. `ForestSettlement` adds homesteads, ruins,
+  a stone ring, path flagstones, reeds and lily pads on its own random stream.
+- Tests: `test_world3d` 18/18 (6 new Brightwood checks), smoke test 94/94.
+- Performance: same as Wildwood on the same run (62.4 vs 63.2 ms GPU; the machine was
+  slower than in earlier sessions, where Wildwood measured ~40 ms).
+- Known: the 2 homesteads take forest room, so 747 trees instead of 791; fences are
+  sparse where the yard meets trees or slopes; puffy crowns are alpha cards (overdraw).
+
 ## Hero 01 – new player model + loading screen (2026-12-14)
 
 - `tools/blender/hero.py` builds the hero procedurally in Blender: a ~1.8 m bearded man in a hooded

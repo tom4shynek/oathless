@@ -11,6 +11,9 @@ const MAIN_2D: String = "res://scenes/main/main.tscn"
 @onready var _hint: Label = $HUD/Hint
 @onready var _loading: Control = $Loading/Screen
 
+## Asset kit of the world ("wildwood", "brightwood"); empty = --kit=... or wildwood.
+@export var kit: String = ""
+
 var world: ForestWorld
 var player: Player3D
 var camera: FollowCamera3D
@@ -29,6 +32,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	world = ForestWorld.new()
 	world.name = "World"
+	world.kit = kit
 	add_child(world)
 	player = PLAYER_SCENE.instantiate() as Player3D
 	player.input_provider = _input

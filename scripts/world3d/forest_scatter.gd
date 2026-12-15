@@ -11,13 +11,19 @@ const FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world3d/foliage.gds
 const FOLIAGE_STATIC_SHADER: Shader = preload("res://assets/shaders/world3d/foliage_static.gdshader")
 ## Set false to give low plants wind too (performance probe).
 static var static_small_plants: bool = true
+var kit_dir: String = KIT_DIR
+## Extra families of the Brightwood kit (buildings, ruins, reeds...): placed by
+## their own pass with their own random stream, so the shared layout stays put.
+var extras: bool = false
+var srng: RandomNumberGenerator = RandomNumberGenerator.new()
 const SURFACE_SHADER: Shader = preload("res://assets/shaders/world3d/surface.gdshader")
 
 ## Families too small to cast a useful shadow; drawn only near the camera.
-const SMALL: Array[String] = ["grass", "grass_tall", "grass_dry", "clover", "ivy", "flowers", "dock",
+const SMALL: Array[String] = ["grass", "grass_tall", "grass_dry", "clover", "ivy", "flowers", "dock", "reeds", "lilypads",
 	"mushrooms", "stones", "branch"]
 ## Low plants that do not sway (wind measured at ~0.3 ms for all grass: grasses keep it).
-const STILL: Array[String] = ["clover", "ivy", "flowers", "dock", "mushrooms", "stones", "branch"]
+const STILL: Array[String] = ["clover", "ivy", "flowers", "dock", "mushrooms", "stones", "branch", "lilypads",
+	"paving"]
 ## Mid-size plants: drawn far, but no shadow (the cost is in the shadow pass).
 const NO_SHADOW: Array[String] = ["fern", "bush", "berry_bush", "dead_bush", "juniper", "sapling",
 	"sapling_conifer", "roots", "slab", "mossy_stone"]
@@ -38,21 +44,24 @@ var obstacles: Array[Vector3] = []
 var counts: Dictionary = {}
 
 
-func _init(t: ForestTerrain, seed_value: int) -> void:
+func _init(t: ForestTerrain, seed_value: int, dir: String = KIT_DIR) -> void:
 	terrain = t
+	kit_dir = dir
 	rng.seed = seed_value
+	srng.seed = seed_value + 99
 	n_species = FastNoiseLite.new()
 	n_species.seed = seed_value + 10
 	n_species.frequency = 0.03
 	n_density = FastNoiseLite.new()
 	n_density.seed = seed_value + 11
 	n_density.frequency = 0.04
-	var cat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KIT_DIR + "catalog.json"))
+	var cat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(kit_dir + "catalog.json"))
 	for name: String in cat:
 		var fam: String = name.substr(0, name.rfind("_"))
 		if not families.has(fam):
 			families[fam] = []
 		(families[fam] as Array).append(name)
+	extras = families.has("hut")
 
 
 # ---------------------------------------------------------------- helpers
@@ -106,7 +115,12 @@ func place(name: String, x: float, z: float, scale: float = 1.0, tilt: float = 0
 		if axis.length() > 0.001:
 			basis = Basis(axis.normalized(), Vector3.UP.angle_to(n)) * basis
 	basis = basis.scaled(Vector3.ONE * scale)
-	var t: Transform3D = Transform3D(basis, Vector3(x, y - sink, z))
+	_add(name, Transform3D(basis, Vector3(x, y - sink, z)))
+
+
+func _add(name: String, t: Transform3D) -> void:
+	var x: float = t.origin.x
+	var z: float = t.origin.z
 	if not buckets.has(name):
 		buckets[name] = {}
 	var b: Dictionary = buckets[name]
@@ -187,12 +201,16 @@ func tree_for(x: float, z: float) -> Array:
 
 func run() -> void:
 	_campfire()
+	if extras:
+		ForestSettlement.new(self).build()
 	_rocks()
 	_forest()
 	_undergrowth()
 	_deadwood()
 	_pond_shore()
 	_path_details()
+	if extras:
+		ForestSettlement.new(self).details()
 	_ground_cover()
 	terrain.paint_fields()
 
@@ -561,7 +579,7 @@ func _material(src: Material, small: bool, still: bool) -> Material:
 func _mesh(name: String, small: bool, still: bool) -> Mesh:
 	if meshes.has(name):
 		return meshes[name]
-	var scene: PackedScene = load(KIT_DIR + name + ".gltf")
+	var scene: PackedScene = load(kit_dir + name + ".gltf")
 	var root: Node = scene.instantiate()
 	var mi: MeshInstance3D = _find_mesh(root)
 	var mesh: Mesh = mi.mesh

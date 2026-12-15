@@ -20,6 +20,10 @@ player; combat, harvesting, building, inventory and HUD still live only in the 2
 | `FollowCamera3D` | `scripts/camera3d/follow_camera_3d.gd` | Fixed yaw 0 / pitch 55°, fov 34, distance 24 (12–42, wheel), eases after the player |
 | Forest viewer | `scenes/world3d/forest_viewer.tscn`, `scripts/world3d/forest_viewer.gd`, `viewer_camera.gd` | Same world with a free camera; screenshots and performance probes (see `docs/forest_3d/README.md`) |
 
+| Brightwood copy | `scenes/main3d/main_3d_bright.tscn` (`Main3D.kit = "brightwood"`) | The same world (seed, terrain, layout, effects) dressed in the **Brightwood** kit: sunny, painterly, saturated. `ForestWorld.kit` picks the kit from `ForestWorld.KITS` (models dir + ground textures dir); empty = `-- --kit=<name>` or wildwood. Bright kit = blue sky with a procedural cloud cover, higher sun, more ambient light, light aerial haze, no volumetric fog, blue-teal pond, softer grade |
+| `ForestSettlement` | `scripts/world3d/forest_settlement.gd` | Only for kits with buildings (`ForestScatter.extras` = the kit has `hut`): two homesteads (cottage, well, wood pile, crates, hay, fence, signpost; ground levelled with `ForestTerrain.flatten()`), ruined hall on the plateau, standing-stone ring on the hill, ruins by the pond and in the forest, flagstones on the path, reeds and lily pads, extra flower patches. Uses its own random stream (`srng`), so the shared layout keeps its rocks and plants; trees avoid the buildings (747 vs 791) |
+| Brightwood kit | `tools/blender/brightwood.py`, `brightwood_tex.py` | Built on the Wildwood generator (same families and names) with its own textures, palette, puffy broadleaf tree, chiselled rocks, plus 14 new families (fence, ruin_wall/arch/pillar, hut, well, signpost, log_pile, crates, standing_stone, paving, reeds, haystack, lilypads). → `assets/source_models/brightwood/`, `assets/textures/ground_bright/`. Sheets: `docs/brightwood/` |
+
 Collision: one `StaticBody3D` "Obstacles" (layer 1) with a vertical cylinder per trunk, rock,
 stump, log and the campfire. Terrain has no collider: height comes from the height field.
 
