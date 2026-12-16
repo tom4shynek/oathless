@@ -74,6 +74,12 @@ const FINDS: Dictionary = {
 const MATERIALS: Dictionary = {
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
 }
+## Potions, meals and what else is made by hand.
+const PROVISIONS: Dictionary = {
+	"water": ["Water", 20.0, 16.0], "minor_health_potion": ["Minor Health Potion", 20.0, 16.0], "health_potion": ["Health Potion", 20.0, 16.0], "ancient_elixir": ["Ancient Elixir", 20.0, 14.0],
+	"spirit_essence": ["Spirit Essence", 20.0, 14.0], "healing_bandage": ["Healing Bandage", 30.0, 26.0], "roasted_meat": ["Roasted Meat", 10.0, 34.0], "berry_snack": ["Berry Snack", 20.0, 34.0],
+	"mushroom_soup": ["Mushroom Soup", 10.0, 38.0], "herb_stew": ["Herb Stew", -10.0, 36.0], "bear_claw": ["Bear Claw", 0.0, 62.0],
+}
 ## id -> [label, yaw, pitch, roll]: shown floating, the flat side to the camera
 const WEAPONS: Dictionary = {
 	"wooden_sword": ["Wooden Sword", 12.0, 6.0, -52.0], "stone_sword": ["Stone Sword", 12.0, 6.0, -52.0], "copper_sword": ["Copper Sword", 12.0, 6.0, -52.0],
@@ -176,7 +182,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) else id))
+	var path: String = MODELS + ("creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/roasted_meat.tres" id="roasted_meat"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="raw_meat"]
+
+[resource]
+script = ExtResource("1")
+id = "roasted_meat"
+order = 40
+stations = PackedStringArray("campfire", "cooking_station")
+result = ExtResource("roasted_meat")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("raw_meat"): 1
+})
+experience = 2

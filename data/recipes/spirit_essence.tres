@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/spirit_bloom.tres" id="spirit_bloom"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="crystal_shard"]
+
+[resource]
+script = ExtResource("1")
+id = "spirit_essence"
+order = 32
+stations = PackedStringArray("alchemy_table")
+result = ExtResource("spirit_essence")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("spirit_bloom"): 2,
+ExtResource("crystal_shard"): 1
+})
+experience = 8

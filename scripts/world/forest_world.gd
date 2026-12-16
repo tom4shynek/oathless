@@ -39,7 +39,13 @@ var obstacle_shapes: Array[CollisionShape3D] = []
 ## The terrain's splat maps (ground kinds), also read by the map.
 var splat_textures: Array[ImageTexture] = []
 var _map_data: ForestMapData
+## Set before adding to the tree to build in steps: `await progress.call(part 0 .. 1, words)` comes between
+## them (LoadingScreen.step). Not set = built in one go, ready as soon as it is in the tree.
+var progress: Callable
+var is_built: bool = false
 var _time: float = 0.0
+
+signal built
 
 
 func _ready() -> void:
@@ -47,13 +53,18 @@ func _ready() -> void:
 	var times: PackedStringArray = []
 	var lap: Callable = func(label: String) -> void:
 		times.append("%s %d" % [label, Time.get_ticks_msec() - t0])
+	await _tell(0.0, "Shaping the hills")
 	terrain = ForestTerrain.new(seed_value)
 	lap.call("heights")
 	scatter = ForestScatter.new(terrain, seed_value, MODELS_DIR)
-	scatter.run()
+	if progress.is_valid():
+		scatter.progress = func(part: float, words: String) -> void: await _tell(0.1 + part * 0.75, words)
+	await scatter.run()
 	lap.call("scatter")
+	await _tell(0.85, "Laying the ground")
 	_add_terrain()
 	lap.call("ground")
+	await _tell(0.91, "Planting the trees")
 	_add_water()
 	var props: Node3D = Node3D.new()
 	props.name = "Forest"
@@ -61,6 +72,7 @@ func _ready() -> void:
 	if not skip.contains("forest"):
 		instances = scatter.build_nodes(props)
 	lap.call("models")
+	await _tell(0.97)
 	_add_obstacles()
 	lap.call("collision")
 	harvest = ForestHarvest.new()
@@ -75,12 +87,19 @@ func _ready() -> void:
 	fx_root.name = "Fx"
 	add_child(fx_root)
 	if not skip.contains("fx"):
-		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires)
+		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires, scatter.hearths)
 	_add_post()
 	if OS.get_cmdline_user_args().has("--timings"):
 		print("World, ms since start: ", ", ".join(times))
 	print("Forest world: %d instances, %d trees, %d obstacles, built in %d ms" % [
 		instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
+	is_built = true
+	built.emit()
+
+
+func _tell(part: float, words: String = "") -> void:
+	if progress.is_valid():
+		await progress.call(part, words)
 
 
 ## Graphics settings for this world (call once from the scene that shows it).

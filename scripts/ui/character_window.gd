@@ -19,7 +19,7 @@ const PLACES: Dictionary[String, String] = {
 }
 ## Filter -> categories ([] = everything).
 const FILTERS: Dictionary[String, PackedStringArray] = {
-	"All": [], "Gear": ["weapon", "tool", "equipment"], "Food": ["food"], "Materials": ["resource", "material", "plant", "quest"],
+	"All": [], "Gear": ["weapon", "tool", "equipment"], "Food": ["food", "potion"], "Materials": ["resource", "material", "plant", "quest"],
 }
 
 var player: Player3D
@@ -325,7 +325,7 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 			elif slot.item.weapon != null:
 				hint = "Right click – take in hand"
 			elif slot.item.heals > 0:
-				hint = "Right click – eat"
+				hint = "Right click – use" if slot.item.category == "potion" else "Right click – eat"
 	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint)
 
 

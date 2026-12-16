@@ -53,6 +53,10 @@ func on_chest_opened(chest: TreasureChest3D) -> void:
 	_player.progression.gain(chest.definition.experience, chest.definition.display_name)
 
 
+func on_crafted(recipe: RecipeDefinition, times: int) -> void:
+	_player.progression.gain(recipe.experience * times, "Crafting")
+
+
 func _on_harvested(target: Dictionary, _item: ItemDefinition, _amount: int) -> void:
 	if is_same(target, _last_target):  # one reward, however many things fell out
 		return

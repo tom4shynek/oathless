@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/healing_bandage.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "healing_bandage"
+display_name = "Healing Bandage"
+description = "Clean linen with white blossoms. It eases the pain slowly."
+icon = ExtResource("icon")
+max_stack = 20
+category = "potion"
+model_3d = "res://assets/source_models/items/healing_bandage.gltf"
+heals = 8
+heal_time = 8.0

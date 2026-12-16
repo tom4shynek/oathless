@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/bone_dagger.tres" id="bone_dagger"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="animal_bone"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+
+[resource]
+script = ExtResource("1")
+id = "bone_dagger"
+order = 11
+stations = PackedStringArray("workbench")
+result = ExtResource("bone_dagger")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("animal_bone"): 5,
+ExtResource("plant_fiber"): 2
+})
+experience = 2

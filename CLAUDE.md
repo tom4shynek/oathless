@@ -1,15 +1,15 @@
 # OATHLESS – notes for Claude / AI collaborators
 
 Survival RPG in a 3D forest, **Wildwood** (open world, gathering, action combat;
-equipment, levels and talents; crafting and base building to come). Realistic, moody, procedural
+equipment, levels, talents and crafting; base building to come). Realistic, moody, procedural
 look: every model and texture is generated in Blender by our own scripts. PC first,
 iOS later.
 
-- Engine: **Godot 4.8**, typed GDScript, **Forward+**. Main scene `scenes/main/main_3d.tscn`:
+- Engine: **Godot 4.8**, typed GDScript, **Forward+**. The game starts in `scenes/title/title.tscn` (menu over a living bear); New Game opens `scenes/main/main_3d.tscn`:
   the 672 × 672 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and ten
   places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K.
+  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, eight crafting stations by the homestead (E).
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -38,6 +38,8 @@ iOS later.
 ```bash
 # Play (add -- --hq for MSAA + sharper shadows)
 /Applications/Godot.app/Contents/MacOS/Godot --path .
+# ... straight into the world, without the title screen
+/Applications/Godot.app/Contents/MacOS/Godot --path . -- --play
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
@@ -46,7 +48,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -60,6 +62,12 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/item_icons.gd
 # Round talent pictures from the models → assets/icons/talents (needs a window; then re-import)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/talent_icons.gd
+
+# The OATHLESS lettering and emblems, buttons of the title menu (needs only Blender's Python; out=/dir only=gold) → docs/title/logo; the used ones live in assets/title
+$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/title_logo.py
+$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/title_buttons.py
+# Proposals of the title menu, whole screens (needs a window; scenes in tools/render/title_scenes.gd)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/title_variants.gd -- --out=/abs/dir --art=/dir/with/logos --only=buttons_1_steel
 
 # Blender generators (headless; add only=name,name to rebuild some families/models), then re-import:
 # the Wildwood kit (trees, plants, rocks, logs) → assets/source_models/wildwood, ground → assets/textures/ground
@@ -103,6 +111,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/stations3d.py
 # chests (Body + hinged Lid) → assets/source_models/chests; unique finds, processed materials, the menu buttons' backpack and book → items
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/treasure3d.py
+# potions, meals, bandage, water, spirit essence, bear claw → items (then item_icons.gd)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/provisions3d.py
 # weapons, arrows, shields → assets/source_models/weapons (only=iron_sword,hunter_bow for some)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/arms3d.py
 # armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
@@ -113,10 +123,10 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 
 | Folder | Contents |
 |---|---|
-| `scenes/` | `main/` (the main scene), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
-| `scripts/` | `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
+| `scenes/` | `title/` (the first scene), `main/` (the world), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
+| `scripts/` | `title/` (title screen: stage, backdrop, fireflies, menu), `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `crafting/` (stations, recipes, rules), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
 | `systems/` | Cross-cutting systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `harvestables/` |
+| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `stations/`, `recipes/`, `harvestables/` |
 | `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
 | `docs/` | GDD, spec, development log; screenshots `forest_3d/`, kit sheets `wildwood/`, `hero/`, `goblins/` |
@@ -133,6 +143,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - Blender front is −Y = Godot +Z. Kit models are `<family>_<nn>`; `ForestScatter` finds
   families from `catalog.json`. A new kit family = a model in a generator + a rule where it
   grows (`ForestScatter`) or is built (`ForestSettlement`).
+- The world is built in steps behind `LoadingScreen`: a slow new pass in `ForestScatter.run()` / `ForestWorld._ready()` gets its own `await _tell(part, words)`; without `progress` (tests) nothing waits.
 - The world is seeded: `ForestSettlement` uses its own random stream so the shared layout
   keeps its places; don't add random draws to the shared passes without a reason.
 - Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`.
@@ -156,6 +167,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - New enemy = `EnemyDefinition` in `data/enemies/` + a rigged model (`creatures_rig.py`), and a
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene.
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site).
+- New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in
+  `data/stations/` + its spot in `StationYard.SPOTS`.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
 - New kind of small find = an entry in `WildSiteLayouts.FIRST` or `WildSiteLayouts2.SITES`, then `bake_footprints.gd` if its models are new; `ForestWildSites` finds it room.

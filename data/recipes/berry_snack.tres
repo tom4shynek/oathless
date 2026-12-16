@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/berry_snack.tres" id="berry_snack"]
+[ext_resource type="Resource" path="res://data/items/wild_berry.tres" id="wild_berry"]
+
+[resource]
+script = ExtResource("1")
+id = "berry_snack"
+order = 41
+stations = PackedStringArray("campfire", "cooking_station")
+result = ExtResource("berry_snack")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wild_berry"): 3
+})
+experience = 2

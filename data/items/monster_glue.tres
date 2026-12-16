@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/monster_glue.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "monster_glue"
+display_name = "Monster Glue"
+description = "Boiled slime and resin. It holds whatever you stick together."
+icon = ExtResource("icon")
+max_stack = 50
+category = "material"
+model_3d = "res://assets/source_models/items/monster_glue.gltf"

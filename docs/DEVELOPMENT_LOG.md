@@ -1,5 +1,36 @@
 # OATHLESS – Development Log
 
+## The name, the loading screen, the title screen (2026-12-16)
+
+- **Logo**: own lettering drawn by `tools/blender/title_logo.py` (the O is a broken oath ring, the T a sword) and an
+  emblem, in six materials. The loading screen uses the gold one (`assets/title/`).
+- **Loading screen** (`LoadingScreen`): emblem, name, a line that shows real progress and what is being made. The world is
+  therefore built in steps; checked that the forest is identical to one built in one go, about 0.4 s slower of 13.
+  The line still stands still for 1–2 s in places (passes that run on the main thread). Godot's own splash is off.
+- **Title screen**: the game now starts here. The giant bear breathes, looks after the pointer (or about by itself) and its breath
+  smokes; fireflies wander and light up the grass and its fur; the camera drifts. Steel logo and buttons straight on the picture
+  (no frame), mouse, arrows or W/S, Enter, gamepad. New Game: the bear strikes, dark, loading screen, the world.
+  Continue and Load Game are shown but off: there are no saved games yet.
+- About 49 FPS in the 1600 x 900 window (M1), usable 1.5 s after the start. The proposals that lost are in `docs/title/`.
+- Tests: 209 passed.
+
+## Crafting: eight stations, 44 recipes, the window (2026-12-16)
+
+- **The yard** (`StationYard`): all eight stations stand west of the Old Homestead, for now from the start and for free; the
+  campfire is the one in the Clearing. Ground trodden round them, fires in the furnace and the stove, two lamps. Runs last and
+  draws no random numbers, so nothing else in the world moved.
+- **Crafting**: E at a station opens `CraftingWindow` – recipes with the number that can be made, filters, what the item does,
+  have / need, amount, the station's own verb. Rules in `Crafting` (checks materials and room, then takes and gives at once).
+- **Recipes** (`data/recipes/`): furnace 2, tanning rack 7, workbench 9, anvil 10, alchemy table 5, enchanting table 7,
+  campfire 2, cooking station 4. Crafting gives experience.
+- **New items**: 11 models from `tools/blender/provisions3d.py` (potions, bandage, meals, water, spirit essence, bear claw), five
+  weapons that had a model but no item, ingots, planks, glue. Water is drawn from the wells with E. Some meals and the bandage
+  heal over time (`heal_time`). Bears drop claws, the treant and the shaman spirit essence.
+- A weapon used up as material leaves the hotbar and the next one is taken in hand.
+- Tests: `_test_crafting` (18 checks), 197 together. The yard costs 4 ms of GPU time (29 FPS with it, 33 without; 29-30 in the open forest). Pictures: `docs/crafting/`, `--only=craft`.
+- Known: no potions, dishes and gear whose systems are missing (mana, frost, poison, bows, backpacks, torches); planks and glue
+  wait for building; enchanting existing items is not possible; finished gear still drops from enemies and chests as before.
+
 ## A world twice as large, 71 more models, 279 finds (2026-12-16)
 
 - **World**: 672 × 672 m (was 480, 1.96× the area). The inner forest keeps its layout; round it a new ring with three lakes

@@ -55,15 +55,17 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 	return p
 
 
-## small_fires: x, height above the ground, z.
+## small_fires, hearths: x, height above the ground, z.
 ## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
 func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = [],
-		lamps: Array[Dictionary] = [], small_fires: Array[Vector3] = []) -> void:
+		lamps: Array[Dictionary] = [], small_fires: Array[Vector3] = [], hearths: Array[Vector3] = []) -> void:
 	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
 	for f: Vector2 in fire_spots:
 		_campfire(parent, terrain, f, 1.4)
 	for f: Vector3 in small_fires:
 		_campfire(parent, terrain, Vector2(f.x, f.z), 0.75, f.y)
+	for f: Vector3 in hearths:  # the fire in an oven: a low flame, smoke, light for a few steps
+		_campfire(parent, terrain, Vector2(f.x, f.z), 0.3, f.y)
 	for s: Vector3 in glow_spots:
 		var l: OmniLight3D = OmniLight3D.new()
 		l.light_color = Color("#5ff2d8")
@@ -126,7 +128,7 @@ func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float 
 	gt.gradient = grad
 	pm.color_ramp = gt
 	var flames: GPUParticles3D = _particles(fire, "Flames", 48, 0.8, Vector3(0.22, 0.05, 0.22), 0.55,
-		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(1, 0.7, 0.35), 3.0, true), pm)
+		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(1, 0.7, 0.35), 2.1 if size > 0.5 else 1.2, true), pm)
 	flames.position.y = 0.15
 	# Embers.
 	var em: ParticleProcessMaterial = pm.duplicate()
@@ -168,8 +170,10 @@ func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float 
 	smoke.position.y = 0.8
 	var light: OmniLight3D = OmniLight3D.new()
 	light.light_color = Color("#ff9a48")
-	light.light_energy = 5.0
-	light.omni_range = 11.0
+	var power: float = 1.0 if size > 0.5 else 0.4
+	light.set_meta(&"power", power)
+	light.light_energy = 5.0 * power
+	light.omni_range = 11.0 if size > 0.5 else 6.0
 	light.omni_attenuation = 1.4
 	light.shadow_enabled = false  # a cube shadow map re-renders the whole camp each frame
 	light.light_volumetric_fog_energy = 1.5
@@ -286,4 +290,4 @@ func _mist(parent: Node3D, terrain: ForestTerrain) -> void:
 
 func process(t: float) -> void:
 	for l: OmniLight3D in flicker_lights:
-		l.light_energy = 4.6 + sin(t * 13.0) * 0.4 + sin(t * 23.7) * 0.3 + sin(t * 7.1) * 0.5
+		l.light_energy = (4.6 + sin(t * 13.0) * 0.4 + sin(t * 23.7) * 0.3 + sin(t * 7.1) * 0.5) * float(l.get_meta(&"power"))

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/iron_shield.tres" id="iron_shield"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+
+[resource]
+script = ExtResource("1")
+id = "iron_shield"
+order = 23
+stations = PackedStringArray("anvil")
+result = ExtResource("iron_shield")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("iron_ingot"): 8,
+ExtResource("leather"): 2
+})
+experience = 8

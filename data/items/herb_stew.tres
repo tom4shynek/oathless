@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/herb_stew.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "herb_stew"
+display_name = "Herb Stew"
+description = "Keeps you warm long after the bowl is empty."
+icon = ExtResource("icon")
+max_stack = 20
+category = "food"
+model_3d = "res://assets/source_models/items/herb_stew.gltf"
+heals = 18
+heal_time = 12.0
+rarity = 1

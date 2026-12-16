@@ -107,6 +107,9 @@ var _base_health: int = 20
 var _wind_rest: float = 0.0
 var _hunt_left: float = 0.0
 var _eat_rest: float = 0.0
+var _warmth: float = 0.0  # health still to come from a slow meal
+var _warmth_rate: float = 0.0  # ... per second
+var _warmth_part: float = 0.0
 
 
 func _ready() -> void:
@@ -272,7 +275,11 @@ func eat(item: ItemDefinition) -> bool:
 		return false
 	_eat_rest = EAT_PAUSE
 	var healed: int = roundi(item.heals * stats.scale(Stats.FOOD))
-	health.heal(healed)
+	if item.heal_time > 0.0:
+		_warmth = maxf(_warmth, healed + 0.01)
+		_warmth_rate = healed / item.heal_time
+	else:
+		health.heal(healed)
 	ate.emit(item, healed)
 	return true
 
@@ -295,6 +302,7 @@ func is_dead() -> bool:
 ## Back on its feet at `at` with full health.
 func revive(at: Vector3) -> void:
 	_dead = false
+	_warmth = 0.0
 	health.reset()
 	health.invulnerable = false
 	status.clear()
@@ -313,6 +321,12 @@ func _tick_health(delta: float) -> void:
 	_since_hit += delta
 	_wind_rest = maxf(0.0, _wind_rest - delta)
 	_eat_rest = maxf(0.0, _eat_rest - delta)
+	if _warmth > 0.0 and not _dead:
+		_warmth -= _warmth_rate * delta
+		_warmth_part += _warmth_rate * delta
+		if _warmth_part >= 1.0:
+			_warmth_part -= 1.0
+			health.heal(1)
 	if _dead or health.current >= health.max_health or _since_hit < regen_delay / stats.scale(Stats.REGEN):
 		_regen_time = 0.0
 		return

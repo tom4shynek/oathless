@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/herb_stew.tres" id="herb_stew"]
+[ext_resource type="Resource" path="res://data/items/greenleaf.tres" id="greenleaf"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="raw_meat"]
+[ext_resource type="Resource" path="res://data/items/water.tres" id="water"]
+
+[resource]
+script = ExtResource("1")
+id = "herb_stew"
+order = 43
+stations = PackedStringArray("cooking_station")
+result = ExtResource("herb_stew")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("greenleaf"): 2,
+ExtResource("raw_meat"): 1,
+ExtResource("water"): 1
+})
+experience = 5

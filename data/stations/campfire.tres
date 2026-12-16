@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StationDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/campfire.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "campfire"
+display_name = "Campfire"
+description = "A fire, a spit and something to turn on it."
+verb = "Roast"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/stations/campfire.gltf"
+half_size = Vector2(0.95, 0.6)

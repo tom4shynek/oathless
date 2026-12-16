@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/health_potion.tres" id="health_potion"]
+[ext_resource type="Resource" path="res://data/items/bloodroot.tres" id="bloodroot"]
+[ext_resource type="Resource" path="res://data/items/greenleaf.tres" id="greenleaf"]
+[ext_resource type="Resource" path="res://data/items/water.tres" id="water"]
+
+[resource]
+script = ExtResource("1")
+id = "health_potion"
+order = 29
+stations = PackedStringArray("alchemy_table")
+result = ExtResource("health_potion")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("bloodroot"): 2,
+ExtResource("greenleaf"): 1,
+ExtResource("water"): 1
+})
+experience = 5

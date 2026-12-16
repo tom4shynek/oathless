@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bone_spear"
+display_name = "Bone Spear"
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+reach_m = 2.9
+arc_degrees_3d = 70.0
+swing_time_3d = 0.72
+model_3d = "res://assets/source_models/weapons/bone_spear.gltf"
+damage_3d = 6
+knockback_3d = 5.0
+anim_3d = &"slash"

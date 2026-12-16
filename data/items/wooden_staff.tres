@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wooden_staff.png" id="icon"]
+[ext_resource type="Resource" path="res://data/weapons/wooden_staff.tres" id="weapon"]
+
+[resource]
+script = ExtResource("1")
+id = "wooden_staff"
+display_name = "Wooden Staff"
+description = "A crystal set in a gnarled branch. The storm listens to it."
+icon = ExtResource("icon")
+max_stack = 1
+category = "weapon"
+weapon = ExtResource("weapon")
+model_3d = "res://assets/source_models/weapons/wooden_staff.gltf"
+rarity = 1

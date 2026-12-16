@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/shaman_wand.tres" id="shaman_wand"]
+[ext_resource type="Resource" path="res://data/items/wooden_staff.tres" id="wooden_staff"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="crystal_shard"]
+
+[resource]
+script = ExtResource("1")
+id = "shaman_wand"
+order = 35
+stations = PackedStringArray("enchanting_table")
+result = ExtResource("shaman_wand")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wooden_staff"): 1,
+ExtResource("spirit_essence"): 3,
+ExtResource("crystal_shard"): 3
+})
+experience = 8

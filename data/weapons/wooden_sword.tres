@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wooden_sword"
+display_name = "Wooden Sword"
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+reach_m = 1.95
+arc_degrees_3d = 120.0
+swing_time_3d = 0.5
+model_3d = "res://assets/source_models/weapons/wooden_sword.gltf"
+damage_3d = 3
+knockback_3d = 2.5
+anim_3d = &"slash"

@@ -80,34 +80,23 @@ func _place() -> void:
 	position = at.clamp(Vector2(8, 8), (vp - size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
-const KINDS: Dictionary[String, String] = {
-	"weapon": "Weapon", "tool": "Tool", "food": "Food", "material": "Material", "plant": "Plant", "resource": "Resource",
-	"equipment": "Equipment", "quest": "Quest item", "furniture": "Furniture",
-}
-const RARITIES: PackedStringArray = ["Common", "Uncommon", "Rare", "Epic"]
-
-
 ## An item: numbers first, compared with what it would replace.
 func show_item(item: ItemDefinition, beside: Rect2, equipment: Equipment = null, tools: ToolBelt = null, worn: bool = false, hint: String = "") -> void:
-	var kind: String = KINDS.get(item.category, item.category.capitalize())
-	if item.equipment != null:
-		kind = item.equipment.slot.capitalize()
-	begin(item.display_name, UiStyle.RARITY[item.rarity], ("%s %s" % [RARITIES[item.rarity], kind.to_lower()]) if item.rarity > 0 else kind, beside)
+	begin(item.display_name, UiStyle.RARITY[item.rarity], ItemFacts.kind(item), beside)
 	if item.weapon != null:
 		add_rule()
-		_weapon_lines(item.weapon, tools.selected_item() if tools != null and not worn else null)
+		_facts(ItemFacts.weapon(item.weapon, tools.selected_item() if tools != null and not worn else null))
 	if item.equipment != null:
 		add_rule()
 		var e: EquipmentDefinition = item.equipment
-		for stat: StringName in e.bonus:
-			add_line(Stats.line(stat, e.bonus[stat]), UiStyle.GOOD if float(e.bonus[stat]) > 0.0 else UiStyle.BAD, 18)
+		_facts(ItemFacts.bonus(e.bonus))
 		if equipment != null and not worn:
 			_compare(item, equipment)
 		if e.set_bonus != null and equipment != null:
 			_set_lines(e.set_bonus, equipment)
 	if item.heals > 0:
 		add_rule()
-		add_line("Restores %d health" % item.heals, UiStyle.GOOD, 18)
+		_facts(ItemFacts.healing(item))
 	if item.description != "":
 		add_rule()
 		add_line(item.description, Color(0.84, 0.77, 0.62), 17, true)
@@ -116,17 +105,9 @@ func show_item(item: ItemDefinition, beside: Rect2, equipment: Equipment = null,
 	finish()
 
 
-func _weapon_lines(w: WeaponDefinition, held: ItemDefinition) -> void:
-	var now: WeaponDefinition = held.weapon if held != null and held.weapon != w else null
-	for row: Array in [["Damage", float(w.damage_3d), float(now.damage_3d) if now else 0.0, "%.0f"],
-			["Blows per second", 1.0 / w.swing_time_3d, 1.0 / now.swing_time_3d if now else 0.0, "%.1f"],
-			["Range" if w.ranged_3d else "Reach", w.range_3d if w.ranged_3d else w.reach_m, (now.range_3d if now.ranged_3d else now.reach_m) if now else 0.0, "%.1f m"]]:
-		var diff: float = float(row[1]) - float(row[2])
-		var more: String = "" if now == null or absf(diff) < 0.05 else "   (%+.1f)" % diff
-		add_line("%s %s%s" % [row[3] % row[1], row[0], more], UiStyle.TEXT if more == "" else (UiStyle.GOOD if diff > 0.0 else UiStyle.BAD), 18)
-	for kind: String in w.harvest_damage:
-		if int(w.harvest_damage[kind]) > 1:
-			add_line("%d against %s" % [w.harvest_damage[kind], {"tree": "trees", "rock": "rocks"}.get(kind, kind)], UiStyle.TEXT, 18)
+func _facts(lines: Array[Array]) -> void:
+	for l: Array in lines:
+		add_line(l[0], l[1], 18)
 
 
 func _compare(item: ItemDefinition, equipment: Equipment) -> void:

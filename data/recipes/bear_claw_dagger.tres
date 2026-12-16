@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/bear_claw_dagger.tres" id="bear_claw_dagger"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="bear_claw"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+
+[resource]
+script = ExtResource("1")
+id = "bear_claw_dagger"
+order = 13
+stations = PackedStringArray("workbench")
+result = ExtResource("bear_claw_dagger")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("bear_claw"): 3,
+ExtResource("leather"): 2
+})
+experience = 8

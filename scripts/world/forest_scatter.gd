@@ -58,6 +58,12 @@ var lamps: Array[Dictionary] = []
 var fire_spots: Array[Vector2] = []
 ## ... and the smaller ones of the wild camps.
 var small_fires: Array[Vector3] = []
+## Fires in ovens, the same way.
+var hearths: Array[Vector3] = []
+## Crafting stations: {id, at, yaw} (StationYard).
+var stations: Array[Dictionary] = []
+## Wells to draw water from.
+var wells: Array[Vector2] = []
 ## The finds in the woods (ForestWildSites): id, name, at, radius, band, chest, chest_at, found.
 var wild_sites: Array[Dictionary] = []
 ## Built things for the map: x, z, footprint radius.
@@ -265,6 +271,27 @@ func tree_for(x: float, z: float) -> Array:
 
 # ---------------------------------------------------------------- passes
 
+## Called as `await progress.call(part 0 .. 1, words)` between the passes, so that a loading screen can be
+## drawn. Not set = everything in one go (tests, tools). The forest is the same either way.
+var progress: Callable
+
+
+func _tell(part: float, words: String = "") -> void:
+	if progress.is_valid():
+		await progress.call(part, words)
+
+
+## ForestTerrain.parallel(), telling how far it is from `from` to `to`.
+func _on_all_cores(row: Callable, rows: int, from: float, to: float) -> void:
+	if not progress.is_valid():
+		ForestTerrain.parallel(row, rows)
+		return
+	var id: int = WorkerThreadPool.add_group_task(row, rows, -1, true)
+	while not WorkerThreadPool.is_group_task_completed(id):
+		await _tell(lerpf(from, to, float(WorkerThreadPool.get_group_processed_element_count(id)) / rows))
+	WorkerThreadPool.wait_for_group_task_completion(id)
+
+
 func run() -> void:
 	var t0: Array[int] = [Time.get_ticks_msec()]
 	var times: PackedStringArray = []
@@ -273,17 +300,24 @@ func run() -> void:
 		t0[0] = Time.get_ticks_msec()
 	_campfire()
 	if extras:
+		await _tell(0.0, "Raising old walls")
 		ForestSettlement.new(self).build()
+		await _tell(0.05)
 		ForestLocations.new(self).build()
+		await _tell(0.1)
 		ForestWildSites.new(self).build()
-	_bake_cover_grid()
+	await _bake_cover_grid()
 	lap.call("built")
+	await _tell(0.24, "Growing the forest")
 	_rocks()
 	lap.call("rocks")
+	await _tell(0.28)
 	_forest()
 	_meadows()
 	lap.call("forest")
+	await _tell(0.4)
 	_undergrowth()
+	await _tell(0.45)
 	_deadwood()
 	_pond_shore()
 	_path_details()
@@ -292,9 +326,14 @@ func run() -> void:
 		ForestSettlement.new(self).details()
 	_gatherables()
 	lap.call("gather")
-	_ground_cover()
+	await _tell(0.48, "Sowing the grass")
+	await _ground_cover()
 	lap.call("cover")
-	terrain.paint_fields()
+	if extras:
+		StationYard.new(self).build()
+	await _tell(0.84, "Treading the paths")
+	terrain.tread_paths()
+	await _on_all_cores(terrain.paint_row, ForestTerrain.SPLAT_RES, 0.86, 1.0)
 	lap.call("splat")
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--timings"):
 		print("Scatter ms: ", ", ".join(times))
@@ -639,7 +678,7 @@ func _bake_cover_grid() -> void:
 	_cover_res = int(terrain.SIZE / COVER_STEP) + 1
 	_cover_density.resize(_cover_res * _cover_res)
 	_cover_region.resize(_cover_res * _cover_res)
-	ForestTerrain.parallel(_cover_row, _cover_res)
+	await _on_all_cores(_cover_row, _cover_res, 0.18, 0.24)
 
 
 func _cover_row(z: int) -> void:
@@ -671,7 +710,7 @@ func _region_at(x: float, z: float) -> String:
 func _ground_cover() -> void:
 	var strips: int = ceili(terrain.SIZE / CHUNK) + 1
 	_strips.resize(strips)
-	ForestTerrain.parallel(_sow_strip, strips)
+	await _on_all_cores(_sow_strip, strips, 0.48, 0.82)
 	for strip: Dictionary in _strips:
 		for name: String in strip:
 			if not buckets.has(name):

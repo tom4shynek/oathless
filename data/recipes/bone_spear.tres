@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/bone_spear.tres" id="bone_spear"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="animal_bone"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+
+[resource]
+script = ExtResource("1")
+id = "bone_spear"
+order = 12
+stations = PackedStringArray("workbench")
+result = ExtResource("bone_spear")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("animal_bone"): 8,
+ExtResource("wood"): 3
+})
+experience = 5

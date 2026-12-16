@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StationDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/alchemy_table.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "alchemy_table"
+display_name = "Alchemy Table"
+description = "Herbs, water and a small flame."
+verb = "Brew"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/stations/alchemy_table.gltf"
+half_size = Vector2(0.88, 0.42)
+glow = Color(0.549, 0.439, 1.0, 1)
+glow_energy = 1.0
+glow_at = Vector3(0, 1.5, 0.5)

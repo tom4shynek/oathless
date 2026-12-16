@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main_3d.gd" id="1"]
 [ext_resource type="Script" path="res://systems/input/input_router.gd" id="2"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/ui/forage_prompt.gd" id="16_prompt"]
 [ext_resource type="Script" path="res://scripts/ui/status_icons.gd" id="17_status"]
 [ext_resource type="Shader" path="res://assets/shaders/ui/hurt_vignette.gdshader" id="18_hurt"]
+[ext_resource type="Script" path="res://scripts/ui/loading_screen.gd" id="19_load"]
 
 [sub_resource type="ShaderMaterial" id="hurt"]
 shader = ExtResource("18_hurt")
@@ -112,41 +113,11 @@ always_show = Array[Resource]([ExtResource("6_wood"), ExtResource("7_stone"), Ex
 [node name="Loading" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="Screen" type="ColorRect" parent="Loading"]
+[node name="Screen" type="Control" parent="Loading"]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.045, 0.06, 0.05, 1)
-
-[node name="Title" type="Label" parent="Loading/Screen"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = -70.0
-offset_right = 400.0
-offset_bottom = 10.0
-theme_override_colors/font_color = Color(0.86, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 56
-text = "OATHLESS"
-horizontal_alignment = 1
-
-[node name="Sub" type="Label" parent="Loading/Screen"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = 20.0
-offset_right = 400.0
-offset_bottom = 60.0
-theme_override_colors/font_color = Color(0.62, 0.66, 0.58, 1)
-theme_override_font_sizes/font_size = 24
-text = "Growing the forest…"
-horizontal_alignment = 1
+script = ExtResource("19_load")

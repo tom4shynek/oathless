@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StationDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/furnace.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "furnace"
+display_name = "Furnace"
+description = "Ore goes in, metal comes out."
+verb = "Smelt"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/stations/furnace.gltf"
+half_size = Vector2(1.15, 0.85)
+glow = Color(1.0, 0.478, 0.188, 1)
+glow_energy = 2.2
+glow_at = Vector3(0.25, 0.6, 1.2)

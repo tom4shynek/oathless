@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/monster_glue.tres" id="monster_glue"]
+[ext_resource type="Resource" path="res://data/items/slime_gel.tres" id="slime_gel"]
+[ext_resource type="Resource" path="res://data/items/resin.tres" id="resin"]
+
+[resource]
+script = ExtResource("1")
+id = "monster_glue"
+order = 17
+stations = PackedStringArray("workbench")
+result = ExtResource("monster_glue")
+amount = 2
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("slime_gel"): 3,
+ExtResource("resin"): 1
+})
+experience = 2

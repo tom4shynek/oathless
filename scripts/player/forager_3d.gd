@@ -4,11 +4,18 @@ extends Node
 ## as `offer` (the HUD shows it) and, on the interact action, bends down and
 ## picks it – ForestHarvest.gather() drops its yield at the player's feet.
 ## A closed treasure chest in reach comes first: the same action opens it.
-## Its offer is {name, chest, pos, guarded}.
+## Its offer is {name, chest, pos, guarded}. Next come the crafting stations (the
+## action reports station_used, the window is not its business) and the well,
+## which gives water.
 
 ## What can be picked now changed ({} = nothing).
 signal offer_changed(target: Dictionary)
 signal picked(target: Dictionary)
+signal station_used(station: CraftingStation3D)
+
+const WATER: ItemDefinition = preload("res://data/items/water.tres")
+## From the middle of a well to its rim (m).
+const WELL_RADIUS: float = 1.2
 
 @export var player: Player3D
 @export var reach: float = 1.5
@@ -31,6 +38,10 @@ func _physics_process(delta: float) -> void:
 			if _target.has("chest"):
 				if not player.is_dead() and (_target["chest"] as TreasureChest3D).open():
 					picked.emit(_target)
+			elif _target.has("well"):
+				if not player.is_dead() and player.inventory.add(WATER, 1) == 0:
+					player.pickup.picked_up.emit(WATER, 1)
+					picked.emit(_target)
 			elif _target["alive"] and not player.is_dead():
 				harvest.gather(_target, me)
 				picked.emit(_target)
@@ -41,6 +52,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var found: Dictionary = {} if player.is_dead() else _find_chest(me)
 	if found.is_empty() and not player.is_dead():
+		found = _find_fixture(me)
+	if found.is_empty() and not player.is_dead():
 		found = harvest.find_gatherable(me, reach)
 	if player.is_rolling():
 		found = {}
@@ -49,12 +62,28 @@ func _physics_process(delta: float) -> void:
 		offer_changed.emit(offer)
 	if player.input_provider != null and player.input_provider.consume_action(InputProvider.INTERACT) and not offer.is_empty() \
 			and not offer.get("guarded", false):
-		_pick(me)
+		if offer.has("station"):
+			player.face((offer["pos"] as Vector2) - me)
+			station_used.emit(offer["station"])
+		else:
+			_pick(me)
 
 
 func _find_chest(me: Vector2) -> Dictionary:
 	var chest: TreasureChest3D = TreasureChest3D.nearest(get_tree(), me, reach)
 	return {} if chest == null else {"name": chest.name, "chest": chest, "pos": chest.ground(), "guarded": chest.is_guarded()}
+
+
+## A crafting station or a well, whichever is nearer.
+func _find_fixture(me: Vector2) -> Dictionary:
+	var station: CraftingStation3D = CraftingStation3D.nearest(get_tree(), me, reach)
+	var near: float = station.distance_to(me) if station != null else reach
+	for well: Vector2 in player.world.scatter.wells:
+		if well.distance_to(me) - WELL_RADIUS < near:
+			return {"name": "well", "well": true, "pos": well}
+	if station != null:
+		return {"name": station.name, "station": station, "pos": station.ground()}
+	return {}
 
 
 ## Stands up again without it (he rolls away).

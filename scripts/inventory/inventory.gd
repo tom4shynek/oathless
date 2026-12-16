@@ -163,7 +163,7 @@ func split(index: int) -> bool:
 
 ## Joins stacks and orders them: weapons and tools, things to wear, food, the rest by kind and name.
 func sort() -> void:
-	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "quest", "resource", "material", "plant"]
+	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "potion", "quest", "resource", "material", "plant"]
 	var totals: Dictionary[String, int] = {}
 	var items: Array[ItemDefinition] = []
 	for s: ItemStack in _slots:

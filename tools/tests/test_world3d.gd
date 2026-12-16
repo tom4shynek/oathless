@@ -33,6 +33,7 @@ func _run() -> void:
 	await _test_backpack(world)
 	await _test_progress(world)
 	await _test_windows(world)
+	await _test_crafting(world)
 	_test_enemy_kit()
 	await _test_tempers(world)
 	await _test_wildlife(world)
@@ -46,6 +47,8 @@ func _run() -> void:
 	_test_weapon_kit()
 	_test_armor()
 	_test_new_hero()
+	await _test_loading_screen()
+	await _test_title()
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -1064,6 +1067,140 @@ func _test_windows(world: ForestWorld) -> void:
 	await process_frame
 
 
+## The yard, what the stations know, making things by hand and in the window, the well, a slow meal.
+func _test_crafting(world: ForestWorld) -> void:
+	var kinds: Dictionary[String, StationDefinition] = StationDefinition.load_all()
+	var player: Player3D = _add_player(world)
+	var yard: WorldStations3D = WorldStations3D.new()
+	root.add_child(yard)
+	yard.setup(world)
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var lost: PackedStringArray = []
+	for s: CraftingStation3D in yard.stations:
+		var front: Vector3 = s.global_position + s.global_basis.z * (s.definition.half_size.y + 0.9)
+		if s.ground().distance_to(home) > 18.0 or not world.is_walkable(front.x, front.z) or CraftingStation3D.nearest(root.get_tree(), Vector2(front.x, front.z), 1.5) != s:
+			lost.append(s.definition.id)
+	_check("all 8 stations stand by the homestead, each used from its front", yard.stations.size() == 8 and kinds.size() == 8 and lost.is_empty(), ", ".join(lost))
+
+	var crafting: Crafting = Crafting.new()
+	root.add_child(crafting)
+	crafting.setup(player.inventory)
+	var sources: Dictionary[String, bool] = {"water": true}
+	for file: String in DirAccess.get_files_at("res://data/harvestables"):
+		var def: HarvestableDefinition = load("res://data/harvestables/" + file) as HarvestableDefinition
+		sources[def.drop_item.id] = true
+		for entry: LootEntry in def.extra_drops:
+			sources[entry.item.id] = true
+	for file: String in DirAccess.get_files_at("res://data/enemies"):
+		for entry: LootEntry in (load("res://data/enemies/" + file) as EnemyDefinition).loot:
+			sources[entry.item.id] = true
+	for r: RecipeDefinition in crafting.recipes:
+		sources[r.result.id] = true
+	var bad: PackedStringArray = []
+	var ids: Dictionary[String, bool] = {}
+	for r: RecipeDefinition in crafting.recipes:
+		if ids.has(r.id) or r.result == null or r.result.icon == null or r.ingredients.is_empty() or r.stations.is_empty():
+			bad.append(r.id)
+		ids[r.id] = true
+		for item: ItemDefinition in r.ingredients:
+			if not sources.has(item.id) or r.ingredients[item] < 1:
+				bad.append("%s wants %s" % [r.id, item.id])
+		for id: String in r.stations:
+			if not kinds.has(id):
+				bad.append("%s at %s" % [r.id, id])
+	for id: String in kinds:
+		if crafting.at_station(id).size() < 2:
+			bad.append(id + " knows too little")
+	_check("every recipe can be made from things the world gives", crafting.recipes.size() >= 40 and bad.is_empty(), ", ".join(bad))
+
+	var ingot: RecipeDefinition = crafting.recipe("copper_ingot")
+	_check("no materials, no ingot", not crafting.craft(ingot) and player.inventory.get_amount("copper_ingot") == 0)
+	player.inventory.add(_item("copper_ore"), 7)
+	player.inventory.add(_item("coal"), 5)
+	_check("7 ores and 5 coals make 3 ingots", crafting.times(ingot) == 3 and not crafting.craft(ingot, 4) and crafting.craft(ingot, 3)
+		and player.inventory.get_amount("copper_ingot") == 3 and player.inventory.get_amount("copper_ore") == 1 and player.inventory.get_amount("coal") == 2)
+	var sword: RecipeDefinition = crafting.recipe("forestblade")
+	player.inventory.add(_item("iron_sword"))
+	player.inventory.add(_item("ancient_fragment"), 3)
+	player.inventory.add(_item("spirit_essence"), 2)
+	player.tools.select(player.tools.slots.find(_item("iron_sword")))
+	_check("the sword in hand can become another", player.tools.selected_item() == _item("iron_sword") and crafting.craft(sword) and not player.tools.slots.has(_item("iron_sword"))
+		and player.tools.selected_item() != null and player.tools.slots.has(_item("forestblade")))
+	while player.inventory.free_slots() > 0:
+		player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
+	var cape: RecipeDefinition = crafting.recipe("copper_dagger")
+	player.inventory.remove("pine_cone", 2)
+	player.inventory.add(_item("copper_ingot"), 47)  # a full stack of 50
+	player.inventory.add(_item("leather"), 2)
+	player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
+	_check("a full backpack makes nothing and loses nothing", crafting.times(cape) == 2 and not crafting.craft(cape) and player.inventory.get_amount("copper_ingot") == 50)
+	player.inventory.remove("leather", 1)
+	_check("... unless the materials leave a place", crafting.craft(cape) and player.inventory.has("copper_dagger"))
+	player.inventory.remove("pine_cone", player.inventory.get_amount("pine_cone"))
+
+	var window: CraftingWindow = CraftingWindow.new()
+	root.add_child(window)
+	window.setup(crafting, player)
+	var forager: Forager3D = player.get_node("Forager")
+	forager.station_used.connect(func(s: CraftingStation3D) -> void: window.open_at(s.definition))
+	var bench: CraftingStation3D = yard.get_node("workbench")
+	var at: Vector3 = bench.global_position + bench.global_basis.z * 1.4
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
+	await _ticks(6)
+	_check("the workbench is offered", forager.offer.get("station") == bench)
+	(player.input_provider as ScriptedInputProvider).press(InputProvider.INTERACT)
+	await _ticks(3)
+	_check("E opens it, the game waits", window.is_open and window.station.id == "workbench" and paused)
+	for i: int in 20:
+		await process_frame
+	var heights: Dictionary[int, bool] = {}
+	for id: String in kinds:
+		window.station = kinds[id]
+		window._opened()
+		for r: RecipeDefinition in crafting.at_station(id):
+			window.choose(r)
+			await process_frame
+			heights[int(window._sheet.size.y)] = true
+	_check("the window keeps its size over all recipes", heights.size() == 1 and heights.keys()[0] < 900, str(heights.keys()))
+	window.station = kinds["workbench"]
+	window._opened()
+	player.inventory.add(_item("wood"), 10)
+	window.choose(crafting.recipe("wood_plank"))
+	window._step(999)
+	for i: int in 3:
+		await process_frame
+	_check("Max asks for all there is", window.count == 5 and not window._make.disabled)
+	_click(window._make.get_global_rect().get_center())
+	for i: int in 3:
+		await process_frame
+	_check("the button makes 5 planks", player.inventory.get_amount("wood_plank") == 5 and not player.inventory.has("wood") and window._make.disabled)
+	_click(window._rows[1].get_global_rect().get_center())
+	await process_frame
+	_check("a click chooses another recipe", window.chosen == window._rows[1].recipe)
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	root.push_input(key)
+	await process_frame
+	_check("E closes it, the game goes on", not window.is_open and not paused)
+
+	var well: Vector2 = world.scatter.wells[0]
+	player.global_position = Vector3(well.x, world.height_at(well.x, well.y + 1.9), well.y + 1.9)
+	await _ticks(6)
+	_check("the well is offered", forager.offer.has("well"), str(forager.offer.get("name", "")))
+	(player.input_provider as ScriptedInputProvider).press(InputProvider.INTERACT)
+	await _ticks(50)
+	_check("it gives water", player.inventory.has("water"))
+	player.inventory.add(_item("herb_stew"))
+	player.health.apply_hit(_blow(player.health.max_health - 1))
+	_check("a stew warms slowly", player.eat(_item("herb_stew")) and player.health.current == 1)
+	await _ticks(60 * 4)
+	_check("... a third of it after 4 s", player.health.current in [6, 7, 8], str(player.health.current))
+	for n: Node in [window, crafting, yard, player]:
+		n.queue_free()
+	await physics_frame
+
+
 func _drag(from: Control, to: Control) -> void:
 	var a: Vector2 = from.get_global_rect().get_center()
 	var b: Vector2 = to.get_global_rect().get_center()
@@ -1458,3 +1595,67 @@ func _check(label: String, ok: bool, detail: String = "") -> void:
 	else:
 		_failed += 1
 	print("  [%s] %s%s" % ["PASS" if ok else "FAIL", label, ("  (" + detail + ")") if detail != "" else ""])
+
+
+# ---------------------------------------------------------------- loading
+
+func _test_loading_screen() -> void:
+	var screen: LoadingScreen = LoadingScreen.new()
+	root.add_child(screen)
+	await screen.step(0.4, "Growing the forest")
+	_check("loading: the line and the words follow the builder", is_equal_approx(screen.done, 0.4) and screen.words() == "Growing the forest")
+	await screen.step(0.2)
+	_check("loading: the line never goes back", is_equal_approx(screen.done, 0.4) and screen.words() == "Growing the forest")
+	screen.free()
+	# A bit of forest work in steps tells its progress and does every row.
+	var told: Array[float] = []
+	var rows: PackedInt32Array = []
+	rows.resize(40)
+	var scatter: ForestScatter = ForestScatter.new(ForestTerrain.new(1), 1, ForestWorld.MODELS_DIR)
+	scatter.progress = func(part: float, _words: String) -> void:
+		told.append(part)
+		await process_frame
+	await scatter._on_all_cores(func(i: int) -> void:
+		OS.delay_msec(3)
+		rows[i] = 1, 40, 0.2, 0.6)
+	_check("loading: work on all cores reports as it goes", told.size() > 0 and told[0] >= 0.2 and told[-1] <= 0.6 and rows.count(1) == 40)
+
+
+# ---------------------------------------------------------------- title
+
+func _test_title() -> void:
+	_check("title: it is the first scene", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/title/title.tscn"
+		and ResourceLoader.exists(TitleScreen.GAME))
+	var menu: TitleMenu = TitleMenu.new()
+	menu.size = Vector2(1920, 1080)
+	root.add_child(menu)
+	var picked: Array[StringName] = []
+	menu.chosen.connect(func(id: StringName) -> void: picked.append(id))
+	menu._choose(0)
+	_check("title: nothing can be chosen before the menu has come up", picked.is_empty())
+	menu._open = true
+	menu._choose(1)
+	menu._choose(2)
+	_check("title: Continue and Load Game wait for saved games", picked.is_empty() and menu.selected == 0)
+	menu._step(1)
+	_check("title: the arrows stay on what can be chosen", menu.selected == 0 and menu.buttons[0].lit and not menu.buttons[1].lit)
+	menu._choose(0)
+	_check("title: New Game is chosen", picked == ([&"new"] as Array[StringName]))
+	menu.free()
+	var backdrop: TitleBackdrop = TitleBackdrop.new()
+	root.add_child(backdrop)
+	var anim: AnimationPlayer = backdrop._anim
+	_check("title: the bear breathes on and on", anim.is_playing() and anim.get_animation("idle").loop_mode == Animation.LOOP_LINEAR)
+	var flies: Fireflies3D = backdrop.fireflies
+	var far: float = 0.0
+	var bright: Vector2 = Vector2(1.0, 0.0)
+	for s: int in 60:
+		for i: int in flies.count:
+			far = maxf(far, (flies.place(i, s) - flies._homes[i]).length())
+			bright = Vector2(minf(bright.x, flies.glow(i, s)), maxf(bright.y, flies.glow(i, s)))
+	_check("title: fireflies wander near their homes and go dark and bright", far > 0.5 and far < 2.0 and bright.x == 0.0 and bright.y > 0.95, "%.2f %s" % [far, bright])
+	for i: int in 20:
+		await process_frame
+	_check("title: the bear looks about", backdrop.look.turn.length() > 0.001)
+	_check("title: New Game wakes the bear", backdrop.roar() > 0.5 and anim.current_animation == "attack")
+	backdrop.free()

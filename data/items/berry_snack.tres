@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/berry_snack.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "berry_snack"
+display_name = "Berry Snack"
+description = "A handful of summer."
+icon = ExtResource("icon")
+max_stack = 20
+category = "food"
+model_3d = "res://assets/source_models/items/berry_snack.gltf"
+heals = 8

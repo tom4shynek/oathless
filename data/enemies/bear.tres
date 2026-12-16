@@ -5,6 +5,13 @@
 [ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
 [ext_resource type="Resource" path="res://data/items/bear_hide.tres" id="item_bear_hide"]
 [ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="item_bear_claw"]
+
+[sub_resource type="Resource" id="loot_bear_claw"]
+script = ExtResource("2_loot")
+item = ExtResource("item_bear_claw")
+min_amount = 2
+max_amount = 2
 
 [sub_resource type="Resource" id="loot_raw_meat"]
 script = ExtResource("2_loot")
@@ -44,4 +51,4 @@ attack_range_3d = 2.1
 attack_damage_3d = 5
 attack_time_3d = 1.15
 attack_cooldown_3d = 1.4
-loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_bear_hide"), SubResource("loot_animal_bone")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_bear_hide"), SubResource("loot_animal_bone"), SubResource("loot_bear_claw")])

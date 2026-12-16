@@ -9,7 +9,7 @@ extends Resource
 @export var icon: Texture2D
 ## How many fit in one inventory slot. Tools and weapons: 1 (they don't stack).
 @export var max_stack: int = 99
-## resource (always in the HUD's list) | tool | weapon | food | material | plant | furniture | equipment | quest
+## resource (always in the HUD's list) | tool | weapon | food | potion | material | plant | furniture | equipment | quest
 @export var category: String = "resource"
 ## Set for tools and weapons: what attacking with this item in hand does.
 @export var weapon: WeaponDefinition
@@ -18,7 +18,9 @@ extends Resource
 @export var model_scale: float = 1.0
 ## Set for armour, shields and jewellery: where it is worn and what it gives.
 @export var equipment: EquipmentDefinition
-## Health it gives back when eaten (0 = not food).
+## Health it gives back when eaten or drunk (0 = neither).
 @export var heals: int = 0
+## Over how long it does (s); 0 = at once.
+@export var heal_time: float = 0.0
 ## Colours its slot and name: common, uncommon, rare, epic.
 @export_enum("common", "uncommon", "rare", "epic") var rarity: int = 0

@@ -25,6 +25,7 @@ func _ready() -> void:
 	slots.resize(maxi(slots.size(), InputProvider.HOTBAR_SLOTS))
 	if inventory != null:
 		inventory.item_added.connect(_on_item_added)
+		inventory.item_removed.connect(_on_item_removed)
 	select(start_slot)
 
 
@@ -64,6 +65,23 @@ func bind(index: int, item: ItemDefinition) -> void:
 func _on_item_added(item: ItemDefinition, _amount: int, _total: int) -> void:
 	if accepts(item) and not slots.has(item) and slots.has(null):
 		bind(slots.find(null), item)
+
+
+## A weapon that went into something else leaves its key; the hand takes the next one.
+func _on_item_removed(item_id: String, _amount: int, total: int) -> void:
+	if total > 0:
+		return
+	for i: int in slots.size():
+		if slots[i] == null or slots[i].id != item_id or slots[i].weapon == null:
+			continue
+		slots[i] = null
+		slots_changed.emit()
+		if i == selected:
+			selected = -1
+			for k: int in slots.size():
+				if select(k):
+					return
+			tool_changed.emit(-1, null)
 
 
 func is_available(index: int) -> bool:

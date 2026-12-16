@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft"]
 
 var main: Node3D
 var dir: String = ""
@@ -345,3 +345,18 @@ func _save(shot: String) -> void:
 	await RenderingServer.frame_post_draw
 	_saved += 1
 	get_viewport().get_texture().get_image().save_png(dir.path_join("%02d_%s.png" % [_saved, shot]))
+
+
+## The yard by the homestead and the window of every station, with a few things to work with.
+func _craft() -> void:
+	var home: Vector2 = world.scatter.sites["homestead"]
+	await _go(home + StationYard.MIDDLE, 20.0)
+	await _save("yard")
+	for id: String in ["wood", "stone", "plant_fiber", "animal_bone", "leather", "copper_ore", "coal", "greenleaf", "raw_meat", "water", "iron_ingot", "spirit_essence"]:
+		player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, 12)
+	for station: CraftingStation3D in main.stations.stations:
+		main.crafting_window.open_at(station.definition)
+		await _frames(25)
+		await _save("craft_%s" % station.definition.id)
+	main.crafting_window.set_open(false)
+	await _frames(15)

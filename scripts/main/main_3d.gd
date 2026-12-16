@@ -3,13 +3,13 @@ extends Node3D
 ## player with keyboard/gamepad input, tools and inventory, the follow camera
 ## and the UI: the HUD (portrait and health, action bar with experience,
 ## minimap, picking prompt, loot, announcements, boss bar) and the windows
-## (character and backpack on I, talents on K, the map on M).
+## (character and backpack on I, talents on K, the map on M, crafting at a station).
 ## `-- --shots=/abs/dir` hands the player over to Showcase for screenshots.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 @onready var _input: InputRouter = $PlayerInput
-@onready var _loading: Control = $Loading/Screen
+@onready var _loading: LoadingScreen = $Loading/Screen
 @onready var _fallen: Label = $HUD/Fallen
 @onready var enemies: EnemyCamps3D = $Enemies
 @onready var wild: WildSpawns3D = $Wildlife
@@ -20,6 +20,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 var world: ForestWorld
 var chests: WorldChests3D
+var stations: WorldStations3D
+var crafting: Crafting
 var player: Player3D
 var camera: FollowCamera3D
 var minimap: Minimap
@@ -27,6 +29,7 @@ var world_map: WorldMap
 var toolbar: Toolbar
 var character_window: CharacterWindow
 var talent_window: TalentWindow
+var crafting_window: CraftingWindow
 var announcer: Announcer
 var loot_feed: LootFeed
 var boss_bar: BossBar
@@ -37,13 +40,16 @@ var rewards: ExperienceRewards
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	ForestWorld.apply_render_settings(get_viewport(), args.has("--hq"))
-	# Building the forest blocks for a few seconds: show the loading screen first.
+	# The forest takes a dozen seconds to grow: in steps, behind the loading screen.
 	_loading.visible = true
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _loading.step(0.0, "Shaping the hills")
 	world = ForestWorld.new()
 	world.name = "World"
+	world.progress = func(part: float, words: String) -> void: await _loading.step(part * 0.8, words)
 	add_child(world)
+	if not world.is_built:
+		await world.built
+	await _loading.step(0.8, "Waking what lives there")
 	player = PLAYER_SCENE.instantiate() as Player3D
 	player.input_provider = _input
 	player.world = world
@@ -58,6 +64,10 @@ func _ready() -> void:
 	chests.name = "Chests"
 	add_child(chests)
 	chests.setup(world, player)
+	stations = WorldStations3D.new()
+	stations.name = "Stations"
+	add_child(stations)
+	stations.setup(world)
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
 	_add_maps()
@@ -75,11 +85,9 @@ func _ready() -> void:
 	camera.snap()
 	# Let the first frames compile shaders behind the loading screen, then fade it out.
 	for i: int in 3:
-		await get_tree().process_frame
+		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
 	hint.visible = true
-	var fade: Tween = create_tween()
-	fade.tween_property(_loading, "modulate:a", 0.0, 0.6)
-	fade.tween_callback(_loading.hide)
+	_loading.fade_out()
 	for a: String in args:
 		if a.begins_with("--shots="):
 			var tour: Showcase = Showcase.new()
@@ -129,6 +137,17 @@ func _add_windows() -> void:
 	talent_window.name = "TalentWindow"
 	add_child(talent_window)
 	talent_window.setup(player)
+	crafting = Crafting.new()
+	crafting.name = "Crafting"
+	add_child(crafting)
+	crafting.setup(player.inventory)
+	crafting.crafted.connect(rewards.on_crafted)
+	crafting.crafted.connect(func(r: RecipeDefinition, times: int) -> void: loot_feed.add(r.result, r.amount * times))
+	crafting_window = CraftingWindow.new()
+	crafting_window.name = "CraftingWindow"
+	add_child(crafting_window)
+	crafting_window.setup(crafting, player)
+	(player.get_node("Forager") as Forager3D).station_used.connect(func(s: CraftingStation3D) -> void: crafting_window.open_at(s.definition))
 
 
 func _add_hud() -> void:
@@ -166,9 +185,9 @@ func _add_hud() -> void:
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -350, 300, 324))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:
-			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open)
+			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open)
 			for part: Control in [bar, buttons, hint]:
 				part.modulate.a = 1.0 if free else 0.0)
 

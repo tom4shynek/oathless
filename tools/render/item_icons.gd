@@ -24,7 +24,7 @@ func _run() -> void:
 			only = a.trim_prefix("--only=").split(",")
 	sheet_name = "icons"
 	var shown: Dictionary = {}
-	for kit: Dictionary in [HAND, ITEMS, MATERIALS, WEAPONS, ARMOR, FINDS, CHESTS, PLANTS, MENU]:
+	for kit: Dictionary in [HAND, ITEMS, MATERIALS, PROVISIONS, WEAPONS, ARMOR, FINDS, CHESTS, PLANTS, STATIONS, MENU]:
 		shown.merge(kit)
 	models = shown
 	cell = Vector2i.ONE * SIZE * SUPER

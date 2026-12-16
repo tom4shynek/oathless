@@ -112,6 +112,7 @@ func _homestead(centre: Vector2, rmin: float, rmax: float, full: bool, label: St
 	_put(_pick("crates"), p + r * 4.2 + f * 1.6, rng.randf() * TAU, 1.0)
 	if full:
 		_put("well_01", p + f * 6.5 + r * 4.0, rng.randf() * TAU, 1.2)
+		s.wells.append(p + f * 6.5 + r * 4.0)
 		_put(_pick("haystack"), p - f * 5.0 + r * 3.5, rng.randf() * TAU, 1.2)
 		_put(_pick("haystack"), p - f * 5.6 + r * 1.0, rng.randf() * TAU, 1.0, 0.8)
 	# Fence round the yard, open at the front.

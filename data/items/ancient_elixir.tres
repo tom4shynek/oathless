@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/ancient_elixir.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "ancient_elixir"
+display_name = "Ancient Elixir"
+description = "The old ones drank it before battle."
+icon = ExtResource("icon")
+max_stack = 20
+category = "potion"
+model_3d = "res://assets/source_models/items/ancient_elixir.gltf"
+heals = 40
+rarity = 3

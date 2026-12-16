@@ -50,6 +50,17 @@ func _show(target: Dictionary) -> void:
 		_label.text = "Open " + chest.display_name if _key.visible else "%s – defeat its guards first" % chest.display_name
 		reset_size()
 		return
+	if target.has("station"):
+		var station: StationDefinition = (target["station"] as CraftingStation3D).definition
+		_icon.texture = station.icon
+		_label.text = station.display_name
+		reset_size()
+		return
+	if target.has("well"):
+		_icon.texture = Forager3D.WATER.icon
+		_label.text = "Draw Water"
+		reset_size()
+		return
 	var def: HarvestableDefinition = target["def"]
 	_icon.texture = def.drop_item.icon
 	_label.text = ("Pick " if def.kind == "plant" else "Take ") + def.drop_item.display_name

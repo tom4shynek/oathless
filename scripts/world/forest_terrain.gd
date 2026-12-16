@@ -474,7 +474,7 @@ func paint(c: Vector2, radius: float, ch: int, value: float, hard: float = 0.4) 
 
 
 ## Fields that come from the layout: path, pond shore, cliff foot, hill top.
-func paint_fields() -> void:
+func tread_paths() -> void:
 	for pl: PackedVector2Array in paths:
 		for i: int in pl.size() - 1:
 			var a: Vector2 = pl[i]
@@ -482,10 +482,9 @@ func paint_fields() -> void:
 			var steps: int = int(a.distance_to(b) / 0.5) + 1
 			for s: int in steps + 1:
 				paint(a.lerp(b, float(s) / steps), 1.9 + n_detail.get_noise_2d(a.x + s, b.y) * 0.5, CH_DIRT, 1.0, 0.35)
-	parallel(_paint_row, SPLAT_RES)
 
 
-func _paint_row(y: int) -> void:
+func paint_row(y: int) -> void:
 	var px: float = SIZE / SPLAT_RES
 	for x: int in SPLAT_RES:
 		var p: Vector2 = Vector2(-HALF + (x + 0.5) * px, -HALF + (y + 0.5) * px)

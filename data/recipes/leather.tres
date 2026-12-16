@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/animal_hide.tres" id="animal_hide"]
+
+[resource]
+script = ExtResource("1")
+id = "leather"
+order = 2
+stations = PackedStringArray("tanning_rack")
+result = ExtResource("leather")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("animal_hide"): 2
+})
+experience = 2

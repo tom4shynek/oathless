@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/forest_staff.tres" id="forest_staff"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="crystal_shard"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/treant_core.tres" id="treant_core"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_staff"
+order = 34
+stations = PackedStringArray("enchanting_table")
+result = ExtResource("forest_staff")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 4,
+ExtResource("crystal_shard"): 5,
+ExtResource("spirit_essence"): 2,
+ExtResource("treant_core"): 1
+})
+experience = 11
