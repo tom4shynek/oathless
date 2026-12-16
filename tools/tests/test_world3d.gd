@@ -27,6 +27,7 @@ func _run() -> void:
 	await _test_stronghold(world)
 	await _test_maps(world)
 	await _test_foraging(world)
+	await _test_treasure(world)
 	await _test_backpack(world)
 	await _test_progress(world)
 	await _test_windows(world)
@@ -770,6 +771,93 @@ func _test_progress(world: ForestWorld) -> void:
 			await physics_frame
 	_check("a place is discovered once", found == PackedStringArray(["Wolf Territory"]), ", ".join(found))
 	for n: Node in [a, b, rewards, player]:
+		n.queue_free()
+	await process_frame
+
+
+## The chests of the world: where they stand, what is in them, opening, guards, filling up again.
+func _test_treasure(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var chests: WorldChests3D = WorldChests3D.new()
+	root.add_child(chests)
+	chests.setup(world, player)
+	await physics_frame
+	var count: Dictionary = {}
+	var bad: PackedStringArray = []
+	for c: TreasureChest3D in chests.chests:
+		count[c.definition.id] = int(count.get(c.definition.id, 0)) + 1
+		var front: Vector3 = c.global_position + c.global_basis.z * (c.definition.half_size.y + 0.6)
+		if not world.is_walkable(front.x, front.z) or c.global_basis.z.z < 0.7:
+			bad.append("%s can't be reached" % c.name)
+		for t: Dictionary in world.harvest.targets:
+			if t["alive"] and (t["pos"] as Vector2).distance_to(c.ground()) < c.definition.half_size.x + float(t["radius"]) * 0.8:
+				bad.append("%s stands in a %s" % [c.name, t["name"]])
+	_check("30 chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS and count.get("boss_chest", 0) == 1
+		and count.get("ancient_chest", 0) == 3 and count.get("bandit_chest", 0) == 5, str(count))
+	_check("all stand free and can be reached", bad.is_empty(), ", ".join(bad))
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	bad.clear()
+	var kinds: Dictionary[String, ChestDefinition] = ChestDefinition.load_all()
+	for id: String in kinds:
+		var def: ChestDefinition = kinds[id]
+		var seen: Dictionary = {}
+		for k: int in 400:
+			var found: Dictionary[ItemDefinition, int] = def.roll(rng)
+			var special: int = 0
+			for item: ItemDefinition in found:
+				seen[item.id] = true
+				special += 1 if item.max_stack == 1 else 0
+			if found.size() < 3 or special > def.treasure_count or (def.treasure_chance == 1.0 and special < def.treasure_count):
+				bad.append("%s: %d finds, %d special" % [id, found.size(), special])
+				break
+		if seen.size() != def.loot.size() + def.treasures.size():
+			bad.append("%s gave only %d kinds" % [id, seen.size()])
+	_check("every chest gives what its table says", kinds.size() == 4 and bad.is_empty(), ", ".join(bad))
+	var chest: TreasureChest3D = chests.chests[6]
+	var at: Vector2 = chest.ground() + Vector2(0.0, chest.definition.half_size.y + 0.7)
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+	var forager: Forager3D = player.get_node("Forager")
+	var prompt: ForagePrompt = ForagePrompt.new()
+	root.add_child(prompt)
+	prompt.setup(forager)
+	var scripted: ScriptedInputProvider = player.input_provider as ScriptedInputProvider
+	var guard: Enemy3D = _spawn_enemy(world, load("res://data/enemies/forest_bandit.tres"), player, chest.global_position + Vector3(4, 0, 2))
+	guard.process_mode = Node.PROCESS_MODE_DISABLED
+	for i: int in 40:
+		await physics_frame
+	_check("a guarded chest says so and stays shut", forager.offer.get("guarded", false) and prompt.text().contains("guards") and not chest.open(), prompt.text())
+	scripted.press(InputProvider.INTERACT)
+	await physics_frame
+	await physics_frame
+	guard.free()
+	for i: int in 5:
+		await physics_frame
+	_check("without guards it is offered", prompt.text() == "Open Bandit Chest" and not chest.is_open, prompt.text())
+	var before: int = player.inventory.get_amount("coin")
+	var rewards: ExperienceRewards = ExperienceRewards.new()
+	root.add_child(rewards)
+	var none: Array[EnemyBands3D] = []
+	rewards.setup(world, player, none)
+	chests.chest_opened.connect(rewards.on_chest_opened)
+	scripted.press(InputProvider.INTERACT)
+	for i: int in 90:
+		await physics_frame
+	var lid: Node3D = chest.find_child("Lid", true, false) as Node3D
+	_check("interact opens it, for experience", chest.is_open and lid.rotation_degrees.x < -100.0 and player.progression.experience >= chest.definition.experience, "%.0f" % lid.rotation_degrees.x)
+	await _collect_all(player)
+	_check("the loot lands in the backpack", player.inventory.get_amount("coin") >= before + 18 and player.inventory.get_amount("leather") >= 1)
+	_check("an empty one is offered no more", not forager.offer.has("chest"))
+	_check("a chest he came near is on the map", chest.found and not chests.chests[0].found)
+	chests._refill[chest] = 0.1
+	for i: int in 40:
+		await physics_frame
+	var still_open: bool = chest.is_open
+	player.global_position = world.spawn_point()
+	for i: int in 40:
+		await physics_frame
+	_check("it fills up again once he is far away", still_open and not chest.is_open and is_zero_approx(lid.rotation_degrees.x))
+	for n: Node in [prompt, rewards, chests, player]:
 		n.queue_free()
 	await process_frame
 

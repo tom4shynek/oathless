@@ -11,3 +11,6 @@ export_credentials.cfg
 /game-assets-test/
 *.blend1
 __pycache__/
+
+# Private: kept on this machine only
+docs/Forest_Biome_Content_Bible_v1.pdf

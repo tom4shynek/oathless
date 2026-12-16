@@ -145,10 +145,11 @@ static func mesh_from(path: String) -> Mesh:
 	return mesh
 
 
-## Throws `amount` of `item` out round `at` (feet height) as up to `piles`
+## Throws `amount` of `item` out round `at` (feet height; hopping from `from` if given) as up to `piles`
 ## drops, each carrying a share. Returns the drops (already in the tree).
 static func spill(parent: Node, world: ForestWorld, item: ItemDefinition, amount: int, mesh: Mesh,
-		mesh_scale: float, at: Vector3, piles: int, rng: RandomNumberGenerator) -> Array[ResourceDrop3D]:
+		mesh_scale: float, at: Vector3, piles: int, rng: RandomNumberGenerator,
+		from: Vector3 = Vector3.INF) -> Array[ResourceDrop3D]:
 	var out: Array[ResourceDrop3D] = []
 	var n: int = clampi(piles, 1, maxi(amount, 1))
 	for k: int in n:
@@ -164,6 +165,6 @@ static func spill(parent: Node, world: ForestWorld, item: ItemDefinition, amount
 		parent.add_child(drop)
 		var q: Vector2 = Vector2(at.x, at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.7, 1.6)
 		var ground: float = world.height_at(q.x, q.y) if world != null else at.y
-		drop.launch(at + Vector3(0.0, 0.8, 0.0), Vector3(q.x, ground, q.y))
+		drop.launch(from if from != Vector3.INF else at + Vector3(0.0, 0.8, 0.0), Vector3(q.x, ground, q.y))
 		out.append(drop)
 	return out

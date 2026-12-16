@@ -2,7 +2,7 @@ class_name MapView
 extends Control
 ## A window onto the painted world map (assets/shaders/ui/world_map.gdshader)
 ## with markers on top: the player's arrow, goblin camps (red, grey once
-## cleared), the goblin encampment's banner, homesteads and ruins – and, with
+## cleared), the goblin encampment's banner, homesteads and ruins, chests found but not opened – and, with
 ## `show_labels`, their names in a map hand. Used round (the minimap) and
 ## square (the full map). Reads the world; changes nothing.
 
@@ -143,6 +143,11 @@ func _draw_marks() -> void:
 			var dir: Vector2 = (p - size * 0.5).normalized()
 			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
 			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
+	for n: Node in get_tree().get_nodes_in_group(TreasureChest3D.GROUP):
+		var chest: TreasureChest3D = n as TreasureChest3D
+		var p: Vector2 = world_to_local(chest.ground())
+		if chest.found and not chest.is_open and _visible(p, 8.0):
+			chest_icon(_marks, p, k)
 	if show_labels:
 		for pond: Dictionary in WorldPlaces.PONDS:
 			_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
@@ -260,6 +265,16 @@ static func camp_icon(ci: CanvasItem, p: Vector2, alive: bool, k: float = 1.0) -
 		var g: Vector2 = a.lerp(b, 0.25)
 		var n: Vector2 = (b - a).orthogonal().normalized()
 		ci.draw_line(g - n * 2.4 * k, g + n * 2.4 * k, blade, 1.5 * k, true)
+
+
+## A little chest with a gold lock: found, still full.
+static func chest_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
+	var box: Rect2 = Rect2(p + Vector2(-7.0, -5.0) * k, Vector2(14.0, 10.5) * k)
+	ci.draw_rect(box.grow(1.6 * k), INK)
+	ci.draw_rect(box, Color(0.62, 0.4, 0.2))
+	ci.draw_rect(Rect2(box.position, Vector2(14.0, 4.0) * k), Color(0.76, 0.52, 0.28))
+	ci.draw_line(p + Vector2(-7.0, -0.6) * k, p + Vector2(7.0, -0.6) * k, INK, 1.3 * k)
+	ci.draw_rect(Rect2(p + Vector2(-1.7, -2.0) * k, Vector2(3.4, 4.2) * k), GOLD)
 
 
 ## A war banner on a pole with a horned skull: the goblin encampment.

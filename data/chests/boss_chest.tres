@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="ChestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure/chest_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Texture2D" path="res://assets/icons/boss_chest.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="item_ancient_bark"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/treant_core.tres" id="item_treant_core"]
+[ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="item_crystal_shard"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/forestblade.tres" id="item_forestblade"]
+[ext_resource type="Resource" path="res://data/items/guardians_heart.tres" id="item_guardians_heart"]
+[ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="item_ancient_ring"]
+[ext_resource type="Resource" path="res://data/items/shaman_wand.tres" id="item_shaman_wand"]
+[ext_resource type="Resource" path="res://data/items/druid_robe.tres" id="item_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="item_forest_amulet"]
+
+[sub_resource type="Resource" id="loot_ancient_bark"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_bark")
+min_amount = 4
+max_amount = 6
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_fragment")
+min_amount = 5
+max_amount = 8
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_treant_core"]
+script = ExtResource("2_loot")
+item = ExtResource("item_treant_core")
+min_amount = 1
+max_amount = 1
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_monster_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_monster_essence")
+min_amount = 3
+max_amount = 5
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_crystal_shard"]
+script = ExtResource("2_loot")
+item = ExtResource("item_crystal_shard")
+min_amount = 3
+max_amount = 5
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 40
+max_amount = 60
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_forestblade"]
+script = ExtResource("2_loot")
+item = ExtResource("item_forestblade")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_guardians_heart"]
+script = ExtResource("2_loot")
+item = ExtResource("item_guardians_heart")
+chance = 0.8
+
+[sub_resource type="Resource" id="treasure_ancient_ring"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_ring")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_shaman_wand"]
+script = ExtResource("2_loot")
+item = ExtResource("item_shaman_wand")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_druid_robe"]
+script = ExtResource("2_loot")
+item = ExtResource("item_druid_robe")
+chance = 0.8
+
+[sub_resource type="Resource" id="treasure_iron_chestplate"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_chestplate")
+chance = 0.8
+
+[sub_resource type="Resource" id="treasure_forest_amulet"]
+script = ExtResource("2_loot")
+item = ExtResource("item_forest_amulet")
+chance = 0.6
+
+[resource]
+script = ExtResource("1_def")
+id = "boss_chest"
+display_name = "Boss Chest"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/chests/boss_chest.gltf"
+half_size = Vector2(0.7, 0.42)
+glow = Color(1, 0.3, 0.28, 1)
+guard_radius = 10.0
+experience = 80
+refill_time = 2700.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_ancient_fragment"), SubResource("loot_treant_core"), SubResource("loot_monster_essence"), SubResource("loot_crystal_shard"), SubResource("loot_coin")])
+treasures = Array[ExtResource("2_loot")]([SubResource("treasure_forestblade"), SubResource("treasure_guardians_heart"), SubResource("treasure_ancient_ring"), SubResource("treasure_shaman_wand"), SubResource("treasure_druid_robe"), SubResource("treasure_iron_chestplate"), SubResource("treasure_forest_amulet")])
+treasure_count = 2
+treasure_chance = 1.0

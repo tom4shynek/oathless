@@ -1,5 +1,20 @@
 # OATHLESS – Development Log
 
+## Treasure chests in the world (2026-12-16)
+
+- Content Bible chapter 12 (a private PDF, not in the repository): 30 chests. 21 wooden (three homesteads, wolves, bears, the cave, 15 hidden in
+  the woods), 5 bandit (hideout, goblin encampment, ring of stones), 3 ancient (Ancient Ruins, Plateau Ruins), 1 boss chest
+  under the corrupted tree.
+- `ChestDefinition` (`data/chests/`): loot lines, special finds drawn by weight, guards, experience, refill time.
+  `TreasureChest3D` opens (lid, light, loot hops out, the modelled treasure disappears); `WorldChests3D` places them, seeded, on free
+  ground in sight of the camera. E opens them through `Forager3D`, the prompt and the maps know them.
+- Bandit, ancient and boss chests stay shut while aggressive creatures are within 7 / 8 / 10 m.
+- They fill up again after 15-45 minutes once the player is 60 m away.
+- A chest is drawn on the maps after the player has been within 16 m, until it is opened.
+- Tests: 165 checks. Pictures: `--shots --only=chests`, `docs/ui/chest_*.jpg`.
+- Known: no Corrupted Forest Guardian and no Guardian Core yet, so the boss chest gives epic gear and treant materials instead; no
+  Bandit Key (the bible's 10 % drop), guards do that job; opened chests are not saved between runs.
+
 ## UI in the minimap's look, equipment, levels and talents (2026-12-16)
 
 - **One look**: `UiStyle` holds the minimap's tones, rings and key badges; `WoodPanel` is the quiet dark panel with a hairline

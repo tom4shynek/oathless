@@ -19,6 +19,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 
 var world: ForestWorld
+var chests: WorldChests3D
 var player: Player3D
 var camera: FollowCamera3D
 var minimap: Minimap
@@ -53,6 +54,10 @@ func _ready() -> void:
 	player.fell.connect(_on_player_fell)
 	($HUD/Prompt as ForagePrompt).setup(player.get_node("Forager") as Forager3D)
 	($HUD/Status as StatusIcons).setup(player.status)
+	chests = WorldChests3D.new()
+	chests.name = "Chests"
+	add_child(chests)
+	chests.setup(world, player)
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
 	_add_maps()
@@ -107,6 +112,7 @@ func _add_progress() -> void:
 	rewards.name = "Rewards"
 	add_child(rewards)
 	rewards.setup(world, player, bands)
+	chests.chest_opened.connect(rewards.on_chest_opened)
 	for b: EnemyBands3D in bands:
 		b.enemy_died.connect(player.on_kill)
 	player.stats.changed.connect(func() -> void:

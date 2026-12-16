@@ -9,13 +9,15 @@ iOS later.
   the 480 × 480 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and six
   places: wolves, ruins, cave, shrine, bears, bandits), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, minimap and the full map on M, character and backpack on I, talents on K.
+  their own tempers, attacks and loot, 30 treasure chests, minimap and the full map on M, character and backpack on I, talents on K.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
   *what* to build; working title in it is WILDEROOT; written for the earlier 2D plan, the
-  design still holds), `docs/TECHNICAL_SPEC.md` (architecture as built) and
+  design still holds), `docs/Forest_Biome_Content_Bible_v1.pdf` (the content of this biome: items, recipes,
+  creatures and drops, chests, places, prices – look here first for any content; private, never commit it: local only, ignored by git; text with
+  macOS PDFKit if no PDF tool is installed), `docs/TECHNICAL_SPEC.md` (architecture as built) and
   `docs/DEVELOPMENT_LOG.md` (what was done, known issues) before changing anything.
 
 ## Working rules (from GDD §14–15)
@@ -44,7 +46,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -105,9 +107,9 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 | Folder | Contents |
 |---|---|
 | `scenes/` | `main/` (the main scene), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
-| `scripts/` | `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
+| `scripts/` | `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
 | `systems/` | Cross-cutting systems independent of any scene (today: `input/`) |
-| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `harvestables/` |
+| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `harvestables/` |
 | `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
 | `docs/` | GDD, spec, development log; screenshots `forest_3d/`, kit sheets `wildwood/`, `hero/`, `goblins/` |
@@ -142,6 +144,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
   the bold gold frame belongs to the minimap alone; windows have a hairline edge, the action bar no panel at all.
 - New enemy = `EnemyDefinition` in `data/enemies/` + a rigged model (`creatures_rig.py`), and a
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene.
+- New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site).
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.

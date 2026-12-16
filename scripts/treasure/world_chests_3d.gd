@@ -1,0 +1,168 @@
+class_name WorldChests3D
+extends Node3D
+## Puts the treasure chests into Wildwood where the Content Bible wants them
+## (chapter 12): plain ones by the houses and hidden in the woods, the bandits'
+## and goblins' in their camps, ancient ones in the ruins, the great one under
+## the corrupted tree. Remembers which the player has found (the maps show
+## them) and fills emptied ones again after a while.
+
+signal chest_opened(chest: TreasureChest3D)
+
+## Chest, site or place of the world, offset from its centre (m). The nearest free ground to it is taken.
+const SPOTS: Array[Array] = [
+	["wooden_chest", "homestead", Vector2(4.5, 4.5)], ["wooden_chest", "farm", Vector2(-4.0, 4.5)], ["wooden_chest", "lake_cabin", Vector2(4.0, 4.5)],
+	["wooden_chest", "wolf_territory", Vector2(-4.0, -2.0)], ["wooden_chest", "bear_territory", Vector2(5.2, -1.8)], ["wooden_chest", "forest_cave", Vector2(-5.0, 2.6)],
+	["bandit_chest", "bandit_hideout", Vector2(2.6, -4.6)], ["bandit_chest", "bandit_hideout", Vector2(-8.2, 4.6)],
+	["bandit_chest", "encampment", Vector2(5.0, 4.6)], ["bandit_chest", "encampment", Vector2(3.0, -8.0)], ["bandit_chest", "stone_ring", Vector2(2.4, 1.6)],
+	["ancient_chest", "ancient_ruins", Vector2(-2.8, -2.4)], ["ancient_chest", "ancient_ruins", Vector2(7.4, 4.0)], ["ancient_chest", "ruins", Vector2(0.0, -1.5)],
+	["boss_chest", "ancient_forest_shrine", Vector2(2.9, -2.6)],
+]
+## More wooden ones, each in its own corner of the woods.
+const IN_THE_WOODS: int = 15
+const APART: float = 46.0
+const FOUND_AT: float = 16.0
+const CHECK: float = 0.5
+## An emptied chest fills up only when the player is farther than this.
+const UNSEEN: float = 60.0
+
+@export var seed_value: int = 1212
+
+var chests: Array[TreasureChest3D] = []
+var _world: ForestWorld
+var _player: Player3D
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _refill: Dictionary[TreasureChest3D, float] = {}
+var _since: float = 0.0
+
+
+func setup(world: ForestWorld, player: Player3D) -> void:
+	_world = world
+	_player = player
+	_rng.seed = seed_value
+	var t0: int = Time.get_ticks_msec()
+	var kinds: Dictionary[String, ChestDefinition] = ChestDefinition.load_all()
+	for spot: Array in SPOTS:
+		if not world.scatter.sites.has(spot[1]):
+			push_warning("No %s for its chest" % spot[1])
+			continue
+		var p: Vector2 = _free_near((world.scatter.sites[spot[1]] as Vector2) + spot[2], kinds[spot[0]])
+		if p == Vector2.INF:
+			push_warning("No room for the %s of %s" % [spot[0], spot[1]])
+			continue
+		_add(kinds[spot[0]], p)
+	for k: int in IN_THE_WOODS:
+		var p: Vector2 = _in_the_woods(kinds["wooden_chest"])
+		if p != Vector2.INF:
+			_add(kinds["wooden_chest"], p)
+	print("Treasure chests: %d, placed in %d ms" % [chests.size(), Time.get_ticks_msec() - t0])
+
+
+func _physics_process(delta: float) -> void:
+	_since += delta
+	if _since < CHECK or _player == null or not is_instance_valid(_player):
+		return
+	var me: Vector2 = Vector2(_player.global_position.x, _player.global_position.z)
+	for chest: TreasureChest3D in chests:
+		var d: float = chest.ground().distance_to(me)
+		if d < FOUND_AT:
+			chest.found = true
+		if _refill.has(chest):
+			_refill[chest] -= _since
+			if _refill[chest] <= 0.0 and d > UNSEEN:
+				_refill.erase(chest)
+				chest.refill()
+	_since = 0.0
+
+
+func _add(def: ChestDefinition, p: Vector2) -> void:
+	var chest: TreasureChest3D = TreasureChest3D.new()
+	chest.setup(def, _world)
+	chest.name = "%s_%d" % [def.id, chests.size()]
+	# Faces the camera (south), a little askew, and lies with the ground.
+	var up: Vector3 = _world.terrain.normal(p.x, p.y)
+	var forward: Vector3 = Basis(Vector3.UP, _rng.randf_range(-0.55, 0.55)) * Vector3.BACK
+	var side: Vector3 = up.cross(forward).normalized()
+	chest.transform = Transform3D(Basis(side, up, side.cross(up)), Vector3(p.x, _world.height_at(p.x, p.y) - 0.03, p.y))
+	add_child(chest)
+	chest.opened.connect(_on_opened)
+	chests.append(chest)
+	var r: float = def.half_size.length()
+	_world.scatter._reserve(p.x, p.y, r)
+	_world.scatter.obstacles.append(Vector3(p.x, p.y, r))  # nobody is spawned on top of it
+	_clear_plants(p, r + 0.35)
+	_clear_plants(p + Vector2(0.0, r + 0.5), 0.9)  # the camera looks from there
+
+
+func _on_opened(chest: TreasureChest3D) -> void:
+	_refill[chest] = chest.definition.refill_time
+	chest_opened.emit(chest)
+
+
+# ---------------------------------------------------------------- where
+
+## Level, walkable, nothing in the way, and room to stand in front of it.
+func _fits(p: Vector2, def: ChestDefinition) -> bool:
+	var scatter: ForestScatter = _world.scatter
+	if not scatter._inside(p.x, p.y, 8.0) or _world.terrain.slope(p.x, p.y) > 0.08:
+		return false
+	if not scatter._free(p.x, p.y, def.half_size.length() + 0.15):
+		return false
+	var front: Vector2 = p + Vector2(0.0, def.half_size.y + 0.8)
+	return _world.is_walkable(p.x, p.y) and _world.is_walkable(front.x, front.y) and scatter._free(front.x, front.y, 0.45)
+
+
+## Not under a crown and not behind a bush, seen from the camera's side.
+func _in_sight(p: Vector2, def: ChestDefinition) -> bool:
+	var front: Vector2 = p + Vector2(0.0, 1.0)
+	if not _world.scatter._free(p.x, p.y, def.half_size.length(), ["under"]) or not _world.scatter._free(front.x, front.y, 0.6, ["under"]):
+		return false
+	for tree: Vector3 in _world.scatter.trees:
+		if absf(tree.x - p.x) < 8.0 and absf(tree.y - p.y) < 9.0 and Vector2(tree.x, tree.y).distance_to(p + Vector2(0.0, 1.5)) < tree.z + 0.6:
+			return false
+	return true
+
+
+func _free_near(p: Vector2, def: ChestDefinition) -> Vector2:
+	for in_sight: bool in [true, false]:  # somewhere visible if there is such a place
+		for ring: int in 14:
+			for k: int in maxi(1, ring * 6):
+				var q: Vector2 = p + Vector2.from_angle(TAU * k / maxi(1, ring * 6)) * ring * 0.4
+				if _fits(q, def) and (not in_sight or _in_sight(q, def)):
+					return q
+	return Vector2.INF
+
+
+func _in_the_woods(def: ChestDefinition) -> Vector2:
+	var edge: float = ForestTerrain.HALF - 16.0
+	for k: int in 4000:
+		var p: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(-edge, edge))
+		var path: float = _world.terrain.path_dist(p)
+		if path < 7.0 or path > 45.0 or _world.terrain.opening_mask(p) > 0.4 or WorldPlaces.at(p, 12.0) != "":
+			continue
+		if chests.any(func(c: TreasureChest3D) -> bool: return c.ground().distance_to(p) < APART) or not _fits(p, def) or not _in_sight(p, def):
+			continue
+		return p
+	push_warning("No room for a chest in the woods")
+	return Vector2.INF
+
+
+## Takes away the grass and small plants that would grow through the chest.
+func _clear_plants(p: Vector2, radius: float) -> void:
+	var scatter: ForestScatter = _world.scatter
+	var squares: Array[Vector2i] = []
+	for x: int in [floori((p.x - radius) / ForestScatter.CHUNK), floori((p.x + radius) / ForestScatter.CHUNK)]:
+		for z: int in [floori((p.y - radius) / ForestScatter.CHUNK), floori((p.y + radius) / ForestScatter.CHUNK)]:
+			if not squares.has(Vector2i(x, z)):
+				squares.append(Vector2i(x, z))
+	for name: String in scatter.buckets:
+		if not name.substr(0, name.rfind("_")) in ForestScatter.SMALL:
+			continue
+		for c: Vector2i in squares:
+			var node: MultiMeshInstance3D = scatter.chunk_nodes.get("%s|%d|%d" % [name, c.x, c.y], null)
+			if node == null:
+				continue
+			var at: Array = scatter.buckets[name][c]
+			for i: int in at.size():
+				var o: Vector3 = (at[i] as Transform3D).origin
+				if Vector2(o.x, o.z).distance_squared_to(p) < radius * radius:
+					node.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), o))

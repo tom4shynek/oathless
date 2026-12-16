@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests"]
 
 var main: Node3D
 var dir: String = ""
@@ -144,6 +144,27 @@ func _wild() -> void:
 		await _go(_open_side(wild.camps[i], 7.0), 15.0)
 		await _physics(14)
 		await _save("wild_%s" % id)
+
+
+## Each kind of chest shut, opening, and emptied.
+func _chests() -> void:
+	main.announcer.visible = false
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):  # alone with the treasure
+		n.remove_from_group(Enemy3D.AWAKE)
+		(n as Node3D).visible = false
+	for i: int in main.chests.chests.size():
+		var chest: TreasureChest3D = main.chests.chests[i]
+		await _go(chest.ground() + Vector2(0.9, chest.definition.half_size.y + 0.7), 9.0)
+		await _physics(20)
+		await _save("chest_%02d_%s" % [i, chest.definition.id])
+		if i in [0, 6, 11, 14]:
+			scripted.press(InputProvider.INTERACT)
+			await _physics(62)
+			await _save("chest_%02d_open" % i)
+			await _physics(70)
+			await _save("chest_%02d_empty" % i)
 
 
 func _maps() -> void:

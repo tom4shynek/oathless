@@ -1,7 +1,8 @@
 class_name ForagePrompt
 extends WoodPanel
-## "E  Pick Greenleaf" above the toolbar while Forager3D has something on offer.
+## "E  Pick Greenleaf" or "E  Open Wooden Chest" above the toolbar while Forager3D has something on offer.
 
+var _key: Control
 var _icon: TextureRect
 var _label: Label
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	key.draw.connect(func() -> void: UiStyle.draw_key(key, key.size * 0.5, "E", 14.0))
 	row.add_child(key)
+	_key = key
 	_icon = TextureRect.new()
 	_icon.custom_minimum_size = Vector2(38, 38)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -40,6 +42,13 @@ func text() -> String:
 func _show(target: Dictionary) -> void:
 	visible = not target.is_empty()
 	if not visible:
+		return
+	_key.visible = not target.get("guarded", false)
+	if target.has("chest"):
+		var chest: ChestDefinition = (target["chest"] as TreasureChest3D).definition
+		_icon.texture = chest.icon
+		_label.text = "Open " + chest.display_name if _key.visible else "%s – defeat its guards first" % chest.display_name
+		reset_size()
 		return
 	var def: HarvestableDefinition = target["def"]
 	_icon.texture = def.drop_item.icon

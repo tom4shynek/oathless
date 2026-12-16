@@ -1,7 +1,7 @@
 class_name ExperienceRewards
 extends Node
 ## Gives experience for what the player does in the world (GDD §3.2): kills,
-## felled trees, broken rocks, picked plants and places seen for the first time.
+## felled trees, broken rocks, picked plants, opened chests and places seen for the first time.
 
 ## A named place entered for the first time.
 signal discovered(place: String)
@@ -44,6 +44,10 @@ func _place() -> String:
 
 func _on_enemy_died(enemy: Enemy3D) -> void:
 	_player.progression.gain(enemy.definition.experience(), enemy.definition.display_name)
+
+
+func on_chest_opened(chest: TreasureChest3D) -> void:
+	_player.progression.gain(chest.definition.experience, chest.definition.display_name)
 
 
 func _on_harvested(target: Dictionary, _item: ItemDefinition, _amount: int) -> void:

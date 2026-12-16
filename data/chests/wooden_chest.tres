@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="ChestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure/chest_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Texture2D" path="res://assets/icons/wooden_chest.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="item_stone"]
+[ext_resource type="Resource" path="res://data/items/wild_berry.tres" id="item_wild_berry"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="item_plant_fiber"]
+[ext_resource type="Resource" path="res://data/items/stone_sword.tres" id="item_stone_sword"]
+[ext_resource type="Resource" path="res://data/items/wooden_shield.tres" id="item_wooden_shield"]
+[ext_resource type="Resource" path="res://data/items/bone_dagger.tres" id="item_bone_dagger"]
+[ext_resource type="Resource" path="res://data/items/hunter_hood.tres" id="item_hunter_hood"]
+[ext_resource type="Resource" path="res://data/items/hunter_boots.tres" id="item_hunter_boots"]
+[ext_resource type="Resource" path="res://data/items/hunter_pants.tres" id="item_hunter_pants"]
+[ext_resource type="Resource" path="res://data/items/hunter_tunic.tres" id="item_hunter_tunic"]
+[ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="item_hunters_pendant"]
+
+[sub_resource type="Resource" id="loot_wood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_wood")
+min_amount = 3
+max_amount = 8
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_stone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_stone")
+min_amount = 2
+max_amount = 6
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_wild_berry"]
+script = ExtResource("2_loot")
+item = ExtResource("item_wild_berry")
+min_amount = 2
+max_amount = 5
+chance = 0.8
+
+[sub_resource type="Resource" id="loot_raw_meat"]
+script = ExtResource("2_loot")
+item = ExtResource("item_raw_meat")
+min_amount = 1
+max_amount = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 3
+max_amount = 10
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_plant_fiber"]
+script = ExtResource("2_loot")
+item = ExtResource("item_plant_fiber")
+min_amount = 2
+max_amount = 4
+chance = 0.4
+
+[sub_resource type="Resource" id="treasure_stone_sword"]
+script = ExtResource("2_loot")
+item = ExtResource("item_stone_sword")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_wooden_shield"]
+script = ExtResource("2_loot")
+item = ExtResource("item_wooden_shield")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_bone_dagger"]
+script = ExtResource("2_loot")
+item = ExtResource("item_bone_dagger")
+chance = 0.8
+
+[sub_resource type="Resource" id="treasure_hunter_hood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_hood")
+chance = 0.6
+
+[sub_resource type="Resource" id="treasure_hunter_boots"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_boots")
+chance = 0.6
+
+[sub_resource type="Resource" id="treasure_hunter_pants"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_pants")
+chance = 0.5
+
+[sub_resource type="Resource" id="treasure_hunter_tunic"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_tunic")
+chance = 0.5
+
+[sub_resource type="Resource" id="treasure_hunters_pendant"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunters_pendant")
+chance = 0.4
+
+[resource]
+script = ExtResource("1_def")
+id = "wooden_chest"
+display_name = "Wooden Chest"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/chests/wooden_chest.gltf"
+half_size = Vector2(0.46, 0.3)
+glow = Color(1, 0.78, 0.48, 1)
+guard_radius = 0.0
+experience = 8
+refill_time = 900.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_wood"), SubResource("loot_stone"), SubResource("loot_wild_berry"), SubResource("loot_raw_meat"), SubResource("loot_coin"), SubResource("loot_plant_fiber")])
+treasures = Array[ExtResource("2_loot")]([SubResource("treasure_stone_sword"), SubResource("treasure_wooden_shield"), SubResource("treasure_bone_dagger"), SubResource("treasure_hunter_hood"), SubResource("treasure_hunter_boots"), SubResource("treasure_hunter_pants"), SubResource("treasure_hunter_tunic"), SubResource("treasure_hunters_pendant")])
+treasure_count = 1
+treasure_chance = 0.4

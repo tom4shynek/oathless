@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="ChestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure/chest_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Texture2D" path="res://assets/icons/bandit_chest.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/copper_ore.tres" id="item_copper_ore"]
+[ext_resource type="Resource" path="res://data/items/iron_dagger.tres" id="item_iron_dagger"]
+[ext_resource type="Resource" path="res://data/items/copper_sword.tres" id="item_copper_sword"]
+[ext_resource type="Resource" path="res://data/items/reinforced_shield.tres" id="item_reinforced_shield"]
+[ext_resource type="Resource" path="res://data/items/goblins_lucky_coin.tres" id="item_goblins_lucky_coin"]
+[ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="item_hunters_pendant"]
+[ext_resource type="Resource" path="res://data/items/iron_boots.tres" id="item_iron_boots"]
+[ext_resource type="Resource" path="res://data/items/iron_sword.tres" id="item_iron_sword"]
+[ext_resource type="Resource" path="res://data/items/ring_of_vitality.tres" id="item_ring_of_vitality"]
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_coin")
+min_amount = 18
+max_amount = 35
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_leather"]
+script = ExtResource("2_loot")
+item = ExtResource("item_leather")
+min_amount = 1
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_raw_meat"]
+script = ExtResource("2_loot")
+item = ExtResource("item_raw_meat")
+min_amount = 1
+max_amount = 3
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_copper_ore"]
+script = ExtResource("2_loot")
+item = ExtResource("item_copper_ore")
+min_amount = 2
+max_amount = 4
+chance = 0.4
+
+[sub_resource type="Resource" id="treasure_iron_dagger"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_dagger")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_copper_sword"]
+script = ExtResource("2_loot")
+item = ExtResource("item_copper_sword")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_reinforced_shield"]
+script = ExtResource("2_loot")
+item = ExtResource("item_reinforced_shield")
+chance = 0.8
+
+[sub_resource type="Resource" id="treasure_goblins_lucky_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_goblins_lucky_coin")
+chance = 0.6
+
+[sub_resource type="Resource" id="treasure_hunters_pendant"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunters_pendant")
+chance = 0.5
+
+[sub_resource type="Resource" id="treasure_iron_boots"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_boots")
+chance = 0.35
+
+[sub_resource type="Resource" id="treasure_iron_sword"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_sword")
+chance = 0.25
+
+[sub_resource type="Resource" id="treasure_ring_of_vitality"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ring_of_vitality")
+chance = 0.25
+
+[resource]
+script = ExtResource("1_def")
+id = "bandit_chest"
+display_name = "Bandit Chest"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/chests/bandit_chest.gltf"
+half_size = Vector2(0.52, 0.33)
+glow = Color(1, 0.72, 0.36, 1)
+guard_radius = 7.0
+experience = 20
+refill_time = 1200.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather"), SubResource("loot_raw_meat"), SubResource("loot_copper_ore")])
+treasures = Array[ExtResource("2_loot")]([SubResource("treasure_iron_dagger"), SubResource("treasure_copper_sword"), SubResource("treasure_reinforced_shield"), SubResource("treasure_goblins_lucky_coin"), SubResource("treasure_hunters_pendant"), SubResource("treasure_iron_boots"), SubResource("treasure_iron_sword"), SubResource("treasure_ring_of_vitality")])
+treasure_count = 1
+treasure_chance = 1.0
