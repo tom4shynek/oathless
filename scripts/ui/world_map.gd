@@ -167,7 +167,7 @@ func _legend() -> Control:
 	col.add_child(_rule())
 	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
-			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["chest", "Chest you have found"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
 			["contour", "Contours (1.5 m)"]]:
 		col.add_child(_legend_row(entry[0], entry[1]))
@@ -219,6 +219,8 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.place_icon(ci, c, kind, 0.95)
 		"chest":
 			MapView.chest_icon(ci, c, 1.1)
+		"find":
+			MapView.find_icon(ci, c, 1.2)
 		"house":
 			var s: float = 8.0
 			var body: PackedVector2Array = [c + Vector2(-s, s * 0.9), c + Vector2(-s, -s * 0.1), c + Vector2(0, -s),

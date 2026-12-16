@@ -57,10 +57,12 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 
 ## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
 func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = [],
-		lamps: Array[Dictionary] = []) -> void:
+		lamps: Array[Dictionary] = [], small_fires: Array[Vector2] = []) -> void:
 	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
 	for f: Vector2 in fire_spots:
 		_campfire(parent, terrain, f, 1.4)
+	for f: Vector2 in small_fires:
+		_campfire(parent, terrain, f, 0.75)
 	for s: Vector3 in glow_spots:
 		var l: OmniLight3D = OmniLight3D.new()
 		l.light_color = Color("#5ff2d8")
@@ -171,6 +173,7 @@ func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float 
 	light.shadow_enabled = false  # a cube shadow map re-renders the whole camp each frame
 	light.light_volumetric_fog_energy = 1.5
 	light.position = Vector3(0, 0.9, 0)
+	_fade_far(light)
 	fire.add_child(light)
 	flicker_lights.append(light)
 

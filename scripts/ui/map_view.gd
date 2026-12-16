@@ -143,6 +143,14 @@ func _draw_marks() -> void:
 			var dir: Vector2 = (p - size * 0.5).normalized()
 			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
 			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
+	for site: Dictionary in world.scatter.wild_sites:  # finds in the woods, once the player was there
+		if not site["found"] or site["name"] == "" or site["band"] == WildSiteLayouts.GOBLINS:
+			continue
+		var p: Vector2 = world_to_local(site["at"])
+		if _visible(p, 6.0):
+			find_icon(_marks, p, k)
+			if show_labels and view_size < ForestTerrain.SIZE * 0.6:
+				_label(p + Vector2(0, 14 * k), site["name"], 13, Color(0.25, 0.18, 0.1, 0.9))
 	for n: Node in get_tree().get_nodes_in_group(TreasureChest3D.GROUP):
 		var chest: TreasureChest3D = n as TreasureChest3D
 		var p: Vector2 = world_to_local(chest.ground())
@@ -275,6 +283,13 @@ static func chest_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
 	ci.draw_rect(Rect2(box.position, Vector2(14.0, 4.0) * k), Color(0.76, 0.52, 0.28))
 	ci.draw_line(p + Vector2(-7.0, -0.6) * k, p + Vector2(7.0, -0.6) * k, INK, 1.3 * k)
 	ci.draw_rect(Rect2(p + Vector2(-1.7, -2.0) * k, Vector2(3.4, 4.2) * k), GOLD)
+
+
+## A small inked diamond: something found in the woods.
+static func find_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
+	for r: float in [5.4, 3.4]:
+		ci.draw_colored_polygon([p + Vector2(0, -r) * k, p + Vector2(r, 0) * k, p + Vector2(0, r) * k, p + Vector2(-r, 0) * k],
+			INK if r > 4.0 else BONE)
 
 
 ## A war banner on a pole with a horned skull: the goblin encampment.

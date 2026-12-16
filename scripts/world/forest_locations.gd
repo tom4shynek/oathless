@@ -17,6 +17,9 @@ const GROUND: Dictionary = {
 	"bandit_hideout": [[ForestTerrain.CH_DIRT, 1.0, 0.8], [ForestTerrain.CH_GRAVEL, 0.35, 0.6]],
 }
 
+## Flat things no grass should grow through: their radius.
+const COVERS: Dictionary = {"rune_dial": 1.9, "camp_bedroll": 1.0, "old_walk": 1.5}
+
 var s: ForestScatter
 var t: ForestTerrain
 var _footprints: Dictionary = {}
@@ -38,20 +41,34 @@ func _place(id: String, c: Vector2, radius: float, layout: Dictionary) -> void:
 	for g: Array in GROUND[id]:
 		t.paint(c, radius * float(g[1]) + 3.0, g[0], g[2], 0.45)
 	for o: Array in layout["objects"]:
-		var p: Vector2 = c + Vector2(o[1], o[2])
-		var yaw: float = fposmod(deg_to_rad(o[3]), TAU)
-		var scale: float = o[4] if o.size() > 4 else 1.0
-		var ref: Array = s.place(o[0], p.x, p.y, scale, 0.0, -float(o[5]) if o.size() > 5 else 0.0, yaw)
-		var kind: String = s.kinds.get(String(o[0]).substr(0, String(o[0]).rfind("_")), "")
-		if kind == "ore" or kind == "herb":
-			_gatherable(ref, p, scale, kind == "ore")
-			continue
-		if String(o[0]).begins_with("gob_firepit"):
-			s.fire_spots.append(p)
-		_block(o[0], p, yaw, scale)
+		_set_up(o, c)
 	for l: Array in layout["lamps"]:
-		var at: Vector2 = c + Vector2(l[0], l[2])
-		s.lamps.append({"pos": Vector3(at.x, t.height(at.x, at.y) + float(l[1]), at.y), "color": l[3], "energy": l[4], "range": l[5]})
+		_lamp(l, c)
+
+
+## A layout's offset in a place that is turned by `turn` and maybe mirrored.
+static func turned(off: Vector2, turn: float, flip: bool) -> Vector2:
+	return Vector2(-off.x if flip else off.x, off.y).rotated(-turn)
+
+
+## One object of a layout round `c`.
+func _set_up(o: Array, c: Vector2, turn: float = 0.0, flip: bool = false, tilt: float = 0.0) -> void:
+	var p: Vector2 = c + turned(Vector2(o[1], o[2]), turn, flip)
+	var yaw: float = fposmod(deg_to_rad(-o[3] if flip else o[3]) + turn, TAU)
+	var scale: float = o[4] if o.size() > 4 else 1.0
+	var ref: Array = s.place(o[0], p.x, p.y, scale, tilt, -float(o[5]) if o.size() > 5 else 0.0, yaw)
+	var kind: String = s.kinds.get(String(o[0]).substr(0, String(o[0]).rfind("_")), "")
+	if kind == "ore" or kind == "herb":
+		_gatherable(ref, p, scale, kind == "ore")
+		return
+	if String(o[0]).begins_with("gob_firepit"):
+		s.fire_spots.append(p)
+	_block(o[0], p, yaw, scale)
+
+
+func _lamp(l: Array, c: Vector2, turn: float = 0.0, flip: bool = false) -> void:
+	var at: Vector2 = c + turned(Vector2(l[0], l[2]), turn, flip)
+	s.lamps.append({"pos": Vector3(at.x, t.height(at.x, at.y) + float(l[1]), at.y), "color": l[3], "energy": l[4], "range": l[5]})
 
 
 ## An ore or herb of the layout can be gathered like any other.
@@ -79,4 +96,4 @@ func _block(model: String, p: Vector2, yaw: float, scale: float) -> void:
 	if reach > 0.0:
 		s.built.append(Vector3(p.x, p.y, clampf(reach * 0.75, 0.6, 5.0)))
 	else:
-		s._reserve(p.x, p.y, 0.8)
+		s._reserve(p.x, p.y, COVERS.get(model.substr(0, model.rfind("_")), 0.8))

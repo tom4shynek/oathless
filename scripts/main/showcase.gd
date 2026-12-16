@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds"]
 
 var main: Node3D
 var dir: String = ""
@@ -250,7 +250,8 @@ func _perf() -> void:
 	var rid: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	for spot: Array in [["spawn", Vector2(world.spawn_point().x, world.spawn_point().z)], ["encampment", ForestTerrain.ENCAMP_C + Vector2(0, 5)],
-			["wolves", WorldPlaces.centre("wolf_territory") + Vector2(0, 8)]]:
+			["wolves", WorldPlaces.centre("wolf_territory") + Vector2(0, 8)], ["cottage", _find_spot("stone_cottage")],
+			["bandit camp", _find_spot("bandit_camp")]]:
 		for creatures: bool in [true, false]:
 			for bands: Node3D in [main.enemies, main.wild]:
 				bands.visible = creatures
@@ -266,7 +267,26 @@ func _perf() -> void:
 			print("%s, creatures %s: GPU %.1f ms, render CPU %.1f ms, scripts and physics %.1f ms" % [spot[0], creatures, sum.x / 40.0, sum.y / 40.0, sum.z / 40.0])
 
 
+## One of each kind of find in the woods (WildSiteLayouts), with whoever lives there.
+func _finds() -> void:
+	main.announcer.visible = false
+	for id: String in WildSiteLayouts.SITES:
+		var radius: float = WildSiteLayouts.SITES[id]["radius"]
+		player.health.heal(100)
+		await _go(_find_spot(id), clampf(radius * 2.4 + 3.0, 10.0, 20.0))
+		await _physics(16)
+		await _save("find_%s" % id)
+
+
 # ---------------------------------------------------------------- helpers
+
+## Free ground in front of the first find of a kind.
+func _find_spot(id: String) -> Vector2:
+	for site: Dictionary in world.scatter.wild_sites:
+		if site["id"] == id:
+			return _open_side(site["at"], maxf(1.2, float(site["radius"]) * 0.45))
+	return player_ground()
+
 
 func player_ground() -> Vector2:
 	return Vector2(player.global_position.x, player.global_position.z)

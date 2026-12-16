@@ -41,6 +41,11 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 			var c: Vector2 = world.scatter.sites[site]
 			if c.distance_to(sp) >= min_spawn_distance:
 				picked.append(c)
+	var wild: int = 0
+	for site: Dictionary in world.scatter.wild_sites:  # real camps in the woods, instead of some of the extra ones
+		if site["band"] == WildSiteLayouts.GOBLINS:
+			picked.append(site["at"])
+			wild += 1
 	if across_pond:
 		var c: Vector2 = _across_pond()
 		if c != Vector2.INF:
@@ -48,11 +53,12 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 	for c: Vector2 in picked:
 		_add_band(c, members, 3.5)
 	var keep_off: Array[Vector2] = camps.duplicate()
+	var finds: Array[Vector2] = _site_centres()
 	var hold: Vector2 = world.scatter.sites.get(stronghold_site, Vector2.INF) if stronghold_site != "" else Vector2.INF
 	if hold != Vector2.INF:
 		_add_stronghold(hold)
 	var tries: int = 0
-	var wanted: int = camps.size() + extra_camps
+	var wanted: int = camps.size() + maxi(0, extra_camps - wild)
 	while camps.size() < wanted and tries < 1200:
 		tries += 1
 		var c: Vector2 = sp + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(min_spawn_distance + 4.0, extra_radius)
@@ -62,6 +68,8 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 		for o: Vector2 in keep_off:
 			if o.distance_to(c) < 30.0:
 				ok = false
+		for o: Vector2 in finds:
+			ok = ok and o.distance_to(c) > 16.0
 		if ok:
 			keep_off.append(c)
 			_add_band(c, members, 3.5)

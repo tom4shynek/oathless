@@ -233,6 +233,14 @@ func encamp_mask(p: Vector2) -> float:
 	return 1.0 - smoothstep(ENCAMP_R + 1.0, ENCAMP_R + 7.0, p.distance_to(ENCAMP_C))
 
 
+## Keeps trees, rocks and thickets off a small site (raises the place mask there).
+func keep_clear(c: Vector2, radius: float) -> void:
+	for z: int in range(_cell(c.y - radius - 3.0), _cell(c.y + radius + 3.0) + 1):
+		for x: int in range(_cell(c.x - radius - 3.0), _cell(c.x + radius + 3.0) + 1):
+			var d: float = Vector2(-HALF + x * STEP - c.x, -HALF + z * STEP - c.y).length()
+			_place_field[z * RES + x] = maxf(_place_field[z * RES + x], 1.0 - smoothstep(radius * 0.8, radius + 2.0, d))
+
+
 ## 1 inside the encampment or the clearing of a place of WorldPlaces, fading out over its margin: no forest there.
 func place_mask(p: Vector2) -> float:
 	return maxf(encamp_mask(p), _field(_place_field, p))

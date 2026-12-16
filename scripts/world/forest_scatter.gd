@@ -56,6 +56,10 @@ var glow_spots: Array[Vector3] = []
 var lamps: Array[Dictionary] = []
 ## Extra camp fires (x, z): flames, smoke and light from ForestFx.
 var fire_spots: Array[Vector2] = []
+## ... and the smaller ones of the wild camps.
+var small_fires: Array[Vector2] = []
+## The finds in the woods (ForestWildSites): id, name, at, radius, band, chest, chest_at, found.
+var wild_sites: Array[Dictionary] = []
 ## Built things for the map: x, z, footprint radius.
 var built: Array[Vector3] = []
 ## Solid things the player walks round: x, z, radius (trunks, rocks, stumps, the campfire).
@@ -271,6 +275,7 @@ func run() -> void:
 	if extras:
 		ForestSettlement.new(self).build()
 		ForestLocations.new(self).build()
+		ForestWildSites.new(self).build()
 	_bake_cover_grid()
 	lap.call("built")
 	_rocks()

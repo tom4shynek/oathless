@@ -19,7 +19,7 @@ const SPOTS: Array[Array] = [
 ]
 ## More wooden ones, each in its own corner of the woods.
 const IN_THE_WOODS: int = 15
-const APART: float = 46.0
+const APART: float = 34.0
 const FOUND_AT: float = 16.0
 const CHECK: float = 0.5
 ## An emptied chest fills up only when the player is farther than this.
@@ -50,6 +50,14 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 			push_warning("No room for the %s of %s" % [spot[0], spot[1]])
 			continue
 		_add(kinds[spot[0]], p)
+	for site: Dictionary in world.scatter.wild_sites:
+		if site["chest"] == "":
+			continue
+		var p: Vector2 = _free_near(site["chest_at"], kinds[site["chest"]])
+		if p == Vector2.INF:
+			push_warning("No room for the chest of a %s" % site["id"])
+			continue
+		_add(kinds[site["chest"]], p)
 	for k: int in IN_THE_WOODS:
 		var p: Vector2 = _in_the_woods(kinds["wooden_chest"])
 		if p != Vector2.INF:

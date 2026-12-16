@@ -6,6 +6,8 @@ extends EnemyBands3D
 const DIR: String = "res://data/spawns/"
 ## Wild bands keep this far from the named places and the encampment.
 const PLACE_MARGIN: float = 14.0
+## A cleared camp or ruin stays empty this long.
+const SITE_RESPAWN: float = 420.0
 
 ## Empty = all of DIR.
 @export var groups: Array[SpawnGroup] = []
@@ -20,6 +22,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 	var keep_off: Array[Vector2] = []
 	if goblins != null:
 		keep_off.assign(goblins.camps)
+	keep_off.append_array(_site_centres())
 	for g: SpawnGroup in groups:
 		if g.place != "":
 			_at_place(g)
@@ -34,6 +37,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 			keep_off.append(p)
 			_add_band(p, g.members, g.spread, g.respawn_time)
 			band_group.append(g.id)
+	_at_sites()
 	for i: int in camps.size():
 		spawn_camp(i)
 	print("Wildlife: %d bands, %d creatures" % [camps.size(), get_child_count()])
@@ -46,6 +50,19 @@ static func load_groups() -> Array[SpawnGroup]:
 		if f.ends_with(".tres"):
 			out.append(load(DIR + f) as SpawnGroup)
 	return out
+
+
+## Who lives at the finds in the woods (WildSiteLayouts "bands"; goblins belong to EnemyCamps3D).
+func _at_sites() -> void:
+	for site: Dictionary in world.scatter.wild_sites:
+		var band: Array = site["band"]
+		if band.is_empty() or band == WildSiteLayouts.GOBLINS:
+			continue
+		var members: Array[EnemyDefinition] = []
+		for id: String in band:
+			members.append(load("res://data/enemies/%s.tres" % id) as EnemyDefinition)
+		_add_band(site["at"], members, maxf(3.0, float(site["radius"]) * 0.85), SITE_RESPAWN)
+		band_group.append(site["id"])
 
 
 func _at_place(g: SpawnGroup) -> void:

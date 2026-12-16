@@ -56,6 +56,15 @@ func _add_band(centre: Vector2, members: Array, spread: float, respawn: float = 
 	return camps.size() - 1
 
 
+## Where the finds in the woods stand (other bands keep off them).
+func _site_centres() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for site: Dictionary in world.scatter.wild_sites:
+		if float(site["radius"]) > 3.0:
+			out.append(site["at"])
+	return out
+
+
 func spawn_camp(index: int) -> Array[Enemy3D]:
 	var out: Array[Enemy3D] = []
 	var c: Vector2 = camps[index]

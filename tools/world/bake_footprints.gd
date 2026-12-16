@@ -11,16 +11,20 @@ const LOW: float = 0.45
 const HIGH: float = 1.7
 ## Stepped over or walked on.
 const FLAT: PackedStringArray = ["anc_floor", "cave_rails", "cave_eggs", "shrine_dais", "wolf_bones", "wolf_kill", "wolf_lair",
-	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush"]
+	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush", "rune_dial", "camp_bedroll", "old_walk", "cave_web", "reeds"]
 
 
 func _initialize() -> void:
 	var out: Dictionary = {}
+	var models: PackedStringArray = []
 	for id: String in LocationLayouts.LAYOUTS:
 		for o: Array in LocationLayouts.LAYOUTS[id]["objects"]:
-			var model: String = o[0]
-			if not out.has(model) and not FLAT.has(model.substr(0, model.rfind("_"))):
-				out[model] = _circles(model)
+			models.append(o[0])
+	for id: String in WildSiteLayouts.SITES:
+		models.append_array(WildSiteLayouts.models(id))
+	for model: String in models:
+		if not out.has(model) and not FLAT.has(model.substr(0, model.rfind("_"))):
+			out[model] = _circles(model)
 	var f: FileAccess = FileAccess.open(KIT + "footprints.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "", true))
 	f.close()

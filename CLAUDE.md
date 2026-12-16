@@ -9,7 +9,7 @@ iOS later.
   the 480 × 480 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and six
   places: wolves, ruins, cave, shrine, bears, bandits), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, 30 treasure chests, minimap and the full map on M, character and backpack on I, talents on K.
+  their own tempers, attacks and loot, about 140 small finds in the woods (camps, ruined cottages, rune stones...), 57 treasure chests, minimap and the full map on M, character and backpack on I, talents on K.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -46,11 +46,11 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
-# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine)
+# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine,rune,old,camp,giant)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd
 # The small locations put together from their sets → docs/locations/ (needs a window; --only=forest_cave)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/location_sheet.gd
@@ -70,6 +70,8 @@ iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/goblin_camp.py -- textures models
 # sets for the small locations (wolf_, anc_, cave_, shrine_) into the same folder (only=wolf_,anc_gate for some)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/locations.py
+# things to find in the woods (rune_, old_, camp_, giant_) into the same folder, then bake_footprints.gd (textures = repaint canvas; only=rune_,camp_tent)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds.py
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
@@ -154,6 +156,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site).
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
+- New kind of small find = an entry in `WildSiteLayouts.SITES`, then `bake_footprints.gd` if its models are new; `ForestWildSites` finds it room.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
 - Keep `test_world3d.gd` green; extend it when adding systems it can check.
 - Do not implement systems outside the current sprint's scope.

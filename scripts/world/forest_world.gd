@@ -75,7 +75,7 @@ func _ready() -> void:
 	fx_root.name = "Fx"
 	add_child(fx_root)
 	if not skip.contains("fx"):
-		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps)
+		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires)
 	_add_post()
 	if OS.get_cmdline_user_args().has("--timings"):
 		print("World, ms since start: ", ", ".join(times))
@@ -140,6 +140,9 @@ func place_name(x: float, z: float) -> String:
 	for key: String in SITE_NAMES:
 		if sites.has(key) and p.distance_to(sites[key]) < 14.0:
 			return SITE_NAMES[key]
+	for site: Dictionary in scatter.wild_sites:
+		if site["name"] != "" and p.distance_to(site["at"]) < float(site["radius"]) + 4.0:
+			return site["name"]
 	for pond: Dictionary in WorldPlaces.PONDS:
 		if ((p - pond["at"]) / pond["size"]).length() < 1.8:
 			return pond["name"]

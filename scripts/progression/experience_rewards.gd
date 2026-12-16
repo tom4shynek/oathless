@@ -31,6 +31,9 @@ func _physics_process(delta: float) -> void:
 	if _since < CHECK or _player == null or _player.is_dead():
 		return
 	_since = 0.0
+	for site: Dictionary in _world.scatter.wild_sites:  # the maps show it from now on
+		if not site["found"]:
+			site["found"] = (site["at"] as Vector2).distance_to(Vector2(_player.global_position.x, _player.global_position.z)) < float(site["radius"]) + 4.0
 	var place: String = _place()
 	if place != "" and not seen.has(place):
 		seen[place] = true

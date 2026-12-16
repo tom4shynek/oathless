@@ -1,5 +1,22 @@
 # OATHLESS – Development Log
 
+## Finds in the woods: 71 models, 140 small places (2026-12-16)
+
+- **Models**: `tools/blender/forest_finds.py` → the wildwood kit, 212 k triangles together, at most 14 k each:
+  `rune_*` (15: standing stones, markers, dial, gates, stone heads, cairns, carved oak), `old_*` (22: ruined cottages,
+  chimney, shed, carts, boats, broken tower, graves, shrines, idols, scarecrow, gibbet, boardwalks, high seat),
+  `camp_*` (24: tents, bedrolls, fires, seats, gear, racks, cage, barricades, woodcutters' and charcoal burners' things,
+  lamp, hives), `giant_*` (10: fallen trunks, stumps, roots, mushrooms, bones). Sheets: `docs/wildwood/wildwood_{rune,old,camp,giant}.png`.
+- **Places**: `WildSiteLayouts` = 37 kinds (objects, ground, lamps, fires, inhabitants, chest); `ForestWildSites` scatters
+  about 140 of them with its own random stream, each with room of its own, turned and mirrored, open towards the camera.
+  Nearest find from any spot: ~11 m on average. No enemies at finds within 62 m of the Clearing.
+- **Life**: bands at finds (back after 7 minutes), 6 of the goblin camps are now real camps, 27 chests stand at finds
+  (57 in the world). Finds have names (20 XP for the first of each name) and a small diamond on the maps once visited.
+- Speed and loading measured against the last commit: the same within the noise of the machine.
+- Pictures: `--only=finds` → `docs/finds/`. Tests: 3 new checks (finds, distances, names), the kit and chest checks widened.
+- Known: what is visited is forgotten when the game ends (nothing is saved yet); cottages have no roofs to walk under
+  by design; finds are scenery, nothing in them can be used except the chests and plants.
+
 ## Running, dodge roll, fighting on the move, better lightning (2026-12-16)
 
 - **He runs** (5 m/s, was a 4.2 m/s walk). New clips from `tools/blender/hero_moves.py`: walk, run, running backwards, roll, two

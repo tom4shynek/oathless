@@ -21,6 +21,7 @@ func _run() -> void:
 	root.add_child(world)
 	_test_world(world)
 	_test_expansion(world)
+	_test_wild_sites(world)
 	await _test_player(world)
 	await _test_moves(world)
 	await _test_gathering(world)
@@ -66,6 +67,53 @@ func _test_world(world: ForestWorld) -> void:
 	_check("the forest has trees", world.scatter.trees.size() > 300, str(world.scatter.trees.size()))
 
 
+## The finds in the woods: all kinds stand, none on another, on a road, in water or among the trees.
+func _test_wild_sites(world: ForestWorld) -> void:
+	var sites: Array[Dictionary] = world.scatter.wild_sites
+	var count: Dictionary = {}
+	var wrong: PackedStringArray = []
+	for i: int in sites.size():
+		var site: Dictionary = sites[i]
+		var p: Vector2 = site["at"]
+		var r: float = site["radius"]
+		count[site["id"]] = int(count.get(site["id"], 0)) + 1
+		for k: int in i:
+			if (sites[k]["at"] as Vector2).distance_to(p) < r + float(sites[k]["radius"]) + 4.0:
+				wrong.append("%s on %s" % [site["id"], sites[k]["id"]])
+		if world.terrain.path_dist(p) < r + 1.0 or world.terrain.pond_dist(p) < 1.0 or WorldPlaces.at(p, r) != "":
+			wrong.append("%s in the way" % site["id"])
+		for tr: Vector3 in world.scatter.trees:
+			if Vector2(tr.x, tr.y).distance_to(p) < r * 0.75:
+				wrong.append("a tree in %s" % site["id"])
+		var way: bool = false  # somebody can walk up to it
+		for a: int in 16:
+			var q: Vector2 = p + Vector2.from_angle(TAU * a / 16.0) * (r + 1.5)
+			way = way or (world.is_walkable(q.x, q.y) and not world.scatter.obstacles.any(func(o: Vector3) -> bool: return Vector2(o.x, o.y).distance_to(q) < o.z + 0.4))
+		if not way:
+			wrong.append("%s can't be reached" % site["id"])
+	for id: String in WildSiteLayouts.SITES:
+		if int(count.get(id, 0)) < int(WildSiteLayouts.SITES[id]["count"]):
+			wrong.append("%d of %d %s" % [count.get(id, 0), WildSiteLayouts.SITES[id]["count"], id])
+		for model: String in WildSiteLayouts.models(id):
+			if not (world.scatter.families.get(model.substr(0, model.rfind("_")), []) as Array).has(model):
+				wrong.append("no model %s" % model)
+	_check("130+ finds in the woods, each with room of its own", sites.size() >= 130 and wrong.is_empty(), "%d; %s" % [sites.size(), ", ".join(wrong)])
+	var far: int = 0
+	var points: int = 0
+	for x: int in range(-216, 217, 18):
+		for z: int in range(-216, 217, 18):
+			var near: float = INF
+			for site: Dictionary in sites:
+				near = minf(near, (site["at"] as Vector2).distance_to(Vector2(x, z)) - float(site["radius"]))
+			for key: String in world.scatter.sites:
+				near = minf(near, (world.scatter.sites[key] as Vector2).distance_to(Vector2(x, z)) - 8.0)
+			points += 1
+			far += 1 if near > 25.0 else 0
+	_check("hardly anywhere is the next one farther than 25 m", far < points / 12, "%d of %d points" % [far, points])
+	var named: Dictionary = sites.filter(func(s: Dictionary) -> bool: return s["id"] == "rune_circle")[0]
+	_check("a find has its name", world.place_name(named["at"].x, named["at"].y) == "Rune Circle")
+
+
 ## The bigger world: meadows and glades, the goblin encampment and its path.
 func _test_expansion(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
@@ -88,7 +136,7 @@ func _test_expansion(world: ForestWorld) -> void:
 	var counts: Dictionary = world.scatter.counts
 	_check("encampment built from the goblin kit", world.scatter.sites.has("encampment")
 		and counts.get("gob_palisade", 0) >= 25 and counts.get("gob_gate", 0) == 1 and counts.get("gob_longhut", 0) == 1
-		and counts.get("gob_tower", 0) == 2 and counts.get("gob_tent", 0) >= 5 and counts.get("gob_totem", 0) == 2,
+		and counts.get("gob_tower", 0) >= 2 and counts.get("gob_tent", 0) >= 5 and counts.get("gob_totem", 0) >= 2,
 		"%d palisade, %d tents" % [counts.get("gob_palisade", 0), counts.get("gob_tent", 0)])
 	var no_trees: bool = true
 	for tr: Vector3 in world.scatter.trees:
@@ -874,8 +922,9 @@ func _test_treasure(world: ForestWorld) -> void:
 		for t: Dictionary in world.harvest.targets:
 			if t["alive"] and (t["pos"] as Vector2).distance_to(c.ground()) < c.definition.half_size.x + float(t["radius"]) * 0.8:
 				bad.append("%s stands in a %s" % [c.name, t["name"]])
-	_check("30 chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS and count.get("boss_chest", 0) == 1
-		and count.get("ancient_chest", 0) == 3 and count.get("bandit_chest", 0) == 5, str(count))
+	var at_sites: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["chest"] != "").size()
+	_check("50+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS + at_sites and at_sites >= 20
+		and count.get("boss_chest", 0) == 1 and count.get("ancient_chest", 0) >= 3 and count.get("bandit_chest", 0) >= 5, "%s, %d at finds" % [count, at_sites])
 	_check("all stand free and can be reached", bad.is_empty(), ", ".join(bad))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1136,6 +1185,8 @@ func _test_wildlife(world: ForestWorld) -> void:
 	var kinds: Dictionary = {}
 	for g: SpawnGroup in wild.groups:
 		wanted += 1 if g.place != "" else g.bands
+	for site: Dictionary in world.scatter.wild_sites:
+		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
 	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
 	var near_danger: int = 0
 	var in_rock: PackedStringArray = []
@@ -1350,7 +1401,7 @@ func _test_new_hero() -> void:
 
 
 func _test_location_kit() -> void:
-	var sets: Dictionary = {"wolf_": 13, "anc_": 16, "cave_": 19, "shrine_": 16}
+	var sets: Dictionary = {"wolf_": 13, "anc_": 16, "cave_": 19, "shrine_": 16, "rune_": 15, "old_": 22, "camp_": 24, "giant_": 10}
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/source_models/wildwood/catalog.json"))
 	var wrong: PackedStringArray = []
 	for prefix: String in sets:
@@ -1371,7 +1422,7 @@ func _test_location_kit() -> void:
 			model.free()
 		if found != int(sets[prefix]):
 			wrong.append("%s: %d models" % [prefix, found])
-	_check("location kit: 4 sets, 64 light models", wrong.is_empty(), ", ".join(wrong))
+	_check("location kit: 8 sets, 135 light models", wrong.is_empty(), ", ".join(wrong))
 
 
 func _test_creature_kit() -> void:
