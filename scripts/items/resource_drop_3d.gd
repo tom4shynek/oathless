@@ -30,6 +30,7 @@ var _speed: float = 0.0
 var _collected: bool = false
 var _phase: float = 0.0
 var _rest_y: float = 0.0
+var _to: Vector3  # where it lies or is about to
 var _model: MeshInstance3D
 var _glint: OmniLight3D
 
@@ -67,6 +68,7 @@ func _ready() -> void:
 func launch(from: Vector3, to: Vector3) -> void:
 	global_position = from
 	_rest_y = to.y
+	_to = to
 	_landed = false
 	var start: Vector3 = from
 	var tween: Tween = create_tween()
@@ -168,3 +170,29 @@ static func spill(parent: Node, world: ForestWorld, item: ItemDefinition, amount
 		drop.launch(from if from != Vector3.INF else at + Vector3(0.0, 0.8, 0.0), Vector3(q.x, ground, q.y))
 		out.append(drop)
 	return out
+
+
+## Everything lying in the world: [item, how many, x, z].
+static func save_all(tree: SceneTree) -> Array:
+	var out: Array = []
+	for n: Node in tree.get_nodes_in_group(GROUP):
+		var drop: ResourceDrop3D = n as ResourceDrop3D
+		if not drop._collected and drop.item != null:
+			out.append([drop.item.id, drop.amount, snappedf(drop._to.x, 0.01), snappedf(drop._to.z, 0.01)])
+	return out
+
+
+static func load_all(parent: Node, p_world: ForestWorld, saved: Array) -> void:
+	for one: Array in saved:
+		var what: ItemDefinition = ItemDefinition.by_id(str(one[0]))
+		if what == null:
+			continue
+		var drop: ResourceDrop3D = ResourceDrop3D.new()
+		drop.item = what
+		drop.amount = int(one[1])
+		drop.mesh = p_world.scatter.item_mesh(what)
+		drop.mesh_scale = what.model_scale
+		drop.world = p_world
+		parent.add_child(drop)
+		var at: Vector3 = Vector3(float(one[2]), p_world.height_at(float(one[2]), float(one[3])), float(one[3]))
+		drop.launch(at, at)

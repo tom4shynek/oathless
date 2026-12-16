@@ -92,3 +92,24 @@ func is_available(index: int) -> bool:
 
 func selected_item() -> ItemDefinition:
 	return slots[selected] if selected >= 0 and selected < slots.size() else null
+
+
+func save_state() -> Dictionary:
+	return {"slots": slots.map(func(i: ItemDefinition) -> String: return i.id if i != null else ""), "selected": selected}
+
+
+## After the inventory: only what he owns can be taken in hand.
+func load_state(state: Dictionary) -> void:
+	var saved: Array = state.get("slots", [])
+	for i: int in slots.size():
+		var item: ItemDefinition = ItemDefinition.by_id(str(saved[i])) if i < saved.size() else null
+		slots[i] = item if accepts(item) else null
+	slots_changed.emit()
+	selected = -1
+	previous = -1
+	if select(int(state.get("selected", -1))):
+		return
+	for i: int in slots.size():
+		if select(i):
+			return
+	tool_changed.emit(-1, null)

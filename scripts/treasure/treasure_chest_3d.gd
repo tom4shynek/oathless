@@ -114,6 +114,19 @@ func refill() -> void:
 	_light.light_energy = 0.5
 
 
+## Open, and the loot is out (a moment after it opens).
+func is_emptied() -> bool:
+	return is_open and _body.mesh != _full
+
+
+## Open and empty as it was left.
+func set_emptied() -> void:
+	is_open = true
+	_body.mesh = _without_loot()
+	_lid.rotation_degrees.x = LID_OPEN
+	_light.light_energy = 0.0
+
+
 func _restart_tween() -> void:
 	if _tween != null:
 		_tween.kill()

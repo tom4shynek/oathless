@@ -37,8 +37,7 @@ func gain(amount: int, reason: String = "") -> void:
 		experience -= needed()
 		level += 1
 		points += points_per_level
-		if stats:
-			stats.set_bonus(&"level", {Stats.HEALTH: (level - 1) * health_per_level})
+		_apply()
 		points_changed.emit(points)
 		level_up.emit(level)
 	experience_changed.emit(experience, needed())
@@ -56,3 +55,21 @@ func refund(amount: int) -> void:
 	if amount > 0:
 		points += amount
 		points_changed.emit(points)
+
+
+func _apply() -> void:
+	if stats:
+		stats.set_bonus(&"level", {Stats.HEALTH: (level - 1) * health_per_level})
+
+
+func save_state() -> Dictionary:
+	return {"level": level, "experience": experience, "points": points}
+
+
+func load_state(state: Dictionary) -> void:
+	level = clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
+	experience = clampi(int(state.get("experience", 0)), 0, needed() - 1)
+	points = maxi(int(state.get("points", 0)), 0)
+	_apply()
+	points_changed.emit(points)
+	experience_changed.emit(experience, needed())

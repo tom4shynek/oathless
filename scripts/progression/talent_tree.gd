@@ -93,3 +93,22 @@ func _apply() -> void:
 			PlayerStats.add(sum, t.bonus, rank(t.id))
 	stats.set_bonus(&"talents", sum)
 	changed.emit()
+
+
+func save_state() -> Dictionary:
+	return _ranks.duplicate()
+
+
+## After Progression. Points in a talent that is no more come back to be spent again.
+func load_state(state: Dictionary) -> void:
+	_ranks.clear()
+	var back: int = 0
+	for id: String in state:
+		var t: TalentDefinition = get_talent(id)
+		var had: int = maxi(int(state[id]), 0)
+		var kept: int = mini(had, t.max_rank) if t != null else 0
+		if kept > 0:
+			_ranks[id] = kept
+		back += had - kept
+	progression.refund(back)
+	_apply()

@@ -5,11 +5,11 @@ equipment, levels, talents and crafting; base building to come). Realistic, mood
 look: every model and texture is generated in Blender by our own scripts. PC first,
 iOS later.
 
-- Engine: **Godot 4.8**, typed GDScript, **Forward+**. The game starts in `scenes/title/title.tscn` (menu over a living bear); New Game opens `scenes/main/main_3d.tscn`:
+- Engine: **Godot 4.8**, typed GDScript, **Forward+**. The game starts in `scenes/title/title.tscn` (menu over a living bear); New Game, Continue and Load Game open `scenes/main/main_3d.tscn`:
   the 672 × 672 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and ten
   places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, eight crafting stations by the homestead (E).
+  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, the pause menu on Esc, eight crafting stations by the homestead (E).
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -38,7 +38,7 @@ iOS later.
 ```bash
 # Play (add -- --hq for MSAA + sharper shadows)
 /Applications/Godot.app/Contents/MacOS/Godot --path .
-# ... straight into the world, without the title screen
+# ... straight on with the last saved journey (or a new one), without the title screen; --saves=/abs/dir = another folder of saves, for trying things out
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --play
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
@@ -125,7 +125,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 |---|---|
 | `scenes/` | `title/` (the first scene), `main/` (the world), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
 | `scripts/` | `title/` (title screen: stage, backdrop, fireflies, menu), `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `crafting/` (stations, recipes, rules), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
-| `systems/` | Cross-cutting systems independent of any scene (today: `input/`) |
+| `systems/` | Cross-cutting systems independent of any scene (today: `input/`, `save/`) |
 | `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `stations/`, `recipes/`, `harvestables/` |
 | `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
@@ -147,6 +147,9 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - The world is seeded: `ForestSettlement` uses its own random stream so the shared layout
   keeps its places; don't add random draws to the shared passes without a reason.
 - Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`.
+- Saving: whoever holds something a journey must keep has `save_state() -> Dictionary` and `load_state(Dictionary)` (plain JSON values, items by id, things in the
+  world by `SaveGames.spot()`, never by index) and is listed in `main_3d.gd` `_add_saver()`; something that matters calls `saver.want()`. Never let a missing or unknown entry break loading.
+  The player's saves are in `user://saves`; tests and tools use their own folder (`SaveGames.folder`).
 - The hero is animated by `HeroAnimator` (not by his AnimationPlayer): actions go through `Player3D.play_action()`, the legs
   go on by themselves. New movement = a clip in `hero_moves.py`. `Player3D.facing()` is where he aims, not where his legs go.
 - What moves every drawn frame (camera, effects at the hand) has `physics_interpolation_mode = OFF` and asks others for

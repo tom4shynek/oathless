@@ -109,3 +109,19 @@ func show_on(model: Node3D) -> void:
 			ids.append(_worn[slot].id)
 	HeroOutfit.dress(model, ids)
 	HeroOutfit.hold_shield(model, get_item("shield"))
+
+
+func save_state() -> Dictionary:
+	var out: Dictionary = {}
+	for slot: String in _worn:
+		out[slot] = _worn[slot].id
+	return out
+
+
+func load_state(state: Dictionary) -> void:
+	_worn.clear()
+	for slot: String in state:
+		var item: ItemDefinition = ItemDefinition.by_id(str(state[slot]))
+		if fits(item, slot):
+			_worn[slot] = item
+	_apply()

@@ -25,6 +25,8 @@ var world: ForestWorld
 var scatter: ForestScatter
 ## Target: {name, family, chunk, index, pos, obstacle, def, health, radius, alive}
 var targets: Array[Dictionary] = []
+## What is gone, by key_of() (from the moment its wood or stone is out).
+var taken: Dictionary[String, bool] = {}
 var _grid: Dictionary = {}  # Vector2i -> Array[int] (indices into targets)
 var _defs: Dictionary = {}  # family -> HarvestableDefinition
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -277,6 +279,7 @@ func _pluck(target: Dictionary, def: HarvestableDefinition, plant: MeshInstance3
 ## The drop item comes out as single pieces, spread round `at` (along `away`
 ## for `length` metres: a fallen trunk).
 func _spill(target: Dictionary, def: HarvestableDefinition, at: Vector2, away: Vector2, length: float) -> void:
+	taken[key_of(target)] = true
 	var found: int = def.roll_drop_amount(_rng)
 	if bonus_yield.get(def.kind, 0.0) > 0.0 and _rng.randf() < bonus_yield[def.kind]:
 		found *= 2
@@ -376,3 +379,40 @@ func _dust(at: Vector3) -> void:
 	p.global_position = at
 	p.emitting = true
 	get_tree().create_timer(2.5).timeout.connect(p.queue_free)
+
+
+# ---------------------------------------------------------------- saved games
+
+static func key_of(target: Dictionary) -> String:
+	return "%s %s" % [target["family"], SaveGames.spot(target["pos"])]
+
+
+## What is gone, and everything that lies on the ground (chests' and enemies' loot too).
+func save_state() -> Dictionary:
+	return {"taken": taken.keys(), "lying": ResourceDrop3D.save_all(get_tree())}
+
+
+## Takes away what was felled, broken and picked before, without the show.
+func load_state(state: Dictionary) -> void:
+	ResourceDrop3D.load_all(self, world, state.get("lying", []))
+	var gone: Dictionary = {}
+	for key: Variant in state.get("taken", []):
+		gone[str(key)] = true
+	if gone.is_empty():
+		return
+	for t: Dictionary in targets:
+		var key: String = key_of(t)
+		if not t["alive"] or not gone.has(key):
+			continue
+		taken[key] = true
+		t["alive"] = false
+		var def: HarvestableDefinition = t["def"]
+		var inst: Array = _instance(t)
+		_collision(t, def)
+		if inst[0] == null:
+			continue
+		var many: MultiMesh = (inst[0] as MultiMeshInstance3D).multimesh
+		var base: Transform3D = many.get_instance_transform(inst[1])
+		many.set_instance_transform(inst[1], Transform3D(Basis().scaled(Vector3.ZERO), base.origin))
+		if def.destroy_effect == "fall":
+			_stump(t, def, base)

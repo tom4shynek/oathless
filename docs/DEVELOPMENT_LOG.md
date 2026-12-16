@@ -1,5 +1,19 @@
 # OATHLESS – Development Log
 
+## Saved games (2026-12-16)
+
+- The game saves itself: every minute, shortly after a level, kill, chest, talent, new place or something made, and when it is closed.
+  A small oath ring with "Saved" glimmers under the portrait. New Game always starts a journey of its own and never touches another.
+- **Continue** takes up the last journey and is the one that shines once anything is saved. **Load Game** opens a table: picture of the place,
+  its name, level, time played, date; the cross (or Delete) asks and deletes.
+- Nothing is held up: collecting the state 2-3 ms, writing on another thread, frame times with and without saving are the same (32 ms median).
+  A journey with 300 felled things and 40 opened chests has 58 kB.
+- Enemy bands count their return in `EnemyBands3D._wait` instead of timers, so it can be saved.
+- Checked by playing, closing and loading in a separate run: every part came back the same.
+- **Pause menu** on Esc (gamepad Start), when no window is open: Resume, Main Menu, Quit Game in the title's steel buttons. Both ways out save first;
+  the title is back in about 2 s.
+- Tests: 229 passed.
+
 ## The name, the loading screen, the title screen (2026-12-16)
 
 - **Logo**: own lettering drawn by `tools/blender/title_logo.py` (the O is a broken oath ring, the T a sword) and an
@@ -10,7 +24,6 @@
 - **Title screen**: the game now starts here. The giant bear breathes, looks after the pointer (or about by itself) and its breath
   smokes; fireflies wander and light up the grass and its fur; the camera drifts. Steel logo and buttons straight on the picture
   (no frame), mouse, arrows or W/S, Enter, gamepad. New Game: the bear strikes, dark, loading screen, the world.
-  Continue and Load Game are shown but off: there are no saved games yet.
 - About 49 FPS in the 1600 x 900 window (M1), usable 1.5 s after the start. The proposals that lost are in `docs/title/`.
 - Tests: 209 passed.
 

@@ -16,6 +16,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("WORLD 3D TEST")
+	SaveGames.folder = "user://test_saves"  # never the player's own
+	for head: Dictionary in SaveGames.list():
+		SaveGames.erase(head["slot"])
 	var world: ForestWorld = ForestWorld.new()
 	world.skip = "env,fx"
 	root.add_child(world)
@@ -49,6 +52,8 @@ func _run() -> void:
 	_test_new_hero()
 	await _test_loading_screen()
 	await _test_title()
+	await _test_saves(world)
+	_test_pause()
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -1659,3 +1664,182 @@ func _test_title() -> void:
 	_check("title: the bear looks about", backdrop.look.turn.length() > 0.001)
 	_check("title: New Game wakes the bear", backdrop.roar() > 0.5 and anim.current_animation == "attack")
 	backdrop.free()
+
+
+# ---------------------------------------------------------------- saved games
+
+## `chests`: those standing already (a second set would find other places in the same world).
+func _saver_for(world: ForestWorld, chests: WorldChests3D = null) -> Array:
+	var player: Player3D = _add_player(world)
+	if chests == null:
+		chests = WorldChests3D.new()
+		root.add_child(chests)
+		chests.setup(world, player)
+	chests._player = player
+	var wild: WildSpawns3D = WildSpawns3D.new()
+	root.add_child(wild)
+	wild.setup(world, player)
+	var rewards: ExperienceRewards = ExperienceRewards.new()
+	root.add_child(rewards)
+	var bands: Array[EnemyBands3D] = [wild]
+	rewards.setup(world, player, bands)
+	var saver: GameSaver = GameSaver.new()
+	root.add_child(saver)
+	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment, "progression": player.progression,
+		"talents": player.talents, "rewards": rewards, "chests": chests, "harvest": world.harvest, "wild": wild, "player": player}
+	saver.setup(world, player, parts)
+	return [saver, player, chests, wild, rewards]
+
+
+func _test_saves(world: ForestWorld) -> void:
+	var a: Array = _saver_for(world)
+	var saver: GameSaver = a[0]
+	var player: Player3D = a[1]
+	var wild: WildSpawns3D = a[3]
+	await physics_frame
+	# play a little
+	player.progression.gain(400)
+	player.talents.learn(player.talents.talents.filter(func(t: TalentDefinition) -> bool: return player.talents.can_learn(t))[0].id)
+	player.inventory.add(ItemDefinition.by_id("coal"), 130)
+	player.inventory.add(ItemDefinition.by_id("hunter_tunic"), 1)
+	for i: int in player.inventory.size():
+		if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == "hunter_tunic":
+			player.equipment.equip_from(i)
+	player.tools.select(1)
+	var tree: Dictionary = {}
+	for t: Dictionary in world.harvest.targets:
+		if t["alive"] and (t["def"] as HarvestableDefinition).kind == "rock" and int(t["obstacle"]) >= 0:
+			tree = t
+			break
+	while tree["alive"]:
+		world.harvest.hit(tree, player.tools.selected_item().weapon, (tree["pos"] as Vector2) + Vector2.RIGHT * 2.0)
+	var chest: TreasureChest3D = (a[2] as WorldChests3D).chests[0]
+	chest.is_open = true
+	chest.set_emptied()
+	(a[2] as WorldChests3D)._refill[chest] = 300.0
+	var whole: int = -1
+	for i: int in wild.camps.size():
+		if (wild._members[i] as Array).size() == 2 and whole < 0:
+			whole = i
+	for e: Enemy3D in wild.enemies():
+		if e.camp == whole:
+			e.health.apply_hit(HitInfo.new(9999))
+	var other: Enemy3D = wild.enemies().filter(func(e: Enemy3D) -> bool: return (wild._members[e.camp] as Array).size() > 2)[0]
+	other.health.apply_hit(HitInfo.new(9999))
+	(a[4] as ExperienceRewards).seen["Somewhere"] = true
+	world.scatter.wild_sites[3]["found"] = true
+	var at: Vector3 = player.global_position
+	player.health.current = player.health.max_health - 5
+	var lying: int = ResourceDrop3D.save_all(self).size()
+	saver.played = 3700.0
+	_check("save: without a journey nothing is written", SaveGames.slot == "" and (func() -> bool:
+		saver.save(true)
+		return SaveGames.list().is_empty()).call())
+	SaveGames.begin()
+	saver.save()
+	var held: int = saver.cost
+	while saver._task >= 0:
+		await process_frame
+	var heads: Array[Dictionary] = SaveGames.list()
+	var size_kb: int = FileAccess.get_file_as_bytes(SaveGames.folder.path_join(SaveGames.slot + ".save")).size() / 1024
+	_check("save: written on another thread, the game is held up for under 3 ms", heads.size() == 1 and held < 3000, "%.2f ms, %d kB" % [held / 1000.0, size_kb])
+	var was: Dictionary = JSON.parse_string(JSON.stringify(saver.snapshot()))
+	var slot: String = SaveGames.slot
+	for n: Node in [saver, a[4], wild, player]:
+		n.free()
+	chest.refill()
+	(a[2] as WorldChests3D)._refill.clear()
+	for c: TreasureChest3D in (a[2] as WorldChests3D).chests:
+		c.found = false
+	# the world as it grows anew
+	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+		d.free()
+	for t: Dictionary in world.harvest.targets:
+		if world.harvest.taken.has(ForestHarvest.key_of(t)):
+			t["alive"] = true
+	world.harvest.taken.clear()
+	world.scatter.wild_sites[3]["found"] = false
+	_check("save: the journey opens", SaveGames.open(slot) and SaveGames.header["level"] == float(was["progression"]["level"]))
+	var b: Array = _saver_for(world, a[2])
+	(b[0] as GameSaver).restore(SaveGames.header, SaveGames.state)
+	var again: Player3D = b[1]
+	_check("load: level, points and talents", again.progression.level == int(was["progression"]["level"]) and again.progression.level > 3 and again.talents.spent() == 1
+		and again.progression.points == int(was["progression"]["points"]))
+	_check("load: backpack, clothes and the tool in hand", again.inventory.get_amount("coal") == 130 and again.equipment.get_item("chest").id == "hunter_tunic" and again.tools.selected == 1)
+	_check("load: place and health", again.global_position.distance_to(at) < 0.2 and again.health.current == again.health.max_health - 5)
+	_check("load: the broken rock is gone, the things on the ground lie there", not tree["alive"] and lying > 0 and ResourceDrop3D.save_all(self).size() == lying, str(lying))
+	_check("load: the emptied chest is empty", (b[2] as WorldChests3D).chests[0].is_emptied() and is_equal_approx((b[2] as WorldChests3D)._refill[(b[2] as WorldChests3D).chests[0]], 300.0))
+	_check("load: the dead are dead", (b[3] as WildSpawns3D).alive_in(whole) == 0 and (b[3] as WildSpawns3D)._wait.has(whole)
+		and (b[3] as WildSpawns3D).alive_in(other.camp if is_instance_valid(other) else 0) >= 0)
+	_check("load: places and finds he knows, time played", (b[4] as ExperienceRewards).seen.has("Somewhere") and world.scatter.wild_sites[3]["found"] and (b[0] as GameSaver).played == 3700.0)
+	var now: Dictionary = JSON.parse_string(JSON.stringify((b[0] as GameSaver).snapshot()))
+	var differs: PackedStringArray = []
+	for part: String in was:
+		if part == "harvest":
+			var x: Array = was[part]["taken"]
+			var y: Array = now[part]["taken"]
+			if not x.all(func(k: String) -> bool: return y.has(k)):
+				differs.append("%s %d / %d" % [part, x.size(), y.size()])
+		elif part != "player" and JSON.stringify(was[part], "", true) != JSON.stringify(now[part], "", true):
+			differs.append(part)
+	_check("load: saved again it is the same", differs.is_empty(), ", ".join(differs))
+	# the files
+	var path: String = SaveGames.folder.path_join(slot + ".save")
+	SaveGames.write(slot, SaveGames.header.duplicate(), was)
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{\"version\": 1, \"level\"")
+	f.close()
+	_check("save: a damaged file falls back to the one before", SaveGames.list().size() == 1 and SaveGames.open(slot))
+	SaveGames.begin()
+	SaveGames.write(SaveGames.slot, {"saved_at": Time.get_unix_time_from_system() + 60.0, "level": 9}, {"x": 1})
+	_check("save: a new journey has its own file, the newest comes first", SaveGames.list().size() == 2 and SaveGames.list()[0]["level"] == 9.0)
+	var menu: TitleMenu = TitleMenu.new()
+	menu.size = Vector2(1920, 1080)
+	root.add_child(menu)
+	_check("title: with a saved journey Continue shines", menu.selected == 1 and menu.buttons[1].lit and not menu.buttons[0].lit and menu.buttons[2].available)
+	var table: LoadTable = LoadTable.new()
+	root.add_child(table)
+	table.open()
+	var got: Array[String] = []
+	table.picked.connect(func(s: String) -> void: got.append(s))
+	table._select(1)
+	table._pick(table.rows[1])
+	_check("title: the table shows both and gives the chosen one", table.rows.size() == 2 and got == ([slot] as Array[String]))
+	table._erase(table.rows[1])
+	table._erase(table.rows[0])
+	menu.refresh()
+	_check("title: deleted ones are gone, New Game shines again", SaveGames.list().is_empty() and menu.selected == 0 and not table.is_open)
+	_check("title: dates and times", SaveRow.when(1000.0, 1000.0).begins_with("Today") and SaveRow.when(0.0, 86400.0).begins_with("Yesterday")
+		and SaveRow.time_played(3700.0) == "1 h 01 min played")
+	table.free()
+	menu.free()
+	SaveGames.close()
+	DirAccess.remove_absolute(SaveGames.folder)
+	for n: Node in [b[0], b[4], b[3], b[2], b[1]]:
+		n.free()
+
+
+func _press(to: Node, code: Key) -> void:
+	var e: InputEventKey = InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = true
+	to.call("_unhandled_input", e)
+
+
+func _test_pause() -> void:
+	var menu: PauseMenu = PauseMenu.new()
+	root.add_child(menu)
+	var got: Array[StringName] = []
+	menu.chosen.connect(func(id: StringName) -> void: got.append(id))
+	_press(menu, KEY_ESCAPE)
+	_check("pause: Esc stops the game", menu.is_open and paused and menu.selected == 0)
+	_press(menu, KEY_ESCAPE)
+	_check("pause: Esc again goes on", not menu.is_open and not paused)
+	_press(menu, KEY_ESCAPE)
+	_press(menu, KEY_S)
+	_press(menu, KEY_ENTER)
+	_press(menu, KEY_ENTER)
+	_check("pause: Main Menu is chosen, only once", got == ([&"title"] as Array[StringName]))
+	paused = false
+	menu.free()

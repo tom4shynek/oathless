@@ -464,3 +464,22 @@ func _update_visual(before: Vector2, delta: float) -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"player_world", Vector3(0.0, -1000.0, 0.0))
+
+
+## Fallen = as he will get up.
+func save_state() -> Dictionary:
+	var at: Vector3 = world.spawn_point() if _dead else global_position
+	return {"x": at.x, "z": at.z, "heading": _heading, "health": health.max_health if _dead else health.current}
+
+
+## Last, when level, talents and clothes have set his full health.
+func load_state(state: Dictionary) -> void:
+	var at: Vector2 = Vector2(float(state.get("x", 0.0)), float(state.get("z", 0.0)))
+	if world.is_walkable(at.x, at.y):
+		global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+		reset_physics_interpolation()
+	_heading = float(state.get("heading", 0.0))
+	_visual.rotation.y = _heading
+	health.current = clampi(int(state.get("health", health.max_health)), 1, health.max_health)
+	health.health_changed.emit(health.current, health.max_health)
+	_invulnerable_left = 3.0  # time to look round

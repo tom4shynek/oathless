@@ -201,6 +201,28 @@ func get_item(item_id: String) -> ItemDefinition:
 	return null
 
 
+func save_state() -> Dictionary:
+	return {"slots": _slots.map(func(s: ItemStack) -> Array: return [s.item.id, s.amount] if s != null else [])}
+
+
+func load_state(state: Dictionary) -> void:
+	var ids: Dictionary[String, bool] = {}
+	for s: ItemStack in _slots:
+		if s != null:
+			ids[s.item.id] = true
+	_slots.fill(null)
+	var saved: Array = state.get("slots", [])
+	for i: int in mini(saved.size(), _slots.size()):
+		var item: ItemDefinition = ItemDefinition.by_id(str(saved[i][0])) if (saved[i] as Array).size() == 2 else null
+		if item != null and int(saved[i][1]) > 0:
+			_slots[i] = ItemStack.new(item, mini(int(saved[i][1]), item.max_stack))
+			ids[item.id] = true
+	for i: int in _slots.size():
+		slot_changed.emit(i)
+	for id: String in ids:
+		changed.emit(id, get_amount(id))
+
+
 func _resize() -> void:
 	if _slots.size() != slot_count:
 		_slots.resize(maxi(slot_count, 0))

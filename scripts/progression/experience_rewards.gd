@@ -63,3 +63,19 @@ func _on_harvested(target: Dictionary, _item: ItemDefinition, _amount: int) -> v
 	_last_target = target
 	var kind: String = (target["def"] as HarvestableDefinition).kind
 	_player.progression.gain(REWARD.get(kind, 1), kind.capitalize())
+
+
+func save_state() -> Dictionary:
+	var finds: PackedStringArray = []
+	for site: Dictionary in _world.scatter.wild_sites:
+		if site["found"]:
+			finds.append(SaveGames.spot(site["at"]))
+	return {"places": seen.keys(), "finds": finds}
+
+
+func load_state(state: Dictionary) -> void:
+	for place: Variant in state.get("places", []):
+		seen[str(place)] = true
+	var finds: Array = state.get("finds", [])
+	for site: Dictionary in _world.scatter.wild_sites:
+		site["found"] = finds.has(SaveGames.spot(site["at"]))

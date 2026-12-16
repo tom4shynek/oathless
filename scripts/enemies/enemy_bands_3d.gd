@@ -14,6 +14,8 @@ const WAKE_DISTANCE: float = 66.0
 const SLEEP_MARGIN: float = 8.0
 const WAKE_CHECK: float = 0.4
 const CELL: float = 6.0
+## A band comes back only when the player is farther than this.
+const UNSEEN: float = 45.0
 
 @export var respawn_time: float = 120.0
 @export var seed_value: int = 4242
@@ -27,6 +29,7 @@ var _members: Array = []  # band -> Array[EnemyDefinition]
 var _spots: Array = []  # band -> Array[Vector3] (x, z, yaw) for its members, may be shorter
 var _respawn: Array[float] = []
 var _alive: Dictionary = {}  # band -> living count
+var _wait: Dictionary[int, float] = {}  # wiped-out band -> seconds until it comes back
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _since_check: float = 0.0
 var _obstacles: Dictionary = {}  # Vector2i -> PackedInt32Array
@@ -85,6 +88,7 @@ func spawn_camp(index: int) -> Array[Enemy3D]:
 		e.world = world
 		e.target = player
 		e.camp = index
+		e.member = k
 		e.name = "%s_%d" % [def.id, index]
 		e.position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
 		add_child(e)
@@ -115,6 +119,11 @@ func _physics_process(delta: float) -> void:
 	_since_check += delta
 	if _since_check < WAKE_CHECK or player == null or not is_instance_valid(player):
 		return
+	for index: int in _wait.keys():
+		_wait[index] -= _since_check
+		if _wait[index] <= 0.0 and Vector2(player.global_position.x, player.global_position.z).distance_to(camps[index]) >= UNSEEN:
+			_wait.erase(index)
+			spawn_camp(index)
 	_since_check = 0.0
 	for n: Node in get_children():
 		var e: Enemy3D = n as Enemy3D
@@ -130,16 +139,7 @@ func _on_died(e: Enemy3D) -> void:
 	_alive[e.camp] = int(_alive.get(e.camp, 1)) - 1
 	enemy_died.emit(e)
 	if int(_alive[e.camp]) <= 0:
-		_respawn_later(e.camp)
-
-
-func _respawn_later(index: int) -> void:
-	await get_tree().create_timer(_respawn[index]).timeout
-	while is_inside_tree() and player != null and is_instance_valid(player) \
-			and Vector2(player.global_position.x, player.global_position.z).distance_to(camps[index]) < 45.0:
-		await get_tree().create_timer(5.0).timeout
-	if is_inside_tree():
-		spawn_camp(index)
+		_wait[e.camp] = _respawn[e.camp]
 
 
 func _apart(q: Vector2, def: EnemyDefinition, others: Array[Enemy3D]) -> bool:
@@ -170,3 +170,31 @@ func _open_ground(p: Vector2, clearance: float) -> bool:
 				if Vector2(o.x, o.y).distance_to(p) < o.z + clearance:
 					return false
 	return true
+
+
+## Only the bands that have lost somebody: where -> [seconds until it comes back (-1 = some live), who lives].
+func save_state() -> Dictionary:
+	var living: Dictionary[int, Array] = {}
+	for e: Enemy3D in enemies():
+		if e.camp >= 0:
+			if not living.has(e.camp):
+				living[e.camp] = []
+			living[e.camp].append(e.member)
+	var out: Dictionary = {}
+	for i: int in camps.size():
+		var left: Array = living.get(i, [])
+		if left.size() < (_members[i] as Array).size():
+			out[SaveGames.spot(camps[i])] = [_wait.get(i, 0.0) if left.is_empty() else -1.0, left]
+	return out
+
+
+## Right after setup: takes away those who were dead.
+func load_state(state: Dictionary) -> void:
+	for e: Enemy3D in enemies():
+		var saved: Array = state.get(SaveGames.spot(camps[e.camp]), [])
+		if saved.size() == 2 and not (saved[1] as Array).has(float(e.member)):
+			_alive[e.camp] = int(_alive[e.camp]) - 1
+			if int(_alive[e.camp]) <= 0:
+				_wait[e.camp] = maxf(float(saved[0]), 0.0)
+			remove_child(e)
+			e.queue_free()

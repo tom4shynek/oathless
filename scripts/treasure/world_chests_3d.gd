@@ -179,3 +179,25 @@ func _clear_plants(p: Vector2, radius: float) -> void:
 				var o: Vector3 = (at[i] as Transform3D).origin
 				if Vector2(o.x, o.z).distance_squared_to(p) < radius * radius:
 					node.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), o))
+
+
+## The chests he knows: where -> seconds until it fills again (-1 = still full).
+func save_state() -> Dictionary:
+	var out: Dictionary = {}
+	for chest: TreasureChest3D in chests:
+		if chest.is_emptied():
+			out[SaveGames.spot(chest.ground())] = _refill.get(chest, 0.0)
+		elif chest.found:
+			out[SaveGames.spot(chest.ground())] = -1
+	return out
+
+
+func load_state(state: Dictionary) -> void:
+	for chest: TreasureChest3D in chests:
+		var key: String = SaveGames.spot(chest.ground())
+		if not state.has(key):
+			continue
+		chest.found = true
+		if float(state[key]) >= 0.0:
+			chest.set_emptied()
+			_refill[chest] = float(state[key])

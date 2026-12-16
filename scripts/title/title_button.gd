@@ -21,15 +21,18 @@ var _time: float = 0.0
 static func make(p_text: String, p_available: bool) -> TitleButton:
 	var b: TitleButton = TitleButton.new()
 	b.text = p_text
-	b.available = p_available
-	b.disabled = not p_available
 	b.size = BODY
 	b.pivot_offset = BODY * 0.5
 	b.focus_mode = Control.FOCUS_NONE
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if p_available:
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.set_available(p_available)
 	return b
+
+
+func set_available(on: bool) -> void:
+	available = on
+	disabled = not on
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if on else Control.CURSOR_ARROW
 
 
 func _process(delta: float) -> void:

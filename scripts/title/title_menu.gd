@@ -9,8 +9,8 @@ const LOGO: Texture2D = preload("res://assets/title/logo_steel.png")
 const EMBLEM: Texture2D = preload("res://assets/title/emblem_ring_steel.png")
 const MIDDLE: float = 390.0  # of the column, from the left edge
 const DARK: Color = Color(0.02, 0.025, 0.03)
-## id, words, can it be chosen. Continue and Load Game wait for saved games.
-const ITEMS: Array[Array] = [[&"new", "New Game", true], [&"continue", "Continue", false], [&"load", "Load Game", false]]
+## id, words, does it need a saved journey.
+const ITEMS: Array[Array] = [[&"new", "New Game", false], [&"continue", "Continue", true], [&"load", "Load Game", true]]
 
 var buttons: Array[TitleButton] = []
 var selected: int = 0
@@ -44,13 +44,15 @@ func _ready() -> void:
 		UiStyle.draw_diamond(rule, Vector2.ZERO, 4.0, Color(0, 0, 0, 0), Color(UiStyle.PANEL_BORDER, 0.5)))
 	_column.add_child(rule)
 	for i: int in ITEMS.size():
-		var b: TitleButton = TitleButton.make(ITEMS[i][1], ITEMS[i][2])
+		var b: TitleButton = TitleButton.make(ITEMS[i][1], true)
 		b.position = Vector2(MIDDLE - b.size.x * 0.5, 152.0 + i * 96.0 - b.size.y * 0.5)
 		b.pressed.connect(_choose.bind(i))
-		b.mouse_entered.connect(_select.bind(i))
+		b.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseMotion and _open:  # a pointer lying still doesn't argue with the keys
+				_select(i))
 		_column.add_child(b)
 		buttons.append(b)
-	_select(0)
+	refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,6 +66,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step(-1)
 	elif event.is_action_pressed(&"ui_accept"):
 		_choose(selected)
+
+
+## Continue and Load Game are there once something is saved, and Continue is then the one that shines.
+func refresh() -> void:
+	var saved: bool = not SaveGames.list().is_empty()
+	for i: int in ITEMS.size():
+		buttons[i].set_available(saved or not ITEMS[i][2])
+	_select(1 if saved else 0)
+
+
+## Steps aside for the table of saved journeys, and back.
+func step_aside(away: bool) -> void:
+	_open = not away
+	for b: TitleButton in buttons:
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE if away else Control.MOUSE_FILTER_STOP
+	create_tween().tween_property(_column, "modulate:a", 0.0 if away else 1.0, 0.25)
 
 
 ## Out of the dark: the picture first, then the menu.

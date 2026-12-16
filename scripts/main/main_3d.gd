@@ -3,7 +3,8 @@ extends Node3D
 ## player with keyboard/gamepad input, tools and inventory, the follow camera
 ## and the UI: the HUD (portrait and health, action bar with experience,
 ## minimap, picking prompt, loot, announcements, boss bar) and the windows
-## (character and backpack on I, talents on K, the map on M, crafting at a station).
+## (character and backpack on I, talents on K, the map on M, crafting at a station,
+## the pause menu on Esc).
 ## `-- --shots=/abs/dir` hands the player over to Showcase for screenshots.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
@@ -30,11 +31,14 @@ var toolbar: Toolbar
 var character_window: CharacterWindow
 var talent_window: TalentWindow
 var crafting_window: CraftingWindow
+var pause_menu: PauseMenu
 var announcer: Announcer
 var loot_feed: LootFeed
 var boss_bar: BossBar
 var hint: ControlsHint
 var rewards: ExperienceRewards
+## Null when nothing is saved (screenshots, the scene run alone).
+var saver: GameSaver
 
 
 func _ready() -> void:
@@ -73,6 +77,7 @@ func _ready() -> void:
 	_add_maps()
 	_add_progress()
 	_add_windows()
+	_add_saver()
 	_add_hud()
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
@@ -150,6 +155,30 @@ func _add_windows() -> void:
 	(player.get_node("Forager") as Forager3D).station_used.connect(func(s: CraftingStation3D) -> void: crafting_window.open_at(s.definition))
 
 
+## Puts the saved journey back and keeps saving it.
+func _add_saver() -> void:
+	if SaveGames.slot == "":
+		return
+	saver = GameSaver.new()
+	saver.name = "Saver"
+	add_child(saver)
+	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
+		"progression": player.progression, "talents": player.talents, "rewards": rewards, "chests": chests,
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "player": player}
+	saver.setup(world, player, parts)
+	saver.restore(SaveGames.header, SaveGames.state)
+	SaveGames.state = {}
+	var want: Callable = saver.want.unbind(1)
+	player.progression.level_up.connect(want)
+	player.talents.changed.connect(saver.want)
+	player.equipment.changed.connect(saver.want)
+	rewards.discovered.connect(want)
+	chests.chest_opened.connect(want)
+	crafting.crafted.connect(want.unbind(1))
+	for b: EnemyBands3D in [enemies, wild]:
+		b.enemy_died.connect(want)
+
+
 func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
@@ -182,12 +211,25 @@ func _add_hud() -> void:
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)
+	if saver != null:
+		var mark: SaveMark = SaveMark.new()
+		_place(mark, Control.PRESET_TOP_LEFT, Rect2(30, 138, 160, 40))
+		saver.saved.connect(mark.glimmer)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.saves = saver != null
+	add_child(pause_menu)
+	pause_menu.chosen.connect(_on_pause_chosen)
+	if saver != null:
+		pause_menu.toggled.connect(func(open: bool) -> void:
+			if open:
+				saver.take_picture())
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -350, 300, 324))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, pause_menu]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:
-			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open)
+			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or pause_menu.is_open)
 			for part: Control in [bar, buttons, hint]:
 				part.modulate.a = 1.0 if free else 0.0)
 
@@ -203,6 +245,19 @@ func _place(node: Control, preset: Control.LayoutPreset, at: Rect2) -> void:
 		node.offset_bottom = at.end.y
 
 
+func _on_pause_chosen(id: StringName) -> void:
+	if id == &"resume":
+		return
+	await pause_menu.darken()
+	if saver != null:
+		saver.save(true)
+	if id == &"quit":
+		get_tree().quit()
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TitleScreen.SCENE)
+
+
 func _on_player_fell() -> void:
 	_fallen.visible = true
 	_fallen.modulate.a = 0.0
@@ -211,4 +266,6 @@ func _on_player_fell() -> void:
 	await get_tree().create_timer(revive_delay).timeout
 	_fallen.visible = false
 	player.revive(world.spawn_point())
+	if saver != null:
+		saver.want()
 	camera.snap()

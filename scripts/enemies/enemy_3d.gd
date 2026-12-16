@@ -38,6 +38,8 @@ var world: ForestWorld
 var home: Vector3
 ## Band it belongs to (mates are alerted together) and the spawner it came from.
 var camp: int = -1
+## Which of the band it is.
+var member: int = 0
 
 var state: State = State.IDLE
 var marks: EnemyMarks3D

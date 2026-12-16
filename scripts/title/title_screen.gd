@@ -1,22 +1,35 @@
 class_name TitleScreen
 extends Node
 ## The first scene of the game: the bear in the dark wood (TitleBackdrop), the
-## menu over it (TitleMenu), and the way into the world when New Game is chosen.
-## `-- --play` or `-- --shots=/dir` goes straight into the world.
+## menu over it (TitleMenu), the table of saved journeys (LoadTable), and the way into
+## the world. `-- --play` goes straight on with the last journey (or begins one),
+## `-- --shots=/dir` into a world where nothing is saved.
 
+const SCENE: String = "res://scenes/title/title.tscn"
 const GAME: String = "res://scenes/main/main_3d.tscn"
 ## The wood is drawn in at most this many rows and scaled up; the menu is always sharp.
 const ROWS: float = 840.0
 
+## The way straight into the world is taken once; the pause menu leads here.
+static var _skipped: bool = false
+
 var backdrop: TitleBackdrop
 var menu: TitleMenu
+var table: LoadTable
 var _loading: LoadingScreen
 var _leaving: bool = false
 
 
 func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
-		if a == "--play" or a.begins_with("--shots="):
+		if a.begins_with("--saves="):  # another folder, for trying things out
+			SaveGames.folder = a.substr(8)
+	SaveGames.close()
+	for a: String in OS.get_cmdline_user_args():
+		if not _skipped and (a == "--play" or a.begins_with("--shots=")):
+			_skipped = true
+			if a == "--play" and not _open_last():
+				SaveGames.begin()
 			get_tree().change_scene_to_file.call_deferred(GAME)
 			return
 	ForestWorld.apply_render_settings(get_viewport())
@@ -28,12 +41,17 @@ func _ready() -> void:
 	add_child(layer)
 	menu = TitleMenu.new()
 	layer.add_child(menu)
+	table = LoadTable.new()
+	layer.add_child(table)
 	_loading = LoadingScreen.new()
 	_loading.visible = false
 	layer.add_child(_loading)
-	for part: Control in [menu, _loading]:
+	for part: Control in [menu, table, _loading]:
 		part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.chosen.connect(_on_chosen)
+	table.picked.connect(_on_picked)
+	table.closed.connect(menu.step_aside.bind(false))
+	table.changed.connect(menu.refresh)
 	await get_tree().process_frame  # a dark screen first, while the wood is put together
 	backdrop = TitleBackdrop.new()
 	add_child(backdrop)
@@ -53,13 +71,48 @@ func _fit() -> void:
 
 
 func _on_chosen(id: StringName) -> void:
-	if id == &"new" and not _leaving:
-		_leaving = true
-		new_game()
+	if _leaving:
+		return
+	match id:
+		&"new":
+			SaveGames.begin()
+			enter()
+		&"continue":
+			if _open_last():
+				enter()
+			else:
+				_show_table()
+		&"load":
+			_show_table()
+
+
+func _on_picked(slot: String) -> void:
+	if _leaving:
+		return
+	if SaveGames.open(slot):
+		table.close()
+		menu.step_aside(true)
+		enter()
+	else:
+		table.mark_broken(slot)
+
+
+func _show_table() -> void:
+	menu.step_aside(true)
+	table.open()
+
+
+## The last journey that can be read.
+func _open_last() -> bool:
+	for head: Dictionary in SaveGames.list():
+		if SaveGames.open(head["slot"]):
+			return true
+	return false
 
 
 ## The bear has its say, the dark closes in, the loading screen comes up, and the world starts growing.
-func new_game() -> void:
+func enter() -> void:
+	_leaving = true
 	var wait: float = backdrop.roar()
 	menu.leave(wait)
 	await get_tree().create_timer(wait).timeout

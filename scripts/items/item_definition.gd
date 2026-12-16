@@ -24,3 +24,9 @@ extends Resource
 @export var heal_time: float = 0.0
 ## Colours its slot and name: common, uncommon, rare, epic.
 @export_enum("common", "uncommon", "rare", "epic") var rarity: int = 0
+
+
+## The item with this id from data/items, null = no such (any more).
+static func by_id(p_id: String) -> ItemDefinition:
+	var path: String = "res://data/items/%s.tres" % p_id
+	return load(path) as ItemDefinition if p_id.is_valid_filename() and ResourceLoader.exists(path) else null
