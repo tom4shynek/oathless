@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="item_wolf_pelt"]
 [ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
 [ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+[ext_resource type="Resource" path="res://data/items/hunter_hood.tres" id="item_hunter_hood"]
+[ext_resource type="Resource" path="res://data/items/hunter_tunic.tres" id="item_hunter_tunic"]
+[ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="item_hunters_pendant"]
 
 [sub_resource type="Resource" id="loot_wolf_pelt"]
 script = ExtResource("2_loot")
@@ -23,6 +26,21 @@ script = ExtResource("2_loot")
 item = ExtResource("item_monster_essence")
 min_amount = 1
 max_amount = 1
+
+[sub_resource type="Resource" id="loot_hunter_hood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_hood")
+chance = 0.6
+
+[sub_resource type="Resource" id="loot_hunter_tunic"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunter_tunic")
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_hunters_pendant"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hunters_pendant")
+chance = 0.5
 
 [resource]
 script = ExtResource("1_def")
@@ -52,4 +70,4 @@ special_min = 0.0
 special_max = 14.0
 special_time = 2.0
 special_cooldown = 18.0
-loot = Array[ExtResource("2_loot")]([SubResource("loot_wolf_pelt"), SubResource("loot_raw_meat"), SubResource("loot_monster_essence")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_wolf_pelt"), SubResource("loot_raw_meat"), SubResource("loot_monster_essence"), SubResource("loot_hunter_hood"), SubResource("loot_hunter_tunic"), SubResource("loot_hunters_pendant")])

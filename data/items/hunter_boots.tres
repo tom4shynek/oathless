@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/hunter_boots.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+[ext_resource type="Resource" path="res://data/sets/forest_hunter.tres" id="set"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "feet"
+bonus = {
+"defense": 4.0,
+"move_speed": 0.04
+}
+set_bonus = ExtResource("set")
+
+[resource]
+script = ExtResource("1")
+id = "hunter_boots"
+display_name = "Hunter Boots"
+description = "You hardly hear yourself."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/chests/wooden_chest.gltf"
+model_scale = 0.4
+rarity = 1
+equipment = SubResource("worn")

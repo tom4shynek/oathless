@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
 [ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/bone_dagger.tres" id="item_bone_dagger"]
+[ext_resource type="Resource" path="res://data/items/iron_boots.tres" id="item_iron_boots"]
+[ext_resource type="Resource" path="res://data/items/iron_leggings.tres" id="item_iron_leggings"]
 
 [sub_resource type="Resource" id="loot_animal_bone"]
 script = ExtResource("2_loot")
@@ -17,6 +20,21 @@ item = ExtResource("item_ancient_fragment")
 min_amount = 1
 max_amount = 1
 chance = 0.05
+
+[sub_resource type="Resource" id="loot_bone_dagger"]
+script = ExtResource("2_loot")
+item = ExtResource("item_bone_dagger")
+chance = 0.08
+
+[sub_resource type="Resource" id="loot_iron_boots"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_boots")
+chance = 0.06
+
+[sub_resource type="Resource" id="loot_iron_leggings"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_leggings")
+chance = 0.06
 
 [resource]
 script = ExtResource("1_def")
@@ -36,4 +54,4 @@ attack_range_3d = 1.75
 attack_damage_3d = 3
 attack_time_3d = 0.95
 attack_cooldown_3d = 1.2
-loot = Array[ExtResource("2_loot")]([SubResource("loot_animal_bone"), SubResource("loot_ancient_fragment")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_animal_bone"), SubResource("loot_ancient_fragment"), SubResource("loot_bone_dagger"), SubResource("loot_iron_boots"), SubResource("loot_iron_leggings")])

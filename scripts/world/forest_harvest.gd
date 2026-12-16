@@ -14,6 +14,9 @@ extends Node3D
 ## MeshInstance3D. Its collision cylinder is shrunk to the stump or switched off.
 
 signal hit_landed(target: Dictionary, damage: int)
+## Chance (0..1) that the main find comes out double, by HarvestableDefinition.kind. Set by the player's talents.
+var bonus_yield: Dictionary[String, float] = {}
+
 signal harvested(target: Dictionary, item: ItemDefinition, amount: int)
 
 const CELL: float = 8.0
@@ -115,12 +118,12 @@ func alive_count() -> int:
 # ---------------------------------------------------------------- hits
 
 ## One blow with `weapon` from a wielder standing at `from`. Returns the damage done.
-func hit(target: Dictionary, weapon: WeaponDefinition, from: Vector2) -> int:
+func hit(target: Dictionary, weapon: WeaponDefinition, from: Vector2, strength: float = 1.0) -> int:
 	if target.is_empty() or not target["alive"]:
 		return 0
 	var def: HarvestableDefinition = target["def"]
 	var raw: int = weapon.damage_against(def.kind) if weapon != null else 1
-	var dmg: int = maxi(1, roundi(raw * def.damage_multiplier))
+	var dmg: int = maxi(1, PlayerStats.whole(roundi(raw * def.damage_multiplier) * strength))
 	target["health"] = int(target["health"]) - dmg
 	hit_landed.emit(target, dmg)
 	var away: Vector2 = ((target["pos"] as Vector2) - from).normalized()
@@ -274,7 +277,10 @@ func _pluck(target: Dictionary, def: HarvestableDefinition, plant: MeshInstance3
 ## The drop item comes out as single pieces, spread round `at` (along `away`
 ## for `length` metres: a fallen trunk).
 func _spill(target: Dictionary, def: HarvestableDefinition, at: Vector2, away: Vector2, length: float) -> void:
-	var finds: Array = [[def.drop_item, def.roll_drop_amount(_rng)]]
+	var found: int = def.roll_drop_amount(_rng)
+	if bonus_yield.get(def.kind, 0.0) > 0.0 and _rng.randf() < bonus_yield[def.kind]:
+		found *= 2
+	var finds: Array = [[def.drop_item, found]]
 	for extra: LootEntry in def.extra_drops:
 		finds.append([extra.item, extra.roll(_rng)])
 	for find: Array in finds:

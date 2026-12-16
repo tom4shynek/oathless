@@ -13,3 +13,4 @@ max_stack = 50
 category = "food"
 model_3d = "res://assets/source_models/items/raw_meat.gltf"
 model_scale = 1.0
+heals = 4

@@ -84,6 +84,11 @@ extends Resource
 @export var loot: Array[LootEntry] = []
 
 
+## Experience for killing it: by its health, twice that for elites.
+func experience() -> int:
+	return maxi(1, roundi(max_health_3d * (1.6 if elite else 0.8)))
+
+
 func loot_for(item_id: String) -> LootEntry:
 	for entry: LootEntry in loot:
 		if entry.item != null and entry.item.id == item_id:

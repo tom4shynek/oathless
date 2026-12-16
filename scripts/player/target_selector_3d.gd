@@ -11,6 +11,7 @@ signal target_changed(enemy: Enemy3D)
 
 @export var player: Player3D
 @export var tools: ToolBelt
+@export var stats: PlayerStats
 ## How much closer another enemy must be to take over.
 @export var switch_margin: float = 1.5
 
@@ -22,7 +23,7 @@ func _physics_process(_delta: float) -> void:
 	var best: Enemy3D = null
 	if w != null and w.ranged_3d and player != null and not player.is_dead():
 		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
-		var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, Vector2.ZERO, w.range_3d)
+		var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, Vector2.ZERO, w.range_3d + (stats.total(Stats.RANGE) if stats else 0.0))
 		if not found.is_empty():
 			best = Enemy3D.worst(found)
 			if _valid(target) and found.has(target) and best != target and best.threat() <= target.threat():

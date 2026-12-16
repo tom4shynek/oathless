@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wooden_shield.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "shield"
+bonus = {
+"defense": 6.0
+}
+
+[resource]
+script = ExtResource("1")
+id = "wooden_shield"
+display_name = "Wooden Shield"
+description = "Boards, hide and a painted tree."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/weapons/wooden_shield.gltf"
+model_scale = 0.7
+rarity = 0
+equipment = SubResource("worn")

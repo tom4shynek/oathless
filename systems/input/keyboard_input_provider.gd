@@ -2,7 +2,7 @@ class_name KeyboardInputProvider
 extends InputProvider
 ## Reads the project's InputMap actions. Bound today: WASD + arrow keys for
 ## movement, mouse wheel / +/- for zoom, left mouse / J for attack / swing,
-## E for interact (picking), 1-4 for the hotbar. Gamepad stick events are bound to the
+## E for interact (picking), 1-9 and 0 for the hotbar. Gamepad stick events are bound to the
 ## same actions, so a controller works through this provider too.
 
 const ACTION_LEFT: StringName = &"move_left"
@@ -14,6 +14,13 @@ const ACTION_ZOOM_OUT: StringName = &"zoom_out"
 
 var _zoom_delta: float = 0.0
 var _pressed: Dictionary = {}
+
+
+func _ready() -> void:
+	const DIGITS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
+	for i: int in HOTBAR_SLOTS:  # the project's input map names only the first four
+		var key: Array[Key] = [DIGITS[i]]
+		InputProvider.ensure_action(hotbar_action(i), key)
 
 
 func get_move_vector() -> Vector2:

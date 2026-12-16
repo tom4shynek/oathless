@@ -7,6 +7,7 @@ var _status: StatusEffects
 
 func setup(status: StatusEffects) -> void:
 	_status = status
+	UiStyle.title(self, 20)
 	status.changed.connect(_refresh)
 	_refresh()
 

@@ -1,0 +1,383 @@
+class_name CharacterWindow
+extends GameWindow
+## Character and backpack (I, also B or Tab): on the left the hero with what he
+## wears round him, the weapon in hand and the numbers that come of it; on the
+## right the backpack and the action bar. Things are dragged between all of
+## them; right click does the obvious (wear, take in hand, eat, take off).
+
+const ACTION: StringName = &"toggle_backpack"
+const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
+const COLUMNS: int = 10
+const LEFT_SLOTS: PackedStringArray = ["head", "chest", "legs", "feet"]
+const RIGHT_SLOTS: PackedStringArray = ["amulet", "ring_1", "ring_2", "shield"]
+const GHOSTS: Dictionary[String, String] = {
+	"head": "iron_helmet", "chest": "iron_chestplate", "legs": "iron_leggings", "feet": "iron_boots",
+	"amulet": "forest_amulet", "ring_1": "ancient_ring", "ring_2": "ancient_ring", "shield": "wooden_shield",
+}
+const PLACES: Dictionary[String, String] = {
+	"head": "Head", "chest": "Chest", "legs": "Legs", "feet": "Feet", "amulet": "Amulet", "ring_1": "Ring", "ring_2": "Ring", "shield": "Shield",
+}
+## Filter -> categories ([] = everything).
+const FILTERS: Dictionary[String, PackedStringArray] = {
+	"All": [], "Gear": ["weapon", "tool", "equipment"], "Food": ["food"], "Materials": ["resource", "material", "plant", "quest"],
+}
+
+var player: Player3D
+var bar: Toolbar
+var _worn: Dictionary[String, ItemSlot] = {}
+var _bag: Array[ItemSlot] = []
+var _hand: ItemSlot
+var _preview: HeroPreview
+var _level: Label
+var _stats: GridContainer
+var _free: Label
+var _filter: String = "All"
+var _hovered: ItemSlot
+
+
+func action() -> StringName:
+	return ACTION
+
+
+func keys() -> Array[Key]:
+	return [KEY_I, KEY_B, KEY_TAB]
+
+
+func setup(p_player: Player3D) -> void:
+	player = p_player
+	_fill()
+	player.equipment.changed.connect(_refresh_worn)
+	player.tools.tool_changed.connect(func(_i: int, _item: ItemDefinition) -> void: _refresh_worn())
+	player.stats.changed.connect(_refresh_stats)
+	player.health.health_changed.connect(func(_c: int, _m: int) -> void: _refresh_stats())
+	player.inventory.slot_changed.connect(_refresh_bag)
+
+
+func worn_slot(place: String) -> ItemSlot:
+	return _worn[place]
+
+
+func bag_slot(index: int) -> ItemSlot:
+	return _bag[index]
+
+
+func _build() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 26)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return row
+
+
+func _opened() -> void:
+	_preview.set_live(true)
+	_refresh_worn()
+	_refresh_stats()
+
+
+func set_open(open: bool) -> void:
+	super(open)
+	if not open and _preview != null:
+		_preview.set_live(false)
+
+
+# ---------------------------------------------------------------- building
+
+func _fill() -> void:
+	var left: WoodPanel = WoodPanel.make(30)
+	var right: WoodPanel = WoodPanel.make(30)
+	_sheet.add_child(left)
+	_sheet.add_child(right)
+	left.add_child(_character())
+	right.add_child(_backpack())
+
+
+func _character() -> Control:
+	var col: VBoxContainer = _column(8)
+	col.add_child(_centred(UiStyle.text("Character", 34, UiStyle.TITLE, true)))
+	_level = _centred(UiStyle.text("", 18, UiStyle.TEXT_DIM, true))
+	col.add_child(_level)
+	col.add_child(UiStyle.rule())
+	var doll: HBoxContainer = HBoxContainer.new()
+	doll.add_theme_constant_override("separation", 10)
+	col.add_child(doll)
+	doll.add_child(_worn_column(LEFT_SLOTS))
+	var stage: Control = Control.new()
+	stage.custom_minimum_size = Vector2(330, 420)
+	stage.draw.connect(_draw_stage.bind(stage))
+	doll.add_child(stage)
+	_preview = HeroPreview.new()
+	_preview.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(_preview)
+	_preview.setup(player)
+	doll.add_child(_worn_column(RIGHT_SLOTS))
+	var below: HBoxContainer = HBoxContainer.new()
+	below.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(below)
+	_hand = _slot("hand", 88)
+	_hand.accepts = func(item: ItemDefinition) -> bool: return item.weapon != null
+	below.add_child(_labelled(_hand, "In hand"))
+	col.add_child(UiStyle.rule())
+	_stats = GridContainer.new()
+	_stats.columns = 2
+	_stats.add_theme_constant_override("h_separation", 34)
+	_stats.add_theme_constant_override("v_separation", 2)
+	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_stats)
+	return col
+
+
+func _backpack() -> Control:
+	var col: VBoxContainer = _column(8)
+	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	col.add_child(head)
+	var name_col: VBoxContainer = _column(0)
+	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_col.add_child(UiStyle.text("Backpack", 34, UiStyle.TITLE, true))
+	_free = UiStyle.text("", 18, UiStyle.TEXT_DIM, true)
+	name_col.add_child(_free)
+	head.add_child(name_col)
+	var only: ButtonGroup = ButtonGroup.new()
+	for f: String in FILTERS:
+		var b: Button = _button(f)
+		b.toggle_mode = true
+		b.button_group = only
+		b.button_pressed = f == _filter
+		b.pressed.connect(func() -> void:
+			_filter = f
+			_refresh_filter())
+		head.add_child(b)
+	var sort: Button = _button("Sort")
+	sort.pressed.connect(player.inventory.sort)
+	head.add_child(sort)
+	col.add_child(UiStyle.rule())
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	col.add_child(grid)
+	for i: int in player.inventory.size():
+		var slot: ItemSlot = _slot("bag", 78)
+		slot.index = i
+		slot.accepts = func(_item: ItemDefinition) -> bool: return true
+		grid.add_child(slot)
+		_bag.append(slot)
+		slot.show_stack(player.inventory.get_slot(i))
+	col.add_child(UiStyle.rule())
+	col.add_child(_centred(UiStyle.text("Action bar", 20, UiStyle.CAPTION, true)))
+	bar = Toolbar.new()
+	bar.editable = true
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(bar)
+	bar.setup(player.tools, player.inventory)
+	bar.slot_hovered.connect(_on_hovered)
+	for s: ItemSlot in bar.slot_views():
+		s.dropped.connect(_on_dropped)
+		s.right_clicked.connect(_on_right_clicked)
+	var keys_line: Label = UiStyle.text("Drag to move      Right click – wear, hold, eat      Shift + right click – split      I / Esc – close", 15, UiStyle.TEXT_DIM)
+	col.add_child(_centred(keys_line))
+	_refresh_bag(0)
+	return col
+
+
+func _column(gap: int) -> VBoxContainer:
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", gap)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return col
+
+
+func _centred(l: Label) -> Label:
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _button(text: String) -> Button:
+	var b: Button = Button.new()
+	b.text = "  %s  " % text
+	UiStyle.button(b, 17)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.custom_minimum_size.y = 36
+	return b
+
+
+func _slot(group: String, side: float) -> ItemSlot:
+	var slot: ItemSlot = SLOT_SCENE.instantiate() as ItemSlot
+	slot.group = group
+	slot.draggable = group != "hand"
+	slot.custom_minimum_size = Vector2(side, side)
+	slot.hovered.connect(_on_hovered)
+	slot.dropped.connect(_on_dropped)
+	slot.right_clicked.connect(_on_right_clicked)
+	return slot
+
+
+func _worn_column(places: PackedStringArray) -> Control:
+	var col: VBoxContainer = _column(6)
+	for place: String in places:
+		var slot: ItemSlot = _slot("worn", 80)
+		slot.place = place
+		slot.accepts = func(item: ItemDefinition) -> bool: return player.equipment.fits(item, place)
+		col.add_child(_labelled(slot, PLACES[place]))
+		slot.set_ghost(load("res://assets/icons/%s.png" % GHOSTS[place]))
+		_worn[place] = slot
+	return col
+
+
+func _labelled(slot: ItemSlot, caption: String) -> Control:
+	var col: VBoxContainer = _column(0)
+	col.add_child(slot)
+	col.add_child(_centred(UiStyle.text(caption, 14, UiStyle.TEXT_DIM, true)))
+	return col
+
+
+## Behind the hero: light from above, a compass rose on the floor.
+func _draw_stage(stage: Control) -> void:
+	var c: Vector2 = Vector2(stage.size.x * 0.5, stage.size.y * 0.47)
+	for k: int in 14:
+		stage.draw_circle(c, 205.0 - k * 13.0, Color(0.95, 0.72, 0.4, 0.013), true, -1.0, true)
+	var foot: Vector2 = Vector2(stage.size.x * 0.5, stage.size.y * 0.915)
+	stage.draw_set_transform(foot, 0.0, Vector2(1.0, 0.24))
+	stage.draw_circle(Vector2.ZERO, 128.0, Color(0, 0, 0, 0.35), true, -1.0, true)
+	stage.draw_arc(Vector2.ZERO, 128.0, 0, TAU, 64, Color(UiStyle.SELECTED_BORDER, 0.55), 3.0, true)
+	stage.draw_arc(Vector2.ZERO, 104.0, 0, TAU, 64, Color(UiStyle.TICK, 0.35), 2.0, true)
+	for i: int in 16:
+		var d: Vector2 = Vector2.from_angle(TAU * i / 16.0)
+		stage.draw_line(d * 106.0, d * (124.0 if i % 4 == 0 else 115.0), Color(UiStyle.TICK, 0.6), 3.0, true)
+	stage.draw_set_transform(Vector2.ZERO)
+
+
+# ---------------------------------------------------------------- showing
+
+func _refresh_worn() -> void:
+	for place: String in _worn:
+		_worn[place].show_item(player.equipment.get_item(place))
+	_hand.show_item(player.tools.selected_item())
+	_refresh_stats()
+
+
+func _refresh_bag(index: int) -> void:
+	if index >= 0 and index < _bag.size():
+		_bag[index].show_stack(player.inventory.get_slot(index))
+		_dim_slot(_bag[index])
+	var used: int = player.inventory.size() - player.inventory.free_slots()
+	_free.text = "%d of %d places taken" % [used, player.inventory.size()]
+
+
+func _refresh_filter() -> void:
+	for s: ItemSlot in _bag:
+		_dim_slot(s)
+
+
+func _dim_slot(s: ItemSlot) -> void:
+	s.set_dimmed(not FILTERS[_filter].is_empty() and (s.item == null or not FILTERS[_filter].has(s.item.category)))
+
+
+func _refresh_stats() -> void:
+	if _stats == null:
+		return
+	_level.text = "Wanderer, level %d" % player.progression.level
+	for n: Node in _stats.get_children():
+		_stats.remove_child(n)
+		n.queue_free()
+	var s: PlayerStats = player.stats
+	var held: ItemDefinition = player.tools.selected_item()
+	var w: WeaponDefinition = held.weapon if held != null else null
+	var power: float = w.damage_3d * s.scale(Stats.RANGED if w.ranged_3d else Stats.MELEE) if w != null else 0.0
+	var pace: float = s.scale(Stats.RANGED_SPEED if w.ranged_3d else Stats.MELEE_SPEED) / w.swing_time_3d if w != null else 0.0
+	for row: Array in [
+			["Health", "%d / %d" % [player.health.current, player.health.max_health], s.total(Stats.HEALTH) > 0.0],
+			["Damage", "%.1f" % power, power > (w.damage_3d if w != null else 0) + 0.01],
+			["Defense", "%d  (-%d%%)" % [roundi(s.total(Stats.DEFENSE)), roundi(s.damage_reduction() * 100.0)], s.total(Stats.DEFENSE) > 0.0],
+			["Blows per second", "%.1f" % pace, w != null and pace > 1.0 / w.swing_time_3d + 0.01],
+			["Movement", "%.1f m/s" % player.speed(), s.total(Stats.MOVE) > 0.0],
+			["Critical chance", "%d%%" % roundi(s.total(Stats.CRIT) * 100.0), s.total(Stats.CRIT) > 0.0]]:
+		var line: HBoxContainer = HBoxContainer.new()
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var name_label: Label = UiStyle.text(row[0], 17, UiStyle.TEXT_DIM)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(name_label)
+		line.add_child(UiStyle.text(row[1], 18, UiStyle.GOOD if row[2] else UiStyle.TEXT))
+		_stats.add_child(line)
+
+
+# ---------------------------------------------------------------- mouse
+
+func _on_hovered(slot: ItemSlot, on: bool) -> void:
+	if not on:
+		if _hovered == slot:
+			tip.hide_card()
+		return
+	_hovered = slot
+	if slot.item == null or get_viewport().gui_is_dragging():
+		tip.hide_card()
+		return
+	var hint: String = ""
+	match slot.group:
+		"worn":
+			hint = "Right click – take off"
+		"bar":
+			hint = "Right click – clear the key"
+		"bag":
+			if slot.item.equipment != null:
+				hint = "Right click – wear"
+			elif slot.item.weapon != null:
+				hint = "Right click – take in hand"
+			elif slot.item.heals > 0:
+				hint = "Right click – eat"
+	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint)
+
+
+func _on_dropped(from: ItemSlot, to: ItemSlot) -> void:
+	tip.hide_card()
+	match [from.group, to.group]:
+		["bag", "bag"]:
+			player.inventory.move(from.index, to.index)
+		["bag", "worn"]:
+			player.equipment.equip_from(from.index, to.place)
+		["bag", "bar"]:
+			player.tools.bind(to.index, from.item)
+		["bag", "hand"]:
+			_hold(from.item)
+		["worn", "bag"]:
+			if to.item != null and player.equipment.fits(to.item, from.place):
+				player.equipment.equip_from(to.index, from.place)
+			else:
+				player.equipment.unequip(from.place, to.index)
+		["bar", "bar"]:
+			player.tools.bind(to.index, from.item)
+		["bar", "hand"]:
+			player.tools.select(from.index)
+		["bar", "bag"]:
+			player.tools.bind(from.index, null)
+	to.pop()
+
+
+func _on_right_clicked(slot: ItemSlot) -> void:
+	if slot.item == null:
+		return
+	var item: ItemDefinition = slot.item
+	match slot.group:
+		"worn":
+			player.equipment.unequip(slot.place)
+		"bar":
+			player.tools.bind(slot.index, null)
+		"bag":
+			if Input.is_key_pressed(KEY_SHIFT):
+				player.inventory.split(slot.index)
+			elif item.equipment != null:
+				player.equipment.equip_from(slot.index)
+			elif item.weapon != null:
+				_hold(item)
+			elif item.heals > 0:
+				player.eat(item)
+	_on_hovered(slot, true)
+
+
+## Takes a weapon in hand: on its own key, or instead of the one held now.
+func _hold(item: ItemDefinition) -> void:
+	var belt: ToolBelt = player.tools
+	if not belt.slots.has(item):
+		belt.bind(belt.slots.find(null) if belt.slots.has(null) else maxi(belt.selected, 0), item)
+	belt.select(belt.slots.find(item))

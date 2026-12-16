@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/equipment_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_druid"
+display_name = "Forest Druid"
+pieces = PackedStringArray("druid_hood", "druid_robe", "druid_pants", "druid_boots")
+bonus = {
+"ranged_damage": 0.15,
+"regeneration": 0.2
+}

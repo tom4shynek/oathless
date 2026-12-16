@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/forest_amulet.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "amulet"
+bonus = {
+"regeneration": 0.25,
+"ranged_damage": 0.05
+}
+
+[resource]
+script = ExtResource("1")
+id = "forest_amulet"
+display_name = "Forest Amulet"
+description = "Green glass with a leaf that never withers."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/items/forest_amulet.gltf"
+model_scale = 2.0
+rarity = 2
+equipment = SubResource("worn")

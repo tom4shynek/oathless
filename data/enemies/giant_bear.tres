@@ -6,6 +6,9 @@
 [ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
 [ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
 [ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+[ext_resource type="Resource" path="res://data/items/bear_claw_dagger.tres" id="item_bear_claw_dagger"]
+[ext_resource type="Resource" path="res://data/items/reinforced_shield.tres" id="item_reinforced_shield"]
+[ext_resource type="Resource" path="res://data/items/ring_of_vitality.tres" id="item_ring_of_vitality"]
 
 [sub_resource type="Resource" id="loot_bear_hide"]
 script = ExtResource("2_loot")
@@ -30,6 +33,21 @@ script = ExtResource("2_loot")
 item = ExtResource("item_monster_essence")
 min_amount = 1
 max_amount = 1
+
+[sub_resource type="Resource" id="loot_bear_claw_dagger"]
+script = ExtResource("2_loot")
+item = ExtResource("item_bear_claw_dagger")
+chance = 0.7
+
+[sub_resource type="Resource" id="loot_reinforced_shield"]
+script = ExtResource("2_loot")
+item = ExtResource("item_reinforced_shield")
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_ring_of_vitality"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ring_of_vitality")
+chance = 0.5
 
 [resource]
 script = ExtResource("1_def")
@@ -62,4 +80,4 @@ special_cooldown = 7.0
 special_radius = 3.6
 special_slow = 0.5
 special_slow_time = 1.2
-loot = Array[ExtResource("2_loot")]([SubResource("loot_bear_hide"), SubResource("loot_raw_meat"), SubResource("loot_animal_bone"), SubResource("loot_monster_essence")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_bear_hide"), SubResource("loot_raw_meat"), SubResource("loot_animal_bone"), SubResource("loot_monster_essence"), SubResource("loot_bear_claw_dagger"), SubResource("loot_reinforced_shield"), SubResource("loot_ring_of_vitality")])

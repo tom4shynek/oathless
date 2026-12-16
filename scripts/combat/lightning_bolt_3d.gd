@@ -18,6 +18,11 @@ var attacker: Node3D
 ## What it hunts (an Enemy3D or anything with receive_hit and is_dead).
 var target: Node3D
 var max_distance: float = 18.0
+var critical: bool = false
+## Leaps on to one more enemy near the first with this share of the damage (0 = does not).
+var chain: float = 0.0
+## How far it leaps (m).
+const LEAP: float = 7.0
 
 var _velocity: Vector3 = Vector3.ZERO
 var _speed: float = 28.0
@@ -83,7 +88,10 @@ func _physics_process(delta: float) -> void:
 		var aim: Vector3 = _aim_point()
 		if Geometry3D.get_closest_point_to_segment(aim, from, to).distance_to(aim) <= 0.5:
 			var hit: HitInfo = HitInfo.new(damage, Vector2(from.x, from.z), knockback, attacker)
+			hit.critical = critical
 			target.call("receive_hit", hit)
+			if chain > 0.0:
+				_leap(aim)
 			_burst(aim, target)
 			return
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, 1)
@@ -125,6 +133,23 @@ func _draw_trail() -> void:
 		_mesh.surface_set_color(Color(0.85, 0.93, 1.0, f))
 		_mesh.surface_add_vertex(p - side * w)
 	_mesh.surface_end()
+
+
+## A weaker bolt goes on to the nearest other enemy.
+func _leap(from: Vector3) -> void:
+	for e: Enemy3D in Enemy3D.find_in_arc(get_tree(), Vector2(from.x, from.z), Vector2.ZERO, LEAP):
+		if e == target or not e.is_hostile():
+			continue
+		var next: LightningBolt3D = LightningBolt3D.new()
+		next.damage = maxi(1, roundi(damage * chain))
+		next.knockback = knockback * 0.5
+		next.world = world
+		next.attacker = attacker
+		next.target = e
+		next.max_distance = LEAP + 4.0
+		get_parent().add_child(next)
+		next.launch(from, e.global_position + Vector3(0.0, 0.7, 0.0), _speed)
+		return
 
 
 func _burst(at: Vector3, enemy: Node3D) -> void:

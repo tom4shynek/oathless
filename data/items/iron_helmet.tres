@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/iron_helmet.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+[ext_resource type="Resource" path="res://data/sets/iron_guardian.tres" id="set"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "head"
+bonus = {
+"defense": 9.0
+}
+set_bonus = ExtResource("set")
+
+[resource]
+script = ExtResource("1")
+id = "iron_helmet"
+display_name = "Iron Helmet"
+description = "Antlers of black iron over a closed visor."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/chests/wooden_chest.gltf"
+model_scale = 0.4
+rarity = 2
+equipment = SubResource("worn")

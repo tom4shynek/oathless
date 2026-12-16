@@ -27,6 +27,9 @@ func _run() -> void:
 	await _test_stronghold(world)
 	await _test_maps(world)
 	await _test_foraging(world)
+	await _test_backpack(world)
+	await _test_progress(world)
+	await _test_windows(world)
 	_test_enemy_kit()
 	await _test_tempers(world)
 	await _test_wildlife(world)
@@ -602,6 +605,278 @@ func _test_foraging(world: ForestWorld) -> void:
 
 
 ## Every enemy: model with the clips it uses, sane numbers, loot of real items.
+func _add_player(world: ForestWorld) -> Player3D:
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = ScriptedInputProvider.new()
+	player.add_child(player.input_provider)
+	player.world = world
+	root.add_child(player)
+	player.global_position = world.spawn_point()
+	return player
+
+
+func _slot_of(inventory: Inventory, id: String) -> int:
+	for i: int in inventory.size():
+		if inventory.get_slot(i) != null and inventory.get_slot(i).item.id == id:
+			return i
+	return -1
+
+
+func _item(id: String) -> ItemDefinition:
+	return load("res://data/items/%s.tres" % id) as ItemDefinition
+
+
+## Every item, moving and sorting, wearing and taking off, the action bar, eating.
+func _test_backpack(world: ForestWorld) -> void:
+	var bad: PackedStringArray = []
+	for file: String in ResourceLoader.list_directory("res://data/items"):
+		var it: ItemDefinition = load("res://data/items/" + file) as ItemDefinition
+		if it == null or it.icon == null or it.id + ".tres" != file or ResourceDrop3D.mesh_from(it.model_3d) == null and it.weapon == null and it.model_3d.begins_with("res"):
+			bad.append(file)
+		elif it.equipment != null and (it.max_stack != 1 or it.equipment.bonus.is_empty()):
+			bad.append(file + " worn")
+		elif it.equipment != null:
+			for stat: StringName in it.equipment.bonus:
+				if not Stats.LINES.has(stat):
+					bad.append("%s: %s" % [file, stat])
+	_check("every item has its icon, model and known bonuses", bad.is_empty(), ", ".join(bad))
+	var player: Player3D = _add_player(world)
+	var inv: Inventory = player.inventory
+	await process_frame
+	inv.add(_item("wood"), 30)
+	var at: int = _slot_of(inv, "wood")
+	inv.split(at)
+	_check("half a stack goes to a free slot", inv.get_slot(at).amount == 15 and inv.get_amount("wood") == 30)
+	inv.move(at, 50)
+	_check("a stack moves to another slot", inv.get_slot(at) == null and inv.get_slot(50).amount == 15)
+	inv.move(0, 50)
+	_check("two different things trade places", inv.get_slot(0).item.id == "wood" and inv.get_slot(50).item.id == "short_sword")
+	inv.sort()
+	_check("sorting joins stacks, weapons first", inv.get_slot(0).item.category == "weapon" and inv.get_slot(_slot_of(inv, "wood")).amount == 30)
+	var skeleton: Skeleton3D = player.find_child("Skeleton3D", true, false) as Skeleton3D
+	var speed: float = player.speed()
+	for id: String in ["hunter_hood", "hunter_tunic", "hunter_pants", "hunter_boots", "wooden_shield"]:
+		player.equipment.equip_from(_slot_of(inv, id))
+	_check("worn armour leaves the backpack and shows on the hero", not inv.has("hunter_hood") and skeleton.has_node("hunter_hood")
+		and skeleton.has_node("Shield") and not (skeleton.get_node("Boots") as MeshInstance3D).visible)
+	_check("a full set gives its bonus", is_equal_approx(player.speed(), speed * 1.14) and player.stats.total(Stats.CRIT) > 0.12, "%.2f m/s" % player.speed())
+	_check("the tunic raises the maximum health", player.health.max_health == 21 and player.health.current == 21)
+	_check("a hood is no shield", not player.equipment.equip_from(_slot_of(inv, "hunters_pendant"), "head"))
+	seed(7)
+	var lost: int = 0
+	for k: int in 40:
+		player._invulnerable_left = 0.0
+		player.health.reset()
+		player.receive_hit(HitInfo.new(10))
+		lost += player.health.max_health - player.health.current
+	var want: float = 400.0 * (1.0 - player.stats.damage_reduction())
+	_check("armour softens blows", absf(lost - want) < 25.0, "%d of 400, expected %.0f" % [lost, want])
+	inv.add(_item("iron_helmet"))
+	var helmet: int = _slot_of(inv, "iron_helmet")
+	player.equipment.equip_from(helmet)
+	_check("another helmet swaps with the hood", inv.get_slot(helmet).item.id == "hunter_hood" and player.equipment.get_item("head").id == "iron_helmet")
+	for slot: String in Equipment.SLOTS:
+		player.equipment.unequip(slot)
+	_check("undressed he is as before", is_equal_approx(player.speed(), speed) and player.health.max_health == 20 and not skeleton.has_node("Shield"))
+	var belt: ToolBelt = player.tools
+	_check("the action bar has ten keys", belt.slots.size() == 10 and InputProvider.HOTBAR_SLOTS == 10)
+	inv.add(_item("iron_sword"))
+	_check("a new weapon takes a free key", belt.slots[5] == _item("iron_sword"))
+	belt.bind(0, _item("iron_sword"))
+	_check("things trade keys, the hand keeps its weapon", belt.slots[0].id == "iron_sword" and belt.slots[5].id == "short_sword" and belt.selected_item().id == "short_sword")
+	player.gatherer.use_slot(0)
+	_check("a key takes the new weapon in hand", belt.selected_item().id == "iron_sword" and player.held_tool() != null)
+	belt.bind(0, null)
+	_check("a cleared key empties the hand", belt.selected_item() == null and not player.gatherer.swing())
+	var berries: int = inv.get_amount("wild_berry")
+	player.health.reset()
+	player.gatherer.use_slot(4)
+	_check("he does not eat when he is well", inv.get_amount("wild_berry") == berries)
+	player.health.apply_hit(HitInfo.new(6))
+	player.gatherer.use_slot(4)
+	_check("berries on a key heal", inv.get_amount("wild_berry") == berries - 1 and player.health.current == 16)
+	player.queue_free()
+	await process_frame
+
+
+## Experience, levels and all the talents: the tree makes sense and every one does something.
+func _test_progress(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	await process_frame
+	var p: Progression = player.progression
+	var tree: TalentTree = player.talents
+	_check("27 talents in three branches of nine", tree.talents.size() == 27 and tree.in_branch("ranger").size() == 9)
+	var bad: PackedStringArray = []
+	var places: Dictionary = {}
+	for t: TalentDefinition in tree.talents:
+		var place: String = "%s %d %d" % [t.branch, t.tier, t.column]
+		if t.icon == null or places.has(place) or (t.requires != "" and (tree.get_talent(t.requires) == null or tree.get_talent(t.requires).tier >= t.tier)):
+			bad.append(t.id)
+		places[place] = true
+		for stat: StringName in t.bonus:
+			if not Stats.LINES.has(stat):
+				bad.append("%s: %s" % [t.id, stat])
+	_check("talents have pictures, places and known bonuses", bad.is_empty(), ", ".join(bad))
+	var ups: Array[int] = [0]
+	p.level_up.connect(func(_l: int) -> void: ups[0] += 1)
+	p.gain(p.needed() + 5)
+	_check("enough experience makes a level and a point", p.level == 2 and ups[0] == 1 and p.points == 2 and p.experience == 5 and player.health.max_health == 21)
+	_check("deep talents are locked at first", not tree.learn("oathless_fury") and not tree.learn("wide_swing") and tree.locked_by(tree.get_talent("wide_swing")) != "")
+	p.refund(100)
+	var points: int = p.points
+	for pass_: int in 8:  # take whatever opens until nothing is left
+		for t: TalentDefinition in tree.talents:
+			while tree.learn(t.id):
+				pass
+	var full: int = 0
+	for t: TalentDefinition in tree.talents:
+		full += t.max_rank
+	_check("with enough points every talent can be learned", tree.spent() == full and p.points == points - full, "%d of %d" % [tree.spent(), full])
+	_check("talents reach the numbers", is_equal_approx(player.stats.total(Stats.MELEE), 0.24) and player.health.max_health == 30 and is_equal_approx(player.stats.total(Stats.SECOND_WIND), 0.5))
+	player.health.reset()
+	for k: int in 60:  # some blows are dodged
+		player._invulnerable_left = 0.0
+		player.receive_hit(HitInfo.new(1000))
+		if player._wind_rest > 0.0:
+			break
+	_check("the second wind saves him once", not player.is_dead() and player.health.current >= 15, str(player.health.current))
+	var world_player: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	var goblin: EnemyDefinition = load("res://data/enemies/forest_goblin.tres")
+	var a: Enemy3D = _spawn_enemy(world, goblin, player, world.spawn_point() + Vector3(4, 0, 0))
+	var b: Enemy3D = _spawn_enemy(world, goblin, player, world.spawn_point() + Vector3(6, 0, 1))
+	await physics_frame
+	player.gatherer._weapon = _item("storm_wand").weapon
+	player.targeting.target = a
+	var hp: int = b.health.current
+	player.gatherer._fire_bolt()
+	for k: int in 60:
+		await physics_frame
+	_check("forked lightning reaches the second goblin", b.health.current < hp and world_player != Vector2.INF, "hp %d" % b.health.current)
+	tree.reset()
+	_check("all points can be taken back", tree.spent() == 0 and p.points == points and is_zero_approx(player.stats.total(Stats.MELEE)))
+	var rewards: ExperienceRewards = ExperienceRewards.new()
+	root.add_child(rewards)
+	var none: Array[EnemyBands3D] = []
+	rewards.setup(world, player, none)
+	var found: PackedStringArray = []
+	rewards.discovered.connect(func(place: String) -> void: found.append(place))
+	var den: Vector2 = WorldPlaces.centre("wolf_territory")
+	for k: int in 2:
+		player.global_position = Vector3(den.x, world.height_at(den.x, den.y), den.y)
+		for i: int in 40:
+			await physics_frame
+		player.global_position = world.spawn_point()
+		for i: int in 40:
+			await physics_frame
+	_check("a place is discovered once", found == PackedStringArray(["Wolf Territory"]), ", ".join(found))
+	for n: Node in [a, b, rewards, player]:
+		n.queue_free()
+	await process_frame
+
+
+## The backpack and the talents as the player uses them: keys, dragging with the mouse, right click, learning.
+func _test_windows(world: ForestWorld) -> void:
+	root.size = Vector2i(1920, 1080)
+	var player: Player3D = _add_player(world)
+	await process_frame
+	var bag: CharacterWindow = CharacterWindow.new()
+	root.add_child(bag)
+	bag.setup(player)
+	var talents: TalentWindow = TalentWindow.new()
+	root.add_child(talents)
+	talents.setup(player)
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_I
+	key.pressed = true
+	root.push_input(key)
+	await process_frame
+	_check("I opens the backpack, the game waits", bag.is_open and paused)
+	for i: int in 30:
+		await process_frame
+	var tunic: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "hunter_tunic"))
+	var chest: ItemSlot = bag.worn_slot("chest")
+	await _drag(tunic, chest)
+	_check("the tunic dragged onto the chest is worn", player.equipment.get_item("chest") == _item("hunter_tunic") and chest.item == _item("hunter_tunic") and tunic.item == null)
+	await _drag(bag.bag_slot(_slot_of(player.inventory, "hunter_hood")), chest)
+	_check("a hood dragged onto the chest is not", player.equipment.get_item("chest") == _item("hunter_tunic") and player.inventory.has("hunter_hood"))
+	await _drag(bag.bar.slot_view(0), bag.bar.slot_view(7))
+	_check("the sword dragged to key 8 sits there", player.tools.slots[7] == _item("short_sword") and player.tools.slots[0] == null)
+	var hood: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "hunter_hood"))
+	bag._on_hovered(hood, true)
+	_check("the card tells what the hood does", bag.tip.visible and bag.tip.text().contains("+5 Defense") and bag.tip.text().contains("Forest Hunter"))
+	bag._on_right_clicked(hood)
+	_check("a right click wears it", player.equipment.get_item("head") == _item("hunter_hood"))
+	talents.set_open(true)
+	await process_frame
+	_check("one window closes the other, the game still waits", talents.is_open and not bag.is_open and paused)
+	var node: TalentNode = talents.node_of("fleet_foot")
+	for i: int in 30:
+		await process_frame
+	await _click(node.get_global_rect().get_center())
+	_check("a click learns a talent", player.talents.rank("fleet_foot") == 1 and player.progression.points == 0)
+	var sheet: Rect2 = (talents._sheet as Control).get_global_rect()
+	var other: Rect2 = Rect2()
+	bag.set_open(true)
+	for i: int in 30:
+		await process_frame
+	other = (bag._sheet as Control).get_global_rect()
+	_check("both windows fit the screen", Rect2(0, 0, 1920, 1080).encloses(sheet) and Rect2(0, 0, 1920, 1080).encloses(other), "%s %s" % [sheet, other])
+	bag.set_open(false)
+	_check("closing lets the game run", not paused)
+	var map: WorldMap = WorldMap.new()
+	root.add_child(map)
+	var menu: MenuButtons = MenuButtons.new()
+	root.add_child(menu)
+	menu.setup(player.progression, bag, talents, map)
+	await process_frame
+	var opened: Array[bool] = []
+	for k: int in 2:
+		for i: int in 30:  # the window before fades out
+			await process_frame
+		await _click((menu.get_child(k) as Control).get_global_rect().get_center())
+		var window: GameWindow = [bag, talents][k]
+		opened.append(window.is_open)
+		window.set_open(false)
+	_check("the menu buttons open their windows", opened == [true, true] and menu.get_child_count() == 3, str(opened))
+	menu.queue_free()
+	map.queue_free()
+	for n: Node in [bag, talents, player]:
+		n.queue_free()
+	await process_frame
+
+
+func _drag(from: Control, to: Control) -> void:
+	var a: Vector2 = from.get_global_rect().get_center()
+	var b: Vector2 = to.get_global_rect().get_center()
+	_mouse(a, MOUSE_BUTTON_LEFT, true)
+	for i: int in 9:
+		var move: InputEventMouseMotion = InputEventMouseMotion.new()
+		move.position = a.lerp(b, i / 8.0)
+		move.global_position = move.position
+		move.relative = (b - a) / 8.0
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(move, true)
+		await process_frame
+	_mouse(b, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+
+
+func _click(at: Vector2) -> void:
+	_mouse(at, MOUSE_BUTTON_LEFT, true)
+	_mouse(at, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+
+
+func _mouse(at: Vector2, button: MouseButton, down: bool) -> void:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.position = at
+	e.global_position = at
+	e.button_index = button
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	e.pressed = down
+	root.push_input(e, true)
+
+
 func _test_enemy_kit() -> void:
 	var bad: PackedStringArray = []
 	var n: int = 0

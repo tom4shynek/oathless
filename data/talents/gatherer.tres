@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/gatherer.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "gatherer"
+display_name = "Gatherer"
+description = "You know where the second one grows."
+icon = ExtResource("icon")
+branch = "survivor"
+tier = 0
+column = 2
+max_rank = 3
+requires = ""
+bonus = {
+"forage_yield": 0.12
+}
+keystone = false

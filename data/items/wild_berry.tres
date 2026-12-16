@@ -13,3 +13,4 @@ max_stack = 50
 category = "food"
 model_3d = "wild_berry_01"
 model_scale = 0.7
+heals = 2

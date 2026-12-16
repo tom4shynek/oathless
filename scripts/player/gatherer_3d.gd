@@ -17,11 +17,14 @@ signal bolt_fired(bolt: LightningBolt3D)
 @export var tools: ToolBelt
 ## Picks the target of ranged weapons (the wand).
 @export var targeting: TargetSelector3D
+@export var stats: PlayerStats
 
 var _time: float = -1.0  # seconds into the current swing, < 0 = idle
 var _hit_done: bool = false
 var _queued: bool = false
 var _weapon: WeaponDefinition
+var _duration: float = 0.5  # of the current swing
+var _critical: bool = false
 
 
 func _ready() -> void:
@@ -36,15 +39,15 @@ func _physics_process(delta: float) -> void:
 	if input and tools:
 		for i: int in tools.slots.size():
 			if input.consume_action(InputProvider.hotbar_action(i)) and _time < 0.0:
-				tools.select(i)
+				use_slot(i)
 		if input.consume_action(InputProvider.ATTACK):
 			_queued = true
 	if _time >= 0.0:
 		_time += delta
-		if not _hit_done and _time >= _weapon.swing_time_3d * _weapon.hit_at_3d:
+		if not _hit_done and _time >= _duration * _weapon.hit_at_3d:
 			_hit_done = true
 			_land_blow()
-		if _time >= _weapon.swing_time_3d:
+		if _time >= _duration:
 			_time = -1.0
 			player.move_scale = 1.0
 	if _time < 0.0 and _queued:
@@ -73,12 +76,35 @@ func swing() -> bool:
 		var t: Dictionary = harvest.find_target(me, Vector2.ZERO, _weapon.reach_m + 0.8)
 		if not t.is_empty():
 			player.face((t["pos"] as Vector2) - me)
-	player.play_action(_weapon.anim_3d, _weapon.swing_time_3d)
+	_duration = _weapon.swing_time_3d / stats.scale(Stats.RANGED_SPEED if _weapon.ranged_3d else Stats.MELEE_SPEED)
+	player.play_action(_weapon.anim_3d, _duration)
 	player.move_scale = _weapon.move_multiplier * 0.5
 	_time = 0.0
 	_hit_done = false
 	swung.emit(item)
 	return true
+
+
+## A hotbar key: takes the weapon or tool in hand, eats the food.
+func use_slot(index: int) -> void:
+	var item: ItemDefinition = tools.slots[index] if index >= 0 and index < tools.slots.size() else null
+	if item != null and item.heals > 0:
+		player.eat(item)
+	else:
+		tools.select(index)
+
+
+## Damage of one blow at `foe` with the bonuses; sets _critical.
+func _damage(foe: Enemy3D) -> int:
+	var power: float = stats.scale(Stats.RANGED if _weapon.ranged_3d else Stats.MELEE)
+	if player.is_badly_hurt():
+		power += stats.total(Stats.FURY)
+	if foe != null and foe.health.current < foe.health.max_health * PlayerStats.EXECUTE_SHARE:
+		power += stats.total(Stats.EXECUTE)
+	_critical = randf() < stats.total(Stats.CRIT)
+	if _critical:
+		power *= PlayerStats.CRIT_BASE + stats.total(Stats.CRIT_POWER)
+	return maxi(1, PlayerStats.whole(_weapon.damage_3d * power))
 
 
 func is_swinging() -> bool:
@@ -90,10 +116,12 @@ func _land_blow() -> void:
 	if _weapon.ranged_3d:
 		_fire_bolt()
 		return
-	var foes: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, player.facing(), _weapon.reach_m, _weapon.arc_degrees_3d)
+	var foes: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, player.facing(), _weapon.reach_m, _weapon.arc_degrees_3d + stats.total(Stats.ARC))
 	if not foes.is_empty():
 		for e: Enemy3D in foes:
-			e.receive_hit(HitInfo.new(_weapon.damage_3d, me, _weapon.knockback_3d, player))
+			var hit: HitInfo = HitInfo.new(_damage(e), me, _weapon.knockback_3d * stats.scale(Stats.KNOCKBACK), player)
+			hit.critical = _critical
+			e.receive_hit(hit)
 		enemies_hit.emit(foes, _weapon.damage_3d)
 		return
 	var harvest: ForestHarvest = _harvest()
@@ -102,7 +130,7 @@ func _land_blow() -> void:
 	var t: Dictionary = harvest.find_target(me, player.facing(), _weapon.reach_m, _weapon.arc_degrees_3d)
 	if t.is_empty():
 		return
-	var dmg: int = harvest.hit(t, _weapon, me)
+	var dmg: int = harvest.hit(t, _weapon, me, stats.scale(Stats.HARVEST))
 	blow_landed.emit(t, dmg)
 
 
@@ -114,12 +142,14 @@ func _fire_bolt() -> void:
 	var at: Vector3 = t.global_position + Vector3(0.0, 0.7, 0.0) if t != null \
 		else from + Vector3(f.x, -0.05, f.y) * _weapon.range_3d
 	var bolt: LightningBolt3D = LightningBolt3D.new()
-	bolt.damage = _weapon.damage_3d
+	bolt.damage = _damage(t)
+	bolt.critical = _critical
+	bolt.chain = stats.total(Stats.CHAIN)
 	bolt.knockback = _weapon.knockback_3d
 	bolt.world = player.world
 	bolt.attacker = player
 	bolt.target = t
-	bolt.max_distance = _weapon.range_3d + 4.0
+	bolt.max_distance = _weapon.range_3d + stats.total(Stats.RANGE) + 4.0
 	player.get_parent().add_child(bolt)
 	bolt.launch(from, at, _weapon.projectile_speed_3d)
 	bolt_fired.emit(bolt)
@@ -128,7 +158,7 @@ func _fire_bolt() -> void:
 func _ranged_target() -> Enemy3D:
 	if targeting != null and targeting.target != null and is_instance_valid(targeting.target) and not targeting.target.is_dead():
 		return targeting.target
-	var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), _ground_pos(), Vector2.ZERO, _weapon.range_3d)
+	var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), _ground_pos(), Vector2.ZERO, _weapon.range_3d + stats.total(Stats.RANGE))
 	return Enemy3D.worst(found)
 
 

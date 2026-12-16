@@ -19,6 +19,8 @@ var slow_time: float = 0.0
 var slow_scale: float = 1.0
 ## A tick of such an effect, not a blow: nobody flinches.
 var lingering: bool = false
+## A lucky, harder blow (the damage already counts it).
+var critical: bool = false
 
 
 func _init(p_damage: int = 1, p_source: Vector2 = Vector2.ZERO, p_knockback: float = 0.0, p_attacker: Node = null) -> void:

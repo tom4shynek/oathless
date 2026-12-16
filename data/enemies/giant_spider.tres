@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="item_spider_silk"]
 [ext_resource type="Resource" path="res://data/items/venom_sac.tres" id="item_venom_sac"]
 [ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
+[ext_resource type="Resource" path="res://data/items/druid_boots.tres" id="item_druid_boots"]
 
 [sub_resource type="Resource" id="loot_spider_silk"]
 script = ExtResource("2_loot")
@@ -24,6 +25,11 @@ item = ExtResource("item_monster_essence")
 min_amount = 1
 max_amount = 1
 chance = 0.1
+
+[sub_resource type="Resource" id="loot_druid_boots"]
+script = ExtResource("2_loot")
+item = ExtResource("item_druid_boots")
+chance = 0.08
 
 [resource]
 script = ExtResource("1_def")
@@ -58,4 +64,4 @@ special_style = "web"
 special_count = 1
 special_slow = 0.35
 special_slow_time = 2.5
-loot = Array[ExtResource("2_loot")]([SubResource("loot_spider_silk"), SubResource("loot_venom_sac"), SubResource("loot_monster_essence")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_spider_silk"), SubResource("loot_venom_sac"), SubResource("loot_monster_essence"), SubResource("loot_druid_boots")])

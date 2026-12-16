@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3 uid="uid://df64n5yc7ioph"]
 
-[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://x88ixjc1jrtq" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
 
 [resource]
 script = ExtResource("1_weapon")
 id = "stone_pickaxe"
 display_name = "Stone Pickaxe"
-damage = 1
 move_multiplier = 0.7
 harvest_damage = {
 "rock": 3,

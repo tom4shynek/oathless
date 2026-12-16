@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bone_dagger"
+display_name = "Bone Dagger"
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+reach_m = 1.7
+arc_degrees_3d = 100.0
+swing_time_3d = 0.34
+model_3d = "res://assets/source_models/weapons/bone_dagger.gltf"
+damage_3d = 3
+knockback_3d = 2.0
+anim_3d = &"slash"

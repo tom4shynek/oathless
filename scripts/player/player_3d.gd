@@ -35,9 +35,19 @@ extends CharacterBody3D
 
 signal hurt(hit: HitInfo)
 signal fell
+## A blow that went past (the Slip Away talent).
+signal dodged
+signal ate(item: ItemDefinition, healed: int)
+## Got up by itself instead of falling (the Second Wind talent).
+signal second_wind
 
 ## Ground speed (m/s) at which the walk animation's feet don't slide.
 const WALK_ANIM_SPEED: float = 2.7
+## Second Wind comes back after this long (s).
+const SECOND_WIND_REST: float = 120.0
+## The quickened step after a kill lasts this long (s).
+const HUNT_TIME: float = 4.0
+const EAT_PAUSE: float = 0.6
 const HAND_BONE: String = "hand.R"
 
 ## Movement speed multiplier (lowered while swinging).
@@ -62,6 +72,14 @@ var _since_hit: float = 100.0
 var _regen_time: float = 0.0
 @onready var health: HealthComponent = $Health
 @onready var status: StatusEffects = $Status
+@onready var stats: PlayerStats = $Stats
+@onready var progression: Progression = $Progression
+@onready var talents: TalentTree = $Talents
+@onready var equipment: Equipment = $Equipment
+var _base_health: int = 20
+var _wind_rest: float = 0.0
+var _hunt_left: float = 0.0
+var _eat_rest: float = 0.0
 
 
 func _ready() -> void:
@@ -71,16 +89,19 @@ func _ready() -> void:
 			if _anim.has_animation(a):
 				_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 		_anim.play("idle")
+	_base_health = health.max_health
+	stats.changed.connect(_on_stats_changed)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
 	_tick_health(delta)
+	_hunt_left = maxf(0.0, _hunt_left - delta)
 	var move: Vector2 = input_provider.get_move_vector() if input_provider and not _dead else Vector2.ZERO
 	move = move.rotated(-deg_to_rad(view_yaw))
 	if move.length() > 0.01:
-		_planar = _planar.move_toward(move * max_speed * move_scale * status.speed_scale(), acceleration * delta)
+		_planar = _planar.move_toward(move * speed() * move_scale * status.speed_scale(), acceleration * delta)
 	else:
 		_planar = _planar.move_toward(Vector2.ZERO, friction * delta)
 	# Stop at ground a walker can't stand on, axis by axis so it slides along edges.
@@ -127,10 +148,53 @@ func bend_down(duration: float) -> void:
 func receive_hit(hit: HitInfo) -> bool:
 	if _dead or _invulnerable_left > 0.0:
 		return false
+	if randf() < stats.total(Stats.DODGE):
+		_invulnerable_left = hit_invulnerability * 0.5
+		dodged.emit()
+		return false
+	hit.damage = maxi(1, PlayerStats.whole(hit.damage * (1.0 - stats.damage_reduction())))
+	if hit.damage >= health.current and stats.total(Stats.SECOND_WIND) > 0.0 and _wind_rest <= 0.0:
+		_wind_rest = SECOND_WIND_REST
+		_invulnerable_left = 1.5
+		health.heal(maxi(1, roundi(health.max_health * stats.total(Stats.SECOND_WIND)) - health.current))
+		second_wind.emit()
+		return false
 	var taken: bool = health.apply_hit(hit)
 	if taken and not _dead:
 		status.take(hit)
 	return taken
+
+
+## Metres per second with the bonuses.
+func speed() -> float:
+	return max_speed * (stats.scale(Stats.MOVE) + (stats.total(Stats.HUNT) if _hunt_left > 0.0 else 0.0))
+
+
+func is_badly_hurt() -> bool:
+	return health.current < health.max_health * PlayerStats.HURT_SHARE
+
+
+## Eats one of `item` from the inventory. False = not hungry (unhurt), none left or still chewing.
+func eat(item: ItemDefinition) -> bool:
+	if _dead or item == null or item.heals <= 0 or (_eat_rest > 0.0 and not get_tree().paused) or health.current >= health.max_health \
+			or not inventory.remove(item.id):
+		return false
+	_eat_rest = EAT_PAUSE
+	var healed: int = roundi(item.heals * stats.scale(Stats.FOOD))
+	health.heal(healed)
+	ate.emit(item, healed)
+	return true
+
+
+## The world says an enemy died (by the player's hand or not far from it).
+func on_kill(_enemy: Enemy3D) -> void:
+	health.heal(roundi(stats.total(Stats.LIFE_ON_KILL)))
+	_hunt_left = HUNT_TIME
+
+
+func _on_stats_changed() -> void:
+	health.set_maximum(_base_health + roundi(stats.total(Stats.HEALTH)))
+	status.poison_resistance = stats.total(Stats.POISON_RESIST)
 
 
 func is_dead() -> bool:
@@ -156,11 +220,13 @@ func revive(at: Vector3) -> void:
 func _tick_health(delta: float) -> void:
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
 	_since_hit += delta
-	if _dead or health.current >= health.max_health or _since_hit < regen_delay:
+	_wind_rest = maxf(0.0, _wind_rest - delta)
+	_eat_rest = maxf(0.0, _eat_rest - delta)
+	if _dead or health.current >= health.max_health or _since_hit < regen_delay / stats.scale(Stats.REGEN):
 		_regen_time = 0.0
 		return
 	_regen_time += delta
-	if _regen_time >= regen_interval:
+	if _regen_time >= regen_interval / stats.scale(Stats.REGEN):
 		_regen_time = 0.0
 		health.heal(1)
 

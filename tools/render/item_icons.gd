@@ -3,6 +3,14 @@ extends "res://tools/render/model_sheet.gd"
 ## and all of them in inventory-like slots: docs/wildwood/item_icons.png. Needs a window and Forward+:
 ##   Godot --path . --always-on-top --script res://tools/render/item_icons.gd [-- --only=feather,wood]
 
+## The first tools and weapons in hand: icon name -> [label, yaw, pitch, roll, model].
+const HAND: Dictionary = {
+	"sword": ["Short Sword", 12.0, 6.0, -52.0, "gear/sword.glb"], "wand": ["Storm Wand", 12.0, 6.0, -42.0, "gear/wand.glb"],
+	"axe": ["Stone Axe", 12.0, 6.0, -38.0, "tools/stone_axe.gltf"], "pickaxe": ["Stone Pickaxe", 12.0, 6.0, -38.0, "tools/stone_pickaxe.gltf"],
+	"coin": ["Coins", 20.0, 38.0, 0.0, "gear/coins.glb"],
+}
+## Pictures of the menu buttons; the third one is the explorer's map: name -> [label, yaw, pitch, roll].
+const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0]}
 const SIZE: int = 128
 const SUPER: int = 4
 const SLOT: int = 148
@@ -16,7 +24,7 @@ func _run() -> void:
 			only = a.trim_prefix("--only=").split(",")
 	sheet_name = "icons"
 	var shown: Dictionary = {}
-	for kit: Dictionary in [ITEMS, MATERIALS, WEAPONS, ARMOR, FINDS, CHESTS, PLANTS]:
+	for kit: Dictionary in [HAND, ITEMS, MATERIALS, WEAPONS, ARMOR, FINDS, CHESTS, PLANTS, MENU]:
 		shown.merge(kit)
 	models = shown
 	cell = Vector2i.ONE * SIZE * SUPER
@@ -36,7 +44,23 @@ func _run() -> void:
 	quit()
 
 
-func _icon(id: String) -> Image:
+func _model(id: String) -> Node3D:
+	if MENU.has(id):
+		return (load(MODELS + "items/%s.gltf" % id) as PackedScene).instantiate()
+	return (load(MODELS + HAND[id][4]) as PackedScene).instantiate() if HAND.has(id) else super(id)
+
+
+func turned(id: String) -> Basis:
+	if MENU.has(id):
+		return Basis(Vector3.BACK, deg_to_rad(MENU[id][3]))
+	if id == "coin" or not HAND.has(id):
+		return super(id)
+	# Broader and shorter than they are: in a small slot the head must read, not the haft.
+	var build: Vector3 = {"sword": Vector3(1.7, 0.9, 1.7), "wand": Vector3(1.4, 0.85, 1.4)}.get(id, Vector3(1.45, 0.72, 1.45))
+	return Basis(Vector3.BACK, deg_to_rad(HAND[id][3])) * Basis(Vector3.UP, PI / 2) * Basis.from_scale(build)
+
+
+func _icon(id: String, size: int = SIZE) -> Image:
 	var vp: SubViewport = SubViewport.new()
 	vp.size = cell
 	vp.msaa_3d = Viewport.MSAA_4X
@@ -90,5 +114,7 @@ func _icon(id: String) -> Image:
 	var square: Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
 	square.blit_rect(image, used, Vector2i((side - used.size.x) / 2.0, (side - used.size.y) / 2.0))
 	square.fix_alpha_edges()
-	square.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
+	if HAND.has(id):
+		square.adjust_bcs(1.35, 1.1, 1.1)
+	square.resize(size, size, Image.INTERPOLATE_LANCZOS)
 	return square

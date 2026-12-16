@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
 [ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
+[ext_resource type="Resource" path="res://data/items/copper_sword.tres" id="item_copper_sword"]
+[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/goblins_lucky_coin.tres" id="item_goblins_lucky_coin"]
 
 [sub_resource type="Resource" id="loot_coin"]
 script = ExtResource("2_loot")
@@ -16,6 +19,21 @@ script = ExtResource("2_loot")
 item = ExtResource("item_leather")
 min_amount = 1
 max_amount = 2
+
+[sub_resource type="Resource" id="loot_copper_sword"]
+script = ExtResource("2_loot")
+item = ExtResource("item_copper_sword")
+chance = 0.6
+
+[sub_resource type="Resource" id="loot_iron_chestplate"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_chestplate")
+chance = 0.35
+
+[sub_resource type="Resource" id="loot_goblins_lucky_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("item_goblins_lucky_coin")
+chance = 0.5
 
 [resource]
 script = ExtResource("1_def")
@@ -46,4 +64,4 @@ special_damage = 5
 special_time = 1.4
 special_cooldown = 8.0
 special_radius = 2.8
-loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather"), SubResource("loot_copper_sword"), SubResource("loot_iron_chestplate"), SubResource("loot_goblins_lucky_coin")])

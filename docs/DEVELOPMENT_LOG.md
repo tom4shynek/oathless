@@ -1,5 +1,26 @@
 # OATHLESS – Development Log
 
+## UI in the minimap's look, equipment, levels and talents (2026-12-16)
+
+- **One look**: `UiStyle` holds the minimap's tones, rings and key badges; `WoodPanel` is the quiet dark panel with a hairline
+  edge (the gold frame stays the minimap's own; the action bar has no panel), `GameWindow` the full-screen menu (own key, Esc, one at a time, the game pauses). The map uses it too.
+- **Character and backpack** (I, B or Tab): the hero in 3D with eight places to wear things round him, the weapon in hand, his
+  numbers; the backpack with filters, sorting, splitting; the action bar. Drag between all of them, right click does the obvious.
+  Cards compare a thing with what it would replace and show set bonuses.
+- **Action bar**: ten keys (1-9, 0), any weapon, tool or food; new finds take a free key. New icons for the sword, wand, axe,
+  pickaxe and coins, rendered from their models.
+- **Equipment**: 12 armour pieces in 3 sets, 3 shields, 6 rings and amulets, 8 more weapons; worn armour shows on the hero. They
+  drop mostly from elites. The player starts with the Forest Hunter set, a shield and a pendant in the backpack.
+- **Levels**: experience for kills, felling, mining, picking and discovering places; each level = 1 skill point, +1 health.
+- **Talents** (K or N): Warrior, Ranger, Survivor, 9 talents each, ending in a great one (Oathless Fury, Forked Lightning, Second
+  Wind). All 27 work in the game and can be taken back. Pictures composed from our models: `tools/render/talent_icons.gd`.
+- **HUD**: portrait in a light ring with the level on a diamond, health in a translucent box, menu buttons as slots with
+  pictures of their own models (`backpack`, `talent_book` in `treasure3d.py`), experience bar, loot feed, announcements, boss bar, damage numbers,
+  controls on key badges (H). Berries and meat heal.
+- Tests: 154 checks (dragging with a real mouse, every item, all talents, levels, windows). Pictures: `docs/ui/`.
+- Known: nothing is saved between runs yet; no crafting, so gear comes only from drops; bows, staffs and the spear are not
+  items yet (no shooting animation); things can't be thrown away; texts are in English only.
+
 ## A living world: places, creatures, gathering (2026-12-15)
 
 - **World 480 × 480 m** (was 240): 13 meadows, 34 glades, three ponds, named woods, a third homestead, and the six places

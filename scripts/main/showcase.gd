@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui"]
 
 var main: Node3D
 var dir: String = ""
@@ -29,7 +29,7 @@ func _ready() -> void:
 	camera = main.camera
 	scripted = ScriptedInputProvider.new()
 	(main.get_node("PlayerInput") as InputRouter).add_child(scripted)
-	(main.get_node("HUD/Hint") as Label).visible = false
+	(main.hint as Control).visible = false
 	var parts: PackedStringArray = PARTS
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -159,6 +159,69 @@ func _maps() -> void:
 	await _frames(5)
 	await _save("world_map_zoom")
 	map.set_open(false)
+
+
+## The HUD, the backpack with and without armour, tooltips and the talents.
+func _ui() -> void:
+	main.hint.visible = true
+	await _frames(20)
+	await _save("hud")
+	var window: CharacterWindow = main.character_window
+	window.set_open(true)
+	await _frames(40)
+	await _save("backpack")
+	for id: String in ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots", "iron_shield", "iron_sword", "guardians_heart", "ring_of_vitality", "ancient_ring", "shaman_wand",
+			"druid_robe", "druid_hood", "copper_sword", "raw_meat", "wood", "stone", "spirit_bloom", "crystal_shard", "wolf_pelt", "iron_ore", "glowcap", "spider_silk"]:
+		var item: ItemDefinition = load("res://data/items/%s.tres" % id)
+		player.inventory.add(item, 1 if item.max_stack == 1 else 7)
+	player.inventory.sort()
+	for set_id: String in ["hunter", "iron"]:
+		for i: int in player.inventory.size():
+			var stack: ItemStack = player.inventory.get_slot(i)
+			if stack != null and stack.item.equipment != null and (stack.item.id.begins_with(set_id) or not stack.item.equipment.slot in ["head", "chest", "legs", "feet", "shield"]):
+				player.equipment.equip_from(i)
+		if set_id == "iron":
+			window._hold(load("res://data/items/iron_sword.tres"))
+		await _frames(30)
+		await _save("wearing_%s" % set_id)
+	for i: int in player.inventory.size():
+		var stack: ItemStack = player.inventory.get_slot(i)
+		if stack != null and stack.item.id == "hunter_hood":
+			window._on_hovered(window.bag_slot(i), true)
+	await _frames(20)
+	await _save("tooltip")
+	var talents: TalentWindow = main.talent_window
+	talents.set_open(true)
+	await _frames(30)
+	await _save("talents_empty")
+	player.progression.refund(24)
+	for id: String in ["heavy_hand", "heavy_hand", "heavy_hand", "wide_swing", "wide_swing", "ram", "battle_rhythm", "battle_rhythm", "battle_rhythm", "finisher", "finisher", "thick_skin",
+			"oathless_fury", "fleet_foot", "fleet_foot", "storm_touched", "practised_hands", "gatherer", "gatherer"]:
+		player.talents.learn(id)
+	talents._on_hovered(talents.node_of("shield_wall"), true)
+	await _frames(50)
+	await _save("talents")
+	talents.set_open(false)
+	await _frames(20)
+	player.health.apply_hit(HitInfo.new(9))
+	main.loot_feed.add(load("res://data/items/wood.tres"), 5)
+	main.loot_feed.add(load("res://data/items/copper_sword.tres"), 1)
+	main.loot_feed.add(load("res://data/items/ancient_ring.tres"), 1)
+	player.progression.gain(45, "Show")
+	await _frames(16)
+	await _save("level_up")
+	await _physics(200)
+	await _go(_open_side(main.enemies.camps[0], 8.0), 16.0)
+	var c: Vector2 = WorldPlaces.centre("wolf_territory")
+	await _go(_open_side(c, 7.0), 16.0)
+	for i: int in 60:
+		player.health.heal(100)
+		await _physics(6)
+		if main.boss_bar.enemy != null and i > 20:
+			break
+	scripted.press(InputProvider.ATTACK)
+	await _physics(24)
+	await _save("boss_bar")
 
 
 ## Average cost of a frame at the spawn, the encampment and the wolves' den.

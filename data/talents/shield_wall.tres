@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/shield_wall.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "shield_wall"
+display_name = "Wall of Oak"
+description = "You learn to take a blow where it hurts least."
+icon = ExtResource("icon")
+branch = "warrior"
+tier = 1
+column = 2
+max_rank = 3
+requires = "thick_skin"
+bonus = {
+"defense": 6.0
+}
+keystone = false

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/bitter_blood.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "bitter_blood"
+display_name = "Bitter Blood"
+description = "You have eaten worse. Poison hardly takes."
+icon = ExtResource("icon")
+branch = "survivor"
+tier = 3
+column = 1
+max_rank = 2
+requires = ""
+bonus = {
+"poison_resistance": 0.35
+}
+keystone = false

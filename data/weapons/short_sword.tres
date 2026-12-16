@@ -1,13 +1,11 @@
-[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3 uid="uid://bqsnxx7foi5hi"]
 
-[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://x88ixjc1jrtq" path="res://scripts/combat/weapon_definition.gd" id="1_weapon"]
 
 [resource]
 script = ExtResource("1_weapon")
 id = "short_sword"
 display_name = "Short Sword"
-damage = 1
-move_multiplier = 0.8
 harvest_damage = {
 "rock": 1,
 "tree": 1
@@ -15,7 +13,6 @@ harvest_damage = {
 reach_m = 2.0
 arc_degrees_3d = 140.0
 swing_time_3d = 0.5
-hit_at_3d = 0.5
 model_3d = "res://assets/source_models/gear/sword.glb"
 damage_3d = 4
 knockback_3d = 4.0

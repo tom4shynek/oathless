@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stone_sword"
+display_name = "Stone Sword"
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+reach_m = 2.0
+arc_degrees_3d = 130.0
+swing_time_3d = 0.56
+model_3d = "res://assets/source_models/weapons/stone_sword.gltf"
+damage_3d = 5
+knockback_3d = 4.5
+anim_3d = &"slash"

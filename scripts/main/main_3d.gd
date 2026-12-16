@@ -1,13 +1,14 @@
 extends Node3D
 ## Composition root of the 3D game (the main scene): the forest world, the
 ## player with keyboard/gamepad input, tools and inventory, the follow camera
-## and the HUD (tool hotbar, health, picking prompt, resource counts, minimap, the full map).
+## and the UI: the HUD (portrait and health, action bar with experience,
+## minimap, picking prompt, loot, announcements, boss bar) and the windows
+## (character and backpack on I, talents on K, the map on M).
 ## `-- --shots=/abs/dir` hands the player over to Showcase for screenshots.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 @onready var _input: InputRouter = $PlayerInput
-@onready var _hint: Label = $HUD/Hint
 @onready var _loading: Control = $Loading/Screen
 @onready var _fallen: Label = $HUD/Fallen
 @onready var enemies: EnemyCamps3D = $Enemies
@@ -22,6 +23,14 @@ var player: Player3D
 var camera: FollowCamera3D
 var minimap: Minimap
 var world_map: WorldMap
+var toolbar: Toolbar
+var character_window: CharacterWindow
+var talent_window: TalentWindow
+var announcer: Announcer
+var loot_feed: LootFeed
+var boss_bar: BossBar
+var hint: ControlsHint
+var rewards: ExperienceRewards
 
 
 func _ready() -> void:
@@ -29,7 +38,6 @@ func _ready() -> void:
 	ForestWorld.apply_render_settings(get_viewport(), args.has("--hq"))
 	# Building the forest blocks for a few seconds: show the loading screen first.
 	_loading.visible = true
-	_hint.visible = false
 	await get_tree().process_frame
 	await get_tree().process_frame
 	world = ForestWorld.new()
@@ -40,15 +48,17 @@ func _ready() -> void:
 	player.world = world
 	add_child(player)
 	player.global_position = world.spawn_point()
-	($HUD/Toolbar as Toolbar).setup(player.tools, player.inventory)
 	($HUD/Resources as ResourcePanel).setup(player.inventory)
-	($HUD/Health as PlayerHealthBar).setup(player.health, $HUD/Vignette)
+	($HUD/Health as PlayerFrame).setup(player, $HUD/Vignette)
 	player.fell.connect(_on_player_fell)
 	($HUD/Prompt as ForagePrompt).setup(player.get_node("Forager") as Forager3D)
 	($HUD/Status as StatusIcons).setup(player.status)
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
 	_add_maps()
+	_add_progress()
+	_add_windows()
+	_add_hud()
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
 	camera.fov = 34.0
@@ -61,7 +71,7 @@ func _ready() -> void:
 	# Let the first frames compile shaders behind the loading screen, then fade it out.
 	for i: int in 3:
 		await get_tree().process_frame
-	_hint.visible = true
+	hint.visible = true
 	var fade: Tween = create_tween()
 	fade.tween_property(_loading, "modulate:a", 0.0, 0.6)
 	fade.tween_callback(_loading.hide)
@@ -88,6 +98,84 @@ func _add_maps() -> void:
 	world_map.name = "WorldMap"
 	add_child(world_map)
 	world_map.setup(world, player, enemies)
+
+
+## Experience for what happens in the world; kills and talents that reach into it.
+func _add_progress() -> void:
+	var bands: Array[EnemyBands3D] = [enemies, wild]
+	rewards = ExperienceRewards.new()
+	rewards.name = "Rewards"
+	add_child(rewards)
+	rewards.setup(world, player, bands)
+	for b: EnemyBands3D in bands:
+		b.enemy_died.connect(player.on_kill)
+	player.stats.changed.connect(func() -> void:
+		var more: float = player.stats.total(Stats.HARVEST_YIELD)
+		world.harvest.bonus_yield = {"tree": more, "rock": more, "plant": player.stats.total(Stats.FORAGE_YIELD)})
+
+
+func _add_windows() -> void:
+	character_window = CharacterWindow.new()
+	character_window.name = "CharacterWindow"
+	add_child(character_window)
+	character_window.setup(player)
+	talent_window = TalentWindow.new()
+	talent_window.name = "TalentWindow"
+	add_child(talent_window)
+	talent_window.setup(player)
+
+
+func _add_hud() -> void:
+	var numbers: DamageNumbers = DamageNumbers.new()
+	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
+	$HUD.move_child(numbers, 0)
+	var bands: Array[EnemyBands3D] = [enemies, wild]
+	numbers.setup(player, bands)
+	var bar: VBoxContainer = VBoxContainer.new()  # no panel: only the slots and the experience over them
+	bar.name = "Bar"
+	bar.add_theme_constant_override("separation", 7)
+	$HUD.add_child(bar)
+	var experience: ExperienceBar = ExperienceBar.new()
+	bar.add_child(experience)
+	experience.setup(player.progression)
+	toolbar = Toolbar.new()
+	bar.add_child(toolbar)
+	toolbar.setup(player.tools, player.inventory)
+	toolbar.slot_used.connect(player.gatherer.use_slot)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var buttons: MenuButtons = MenuButtons.new()
+	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-246, -92, 222, 70))
+	buttons.setup(player.progression, character_window, talent_window, world_map)
+	loot_feed = LootFeed.new()
+	_place(loot_feed, Control.PRESET_BOTTOM_RIGHT, Rect2(-430, -420, 400, 300))
+	loot_feed.setup(player.pickup)
+	announcer = Announcer.new()
+	_place(announcer, Control.PRESET_CENTER_TOP, Rect2(-500, 150, 1000, 110))
+	announcer.setup(player, rewards)
+	boss_bar = BossBar.new()
+	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
+	boss_bar.setup(player)
+	hint = ControlsHint.new()
+	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -320, 300, 294))
+	hint.visible = false
+	for window: CanvasLayer in [character_window, talent_window, world_map]:  # a window has the screen for itself
+		window.connect("toggled", func(_open: bool) -> void:
+			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open)
+			for part: Control in [bar, buttons, hint]:
+				part.modulate.a = 1.0 if free else 0.0)
+
+
+## Adds to the HUD, `at` measured from the preset's anchor.
+func _place(node: Control, preset: Control.LayoutPreset, at: Rect2) -> void:
+	$HUD.add_child(node)
+	node.set_anchors_and_offsets_preset(preset)
+	if at.size != Vector2.ZERO:
+		node.offset_left = at.position.x
+		node.offset_top = at.position.y
+		node.offset_right = at.end.x
+		node.offset_bottom = at.end.y
 
 
 func _on_player_fell() -> void:

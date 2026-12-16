@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/second_wind.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "second_wind"
+display_name = "Second Wind"
+description = "A blow that would kill you leaves you standing with half your health. Once in two minutes."
+icon = ExtResource("icon")
+branch = "survivor"
+tier = 4
+column = 1
+max_rank = 1
+requires = "bitter_blood"
+bonus = {
+"second_wind": 0.5
+}
+keystone = true

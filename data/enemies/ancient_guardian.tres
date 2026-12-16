@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
 [ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
 [ext_resource type="Resource" path="res://data/items/ancient_stone.tres" id="item_ancient_stone"]
+[ext_resource type="Resource" path="res://data/items/forestblade.tres" id="item_forestblade"]
+[ext_resource type="Resource" path="res://data/items/guardians_heart.tres" id="item_guardians_heart"]
+[ext_resource type="Resource" path="res://data/items/iron_shield.tres" id="item_iron_shield"]
+[ext_resource type="Resource" path="res://data/items/iron_helmet.tres" id="item_iron_helmet"]
+[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="item_ancient_ring"]
 
 [sub_resource type="Resource" id="loot_ancient_fragment"]
 script = ExtResource("2_loot")
@@ -16,6 +22,36 @@ script = ExtResource("2_loot")
 item = ExtResource("item_ancient_stone")
 min_amount = 1
 max_amount = 2
+
+[sub_resource type="Resource" id="loot_forestblade"]
+script = ExtResource("2_loot")
+item = ExtResource("item_forestblade")
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_guardians_heart"]
+script = ExtResource("2_loot")
+item = ExtResource("item_guardians_heart")
+chance = 0.6
+
+[sub_resource type="Resource" id="loot_iron_shield"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_shield")
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_iron_helmet"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_helmet")
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_iron_chestplate"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_chestplate")
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_ancient_ring"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_ring")
+chance = 0.4
 
 [resource]
 script = ExtResource("1_def")
@@ -47,4 +83,4 @@ special_cooldown = 7.5
 special_radius = 3.8
 special_slow = 0.4
 special_slow_time = 1.6
-loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone"), SubResource("loot_forestblade"), SubResource("loot_guardians_heart"), SubResource("loot_iron_shield"), SubResource("loot_iron_helmet"), SubResource("loot_iron_chestplate"), SubResource("loot_ancient_ring")])

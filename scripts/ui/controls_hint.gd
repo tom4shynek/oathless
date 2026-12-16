@@ -1,0 +1,39 @@
+class_name ControlsHint
+extends VBoxContainer
+## The controls at the bottom left, on key badges: shown for the first while,
+## then out of the way; H brings them back.
+
+const ACTION: StringName = &"toggle_help"
+const ROWS: Array[PackedStringArray] = [["WASD", "Walk"], ["Mouse", "Attack, cast, chop"], ["1 – 0", "Action bar"], ["E", "Pick up"],
+	["I", "Character and backpack"], ["K", "Talents"], ["M", "Map"], ["Wheel", "Zoom"], ["H", "Show or hide this"]]
+const FIRST: float = 22.0
+
+var _left: float = FIRST
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_constant_override("separation", 4)
+	alignment = BoxContainer.ALIGNMENT_END
+	var key: Array[Key] = [KEY_H]
+	InputProvider.ensure_action(ACTION, key)
+	for row: PackedStringArray in ROWS:
+		var line: Control = Control.new()
+		line.custom_minimum_size = Vector2(300, 26)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.draw.connect(func() -> void:
+			UiStyle.draw_key(line, Vector2(34, 13), row[0], 11.0)
+			line.draw_string_outline(MapView.map_font(), Vector2(76, 19), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
+			line.draw_string(MapView.map_font(), Vector2(76, 19), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.CAPTION))
+		add_child(line)
+
+
+func _process(delta: float) -> void:
+	_left = maxf(_left - delta, 0.0)
+	for line: CanvasItem in get_children():
+		line.modulate.a = clampf(_left, 0.0, 1.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(ACTION, false):
+		_left = 0.0 if _left > 0.0 else 100000.0

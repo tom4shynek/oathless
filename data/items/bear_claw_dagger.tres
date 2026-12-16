@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/bear_claw_dagger.png" id="icon"]
+[ext_resource type="Resource" path="res://data/weapons/bear_claw_dagger.tres" id="weapon"]
+
+[resource]
+script = ExtResource("1")
+id = "bear_claw_dagger"
+display_name = "Bear Claw Dagger"
+description = "Three claws, one grip."
+icon = ExtResource("icon")
+max_stack = 1
+category = "weapon"
+weapon = ExtResource("weapon")
+model_3d = "res://assets/source_models/weapons/bear_claw_dagger.gltf"
+rarity = 2

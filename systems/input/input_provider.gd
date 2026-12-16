@@ -11,7 +11,7 @@ extends Node
 const ATTACK: StringName = &"attack"
 const INTERACT: StringName = &"interact"
 ## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
-const HOTBAR_SLOTS: int = 4
+const HOTBAR_SLOTS: int = 10
 
 ## Disabled providers report no intent.
 @export var enabled: bool = true
@@ -36,3 +36,13 @@ func consume_action(_action: StringName) -> bool:
 static func hotbar_action(index: int) -> StringName:
 	return StringName("hotbar_%d" % (index + 1))
 
+
+## Adds an action with its keys unless the project's input map has it.
+static func ensure_action(name: StringName, with_keys: Array[Key]) -> void:
+	if name == &"" or InputMap.has_action(name):
+		return
+	InputMap.add_action(name)
+	for code: Key in with_keys:
+		var key: InputEventKey = InputEventKey.new()
+		key.physical_keycode = code
+		InputMap.action_add_event(name, key)

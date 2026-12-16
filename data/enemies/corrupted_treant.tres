@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="item_ancient_bark"]
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
 [ext_resource type="Resource" path="res://data/items/treant_core.tres" id="item_treant_core"]
+[ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="item_forest_amulet"]
+[ext_resource type="Resource" path="res://data/items/druid_pants.tres" id="item_druid_pants"]
 
 [sub_resource type="Resource" id="loot_ancient_bark"]
 script = ExtResource("2_loot")
@@ -24,6 +26,16 @@ item = ExtResource("item_treant_core")
 min_amount = 1
 max_amount = 1
 chance = 0.15
+
+[sub_resource type="Resource" id="loot_forest_amulet"]
+script = ExtResource("2_loot")
+item = ExtResource("item_forest_amulet")
+chance = 0.12
+
+[sub_resource type="Resource" id="loot_druid_pants"]
+script = ExtResource("2_loot")
+item = ExtResource("item_druid_pants")
+chance = 0.12
 
 [resource]
 script = ExtResource("1_def")
@@ -54,4 +66,4 @@ special_cooldown = 5.5
 special_radius = 1.7
 special_slow = 0.0
 special_slow_time = 1.3
-loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core"), SubResource("loot_forest_amulet"), SubResource("loot_druid_pants")])

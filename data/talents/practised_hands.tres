@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/practised_hands.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "practised_hands"
+display_name = "Practised Hands"
+description = "Trees fall and stones split after fewer blows."
+icon = ExtResource("icon")
+branch = "survivor"
+tier = 0
+column = 0
+max_rank = 3
+requires = ""
+bonus = {
+"harvest_damage": 0.15
+}
+keystone = false

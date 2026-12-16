@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/finisher.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "finisher"
+display_name = "Finisher"
+description = "Enemies below a third of their health take much more."
+icon = ExtResource("icon")
+branch = "warrior"
+tier = 3
+column = 1
+max_rank = 2
+requires = ""
+bonus = {
+"execute": 0.25
+}
+keystone = false

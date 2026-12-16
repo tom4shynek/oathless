@@ -633,6 +633,75 @@ def explorers_map(m, rng):
     ball(m, Vector((L * 0.2, 0.13 - r0 * 0.75, r0 * 1.9)), 0.0105, C("#a82018"), "gloss_wax", squash=0.6)
 
 
+# ================================================================ pictures of the menu buttons (not items)
+
+BRASS = gold(C("#c8963c"))
+
+
+def hide(c, s=1.0):
+    """Worn leather in one colour."""
+    return lambda co, n=UP * 0.6: mulc(C(c), s * (0.72 + 0.32 * max(0, n.z) + 0.55 * NB(co, 16)))
+
+
+def buckle(m, x, y, z, w=0.02, h=0.016):
+    for a, b, c, d in ((0, h, w, 0.0038), (0, -h, w, 0.0038), (w, 0, 0.0038, h), (-w, 0, 0.0038, h), (0, 0, 0.003, h)):
+        box(m, (x + a, y, z + b), (c, 0.005, d), "metal_gold", BRASS, bev=0.0015)
+
+
+def backpack(m, rng):
+    """A traveller's leather pack with brass buckles and a rolled blanket."""
+    loft(m, [(0.1, 0.05, 0, 0), (0.135, 0.075, 0.016, 0), (0.15, 0.086, 0.07, 0), (0.152, 0.088, 0.14, 0), (0.142, 0.08, 0.22, 0), (0.12, 0.062, 0.275, 0), (0.09, 0.04, 0.288, 0)], "suede", hide("#a8683a"), sharp=70)
+    flap = [(0.078, 0.235), (0.07, 0.28), (0.03, 0.3), (-0.03, 0.3), (-0.078, 0.278), (-0.1, 0.235), (-0.106, 0.19), (-0.104, 0.15)]
+    ribbon(m, flap, 0.292, 0.012, "suede", hide("#7c4220"), hide("#7c4220"), 0.006, 8)
+    loft(m, [(0.07, 0.02, 0.015, 0), (0.092, 0.032, 0.03, 0), (0.094, 0.034, 0.1, 0), (0.088, 0.028, 0.125, 0)], "suede", hide("#bc7c48"), at=Vector((0, -0.1, 0)), sharp=70)
+    ribbon(m, [(-0.095, 0.134), (-0.132, 0.13), (-0.141, 0.11), (-0.14, 0.09)], 0.19, 0.008, "suede", hide("#8c4c28"), hide("#8c4c28"), 0.003, 6)
+    for x in (-0.085, 0.085):
+        st = [(0.0, 0.31), (-0.034, 0.31), (-0.084, 0.288), (-0.109, 0.238), (-0.116, 0.19), (-0.114, 0.14)]
+        ribbon(m, st, 0.026, 0.006, "suede", hide("#e0b478"), hide("#e0b478"), 0, 2, at=Vector((x, 0, 0)))
+        buckle(m, x, -0.122, 0.185)
+    rivet(m, (0, -0.147, 0.1), 0.011, GOLD, "metal_gold")
+    for s in (-1, 1):  # shoulder straps and side pouches
+        tube(m, [Vector((s * q[0], q[1], q[2])) for q in ((0.1, 0.08, 0.27), (0.165, 0.1, 0.23), (0.18, 0.1, 0.14), (0.13, 0.08, 0.04))], [0.011] * 4, "suede", sides=8, colfn=lambda f, th, co: mulc(C("#8c5430"), 0.8 + 0.4 * NB(co, 18)))
+        loft(m, [(0.022, 0.035, 0.03, 0), (0.033, 0.046, 0.045, 0), (0.033, 0.046, 0.11, 0), (0.026, 0.038, 0.13, 0)], "suede", hide("#94582e"), at=Vector((s * 0.165, -0.005, 0)), sharp=70)
+    c = Vector((0, -0.005, 0.353))  # the blanket
+    wool = lambda co, n: mulc(C("#5c8050") if abs(abs(co.x) - 0.145) > 0.012 else C("#e0c88c"), 0.8 + 0.3 * max(0, n.z) + 0.5 * NB(co, 30))
+    lathe(m, c, [(0.012, -0.172), (0.03, -0.176), (0.032, -0.17), (0.036, -0.176), (0.05, -0.172)] + [(0.054, -0.16 + 0.32 * k / 24) for k in range(25)] + [(0.05, 0.172), (0.036, 0.176), (0.032, 0.17), (0.03, 0.176), (0.012, 0.172)], wool, "suede", n=26, axis=X, bump=0.03)
+    for x in (-0.085, 0.085):
+        lathe(m, c + X * x, [(0.053, -0.012), (0.061, -0.011), (0.061, 0.011), (0.053, 0.012)], hide("#e0b478"), "suede", n=24, axis=X)
+        buckle(m, x, c.y - 0.062, c.z - 0.005, 0.016, 0.013)
+
+
+def talent_book(m, rng):
+    """A green book with a golden tree; its three gems are the warrior, the ranger and the survivor."""
+    w, h, t = 0.12, 0.155, 0.034
+    cover = hide("#48a890")
+    for s in (-1, 1):
+        box(m, (0, s * t, 0), (w, 0.0065, h), "suede", cover, bev=0.004)
+    box(m, (0.0, 0, 0), (w - 0.012, t - 0.006, h - 0.01), "detail", lambda co, n: mulc(C("#e4d0a0"), 0.75 + 0.3 * math.sin(co.y * 1500) * (abs(n.y) < 0.5)), bev=0.001)
+    tube(m, [Vector((-w, 0, -h)), Vector((-w, 0, h))], [t + 0.005] * 2, "suede", sides=18, colfn=lambda f, th, co: mulc(C("#38806e"), 0.9), cap0="flat", cap1="flat", cap_mat="suede")
+    for z in (-0.11, -0.04, 0.04, 0.11):
+        lathe(m, (-w, 0, z), [(t + 0.004, -0.007), (t + 0.01, -0.005), (t + 0.01, 0.005), (t + 0.004, 0.007)], BRASS, "metal_gold", n=24)
+    y = -t - 0.0075
+    for sx in (-1, 1):
+        for sz in (-1, 1):  # corners
+            x0 = sx * w if sx > 0 else -w + 0.03
+            box(m, (x0 - sx * 0.018, y, sz * (h - 0.018)), (0.021, 0.004, 0.021), "metal_gold", BRASS, bev=0.003)
+            rivet(m, (x0 - sx * 0.018, y - 0.005, sz * (h - 0.018)), 0.006, GOLD, "metal_gold")
+    c = Vector((0.015, y, 0))
+    g = lambda f, th, co: mulc(GOLD, 0.85 + 0.5 * NB(co, 30))
+    P = lambda x, z: c + Vector((x * 1.35, -0.004, z * 1.55 - 0.008))
+    tube(m, [P(0, -0.07), P(0.002, -0.03), P(0, 0.005), P(0, 0.05)], [0.02, 0.0155, 0.014, 0.01], "metal_gold", sides=8, colfn=g)
+    for s in (-1, 1):
+        tube(m, [P(0, -0.022), P(s * 0.028, -0.006), P(s * 0.047, 0.015), P(s * 0.05, 0.034)], [0.0135, 0.0125, 0.011, 0.009], "metal_gold", sides=8, colfn=g)
+        tube(m, [P(0, -0.05), P(s * 0.018, -0.068), P(s * 0.045, -0.074)], [0.014, 0.011, 0.003], "metal_gold", sides=8, colfn=g)
+    for x, z, col, mat in ((0, 0.062, "#58b8f0", "gloss_berry"), (-0.05, 0.04, "#f0702c", "gloss_berry"), (0.05, 0.04, "#98d048", "gloss_berry")):
+        lathe(m, P(x, z), [(0.02, -0.002), (0.031, -0.002), (0.031, 0.007), (0.023, 0.01)], BRASS, "metal_gold", n=18, axis=-Y)
+        gem(m, P(x, z) - Y * 0.004, -Y, 0.0245, C(col), mat, 0.7, 8)
+    for z in (-0.06, 0.06):  # clasps
+        box(m, (w + 0.002, 0, z), (0.007, t + 0.01, 0.014), "metal_gold", BRASS, bev=0.003)
+        box(m, (w - 0.014, y - 0.001, z), (0.02, 0.004, 0.012), "metal_gold", BRASS, bev=0.003)
+
+
 # ================================================================ processed materials
 
 def leather(m, rng):
@@ -725,6 +794,7 @@ def monster_glue(m, rng):
 CHESTS = [wooden_chest, bandit_chest, ancient_chest, boss_chest]
 FINDS = [ring_of_vitality, hunters_pendant, forest_amulet, ancient_ring, goblins_lucky_coin, guardians_heart, explorers_map]
 MATERIALS = [leather, copper_ingot, iron_ingot, wood_plank, monster_glue]
+MENU = [backpack, talent_book]
 
 
 def export_chest(name, b, l, hinge):
@@ -750,7 +820,7 @@ def main():
     bpy.data.images.load(os.path.join(W.PROJECT, "assets", "source_models", "creatures", "textures", "cr_fur.png"))
     os.makedirs(CHEST_OUT, exist_ok=True)
     W.OUT = I.OUT
-    for fn in CHESTS + FINDS + MATERIALS:
+    for fn in CHESTS + FINDS + MATERIALS + MENU:
         name = fn.__name__
         if only and name not in only:
             continue

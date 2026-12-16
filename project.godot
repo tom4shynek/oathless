@@ -492,7 +492,6 @@ common/physics_interpolation=true
 
 [rendering]
 
-renderer/rendering_method="forward_plus"
 environment/defaults/default_clear_color=Color(0.09, 0.13, 0.09, 1)
 
 [shader_globals]

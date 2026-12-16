@@ -15,6 +15,17 @@
 
 [ext_resource type="Script" path="res://scripts/combat/status_effects.gd" id="13_status"]
 [ext_resource type="Script" path="res://scripts/player/forager_3d.gd" id="14_forage"]
+[ext_resource type="Script" path="res://scripts/progression/player_stats.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/progression/progression.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/progression/talent_tree.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/player/equipment.gd" id="23"]
+[ext_resource type="Resource" path="res://data/items/hunter_hood.tres" id="s_hunter_hood"]
+[ext_resource type="Resource" path="res://data/items/hunter_tunic.tres" id="s_hunter_tunic"]
+[ext_resource type="Resource" path="res://data/items/hunter_pants.tres" id="s_hunter_pants"]
+[ext_resource type="Resource" path="res://data/items/hunter_boots.tres" id="s_hunter_boots"]
+[ext_resource type="Resource" path="res://data/items/wooden_shield.tres" id="s_wooden_shield"]
+[ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="s_hunters_pendant"]
+[ext_resource type="Resource" path="res://data/items/wild_berry.tres" id="s_wild_berry"]
 
 [sub_resource type="CapsuleShape3D" id="1_cap"]
 radius = 0.35
@@ -45,26 +56,29 @@ omni_attenuation = 0.9
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("3_inv")
 slot_count = 60
-starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick")])
+starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_hunter_hood"), ExtResource("s_hunter_tunic"), ExtResource("s_hunter_pants"), ExtResource("s_hunter_boots"), ExtResource("s_wooden_shield"), ExtResource("s_hunters_pendant"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry")])
 
 [node name="Tools" type="Node" parent="." node_paths=PackedStringArray("inventory")]
 script = ExtResource("4_tools")
-slots = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick")])
+slots = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_wild_berry"), null, null, null, null, null])
 inventory = NodePath("../Inventory")
 
-[node name="Targeting" type="Node" parent="." node_paths=PackedStringArray("player", "tools")]
+[node name="Targeting" type="Node" parent="." node_paths=PackedStringArray("player", "tools", "stats")]
 script = ExtResource("12_target")
+stats = NodePath("../Stats")
 player = NodePath("..")
 tools = NodePath("../Tools")
 
-[node name="Gatherer" type="Node" parent="." node_paths=PackedStringArray("player", "tools", "targeting")]
+[node name="Gatherer" type="Node" parent="." node_paths=PackedStringArray("player", "tools", "targeting", "stats")]
 script = ExtResource("5_gather")
+stats = NodePath("../Stats")
 player = NodePath("..")
 tools = NodePath("../Tools")
 targeting = NodePath("../Targeting")
 
-[node name="Pickup" type="Node3D" parent="." node_paths=PackedStringArray("inventory")]
+[node name="Pickup" type="Node3D" parent="." node_paths=PackedStringArray("inventory", "stats")]
 script = ExtResource("6_pickup")
+stats = NodePath("../Stats")
 inventory = NodePath("../Inventory")
 
 [node name="Health" type="Node" parent="."]
@@ -78,3 +92,21 @@ health = NodePath("../Health")
 [node name="Forager" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("14_forage")
 player = NodePath("..")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("20")
+
+[node name="Progression" type="Node" parent="." node_paths=PackedStringArray("stats")]
+script = ExtResource("21")
+stats = NodePath("../Stats")
+
+[node name="Talents" type="Node" parent="." node_paths=PackedStringArray("progression", "stats")]
+script = ExtResource("22")
+progression = NodePath("../Progression")
+stats = NodePath("../Stats")
+
+[node name="Equipment" type="Node" parent="." node_paths=PackedStringArray("inventory", "stats", "hero")]
+script = ExtResource("23")
+inventory = NodePath("../Inventory")
+stats = NodePath("../Stats")
+hero = NodePath("../Visual/Model")

@@ -9,18 +9,20 @@ signal picked_up(item: ItemDefinition, amount: int)
 @export var inventory: Inventory
 ## Metres (on the ground plane) at which drops start flying in.
 @export var radius: float = 2.4
+@export var stats: PlayerStats
 
 
 func _physics_process(_delta: float) -> void:
 	if inventory == null:
 		return
+	var reach: float = radius + (stats.total(Stats.REACH) if stats else 0.0)
 	var me: Vector3 = global_position
 	for node: Node in get_tree().get_nodes_in_group(ResourceDrop3D.GROUP):
 		var drop: ResourceDrop3D = node as ResourceDrop3D
 		if drop == null or not drop.can_be_collected():
 			continue
 		var d: Vector3 = drop.global_position - me
-		if Vector2(d.x, d.z).length() <= radius and inventory.can_add(drop.item, drop.amount):
+		if Vector2(d.x, d.z).length() <= reach and inventory.can_add(drop.item, drop.amount):
 			drop.attract(self)
 
 
@@ -28,6 +30,9 @@ func _physics_process(_delta: float) -> void:
 func collect(drop: ResourceDrop3D) -> bool:
 	if inventory == null or not inventory.can_add(drop.item, drop.amount):
 		return false
-	inventory.add(drop.item, drop.amount)
-	picked_up.emit(drop.item, drop.amount)
+	var amount: int = drop.amount
+	if stats != null and drop.item.id == "coin":
+		amount = PlayerStats.whole(amount * stats.scale(Stats.COINS))
+	inventory.add(drop.item, amount)
+	picked_up.emit(drop.item, amount)
 	return true

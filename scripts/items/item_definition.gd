@@ -16,3 +16,9 @@ extends Resource
 ## What lies on the ground when it is dropped: a glTF / glb path, or a model of the forest kit ("greenleaf_01").
 @export var model_3d: String = ""
 @export var model_scale: float = 1.0
+## Set for armour, shields and jewellery: where it is worn and what it gives.
+@export var equipment: EquipmentDefinition
+## Health it gives back when eaten (0 = not food).
+@export var heals: int = 0
+## Colours its slot and name: common, uncommon, rare, epic.
+@export_enum("common", "uncommon", "rare", "epic") var rarity: int = 0

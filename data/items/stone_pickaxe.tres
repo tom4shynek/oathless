@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://cp8hey1si1gm8"]
 
-[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/icons/pickaxe.png" id="2_icon"]
-[ext_resource type="Resource" path="res://data/weapons/stone_pickaxe.tres" id="3_weapon"]
+[ext_resource type="Script" uid="uid://dr76tdhquk6mn" path="res://scripts/items/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://br5twpmsi45vw" path="res://assets/icons/pickaxe.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://df64n5yc7ioph" path="res://data/weapons/stone_pickaxe.tres" id="3_weapon"]
 
 [resource]
 script = ExtResource("1_item")

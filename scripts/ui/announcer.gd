@@ -1,0 +1,79 @@
+class_name Announcer
+extends Control
+## Great moments in the upper middle of the screen, one after another: a new
+## level, a place found for the first time, the second wind.
+
+signal shown(title: String)
+
+const STAY: float = 2.6
+
+var _queue: Array[PackedStringArray] = []
+var _busy: bool = false
+var _title: String = ""
+var _sub: String = ""
+var _color: Color = UiStyle.TITLE
+var _spread: float = 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modulate.a = 0.0
+
+
+func setup(player: Player3D, rewards: ExperienceRewards) -> void:
+	player.progression.level_up.connect(func(level: int) -> void:
+		announce("Level %d" % level, "A skill point awaits you  –  K"))
+	player.second_wind.connect(func() -> void: announce("Second Wind", "Not yet"))
+	if rewards != null:
+		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY))
+
+
+func announce(title: String, sub: String = "") -> void:
+	_queue.append(PackedStringArray([title, sub]))
+	if not _busy:
+		_next()
+
+
+func _next() -> void:
+	if _queue.is_empty():
+		_busy = false
+		return
+	_busy = true
+	var what: PackedStringArray = _queue.pop_front()
+	_title = what[0]
+	_sub = what[1]
+	shown.emit(_title)
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "modulate:a", 1.0, 0.35)
+	tw.parallel().tween_method(func(v: float) -> void:
+		_spread = v
+		queue_redraw(), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(STAY)
+	tw.tween_property(self, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(_next)
+
+
+func _draw() -> void:
+	var c: Vector2 = Vector2(size.x * 0.5, 0.0)
+	var font: Font = MapView.map_font()
+	var half: float = maxf(230.0, font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 70.0) * _spread
+	for k: int in 9:  # a soft dark band so it reads over bright ground
+		var h: float = 104.0 - k * 9.0
+		draw_polygon(PackedVector2Array([c + Vector2(-half * 1.5, 52 - h * 0.5), c + Vector2(0, 52 - h * 0.5), c + Vector2(0, 52 + h * 0.5), c + Vector2(-half * 1.5, 52 + h * 0.5)]),
+			PackedColorArray([Color(0, 0, 0, 0), Color(0.03, 0.02, 0.01, 0.1), Color(0.03, 0.02, 0.01, 0.1), Color(0, 0, 0, 0)]))
+		draw_polygon(PackedVector2Array([c + Vector2(half * 1.5, 52 - h * 0.5), c + Vector2(0, 52 - h * 0.5), c + Vector2(0, 52 + h * 0.5), c + Vector2(half * 1.5, 52 + h * 0.5)]),
+			PackedColorArray([Color(0, 0, 0, 0), Color(0.03, 0.02, 0.01, 0.1), Color(0.03, 0.02, 0.01, 0.1), Color(0, 0, 0, 0)]))
+	for y: float in [2.0, 102.0]:
+		for side: float in [-1.0, 1.0]:
+			draw_polyline_colors(PackedVector2Array([c + Vector2(side * 16.0, y), c + Vector2(side * half, y)]),
+				PackedColorArray([Color(UiStyle.SELECTED_BORDER, 0.9), Color(UiStyle.SELECTED_BORDER, 0.0)]), 2.0, true)
+		UiStyle.draw_diamond(self, c + Vector2(0, y), 9.0)
+	_line(font, _title, c + Vector2(0, 58), 46, _color)
+	_line(font, _sub, c + Vector2(0, 86), 20, UiStyle.CAPTION)
+
+
+func _line(font: Font, words: String, at: Vector2, font_size: int, color: Color) -> void:
+	var w: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var from: Vector2 = at - Vector2(w * 0.5, 0)
+	draw_string_outline(font, from, words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 8, Color(0, 0, 0, 0.75))
+	draw_string(font, from, words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

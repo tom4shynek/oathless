@@ -15,7 +15,7 @@ var is_open: bool = false
 var _world: ForestWorld
 var _player: Player3D
 var _dim: ColorRect
-var _sheet: PanelContainer
+var _sheet: WoodPanel
 var _where: Label
 var _drag: bool = false
 
@@ -23,26 +23,20 @@ var _drag: bool = false
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(GameWindow.GROUP)
 	ensure_action()
 	_dim = ColorRect.new()
 	_dim.color = Color(0.03, 0.03, 0.02, 0.62)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_dim)
-	_sheet = PanelContainer.new()
-	var box: StyleBoxFlat = UiStyle.panel()
-	box.border_color = Color(0.86, 0.74, 0.52, 0.7)
-	box.set_border_width_all(3)
-	box.set_content_margin_all(18)
-	box.shadow_size = 24
-	box.shadow_color = Color(0, 0, 0, 0.5)
-	_sheet.add_theme_stylebox_override("panel", box)
+	_sheet = WoodPanel.make(26)
 	_dim.add_child(_sheet)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	_sheet.add_child(row)
-	var frame: PanelContainer = PanelContainer.new()  # thin gold mount round the map
-	var mount: StyleBoxFlat = UiStyle.box(Color(0.15, 0.11, 0.07), UiStyle.SELECTED_BORDER * Color(1, 1, 1, 0.65), 2, 4)
+	var frame: PanelContainer = PanelContainer.new()  # thin mount round the map
+	var mount: StyleBoxFlat = UiStyle.box(Color(0.15, 0.11, 0.07), UiStyle.EDGE, 1, 4)
 	mount.set_content_margin_all(5)
 	frame.add_theme_stylebox_override("panel", mount)
 	row.add_child(frame)
@@ -96,7 +90,9 @@ func set_open(open: bool) -> void:
 	if open == is_open or _world == null:
 		return
 	is_open = open
-	get_tree().paused = open
+	if open:
+		GameWindow.close_others(get_tree(), self)
+	GameWindow.settle_pause(get_tree())
 	if open:
 		_layout()
 		view.view_size = ForestTerrain.SIZE

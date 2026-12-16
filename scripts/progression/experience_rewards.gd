@@ -1,0 +1,54 @@
+class_name ExperienceRewards
+extends Node
+## Gives experience for what the player does in the world (GDD §3.2): kills,
+## felled trees, broken rocks, picked plants and places seen for the first time.
+
+## A named place entered for the first time.
+signal discovered(place: String)
+
+const REWARD: Dictionary[String, int] = {"tree": 4, "rock": 5, "plant": 3, "loose": 1}
+const DISCOVERY: int = 20
+const CHECK: float = 0.5
+
+var seen: Dictionary[String, bool] = {}
+var _player: Player3D
+var _world: ForestWorld
+var _since: float = 0.0
+var _last_target: Dictionary = {}
+
+
+func setup(world: ForestWorld, player: Player3D, bands: Array[EnemyBands3D]) -> void:
+	_world = world
+	_player = player
+	seen[_place()] = true  # where the story starts is no discovery
+	world.harvest.harvested.connect(_on_harvested)
+	for b: EnemyBands3D in bands:
+		b.enemy_died.connect(_on_enemy_died)
+
+
+func _physics_process(delta: float) -> void:
+	_since += delta
+	if _since < CHECK or _player == null or _player.is_dead():
+		return
+	_since = 0.0
+	var place: String = _place()
+	if place != "" and not seen.has(place):
+		seen[place] = true
+		discovered.emit(place)
+		_player.progression.gain(DISCOVERY, "Discovery")
+
+
+func _place() -> String:
+	return _world.place_name(_player.global_position.x, _player.global_position.z)
+
+
+func _on_enemy_died(enemy: Enemy3D) -> void:
+	_player.progression.gain(enemy.definition.experience(), enemy.definition.display_name)
+
+
+func _on_harvested(target: Dictionary, _item: ItemDefinition, _amount: int) -> void:
+	if is_same(target, _last_target):  # one reward, however many things fell out
+		return
+	_last_target = target
+	var kind: String = (target["def"] as HarvestableDefinition).kind
+	_player.progression.gain(REWARD.get(kind, 1), kind.capitalize())

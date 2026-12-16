@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/quick_learner.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "quick_learner"
+display_name = "Quick Learner"
+description = "Everything out here teaches you something."
+icon = ExtResource("icon")
+branch = "survivor"
+tier = 1
+column = 1
+max_rank = 3
+requires = ""
+bonus = {
+"experience": 0.06
+}
+keystone = false

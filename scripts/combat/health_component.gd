@@ -42,6 +42,16 @@ func apply_hit(hit: HitInfo) -> bool:
 	return true
 
 
+## Another maximum (a level, armour): a gain fills up with it, a loss only caps.
+func set_maximum(value: int) -> void:
+	if value == max_health or value <= 0:
+		return
+	if not is_dead():
+		current = clampi(current + maxi(value - max_health, 0), 1, value)
+	max_health = value
+	health_changed.emit(current, max_health)
+
+
 func heal(amount: int) -> void:
 	if is_dead() or amount <= 0:
 		return
