@@ -37,6 +37,10 @@ func consume_action(action: StringName) -> bool:
 	return pressed and enabled
 
 
+func is_action_held(action: StringName) -> bool:
+	return enabled and _providers().any(func(p: InputProvider) -> bool: return p.is_action_held(action))
+
+
 func _providers() -> Array[InputProvider]:
 	var result: Array[InputProvider] = []
 	for child: Node in get_children():

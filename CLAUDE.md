@@ -74,6 +74,9 @@ iOS later.
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_sculpt.py
+# the hero's movements (walk, run, roll, cuts, spell ...) into wanderer.gltf; always after hero_sculpt.py; frames → docs/hero/hero_moves.png
+$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/hero_moves.py
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/hero_moves_sheet.gd
 # sword, wand, coins + icons → assets/source_models/gear, assets/icons
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
 # wildlife and enemies, detailed originals → tools/blender/creatures.blend, pictures → docs/creatures
@@ -129,6 +132,10 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - The world is seeded: `ForestSettlement` uses its own random stream so the shared layout
   keeps its places; don't add random draws to the shared passes without a reason.
 - Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`.
+- The hero is animated by `HeroAnimator` (not by his AnimationPlayer): actions go through `Player3D.play_action()`, the legs
+  go on by themselves. New movement = a clip in `hero_moves.py`. `Player3D.facing()` is where he aims, not where his legs go.
+- What moves every drawn frame (camera, effects at the hand) has `physics_interpolation_mode = OFF` and asks others for
+  `get_global_transform_interpolated()`; after a teleport call `reset_physics_interpolation()`.
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool`. Combat goes through
   `HealthComponent` + `HitInfo`; never subtract HP directly.
 - New item = `ItemDefinition` in `data/items/` (icon in `assets/icons/`). New harvestable

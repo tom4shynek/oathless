@@ -42,6 +42,8 @@ func _physics_process(delta: float) -> void:
 	var found: Dictionary = {} if player.is_dead() else _find_chest(me)
 	if found.is_empty() and not player.is_dead():
 		found = harvest.find_gatherable(me, reach)
+	if player.is_rolling():
+		found = {}
 	if found.get("name", "") != offer.get("name", "") or found.get("index", -1) != offer.get("index", -1) or found.get("chunk") != offer.get("chunk") or found.get("guarded") != offer.get("guarded"):
 		offer = found
 		offer_changed.emit(offer)
@@ -53,6 +55,14 @@ func _physics_process(delta: float) -> void:
 func _find_chest(me: Vector2) -> Dictionary:
 	var chest: TreasureChest3D = TreasureChest3D.nearest(get_tree(), me, reach)
 	return {} if chest == null else {"name": chest.name, "chest": chest, "pos": chest.ground(), "guarded": chest.is_guarded()}
+
+
+## Stands up again without it (he rolls away).
+func cancel() -> void:
+	if _time >= 0.0:
+		_time = -1.0
+		_target = {}
+		player.move_scale = 1.0
 
 
 func _pick(me: Vector2) -> void:

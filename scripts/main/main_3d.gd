@@ -164,7 +164,7 @@ func _add_hud() -> void:
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)
 	hint = ControlsHint.new()
-	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -320, 300, 294))
+	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -350, 300, 324))
 	hint.visible = false
 	for window: CanvasLayer in [character_window, talent_window, world_map]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:

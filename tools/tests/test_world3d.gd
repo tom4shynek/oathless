@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_world(world)
 	_test_expansion(world)
 	await _test_player(world)
+	await _test_moves(world)
 	await _test_gathering(world)
 	await _test_combat(world)
 	await _test_stronghold(world)
@@ -225,6 +226,87 @@ func _test_gathering(world: ForestWorld) -> void:
 
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy_3d.tscn")
+
+
+## Running, backing off while casting, and the dodge roll.
+func _test_moves(world: ForestWorld) -> void:
+	var router: InputRouter = InputRouter.new()
+	var scripted: ScriptedInputProvider = ScriptedInputProvider.new()
+	router.add_child(scripted)
+	root.add_child(router)
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.input_provider = router
+	player.world = world
+	root.add_child(player)
+	var m: Vector3 = ForestTerrain.MEADOWS[0]
+	var start: Vector3 = Vector3(m.x, world.height_at(m.x, m.y), m.y)
+	player.global_position = start
+	await physics_frame
+	var clips: Array = [&"idle", &"walk", &"run", &"run_back", &"roll", &"slash", &"slash_back", &"zap", &"pick", &"hurt", &"die"]
+	_check("the hero has all his moves", clips.all(func(c: StringName) -> bool: return player.animator.has_clip(c)))
+	var steps: Array[int] = [0]
+	player.animator.stepped.connect(func(_left: bool) -> void: steps[0] += 1)
+	scripted.set_move_vector(Vector2(1.0, 0.0))
+	await _ticks(60)
+	_check("he runs", absf(Vector2(player.velocity.x, player.velocity.z).length() - player.max_speed) < 0.3 and steps[0] >= 2, "%d steps" % steps[0])
+	# Casting on the run: the legs keep their pace and their way, the body faces the aim.
+	var before: Vector3 = player.global_position
+	steps[0] = 0
+	for i: int in 60:
+		player.face(Vector2(-1.0, 0.0))
+		if i % 36 == 0:
+			player.play_action(&"zap", 0.6)
+		await physics_frame
+	_check("he backs off on his feet while he casts", player.animator.backwards and player.facing().x < -0.95 and steps[0] >= 3
+		and player.global_position.x - before.x > 3.0, "%d steps, %.1f m" % [steps[0], player.global_position.x - before.x])
+	scripted.set_move_vector(Vector2.ZERO)
+	await _ticks(60)
+	# The roll.
+	var evaded: Array[int] = [0]
+	player.evaded.connect(func() -> void: evaded[0] += 1)
+	before = player.global_position
+	scripted.set_move_vector(Vector2(0.0, 1.0))
+	scripted.press(InputProvider.DODGE)
+	await _ticks(10)
+	_check("the dodge rolls him", player.is_rolling() and player.animator.current() == &"roll")
+	_check("nothing hits him in the roll", not player.receive_hit(_blow(5)) and not player.receive_hit(_blow(5))
+		and evaded[0] == 1 and player.health.current == player.health.max_health)
+	_check("he can't strike in the roll", not player.gatherer.swing())
+	while player.is_rolling():
+		await physics_frame
+	var far: float = Vector2(player.global_position.x - before.x, player.global_position.z - before.z).length()
+	_check("the roll carries him about 4 m", far > 3.4 and far < 4.9, "%.2f m" % far)
+	_check("he needs a moment before the next one", not player.roll(Vector2(0.0, 1.0)))
+	_check("after the roll he can be hit", player.receive_hit(_blow(1)))
+	scripted.set_move_vector(Vector2.ZERO)
+	await _ticks(60)
+	player.gatherer.swing()
+	await _ticks(4)
+	player.roll(Vector2(1.0, 0.0))
+	_check("the roll breaks a swing off", not player.gatherer.is_swinging() and is_equal_approx(player.move_scale, 1.0))
+	await _ticks(80)
+	# Rolling at the pond: he ends up on the shore.
+	var pond: Vector2 = ForestTerrain.POND_C
+	player.global_position = Vector3(pond.x + ForestTerrain.POND_R.x + 4.0, 0.0, pond.y)
+	scripted.set_move_vector(Vector2(-1.0, 0.0))
+	for i: int in 5:
+		scripted.press(InputProvider.DODGE)
+		await _ticks(70)
+	_check("he doesn't roll into the water", world.is_walkable(player.global_position.x, player.global_position.z), str(player.global_position))
+	player.queue_free()
+	router.queue_free()
+	await physics_frame
+
+
+func _blow(damage: int) -> HitInfo:
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = damage
+	return hit
+
+
+func _ticks(count: int) -> void:
+	for i: int in count:
+		await physics_frame
 
 
 func _test_combat(world: ForestWorld) -> void:

@@ -1,15 +1,18 @@
 class_name LightningBolt3D
 extends Node3D
-## The storm wand's bolt: a white-blue spark that streaks at its target
-## (steering after it, so a marked enemy can't sidestep), a crackling jagged
-## trail that re-forks every frame, blue light. Bursts on the target (damage
-## through receive_hit), on trunks and rocks (physics layer 1), the ground or
-## at the end of its range. Without a target it flies straight.
+## The storm wand's bolt: a ball of light that streaks at its target (steering
+## after it, so a marked enemy can't sidestep) and drags forked lightning behind
+## it, still tied to the wand at first. Bursts on the target (damage through
+## receive_hit), on trunks and rocks (physics layer 1), the ground or at the end
+## of its range – LightningHit3D shows that. Without a target it flies straight.
 
 signal struck(at: Vector3, enemy: Node3D)
 
-const TRAIL: int = 9
-const WIDTH: float = 0.07
+## Length of the lightning behind it (m), how often it changes shape (s).
+const TAIL: float = 5.5
+const FLICKER: float = 0.035
+## The lightning stays in the air this long after the hit (s).
+const FADE: float = 0.14
 
 var damage: int = 3
 var knockback: float = 1.5
@@ -29,41 +32,26 @@ var _speed: float = 28.0
 var _travelled: float = 0.0
 var _done: bool = false
 var _history: Array[Vector3] = []
-var _trail: MeshInstance3D
-var _mesh: ImmediateMesh
-var _core: MeshInstance3D
+var _arcs: MeshInstance3D
+var _ball: MeshInstance3D
 var _light: OmniLight3D
-
-static var _trail_mat: StandardMaterial3D
-static var _core_mat: StandardMaterial3D
-static var _spark_mesh: QuadMesh
-static var _spark_mat: StandardMaterial3D
+var _since: float = 1.0
+var _fade: float = 1.0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Its end hangs on the attacker's wand until it is this far away (leaps hang on nothing).
+var tied: bool = false
 
 
 func _ready() -> void:
-	_init_shared()
-	_core = MeshInstance3D.new()
-	var s: SphereMesh = SphereMesh.new()
-	s.radius = 0.09
-	s.height = 0.18
-	s.radial_segments = 10
-	s.rings = 5
-	_core.mesh = s
-	_core.material_override = _core_mat
-	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_core)
+	_rng.randomize()
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_arcs = LightningArc.canvas(self)
+	_ball = LightningArc.ball(self, 0.95, 1.5)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.55, 0.75, 1.0)
 	_light.light_energy = 3.0
-	_light.omni_range = 4.0
+	_light.omni_range = 5.5
 	add_child(_light)
-	_mesh = ImmediateMesh.new()
-	_trail = MeshInstance3D.new()
-	_trail.mesh = _mesh
-	_trail.material_override = _trail_mat
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_trail.top_level = true
-	add_child(_trail)
 
 
 ## Fires from `from` towards `at` (the target's chest, or straight ahead).
@@ -101,38 +89,55 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = to
 	_history.push_front(to)
-	if _history.size() > TRAIL:
+	while _history.size() > 2 and _length(_history) > TAIL:
 		_history.pop_back()
 	if (world != null and to.y < world.height_at(to.x, to.z)) or _travelled > max_distance:
 		_burst(to, null)
 
 
-func _process(_delta: float) -> void:
-	_draw_trail()
+func _process(delta: float) -> void:
+	_since += delta
+	if _done:
+		_fade -= delta / FADE
+		if _fade <= 0.0:
+			queue_free()
+			return
+	if tied and attacker is Player3D and is_instance_valid(attacker) and _length(_history) < TAIL * 0.9:
+		_history[_history.size() - 1] = (attacker as Player3D).tool_tip()
+	if _since >= FLICKER or _done:
+		_since = 0.0
+		_draw()
 
 
-func _draw_trail() -> void:
-	_mesh.clear_surfaces()
+## The way it came as one jagged ribbon, a thinner one wound round it, and forks that break away.
+func _draw() -> void:
+	var mesh: ImmediateMesh = _arcs.mesh as ImmediateMesh
+	mesh.clear_surfaces()
 	if _history.size() < 2:
 		return
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	var eye: Vector3 = cam.global_position if cam else global_position + Vector3.UP * 10.0
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i: int in _history.size():
-		var p: Vector3 = _history[i]
-		var nxt: Vector3 = _history[mini(i + 1, _history.size() - 1)]
-		var prv: Vector3 = _history[maxi(i - 1, 0)]
-		var along: Vector3 = (prv - nxt).normalized()
-		var side: Vector3 = along.cross((eye - p).normalized()).normalized()
-		if i > 0 and i < _history.size() - 1:
-			p += side * randf_range(-0.14, 0.14) + Vector3.UP * randf_range(-0.08, 0.08)
-		var f: float = 1.0 - float(i) / float(_history.size() - 1)
-		var w: float = WIDTH * (0.35 + 0.65 * f)
-		_mesh.surface_set_color(Color(0.85, 0.93, 1.0, f))
-		_mesh.surface_add_vertex(p + side * w)
-		_mesh.surface_set_color(Color(0.85, 0.93, 1.0, f))
-		_mesh.surface_add_vertex(p - side * w)
-	_mesh.surface_end()
+	var eye: Vector3 = LightningArc.eye(self)
+	var head: Vector3 = _history[0]
+	var tail: Vector3 = _history[_history.size() - 1]
+	var middle: Vector3 = _history[_history.size() / 2]
+	for strand: int in 2:
+		var wild: float = 0.05 if strand == 0 else 0.1
+		var line: PackedVector3Array = LightningArc.jagged(head, middle, wild, _rng, 4)
+		line.append_array(LightningArc.jagged(middle, tail, wild, _rng, 4).slice(1))
+		LightningArc.ribbon(mesh, line, eye, 0.2 if strand == 0 else 0.09, _fade, 0.2 * _fade)
+		if strand == 1:
+			continue
+		for k: int in 4:
+			var at: int = _rng.randi_range(1, line.size() * 2 / 3)
+			var along: Vector3 = (head - tail).normalized()
+			var out: Vector3 = (along * _rng.randf_range(0.2, 1.0) + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.8, 0.8), _rng.randf_range(-1, 1))).normalized()
+			LightningArc.ribbon(mesh, LightningArc.jagged(line[at], line[at] + out * _rng.randf_range(0.4, 1.2), 0.16, _rng, 3), eye, 0.08, 0.8 * _fade, 0.0)
+
+
+static func _length(points: Array[Vector3]) -> float:
+	var sum: float = 0.0
+	for i: int in points.size() - 1:
+		sum += points[i].distance_to(points[i + 1])
+	return sum
 
 
 ## A weaker bolt goes on to the nearest other enemy.
@@ -155,34 +160,10 @@ func _leap(from: Vector3) -> void:
 func _burst(at: Vector3, enemy: Node3D) -> void:
 	_done = true
 	global_position = at
-	_core.visible = false
-	_history = [at]
-	_mesh.clear_surfaces()
-	var p: CPUParticles3D = CPUParticles3D.new()
-	p.mesh = _spark_mesh
-	p.material_override = _spark_mat
-	p.amount = 34
-	p.lifetime = 0.35
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.local_coords = false
-	p.spread = 180.0
-	p.initial_velocity_min = 3.0
-	p.initial_velocity_max = 7.0
-	p.gravity = Vector3(0.0, -6.0, 0.0)
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.6
-	var grad: Gradient = Gradient.new()
-	grad.set_color(0, Color(0.95, 0.98, 1.0, 1.0))
-	grad.set_color(1, Color(0.3, 0.5, 1.0, 0.0))
-	p.color_ramp = grad
-	add_child(p)
-	p.emitting = true
-	_light.light_energy = 7.0
-	var tw: Tween = create_tween()
-	tw.tween_property(_light, "light_energy", 0.0, 0.3)
-	tw.tween_interval(0.3)
-	tw.tween_callback(queue_free)
+	_history.push_front(at)
+	_ball.visible = false
+	_light.visible = false
+	LightningHit3D.strike(get_parent(), at, enemy, world, 1.35 if critical else 1.0)
 	struck.emit(at, enemy)
 
 
@@ -192,29 +173,3 @@ func _target_ok() -> bool:
 
 func _aim_point() -> Vector3:
 	return target.global_position + Vector3(0.0, 0.7, 0.0)
-
-
-static func _init_shared() -> void:
-	if _trail_mat != null:
-		return
-	_trail_mat = StandardMaterial3D.new()
-	_trail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_trail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_trail_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_trail_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_trail_mat.vertex_color_use_as_albedo = true
-	_trail_mat.albedo_color = Color(1.4, 1.6, 2.0)
-	_core_mat = StandardMaterial3D.new()
-	_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_core_mat.albedo_color = Color(0.9, 0.95, 1.0)
-	_core_mat.emission_enabled = true
-	_core_mat.emission = Color(0.6, 0.8, 1.0)
-	_core_mat.emission_energy_multiplier = 5.0
-	_spark_mesh = QuadMesh.new()
-	_spark_mesh.size = Vector2(0.08, 0.08)
-	_spark_mat = StandardMaterial3D.new()
-	_spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	_spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_spark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_spark_mat.vertex_color_use_as_albedo = true

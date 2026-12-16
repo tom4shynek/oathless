@@ -6,6 +6,7 @@ extends InputProvider
 var _move: Vector2 = Vector2.ZERO
 var _zoom: float = 0.0
 var _pressed: Dictionary = {}
+var _held: Dictionary = {}
 
 
 ## Simulates one press of a one-shot action (ATTACK, a hotbar key).
@@ -17,6 +18,14 @@ func consume_action(action: StringName) -> bool:
 	var was_pressed: bool = _pressed.get(action, false)
 	_pressed[action] = false
 	return was_pressed and enabled
+
+
+func hold(action: StringName, on: bool) -> void:
+	_held[action] = on
+
+
+func is_action_held(action: StringName) -> bool:
+	return enabled and _held.get(action, false)
 
 
 func set_move_vector(direction: Vector2) -> void:

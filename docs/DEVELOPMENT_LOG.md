@@ -1,5 +1,22 @@
 # OATHLESS – Development Log
 
+## Running, dodge roll, fighting on the move, better lightning (2026-12-16)
+
+- **He runs** (5 m/s, was a 4.2 m/s walk). New clips from `tools/blender/hero_moves.py`: walk, run, running backwards, roll, two
+  cuts, spell, picking. All enemies and animals chase 1.19× faster, so who can outrun whom stays as it was.
+- **`HeroAnimator`** mixes them itself: the legs follow the ground covered, the upper body strikes or casts over running legs, the
+  back twists to the target, he backs off facing it, leans into turns; changes melt into one another.
+- **Stutter**: the camera followed the 60 Hz physics position while the hero was drawn between ticks. It now follows what is drawn
+  (measured at ~30 FPS: the offset jumped up to 8 cm between frames, now 0.5 cm) and looks a little ahead.
+- **Dodge roll** (Space / pad B): 4.3 m, nothing hits him on most of it, breaks off a swing, short rest after it.
+- **Fighting**: slowed less while striking (wand 75 %, blades 65 %, tools 35 %), holding the button goes on, forehand and backhand
+  alternate, a small step into the blow, a streak behind the blade, dust under running feet.
+- **Lightning**: gathers at the wand's tip, forked bolt tied to the wand, flash, ground wave, sparks, current over the enemy.
+- **Enemy missiles**: the goblin mage's fireball and the shaman's crystal burn (`assets/shaders/fx/flame.gdshader`): a head with a
+  licking tail, a burst with a flash, a wave on the ground, embers and smoke. Venom and web are lit by the place. Looks only.
+- Tests: `_test_moves`. Pictures: `docs/hero/hero_moves.png`, `docs/hero/moves_*.jpg`, `docs/hero/fireball*.jpg`.
+- Known: fighting while moving is easier than it was; enemies' damage was not changed for it. No sounds yet.
+
 ## Treasure chests in the world (2026-12-16)
 
 - Content Bible chapter 12 (a private PDF, not in the repository): 30 chests. 21 wooden (three homesteads, wolves, bears, the cave, 15 hidden in

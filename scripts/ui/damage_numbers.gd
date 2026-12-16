@@ -20,6 +20,9 @@ func setup(player: Player3D, bands: Array[EnemyBands3D]) -> void:
 	player.dodged.connect(func() -> void:
 		_show(player.global_position + Vector3.UP * 1.9, "Slipped away", Color(0.7, 0.9, 1.0), 20))
 
+	player.evaded.connect(func() -> void:
+		_show(player.global_position + Vector3.UP * 1.9, "Dodged", Color(0.8, 0.95, 0.85), 20))
+
 
 func _watch(e: Enemy3D) -> void:
 	e.health.damaged.connect(func(hit: HitInfo) -> void:

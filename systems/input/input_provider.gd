@@ -10,6 +10,7 @@ extends Node
 ## One-shot actions (pressed, not held). Gameplay asks consume_action().
 const ATTACK: StringName = &"attack"
 const INTERACT: StringName = &"interact"
+const DODGE: StringName = &"dodge"
 ## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
 const HOTBAR_SLOTS: int = 10
 
@@ -29,6 +30,11 @@ func consume_zoom_delta() -> float:
 
 ## True once per press of a one-shot action (ATTACK, a hotbar key). Reading resets it.
 func consume_action(_action: StringName) -> bool:
+	return false
+
+
+## Is a one-shot action held down (swinging on while the button is)?
+func is_action_held(_action: StringName) -> bool:
 	return false
 
 

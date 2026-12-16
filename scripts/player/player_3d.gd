@@ -3,8 +3,10 @@ extends CharacterBody3D
 ## The player in the 3D world: walks where the InputProvider says (camera-
 ## relative: up on screen = north), follows the terrain height, stops at
 ## cliffs, the pond and the map edge, and slides round trunks and rocks
-## (collision layer 1). The hero model (tools/blender/hero_sculpt.py) turns to the walking direction and plays
-## idle / walk, and one-shot actions (the tool swing) for its Gatherer3D.
+## (collision layer 1). He runs (walks when the stick is only tipped); his legs go
+## where he moves while the body faces what he fights – running backwards when he
+## backs off. HeroAnimator shows it; play_action() adds the swings of Gatherer3D.
+## The dodge action rolls him out of the way: nothing hits him on most of it.
 ## Holds the selected tool in the right hand.
 ## Health: a HealthComponent ($Health); hits come through receive_hit() (a
 ## short stagger and shove, a moment of invulnerability), health slowly comes
@@ -14,11 +16,11 @@ extends CharacterBody3D
 @export var input_provider: InputProvider
 ## The world it walks on (height and walkability).
 @export var world: ForestWorld
-@export var max_speed: float = 4.2
-@export var acceleration: float = 30.0
-@export var friction: float = 26.0
+@export var max_speed: float = 5.0
+@export var acceleration: float = 32.0
+@export var friction: float = 24.0
 ## Radians per second the model turns towards the walking direction.
-@export var turn_speed: float = 12.0
+@export var turn_speed: float = 14.0
 ## Camera yaw in degrees: input is turned by it so "up" always means "away from the camera".
 @export var view_yaw: float = 0.0
 
@@ -27,6 +29,16 @@ extends CharacterBody3D
 @export var grip: Transform3D = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90.0), 0.0, 0.0)),
 	Vector3(0.016, 0.09, 0.0))
 
+@export_group("Dodge roll")
+## Length of the roll (s), how far it carries him (m) and the rest before the next one (s).
+@export var roll_time: float = 0.62
+@export var roll_distance: float = 4.3
+@export var roll_rest: float = 0.45
+## Nothing hits him between these moments of it (s).
+@export var roll_safe_from: float = 0.03
+@export var roll_safe_to: float = 0.46
+
+@export_group("Health")
 ## After a hit: no further damage for this long (s).
 @export var hit_invulnerability: float = 0.5
 ## Out of combat (no damage for regen_delay s): +1 health every regen_interval s.
@@ -40,9 +52,16 @@ signal dodged
 signal ate(item: ItemDefinition, healed: int)
 ## Got up by itself instead of falling (the Second Wind talent).
 signal second_wind
+signal rolled(direction: Vector2)
+## A blow or a missile went past while he rolled.
+signal evaded
 
-## Ground speed (m/s) at which the walk animation's feet don't slide.
-const WALK_ANIM_SPEED: float = 2.7
+## A dodge pressed a little too early still counts (s).
+const ROLL_PATIENCE: float = 0.22
+## He keeps facing what he fought for this long after the last swing (s).
+const AIM_HOLD: float = 0.45
+## The back twists this far (radians); beyond it the legs turn along.
+const MAX_TWIST: float = 1.15
 ## Second Wind comes back after this long (s).
 const SECOND_WIND_REST: float = 120.0
 ## The quickened step after a kill lasts this long (s).
@@ -54,8 +73,11 @@ const HAND_BONE: String = "hand.R"
 var move_scale: float = 1.0
 var _action_left: float = 0.0
 var _face_dir: Vector2 = Vector2.ZERO
+var _aim_left: float = 0.0
+var _heading: float = 0.0  # where the body points
 var _hand: BoneAttachment3D
 var _held: Node3D
+var _held_length: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var inventory: Inventory = $Inventory
@@ -63,7 +85,12 @@ var _held: Node3D
 @onready var gatherer: Gatherer3D = $Gatherer
 @onready var targeting: TargetSelector3D = $Targeting
 @onready var pickup: PickupCollector3D = $Pickup
-var _anim: AnimationPlayer
+var animator: HeroAnimator
+var _roll_time: float = -1.0  # seconds into the roll, < 0 = not rolling
+var _roll_dir: Vector2 = Vector2.ZERO
+var _roll_rest: float = 0.0
+var _roll_wish: float = 0.0
+var _evaded: bool = false
 var _planar: Vector2 = Vector2.ZERO
 var _push: Vector2 = Vector2.ZERO
 var _dead: bool = false
@@ -83,12 +110,14 @@ var _eat_rest: float = 0.0
 
 
 func _ready() -> void:
-	_anim = _visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if _anim:
-		for a: String in ["idle", "walk"]:
-			if _anim.has_animation(a):
-				_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-		_anim.play("idle")
+	animator = HeroAnimator.new()
+	animator.name = "Animator"
+	add_child(animator)
+	animator.setup(_visual.get_child(0) as Node3D)
+	var effects: StepFx3D = StepFx3D.new()
+	effects.name = "StepFx"
+	add_child(effects)
+	effects.setup(self)
 	_base_health = health.max_health
 	stats.changed.connect(_on_stats_changed)
 	health.damaged.connect(_on_damaged)
@@ -100,7 +129,11 @@ func _physics_process(delta: float) -> void:
 	_hunt_left = maxf(0.0, _hunt_left - delta)
 	var move: Vector2 = input_provider.get_move_vector() if input_provider and not _dead else Vector2.ZERO
 	move = move.rotated(-deg_to_rad(view_yaw))
-	if move.length() > 0.01:
+	var before: Vector2 = _planar
+	_tick_roll(move, delta)
+	if is_rolling():
+		_planar = _roll_dir * _roll_speed() * status.speed_scale()
+	elif move.length() > 0.01:
 		_planar = _planar.move_toward(move * speed() * move_scale * status.speed_scale(), acceleration * delta)
 	else:
 		_planar = _planar.move_toward(Vector2.ZERO, friction * delta)
@@ -119,33 +152,91 @@ func _physics_process(delta: float) -> void:
 	_planar = Vector2(velocity.x, velocity.z) - push  # the shove is not walking
 	if world:
 		global_position.y = world.height_at(global_position.x, global_position.z)
-	_update_visual(delta)
+	_update_visual(before, delta)
 	RenderingServer.global_shader_parameter_set(&"player_world", global_position)
 
 
-## Plays a one-shot animation (e.g. "chop") stretched to `duration` seconds;
-## walking animations wait until it ends.
+## Plays a one-shot animation (e.g. "chop") stretched to `duration` seconds; the legs go on running under it.
 func play_action(anim_name: StringName, duration: float) -> void:
 	_action_left = duration
-	if _anim and _anim.has_animation(anim_name):
-		_anim.play(anim_name, 0.06)
-		_anim.seek(0.0, true)
-		_anim.speed_scale = _anim.get_animation(anim_name).length / maxf(duration, 0.05)
+	animator.play(anim_name, duration)
+
+
+## Breaks the action off (a roll out of a swing).
+func stop_action() -> void:
+	_action_left = 0.0
+	_aim_left = 0.0
+	_face_dir = Vector2.ZERO
+
+
+## Throws himself where he is going (standing: where he looks). False = not now.
+func roll(direction: Vector2 = Vector2.ZERO) -> bool:
+	if _dead or is_rolling() or _roll_rest > 0.0:
+		return false
+	gatherer.cancel()
+	(get_node("Forager") as Forager3D).cancel()
+	stop_action()
+	_roll_dir = direction.normalized() if direction.length() > 0.1 else facing()
+	_roll_time = 0.0
+	_roll_wish = 0.0
+	_evaded = false
+	_push = Vector2.ZERO
+	_heading = atan2(_roll_dir.x, _roll_dir.y)
+	animator.play(&"roll", roll_time, HeroAnimator.Part.WHOLE, 0.07)
+	rolled.emit(_roll_dir)
+	return true
+
+
+func is_rolling() -> bool:
+	return _roll_time >= 0.0
+
+
+## The part of the roll on which nothing hits him.
+func is_untouchable() -> bool:
+	return _roll_time >= roll_safe_from and _roll_time <= roll_safe_to
+
+
+func _tick_roll(move: Vector2, delta: float) -> void:
+	_roll_rest = maxf(0.0, _roll_rest - delta)
+	_roll_wish = maxf(0.0, _roll_wish - delta)
+	if input_provider and input_provider.consume_action(InputProvider.DODGE):
+		_roll_wish = ROLL_PATIENCE
+	if is_rolling():
+		_roll_time += delta
+		if move.length() > 0.1:  # he can bend it a little
+			_roll_dir = Vector2.from_angle(rotate_toward(_roll_dir.angle(), move.angle(), 1.3 * delta))
+		if _roll_time >= roll_time:
+			_roll_time = -1.0
+			_roll_rest = roll_rest
+			_planar = _roll_dir * (speed() if move.length() > 0.1 else speed() * 0.45)
+	if _roll_wish > 0.0:
+		roll(move)
+
+
+## Fast off the ground, slower as he comes up; covers roll_distance.
+func _roll_speed() -> float:
+	var t: float = clampf(_roll_time / roll_time, 0.0, 1.0)
+	return roll_distance / roll_time * (1.28 - 0.56 * t) * stats.scale(Stats.MOVE)
+
+
+## A short shove in a direction (stepping into a blow), m/s.
+func lunge(direction: Vector2, strength: float) -> void:
+	_push += direction.normalized() * strength
 
 
 ## Leans down to the ground and up again (picking something).
 func bend_down(duration: float) -> void:
-	var model: Node3D = _visual.get_child(0)
-	var tw: Tween = create_tween()
-	tw.set_trans(Tween.TRANS_SINE)
-	tw.tween_property(model, "rotation:x", 0.6, duration * 0.45)
-	tw.parallel().tween_property(model, "position:y", -0.22, duration * 0.45)
-	tw.tween_property(model, "rotation:x", 0.0, duration * 0.55)
-	tw.parallel().tween_property(model, "position:y", 0.0, duration * 0.55)
+	_action_left = duration
+	animator.play(&"pick", duration, HeroAnimator.Part.WHOLE, 0.1)
 
 
 ## Anything hittable: true when the hit was taken.
 func receive_hit(hit: HitInfo) -> bool:
+	if is_untouchable() and not _dead:
+		if not _evaded:
+			_evaded = true
+			evaded.emit()
+		return false
 	if _dead or _invulnerable_left > 0.0:
 		return false
 	if randf() < stats.total(Stats.DODGE):
@@ -210,11 +301,11 @@ func revive(at: Vector3) -> void:
 	global_position = at
 	_planar = Vector2.ZERO
 	_push = Vector2.ZERO
-	_action_left = 0.0
+	stop_action()
+	_roll_time = -1.0
 	move_scale = 1.0
-	if _anim:
-		_anim.speed_scale = 1.0
-		_anim.play("idle", 0.0)
+	animator.reset()
+	reset_physics_interpolation()
 
 
 func _tick_health(delta: float) -> void:
@@ -239,8 +330,8 @@ func _on_damaged(hit: HitInfo) -> void:
 	var away: Vector2 = Vector2(global_position.x, global_position.z) - hit.source_position
 	if away.length() > 0.01:
 		_push = away.normalized() * hit.knockback
-	if not health.is_dead() and not is_acting() and _anim and _anim.has_animation("hurt"):
-		play_action(&"hurt", 0.32)
+	if not health.is_dead() and not is_acting() and not is_rolling():
+		animator.play(&"hurt", 0.32)
 	hurt.emit(hit)
 
 
@@ -249,10 +340,9 @@ func _on_died() -> void:
 	status.clear()
 	move_scale = 0.0
 	_planar = Vector2.ZERO
-	_action_left = 0.0
-	if _anim and _anim.has_animation("die"):
-		_anim.play("die", 0.08)
-		_anim.speed_scale = 1.0
+	stop_action()
+	_roll_time = -1.0
+	animator.play(&"die", 1.4, HeroAnimator.Part.WHOLE, 0.12, true)
 	fell.emit()
 
 
@@ -264,11 +354,12 @@ func is_acting() -> bool:
 func face(dir: Vector2) -> void:
 	if dir.length() > 0.01:
 		_face_dir = dir.normalized()
+		_aim_left = AIM_HOLD
 
 
 ## Where the body points on the ground plane (x, z).
 func facing() -> Vector2:
-	return Vector2(sin(_visual.rotation.y), cos(_visual.rotation.y))
+	return Vector2(sin(_heading), cos(_heading))
 
 
 ## Puts a tool model (glTF / glb path) in the right hand; "" = empty hand.
@@ -290,7 +381,12 @@ func hold(model_path: String) -> void:
 	_held = Node3D.new()
 	_held.name = "Held"
 	_held.transform = grip
-	_held.add_child(scene.instantiate())
+	_held.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # the hand moves every frame, not every tick
+	var model: Node3D = scene.instantiate()
+	_held.add_child(model)
+	_held_length = 0.0
+	for n: Node in model.find_children("*", "MeshInstance3D", true, false) + ([model] if model is MeshInstance3D else []):
+		_held_length = maxf(_held_length, (n as MeshInstance3D).mesh.get_aabb().end.y)
 	_hand.add_child(_held)
 
 
@@ -298,26 +394,58 @@ func held_tool() -> Node3D:
 	return _held
 
 
-func _update_visual(delta: float) -> void:
+## The far end of what he holds, in the world (the chest when the hand is empty).
+func tool_tip() -> Vector3:
+	return tool_point(1.0)
+
+
+## A point on what he holds: 0 = in the hand, 1 = the far end.
+func tool_point(along: float) -> Vector3:
+	if _held == null or not _held.is_inside_tree():
+		return global_position + Vector3.UP * 1.3
+	# From the pose itself: the attachment follows it only at the end of the frame.
+	var skeleton: Skeleton3D = _hand.get_parent() as Skeleton3D
+	return skeleton.get_global_transform_interpolated() * skeleton.get_bone_global_pose(skeleton.find_bone(HAND_BONE)) * grip * Vector3(0.0, _held_length * along, 0.0)
+
+
+## Where the body faces, where the legs go, and what the animator has to show. `before` = the speed a tick ago.
+func _update_visual(before: Vector2, delta: float) -> void:
+	_action_left = maxf(0.0, _action_left - delta)
 	if _dead:
+		animator.speed = 0.0
+		animator.twist = 0.0
 		return
-	var speed: float = _planar.length()
-	if _action_left > 0.0:
-		_action_left -= delta
-		if _face_dir != Vector2.ZERO:
-			var aim: float = atan2(_face_dir.x, _face_dir.y)
-			_visual.rotation.y = lerp_angle(_visual.rotation.y, aim, 1.0 - exp(-turn_speed * 1.5 * delta))
-		if _action_left > 0.0:
-			return
-		_face_dir = Vector2.ZERO
-	if speed > 0.3:
-		var target: float = atan2(_planar.x, _planar.y)
-		_visual.rotation.y = lerp_angle(_visual.rotation.y, target, 1.0 - exp(-turn_speed * delta))
-	if _anim:
-		var want: StringName = &"walk" if speed > 0.6 else &"idle"
-		if _anim.current_animation != want:
-			_anim.play(want, 0.15)
-		_anim.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.6, 1.8) if want == &"walk" else 1.0
+	var pace: float = _planar.length()
+	var going: float = atan2(_planar.x, _planar.y)
+	var legs: float = _visual.rotation.y
+	var backwards: bool = false
+	if is_rolling():
+		_heading = atan2(_roll_dir.x, _roll_dir.y)
+		legs = _heading
+	elif _face_dir != Vector2.ZERO:
+		_aim_left -= delta if _action_left <= 0.0 else 0.0
+		_heading = rotate_toward(_heading, atan2(_face_dir.x, _face_dir.y), turn_speed * 1.6 * delta)
+		legs = _heading
+		if pace > 0.5:
+			var off: float = angle_difference(_heading, going)
+			backwards = absf(off) > (1.5 if animator.backwards else 1.95)  # no dithering on the edge
+			if backwards:
+				off = angle_difference(_heading, going + PI)
+			legs = _heading + clampf(off, -MAX_TWIST, MAX_TWIST)
+		if _aim_left <= 0.0:
+			_face_dir = Vector2.ZERO
+	elif pace > 0.3:
+		_heading = going
+		legs = going
+	var was: float = _visual.rotation.y
+	_visual.rotation.y = lerp_angle(was, legs, 1.0 - exp(-turn_speed * (2.2 if is_rolling() else 1.0) * delta))
+	var gain: Vector2 = (_planar - before) / maxf(delta, 0.001)
+	var ahead: Vector2 = Vector2(sin(_visual.rotation.y), cos(_visual.rotation.y))
+	animator.speed = pace
+	animator.backwards = backwards
+	animator.twist = angle_difference(_visual.rotation.y, _heading) if _face_dir != Vector2.ZERO else 0.0
+	animator.push = Vector2(gain.dot(Vector2(ahead.y, -ahead.x)), gain.dot(ahead))
+	animator.turning = angle_difference(was, _visual.rotation.y) / maxf(delta, 0.001)
 
 
 func _exit_tree() -> void:

@@ -20,5 +20,6 @@ damage_3d = 3
 knockback_3d = 1.5
 anim_3d = &"zap"
 ranged_3d = true
+move_multiplier = 0.75
 range_3d = 15.0
 projectile_speed_3d = 28.0

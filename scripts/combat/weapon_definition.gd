@@ -7,8 +7,8 @@ extends Resource
 @export var display_name: String = ""
 ## Damage per hit against harvestables not in harvest_damage.
 @export var damage: int = 1
-## Movement speed multiplier while swinging (halved in 3D).
-@export var move_multiplier: float = 0.8
+## Movement speed multiplier while swinging.
+@export var move_multiplier: float = 0.65
 
 @export_group("Harvesting")
 ## Damage per hit against harvestables, by HarvestableDefinition.kind
@@ -28,7 +28,7 @@ extends Resource
 ## Damage to enemies (Enemy3D) per blow, and how hard it shoves them (m/s).
 @export var damage_3d: int = 1
 @export var knockback_3d: float = 2.5
-## Hero animation of the swing ("chop" for tools, "slash" for the sword, "zap" for the wand).
+## Hero animation of the swing ("chop" for tools, "slash" for blades (every other cut is a "slash_back"), "zap" for the wand).
 @export var anim_3d: StringName = &"chop"
 ## Ranged (the wand): at hit_at_3d a LightningBolt3D flies at the auto-target
 ## (the nearest enemy within range_3d) instead of a blow in reach.

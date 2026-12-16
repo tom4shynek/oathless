@@ -2,7 +2,7 @@ class_name KeyboardInputProvider
 extends InputProvider
 ## Reads the project's InputMap actions. Bound today: WASD + arrow keys for
 ## movement, mouse wheel / +/- for zoom, left mouse / J for attack / swing,
-## E for interact (picking), 1-9 and 0 for the hotbar. Gamepad stick events are bound to the
+## E for interact (picking), Space / pad B for the dodge roll, 1-9 and 0 for the hotbar. Gamepad stick events are bound to the
 ## same actions, so a controller works through this provider too.
 
 const ACTION_LEFT: StringName = &"move_left"
@@ -14,6 +14,7 @@ const ACTION_ZOOM_OUT: StringName = &"zoom_out"
 
 var _zoom_delta: float = 0.0
 var _pressed: Dictionary = {}
+var _held: Dictionary = {}
 
 
 func _ready() -> void:
@@ -21,6 +22,12 @@ func _ready() -> void:
 	for i: int in HOTBAR_SLOTS:  # the project's input map names only the first four
 		var key: Array[Key] = [DIGITS[i]]
 		InputProvider.ensure_action(hotbar_action(i), key)
+	if not InputMap.has_action(DODGE):
+		var space: Array[Key] = [KEY_SPACE]
+		InputProvider.ensure_action(DODGE, space)
+		var pad: InputEventJoypadButton = InputEventJoypadButton.new()
+		pad.button_index = JOY_BUTTON_B
+		InputMap.action_add_event(DODGE, pad)
 
 
 func get_move_vector() -> Vector2:
@@ -42,10 +49,18 @@ func consume_action(action: StringName) -> bool:
 	return was_pressed and enabled
 
 
+## Only a press that began in the world counts, not one on a button of the HUD.
+func is_action_held(action: StringName) -> bool:
+	if _held.get(action, false) and not Input.is_action_pressed(action):
+		_held[action] = false
+	return enabled and _held.get(action, false)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	for action: StringName in _one_shot_actions():
 		if event.is_action_pressed(action, false):
 			_pressed[action] = true
+			_held[action] = true
 	if event.is_action_pressed(ACTION_ZOOM_IN):
 		_zoom_delta += 1.0
 	elif event.is_action_pressed(ACTION_ZOOM_OUT):
@@ -53,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _one_shot_actions() -> Array[StringName]:
-	var actions: Array[StringName] = [ATTACK, INTERACT]
+	var actions: Array[StringName] = [ATTACK, INTERACT, DODGE]
 	for i: int in HOTBAR_SLOTS:
 		actions.append(hotbar_action(i))
 	return actions
