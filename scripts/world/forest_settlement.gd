@@ -1,6 +1,6 @@
 class_name ForestSettlement
 extends RefCounted
-## Built things: a homestead by the clearing, a small farm up the path, a cabin by Silver Lake, ruins on
+## Built things: a homestead by the clearing, a small farm up the path, a cabin by Silver Lake and two homes far out, ruins on
 ## the plateau and by the pond, a ring of standing stones on the hill, the goblin
 ## encampment, reeds and lily pads on the pond. Uses the scatter's own second random stream (srng),
 ## so the trees, rocks and plants of the shared layout keep their places.
@@ -87,6 +87,8 @@ func build() -> void:
 	_pond_ruin()
 	_goblin_encampment()
 	_homestead(Vector2(-34.0, -196.0), 6.0, 22.0, false, "lake_cabin")
+	_homestead(Vector2(-96.0, -268.0), 6.0, 24.0, false, "trapper_cabin")
+	_homestead(Vector2(214.0, 222.0), 6.0, 24.0, false, "south_farm")
 	for i: int in int(12 * ForestScatter.AREA):
 		_lone_ruin()
 

@@ -1,5 +1,21 @@
 # OATHLESS – Development Log
 
+## A world twice as large, 71 more models, 279 finds (2026-12-16)
+
+- **World**: 672 × 672 m (was 480, 1.96× the area). The inner forest keeps its layout; round it a new ring with three lakes
+  (Frost Mere, Mirror Tarn, Heron Water), eight named woods, a second heath hill, two homesteads, 12 meadows and eight paths.
+- **Four new places**: Old Battlefield (skeletons), Witches' Hollow (corrupted trees, spiders), Forsaken Hamlet (bandits),
+  Serpent Stones (skeletons, slimes), each with its layout, inhabitants, chests and map icon.
+- **Models**: `tools/blender/forest_finds2.py` → the wildwood kit, 321 k triangles together, at most ~13 k each: `lore_*` 17,
+  `folk_*` 19, `war_*` 14, `hex_*` 10, `dell_*` 11. Sheets: `docs/wildwood/wildwood_{lore,folk,war,hex,dell}.png`.
+- **Finds**: `WildSiteLayouts2` = 58 new kinds next to the first 37; 279 in all. Fires can burn at a height (the beacon).
+- **Density as before**, everything in proportion to the area: trees 6770 → 13666, finds 140 → 279 (nearest ~11 m away, 2 % of
+  spots farther than 25 m, both as before), bands 142 → 280, creatures 330 → 650, goblin camps 19 → 31, chests 57 → 109.
+- **Speed** against the last commit on the same machine: the same frame rate (33-34 against 34-35 FPS); building the world takes
+  13.4 s instead of 7.1 s.
+- Pictures: `docs/finds/new_places.jpg`, `second_set_1..5.jpg`, `world_map.jpg`. Tests: 179 checks, numbers raised to the new size.
+- Known: the longer loading; visited finds are still not saved.
+
 ## Finds in the woods: 71 models, 140 small places (2026-12-16)
 
 - **Models**: `tools/blender/forest_finds.py` → the wildwood kit, 212 k triangles together, at most 14 k each:

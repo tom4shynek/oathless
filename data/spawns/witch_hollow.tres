@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/corrupted_treant.tres" id="corrupted_treant"]
+[ext_resource type="Resource" path="res://data/enemies/giant_spider.tres" id="giant_spider"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "witch_hollow"
+members = Array[ExtResource("2_def")]([ExtResource("corrupted_treant"), ExtResource("corrupted_treant"), ExtResource("giant_spider"), ExtResource("giant_spider"), ExtResource("giant_spider")])
+place = "witch_hollow"
+spread = 9.0
+respawn_time = 300.0

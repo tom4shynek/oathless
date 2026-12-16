@@ -11,9 +11,9 @@ extends EnemyBands3D
 
 @export var members: Array[EnemyDefinition] = []
 @export var sites: PackedStringArray = ["ruins", "stone_ring"]
-@export var extra_camps: int = 12
+@export var extra_camps: int = 24
 ## Farthest a picked woodland camp lies from the spawn.
-@export var extra_radius: float = 165.0
+@export var extra_radius: float = 231.0
 ## A camp on the pond's far shore, opposite the homestead (the starting hut).
 @export var across_pond: bool = true
 @export var min_spawn_distance: float = 22.0

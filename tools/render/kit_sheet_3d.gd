@@ -23,12 +23,17 @@ const GROUPS: Dictionary = {
 	"old": [["old"], 360, "Finds in the woods: abandoned things"],
 	"camp": [["camp"], 360, "Finds in the woods: camps"],
 	"giant": [["giant"], 360, "Finds in the woods: the old forest"],
+	"lore": [["lore"], 360, "More finds: monuments of the old people"],
+	"folk": [["folk"], 360, "More finds: buildings and things left behind"],
+	"war": [["war"], 360, "More finds: traces of a war"],
+	"hex": [["hex"], 360, "More finds: witches"],
+	"dell": [["dell"], 360, "More finds: wonders of the forest"],
 }
 ## Families of built things: their own sheet.
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",
 	"ruin_arch", "ruin_pillar", "standing_stone"]
-## First word of the location sets (tools/blender/locations.py) and of the finds (forest_finds.py).
-const LOCATIONS: Array[String] = ["wolf", "anc", "cave", "shrine", "rune", "old", "camp", "giant"]
+## First word of the location sets (tools/blender/locations.py) and of the finds (forest_finds.py, forest_finds2.py).
+const LOCATIONS: Array[String] = ["wolf", "anc", "cave", "shrine", "rune", "old", "camp", "giant", "lore", "folk", "war", "hex", "dell"]
 const ROCKY: Array[String] = ["slab", "stones", "mossy_stone", "paving"]
 const PAD: int = 14
 const LABEL_H: int = 20

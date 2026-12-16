@@ -165,12 +165,15 @@ func _legend() -> Control:
 	UiStyle.label(_where, 20, UiStyle.TEXT)
 	col.add_child(_where)
 	col.add_child(_rule())
+	var legend: VBoxContainer = VBoxContainer.new()
+	legend.add_theme_constant_override("separation", 1)
+	col.add_child(legend)
 	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
-			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
 			["contour", "Contours (1.5 m)"]]:
-		col.add_child(_legend_row(entry[0], entry[1]))
+		legend.add_child(_legend_row(entry[0], entry[1]))
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
@@ -193,7 +196,7 @@ func _legend_row(kind: String, text: String) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var icon: Control = Control.new()
-	icon.custom_minimum_size = Vector2(34, 26)
+	icon.custom_minimum_size = Vector2(34, 24)
 	icon.draw.connect(func() -> void: _legend_icon(icon, kind))
 	row.add_child(icon)
 	var l: Label = Label.new()
@@ -215,7 +218,7 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.camp_icon(ci, c, false, 1.0)
 		"encampment":
 			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
-		"wolf", "cave", "ruin", "shrine", "bandit":
+		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent":
 			MapView.place_icon(ci, c, kind, 0.95)
 		"chest":
 			MapView.chest_icon(ci, c, 1.1)

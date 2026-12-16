@@ -58,4 +58,33 @@ const LAYOUTS: Dictionary = {
 			["gob_spikes_01", -3.4, 10.2, 12], ["gob_spikes_02", 3.6, 10.2, -10], ["cave_cart_02", 8.6, -4.6, -50, 0.95]],
 		"beings": [["forest_bandit", -2.0, 2.4, 40], ["forest_bandit", 2.4, 1.6, -60], ["forest_bandit", 0.4, -2.6, 0]],
 	},
+	"old_battlefield": {
+		"from": Vector3(6.5, 9.0, 20.0), "to": Vector3(0.0, 1.0, -1.5), "ground": "dirt", "sky": Color("#5c6468"), "sun": 2.8, "ring": 16.5,
+		"lamps": [],
+		"objects": [["war_ram_01", -6.6, -3.6, 18, 1.15], ["war_catapult_01", 7.2, -4.6, -28, 1.15], ["war_spears_01", 0.4, 0.4, 0, 1.1], ["war_spears_01", -3.4, 4.6, 130], ["war_spears_01", 5.4, 1.6, 220, 0.9], ["war_shields_01", 2.4, 5.6, -6, 1.1], ["war_shields_01", -8.2, 1.6, 55],
+			["war_banner_02", 0.6, -5.6, 0, 1.15], ["war_banner_01", -4.4, 8.6, 10], ["war_banner_01", 9.6, 3.6, -15], ["war_graves_01", -5.6, -9.4, 8], ["war_mantlet_01", 9.6, 0.2, -40], ["war_drum_01", 3.8, -9.0, -12], ["war_beacon_01", -11.2, -6.4, 10],
+			["gob_bones_01", -0.8, 3.4, 30], ["gob_bones_02", 4.4, -1.6, 70], ["war_banner_01", -1.8, -10.6, 0], ["gob_spikes_01", 7.0, 9.4, -20], ["gob_spikes_02", -8.6, 8.2, 25], ["snag_02", 11.6, -8.0, 0, 0.9], ["snag_04", -12.0, 4.6, 0, 0.8]],
+		"beings": [["forest_skeleton", -2.4, 1.8, 30], ["forest_skeleton", 3.2, 2.8, -40], ["forest_skeleton", -4.6, 0.8, 80], ["forest_skeleton", 2.4, -3.2, -10], ["forest_skeleton", -2.6, -4.6, 20], ["forest_skeleton", 6.6, 6.8, -60]],
+	},
+	"witch_hollow": {
+		"from": Vector3(6.0, 7.2, 17.5), "to": Vector3(0.0, 1.8, -1.4), "ground": "mud", "sky": Color("#404a44"), "sun": 2.3, "ring": 14.0, "dead": true,
+		"lamps": [[-0.4, 2.6, -3.6, Color("#ffb060"), 2.2, 6.0], [1.2, 1.7, 1.4, Color("#6cd050"), 2.4, 6.0], [-4.4, 0.9, 6.6, Color("#ffb060"), 1.4, 4.0], [5.8, 2.0, -4.4, Color("#40e0c0"), 1.4, 5.0], [0.0, 1.6, 8.2, Color("#40e0c0"), 1.0, 4.0]],
+		"objects": [["hex_hut_01", -0.2, -6.0, 6, 1.1], ["hex_cauldron_01", 1.2, 1.2, 0, 1.1], ["hex_effigy_01", -6.2, 2.0, 35, 1.15], ["hex_effigy_02", 6.8, 0.4, -30, 1.1], ["hex_charms_01", 0, 8.0, 0, 1.15], ["hex_drying_01", -6.4, -4.4, 42], ["hex_bottles_01", 5.6, -5.0, 0, 1.15],
+			["hex_masks_01", -4.4, 6.0, 20], ["hex_altar_01", 4.6, 4.6, -30], ["hex_effigy_02", -9.2, -1.4, 60, 0.9], ["giant_cap_01", 8.6, -2.6, 0, 0.8], ["giant_cap_03", -8.4, 4.8, 60, 0.7], ["nightshade_01", 2.8, -2.2, 0], ["nightshade_02", -2.8, 3.6, 0], ["bloodroot_01", 7.2, 3.4, 0], ["snag_04", -9.0, -6.6, 0]],
+		"beings": [["corrupted_treant", -3.6, -0.6, 30], ["corrupted_treant", 7.8, -7.4, -20], ["giant_spider", 3.2, -1.0, -40], ["giant_spider", -1.6, 4.2, 10], ["giant_spider", 8.4, 6.0, -70]],
+	},
+	"forsaken_hamlet": {
+		"from": Vector3(6.5, 9.0, 20.0), "to": Vector3(0.0, 1.0, -1.2), "ground": "dirt", "sky": Color("#5c6a6c"), "sun": 3.0, "ring": 16.5,
+		"lamps": [[0, 1.7, -8.4, Color("#ffb060"), 2.2, 6.0], [7.4, 1.2, -2.4, Color("#ff7a30"), 1.6, 4.5], [-6.0, 0.7, 6.4, Color("#ff7a30"), 1.4, 4.0]],
+		"objects": [["folk_chapel_01", 0.2, -7.6, 0, 1.2], ["folk_mill_01", -8.2, -3.8, 28, 1.1], ["folk_oven_01", 7.6, -3.6, -28], ["folk_cellar_01", 10.4, 3.2, -62], ["folk_wagon_02", -1.2, 5.4, 12], ["folk_pottery_01", -6.6, 5.4, 25], ["well_01", 0.8, 0.8, 0], ["folk_pillory_01", 4.6, 5.2, -22],
+			["folk_dovecote_01", -4.2, -0.4, 0], ["old_cottage_02", 6.6, -9.2, -20, 0.95], ["folk_smoker_01", -6.8, -10.0, 24], ["folk_trough_01", 3.6, 1.4, -10], ["fence_01", -11.6, 2.6, 80], ["fence_02", -9.8, 8.6, 40], ["fence_03", 8.8, 9.0, -35], ["fence_01", 3.6, 11.4, -8], ["crates_01", 4.4, -3.6, 20], ["haystack_01", -11.0, -0.4, 0, 0.9]],
+		"beings": [["forest_bandit", -2.2, 2.4, 40], ["forest_bandit", 2.4, 3.4, -50], ["forest_bandit", 5.2, -1.2, -20], ["forest_bandit", -5.2, 2.2, 60], ["forest_bandit", 1.6, 8.4, 0], ["forest_bandit", -3.4, -5.0, 20]],
+	},
+	"serpent_stones": {
+		"from": Vector3(6.5, 8.0, 18.5), "to": Vector3(0.0, 1.4, -1.2), "ground": "gravel", "sky": Color("#54686a"), "sun": 2.8, "ring": 14.5,
+		"lamps": [[-3.0, 2.8, 0.2, Color("#40e0c0"), 1.6, 5.5], [0, 2.4, -6.6, Color("#40e0c0"), 2.4, 6.5], [-2.6, 1.6, 8.0, Color("#40e0c0"), 1.8, 5.0], [2.6, 1.6, 8.0, Color("#40e0c0"), 1.8, 5.0], [8.0, 1.4, -4.4, Color("#40e0c0"), 1.6, 5.0]],
+		"objects": [["lore_serpent_01", -0.8, 0.2, 0, 1.3], ["lore_moon_01", 0, -7.4, 0, 1.3], ["lore_beast_01", -5.8, 5.4, 25, 1.1], ["lore_beast_02", 5.8, 5.4, -25, 1.1], ["lore_lantern_01", -2.6, 7.6, 0], ["lore_lantern_01", 2.6, 7.6, 0], ["lore_dolmen_01", -7.8, -3.6, 45], ["lore_crystal_01", 8.0, -4.8, 0],
+			["lore_sword_01", 4.4, -6.4, -20, 1.1], ["lore_spring_02", 8.2, 1.6, 0], ["lore_eye_01", -4.6, -7.2, 20], ["rune_stone_02", -9.2, 1.4, 60], ["rune_stone_01", 9.8, -1.6, -60], ["rune_marker_01", -2.4, 10.2, 10], ["rune_marker_02", 2.4, 10.2, -10], ["spirit_bloom_01", 1.8, -5.0, 0], ["moonflower_01", -2.0, -5.0, 0]],
+		"beings": [["forest_skeleton", -4.6, 2.8, 40], ["forest_skeleton", 4.4, 2.8, -40], ["forest_skeleton", -2.2, -3.2, 10], ["forest_slime", 1.4, 4.6, 0], ["forest_slime", 6.2, -1.2, -60], ["forest_slime", -7.0, 0.6, 70]],
+	},
 }

@@ -7,7 +7,7 @@ extends ForestLocations
 ## where the spawns, the chests and the maps find them.
 
 ## Where a kind can stand, besides the woods of WorldPlaces.WOODS by their kind:
-## any wood, beside a road, right at its edge, at the water, on Heath Hill.
+## any wood, beside a road, right at its edge, at the water, on a heath hill.
 const HABITATS: PackedStringArray = ["wood", "road", "verge", "shore", "hill"]
 const TRIES: int = 500
 ## Fitting spots compared for each copy.
@@ -57,7 +57,8 @@ func _raise(id: String, def: Dictionary, n: int, p: Vector2) -> void:
 	for l: Array in def.get("lamps", []):
 		_lamp(l, p, turn, flip)
 	for f: Array in def.get("fires", []):
-		s.small_fires.append(p + turned(Vector2(f[0], f[1]), turn, flip))
+		var at: Vector2 = p + turned(Vector2(f[0], f[1]), turn, flip)
+		s.small_fires.append(Vector3(at.x, f[2] if f.size() > 2 else 0.0, at.y))
 	var bands: Array = def["bands"]
 	var chests: Array = def["chests"]
 	var band: Array = bands[n % bands.size()]
@@ -116,7 +117,8 @@ func _candidate(habitat: String, radius: float) -> Vector2:
 			var by: Vector2 = road[k].lerp(road[k + 1], rng.randf()) + side
 			return by if t.path_dist(by) > 2.2 else Vector2.INF
 		"hill":
-			return ForestTerrain.HILL_C + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * ForestTerrain.HILL_R * 0.8
+			var hill: Vector3 = ForestTerrain.HILLS[rng.randi() % ForestTerrain.HILLS.size()]
+			return Vector2(hill.x, hill.y) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * hill.z * 0.8
 		"shore":
 			var pond: Dictionary = WorldPlaces.PONDS[rng.randi() % WorldPlaces.PONDS.size()]
 			return (pond["at"] as Vector2) + Vector2.from_angle(rng.randf() * TAU) * ((pond["size"] as Vector2) + Vector2.ONE * (radius + 1.9))

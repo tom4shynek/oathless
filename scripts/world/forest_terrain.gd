@@ -1,18 +1,18 @@
 class_name ForestTerrain
 extends RefCounted
 ## Height field of the 3D forest: rolling ground, a granite plateau with cliffs
-## (north-east of the middle), a hill (south-west), a clearing in the middle;
+## (north-east of the middle), two hills (south-west, far east), a clearing in the middle;
 ## round them open meadows and small glades, a levelled spot for the goblin
 ## encampment, and further out the places of WorldPlaces: its levelled clearings,
 ## ponds, paths and the crag over the cave. The baking runs on all cores.
 ## Also owns the splat maps that tell the terrain shader where forest floor,
 ## dirt, moss, gravel, dry grass and mud lie (painted by the scatter pass).
 
-const SIZE: float = 480.0
-const HALF: float = 240.0
+const SIZE: float = 672.0
+const HALF: float = 336.0
 const STEP: float = 0.5
-const RES: int = 961  # vertices per side (SIZE / STEP + 1)
-const SPLAT_RES: int = 480  # 1 m per splat pixel (drawn twice as fine, smoothed)
+const RES: int = 1345  # vertices per side (SIZE / STEP + 1)
+const SPLAT_RES: int = 672  # 1 m per splat pixel (drawn twice as fine, smoothed)
 ## Side of one terrain mesh tile in grid cells (48 m).
 const TILE: int = 96
 
@@ -20,6 +20,8 @@ const PLATEAU_C: Vector2 = Vector2(34.0, -36.0)
 const PLATEAU_R: float = 34.0
 const HILL_C: Vector2 = Vector2(-46.0, 42.0)
 const HILL_R: float = 42.0
+## Every heath hill: x, z, radius.
+const HILLS: Array[Vector3] = [Vector3(-46, 42, 42), Vector3(286, -62, 38)]
 ## The pond by the Clearing (the first of WorldPlaces.PONDS).
 const POND_C: Vector2 = Vector2(-20.0, 14.0)
 const POND_R: Vector2 = Vector2(12.0, 8.5)
@@ -31,8 +33,10 @@ const ENCAMP_R: float = 19.0
 ## Open meadows: x, z, radius.
 const MEADOWS: Array[Vector3] = [Vector3(-84, -8, 22), Vector3(38, 98, 20), Vector3(-28, -98, 17),
 	Vector3(96, -48, 20), Vector3(-72, 92, 18), Vector3(34, -206, 20), Vector3(-200, -56, 22), Vector3(206, 30, 20),
-	Vector3(96, 222, 16), Vector3(-104, 208, 20), Vector3(-206, -196, 18), Vector3(176, -132, 21), Vector3(-128, 62, 16)]
-const GLADES: int = 34
+	Vector3(96, 222, 16), Vector3(-104, 208, 20), Vector3(-206, -196, 18), Vector3(176, -132, 21), Vector3(-128, 62, 16),
+	Vector3(-290, -20, 21), Vector3(-276, -292, 18), Vector3(-60, -306, 18), Vector3(110, -290, 20), Vector3(300, -160, 20), Vector3(292, 158, 20),
+	Vector3(170, 292, 19), Vector3(64, 300, 18), Vector3(-74, 286, 21), Vector3(-176, 296, 18), Vector3(-300, 190, 18), Vector3(-250, -100, 17)]
+const GLADES: int = 67
 
 const CH_FLOOR: int = 0
 const CH_DIRT: int = 1
@@ -201,14 +205,16 @@ func _pick_openings(seed_value: int) -> void:
 	rng.seed = seed_value + 7
 	var keep_off: Array[Vector3] = [Vector3(CLEARING_C.x, CLEARING_C.y, CLEARING_R + 6.0),
 		Vector3(WorldPlaces.CRAG_C.x, WorldPlaces.CRAG_C.y, 32.0), Vector3(PLATEAU_C.x, PLATEAU_C.y, PLATEAU_R + 4.0),
-		Vector3(HILL_C.x, HILL_C.y, HILL_R * 0.7), Vector3(ENCAMP_C.x, ENCAMP_C.y, ENCAMP_R + 10.0)]
+		Vector3(ENCAMP_C.x, ENCAMP_C.y, ENCAMP_R + 10.0)]
+	for hill: Vector3 in HILLS:
+		keep_off.append(Vector3(hill.x, hill.y, hill.z * 0.7))
 	for pond: Dictionary in WorldPlaces.PONDS:
 		keep_off.append(Vector3(pond["at"].x, pond["at"].y, pond["size"].x + 4.0))
 	for id: String in WorldPlaces.PLACES:
 		var c: Vector2 = WorldPlaces.centre(id)
 		keep_off.append(Vector3(c.x, c.y, float(WorldPlaces.PLACES[id]["radius"]) + 8.0))
 	var made: int = 0
-	for i: int in 1600:
+	for i: int in 3200:
 		if made >= GLADES:
 			break
 		var g: Vector3 = Vector3(rng.randf_range(-HALF + 14.0, HALF - 14.0), rng.randf_range(-HALF + 14.0, HALF - 14.0),
@@ -221,6 +227,14 @@ func _pick_openings(seed_value: int) -> void:
 		if ok:
 			openings.append(g)
 			made += 1
+
+
+## Is the point on one of the heath hills (`share` of its radius)?
+static func on_hill(p: Vector2, share: float) -> bool:
+	for hill: Vector3 in HILLS:
+		if p.distance_to(Vector2(hill.x, hill.y)) < hill.z * share:
+			return true
+	return false
 
 
 ## 1 inside a meadow or glade, 0 in the woods (soft, ragged edge).
@@ -268,9 +282,10 @@ func pond_dist(p: Vector2) -> float:
 
 func _raw_height(p: Vector2) -> float:
 	var h: float = n_base.get_noise_2d(p.x, p.y) * 2.4 + n_detail.get_noise_2d(p.x, p.y) * 0.3
-	var hd: float = p.distance_to(HILL_C) / HILL_R
-	if hd < 1.0:
-		h += 6.5 * (1.0 - smoothstep(0.0, 1.0, hd)) * (0.85 + 0.15 * n_detail.get_noise_2d(p.y, p.x))
+	for hill: Vector3 in HILLS:
+		var hd: float = p.distance_to(Vector2(hill.x, hill.y)) / hill.z
+		if hd < 1.0:
+			h += 6.5 * (1.0 - smoothstep(0.0, 1.0, hd)) * (0.85 + 0.15 * n_detail.get_noise_2d(p.y, p.x))
 	if p.distance_to(PLATEAU_C) < PLATEAU_R + 13.0:
 		var top: float = 8.0 + n_base.get_noise_2d(p.x * 2.5, p.y * 2.5) * 1.6
 		h += (1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0)) * top

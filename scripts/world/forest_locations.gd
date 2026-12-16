@@ -15,10 +15,14 @@ const GROUND: Dictionary = {
 	"ancient_forest_shrine": [[ForestTerrain.CH_MUD, 1.0, 0.75], [ForestTerrain.CH_FLOOR, 1.5, 0.9]],
 	"bear_territory": [[ForestTerrain.CH_DIRT, 0.7, 0.6], [ForestTerrain.CH_MOSS, 1.1, 0.6]],
 	"bandit_hideout": [[ForestTerrain.CH_DIRT, 1.0, 0.8], [ForestTerrain.CH_GRAVEL, 0.35, 0.6]],
+	"old_battlefield": [[ForestTerrain.CH_DIRT, 1.0, 0.75], [ForestTerrain.CH_DRY, 1.2, 0.5]],
+	"witch_hollow": [[ForestTerrain.CH_MUD, 0.8, 0.7], [ForestTerrain.CH_FLOOR, 1.4, 0.9]],
+	"forsaken_hamlet": [[ForestTerrain.CH_DIRT, 1.0, 0.75], [ForestTerrain.CH_GRAVEL, 0.4, 0.6]],
+	"serpent_stones": [[ForestTerrain.CH_GRAVEL, 0.8, 0.65], [ForestTerrain.CH_MOSS, 1.2, 0.7]],
 }
 
 ## Flat things no grass should grow through: their radius.
-const COVERS: Dictionary = {"rune_dial": 1.9, "camp_bedroll": 1.0, "old_walk": 1.5}
+const COVERS: Dictionary = {"rune_dial": 1.9, "camp_bedroll": 1.0, "old_walk": 1.5, "hex_ring": 1.9, "dell_ring": 1.9, "war_spears": 1.3}
 
 var s: ForestScatter
 var t: ForestTerrain

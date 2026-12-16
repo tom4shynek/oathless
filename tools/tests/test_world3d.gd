@@ -97,11 +97,11 @@ func _test_wild_sites(world: ForestWorld) -> void:
 		for model: String in WildSiteLayouts.models(id):
 			if not (world.scatter.families.get(model.substr(0, model.rfind("_")), []) as Array).has(model):
 				wrong.append("no model %s" % model)
-	_check("130+ finds in the woods, each with room of its own", sites.size() >= 130 and wrong.is_empty(), "%d; %s" % [sites.size(), ", ".join(wrong)])
+	_check("250+ finds in the woods, each with room of its own", sites.size() >= 250 and wrong.is_empty(), "%d; %s" % [sites.size(), ", ".join(wrong)])
 	var far: int = 0
 	var points: int = 0
-	for x: int in range(-216, 217, 18):
-		for z: int in range(-216, 217, 18):
+	for x: int in range(-306, 307, 18):
+		for z: int in range(-306, 307, 18):
 			var near: float = INF
 			for site: Dictionary in sites:
 				near = minf(near, (site["at"] as Vector2).distance_to(Vector2(x, z)) - float(site["radius"]))
@@ -117,7 +117,7 @@ func _test_wild_sites(world: ForestWorld) -> void:
 ## The bigger world: meadows and glades, the goblin encampment and its path.
 func _test_expansion(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
-	_check("the world is 480 m across", is_equal_approx(ForestTerrain.SIZE, 480.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
+	_check("the world is 672 m across", is_equal_approx(ForestTerrain.SIZE, 672.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
 	var outer: int = 0
 	for tr: Vector3 in world.scatter.trees:
 		if maxf(absf(tr.x), absf(tr.y)) > 85.0:
@@ -550,7 +550,7 @@ func _test_stronghold(world: ForestWorld) -> void:
 		if e.definition == chief_def:
 			chief = e
 	_check("encampment: 4 bands, 14 goblins inside the palisade", camps.stronghold_camps.size() == 4 and in_hold == 14, str(in_hold))
-	_check("woodland camps spread over the bigger world", camps.camps.size() - camps.stronghold_camps.size() >= 9,
+	_check("woodland camps spread over the bigger world", camps.camps.size() - camps.stronghold_camps.size() >= 22,
 		str(camps.camps.size() - camps.stronghold_camps.size()))
 	_check("the chieftain guards the encampment fire", chief != null and camps.stronghold_camps.has(chief.camp)
 		and Vector2(chief.global_position.x, chief.global_position.z).distance_to(world.scatter.sites["encampment_fire"]) < 8.0)
@@ -923,7 +923,7 @@ func _test_treasure(world: ForestWorld) -> void:
 			if t["alive"] and (t["pos"] as Vector2).distance_to(c.ground()) < c.definition.half_size.x + float(t["radius"]) * 0.8:
 				bad.append("%s stands in a %s" % [c.name, t["name"]])
 	var at_sites: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["chest"] != "").size()
-	_check("50+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS + at_sites and at_sites >= 20
+	_check("100+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS + at_sites and at_sites >= 40
 		and count.get("boss_chest", 0) == 1 and count.get("ancient_chest", 0) >= 3 and count.get("bandit_chest", 0) >= 5, "%s, %d at finds" % [count, at_sites])
 	_check("all stand free and can be reached", bad.is_empty(), ", ".join(bad))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1201,7 +1201,7 @@ func _test_wildlife(world: ForestWorld) -> void:
 		if not wild._open_ground(e.ground(), 0.1):
 			in_rock.append(e.name)
 		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
-	_check("13 kinds of creatures live in the wild", kinds.size() == 13, str(kinds.size()))
+	_check("15 kinds of creatures live in the wild", kinds.size() == 15, str(kinds.size()))
 	_check("elites rule their places", elites == {"alpha_wolf": "wolf_territory", "giant_bear": "bear_territory", "ancient_guardian": "ancient_ruins"}, str(elites))
 	_check("no wild danger at the spawn", near_danger == 0, str(near_danger))
 	_check("nobody stands in a rock", in_rock.is_empty(), ", ".join(in_rock))
@@ -1227,7 +1227,7 @@ func _test_wildlife(world: ForestWorld) -> void:
 ## Everything placed comes from the Wildwood kit.
 func _test_kit(wild: ForestWorld) -> void:
 	var wc: Dictionary = wild.scatter.counts
-	_check("homesteads and ruins built", wc.get("hut", 0) == 4 and wc.get("ruin_wall", 0) >= 4
+	_check("homesteads and ruins built", wc.get("hut", 0) == 6 and wc.get("ruin_wall", 0) >= 4
 		and wc.get("standing_stone", 0) >= 6, "%d huts, %d walls" % [wc.get("hut", 0), wc.get("ruin_wall", 0)])
 	var wild_ok: bool = true
 	for fam: String in wc:
@@ -1401,7 +1401,8 @@ func _test_new_hero() -> void:
 
 
 func _test_location_kit() -> void:
-	var sets: Dictionary = {"wolf_": 13, "anc_": 16, "cave_": 19, "shrine_": 16, "rune_": 15, "old_": 22, "camp_": 24, "giant_": 10}
+	var sets: Dictionary = {"wolf_": 13, "anc_": 16, "cave_": 19, "shrine_": 16, "rune_": 15, "old_": 22, "camp_": 24, "giant_": 10,
+		"lore_": 17, "folk_": 19, "war_": 14, "hex_": 10, "dell_": 11}
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/source_models/wildwood/catalog.json"))
 	var wrong: PackedStringArray = []
 	for prefix: String in sets:

@@ -10,7 +10,7 @@ extends RefCounted
 ## "ground" [[channel, share of the radius, strength]],
 ## "objects" [model, x, z, yaw in degrees, scale, y] like in LocationLayouts (+Z = front;
 ## an array of models = another one in each copy), "lamps" [x, y, z, colour, energy, range],
-## "fires" [x, z], "bands" = who lives in each copy in turn (enemy ids, [] = nobody,
+## "fires" [x, z, height], "bands" = who lives in each copy in turn (enemy ids, [] = nobody,
 ## GOBLINS = one of the goblin camps of EnemyCamps3D), "chests" in each copy in turn ("" = none)
 ## and "chest_at" their spot; "tilt" 1 = lies with the ground, which is left as it is.
 
@@ -22,7 +22,10 @@ const DIRT: int = ForestTerrain.CH_DIRT
 const MOSS: int = ForestTerrain.CH_MOSS
 const GRAVEL: int = ForestTerrain.CH_GRAVEL
 
-const SITES: Dictionary = {
+## Every kind of find: the first set below and the second one.
+static var SITES: Dictionary = FIRST.merged(WildSiteLayouts2.SITES)
+
+const FIRST: Dictionary = {
 	# ---------------------------------------------------------------- camps
 	"goblin_camp": {"name": "Goblin Camp", "count": 4, "radius": 8.0, "where": ["wood"], "ground": [[DIRT, 1.0, 0.8]],
 		"objects": [["gob_firepit_01", 0, 0.4, 0], [["gob_tent_01", "gob_tent_02"], -4.6, -3.0, 48], [["gob_tent_03", "gob_tent_01"], 4.4, -3.4, -46], [["gob_totem_01", "gob_totem_02"], 0.2, -6.2, 0], ["gob_rack_01", 5.8, 1.6, -70],
@@ -68,7 +71,7 @@ const SITES: Dictionary = {
 	"watchtower": {"name": "Broken Watchtower", "count": 3, "radius": 7.0, "where": ["wood", "oldwood"], "ground": [[GRAVEL, 0.9, 0.7], [MOSS, 1.1, 0.5]],
 		"objects": [["old_tower_01", -0.8, -2.4, 12], ["ruin_wall_02", 4.4, -2.6, 25], ["ruin_wall_04", -5.0, 1.4, 70], ["camp_fire_01", 2.0, 2.6, 0], ["camp_bedroll_02", 4.4, 1.6, -40], ["camp_seat_01", -0.2, 3.8, 30]],
 		"fires": [[2.0, 2.6]], "bands": [["forest_bandit", "forest_bandit"], ["forest_skeleton", "forest_skeleton", "forest_skeleton"]], "chests": ["bandit_chest", "ancient_chest", ""], "chest_at": Vector2(3.8, -0.4)},
-	"broken_cart": {"name": "Broken Cart", "count": 5, "radius": 3.6, "where": ["road"], "ground": [[DIRT, 0.9, 0.6]],
+	"broken_cart": {"name": "Broken Cart", "count": 6, "radius": 3.6, "where": ["road"], "ground": [[DIRT, 0.9, 0.6]],
 		"objects": [[["old_cart_01", "old_cart_02"], 0, -0.4, 8], ["camp_stuff_03", -2.6, 1.0, 30, 0.85]], "bands": [["forest_bandit", "forest_bandit"], [], ["wild_boar", "wild_boar"], [], []], "chests": ["wooden_chest", "", "", "", ""], "chest_at": Vector2(2.6, 1.0)},
 	"graveyard": {"name": "Forgotten Graves", "count": 3, "radius": 7.0, "where": ["wood", "birchwood", "blight"], "ground": [[MOSS, 1.0, 0.6], [DIRT, 0.6, 0.4]],
 		"objects": [["old_grave_02", -2.2, -2.6, 6], ["old_grave_01", 2.6, -2.4, -8], ["old_grave_03", -2.4, 1.6, 10], ["old_grave_02", 2.8, 1.6, -4], ["old_shrine_02", 0.2, -5.4, 0], ["fence_01", -5.6, -3.4, 95], ["fence_02", -5.8, 0.4, 85], ["fence_03", 5.8, -3.2, 88], ["snag_04", 4.8, -5.4, 0, 0.9], ["nightshade_01", -0.2, -3.0, 0], ["nightshade_02", 0.4, 3.0, 70]],
@@ -78,7 +81,7 @@ const SITES: Dictionary = {
 	"old_field": {"name": "Overgrown Field", "count": 2, "radius": 7.5, "where": ["wood", "autumn"], "ground": [[ForestTerrain.CH_DRY, 1.0, 0.8]],
 		"objects": [["old_scarecrow_01", 0, -1.0, 0], ["old_scarecrow_01", 4.0, 2.4, -40, 0.85], ["haystack_01", -4.6, -3.4, 0], ["haystack_02", -2.6, -4.8, 0], ["old_cart_02", 3.8, -4.0, -12], ["fence_01", -6.4, 1.0, 90], ["fence_03", -3.6, 5.2, 10], ["fence_02", 1.0, 5.8, -4], ["fence_01", 6.6, -0.8, 85]],
 		"bands": [["wild_boar", "wild_boar", "wild_boar"], []], "chests": [""]},
-	"landing": {"name": "", "count": 5, "radius": 2.6, "tilt": 1.0, "where": ["shore"], "ground": [[ForestTerrain.CH_MUD, 0.9, 0.5]],
+	"landing": {"name": "", "count": 8, "radius": 2.6, "tilt": 1.0, "where": ["shore"], "ground": [[ForestTerrain.CH_MUD, 0.9, 0.5]],
 		"objects": [[["old_boat_01", "old_boat_02"], 0, 0, 25], ["camp_stuff_02", -2.4, 0.4, 20]], "bands": [[]], "chests": [""]},
 	"sunken_walk": {"name": "Sunken Walk", "count": 2, "radius": 6.5, "where": ["mire"], "ground": [[ForestTerrain.CH_MUD, 1.0, 0.8]],
 		"objects": [["old_walk_01", -3.6, 0.3, 0], ["old_walk_02", 0.1, 0.0, 4], ["old_walk_02", 3.8, -0.5, 8], ["reeds_01", -2.0, 2.0, 0], ["reeds_02", 2.0, 1.8, 80], ["reeds_03", 0.6, -2.2, 30], ["old_boat_02", 2.4, 4.0, -30], ["giant_cap_03", -3.2, -3.2, 0, 0.8]],
@@ -96,14 +99,14 @@ const SITES: Dictionary = {
 	"speaking_oak": {"name": "Speaking Oak", "count": 2, "radius": 5.0, "where": ["wood", "wolfwood"], "ground": [[FLOOR, 1.0, 0.9]],
 		"objects": [["rune_tree_01", 0, -1.2, 0, 1.2], ["rune_marker_01", -3.0, 0.6, 25], ["rune_marker_02", 3.0, 0.6, -25], ["old_grave_02", -0.2, 3.0, 0, 0.7]],
 		"lamps": [[0, 2.2, 0.4, TEAL, 1.6, 5.0]], "bands": [["wolf", "wolf"], []], "chests": ["", ""], "chest_at": Vector2(2.6, 2.0)},
-	"lone_stone": {"name": "Rune Stone", "count": 6, "radius": 2.2, "where": ["wood", "hill", "autumn", "birchwood"], "ground": [[MOSS, 1.2, 0.7]],
+	"lone_stone": {"name": "Rune Stone", "count": 8, "radius": 2.2, "where": ["wood", "hill", "autumn", "birchwood"], "ground": [[MOSS, 1.2, 0.7]],
 		"objects": [[["rune_stone_01", "rune_stone_02", "rune_stone_04", "rune_stone_03"], 0, 0, 0]], "lamps": [[0, 1.2, 0.9, TEAL, 0.9, 3.5]], "bands": [[]], "chests": [""]},
-	"cairn": {"name": "Wanderers' Cairn", "count": 6, "radius": 1.8, "where": ["road", "hill", "wood"], "ground": [[GRAVEL, 1.0, 0.3], [MOSS, 1.3, 0.5]],
+	"cairn": {"name": "Wanderers' Cairn", "count": 7, "radius": 1.8, "where": ["road", "hill", "wood"], "ground": [[GRAVEL, 1.0, 0.3], [MOSS, 1.3, 0.5]],
 		"objects": [[["rune_cairn_01", "rune_cairn_02"], 0, 0, 0]], "bands": [[]], "chests": [""]},
 	"idol": {"name": "Forest Idol", "count": 4, "radius": 4.5, "where": ["wood", "wolfwood", "blight", "mire"], "ground": [[DIRT, 0.7, 0.7], [FLOOR, 1.1, 0.8]],
 		"objects": [[["old_idol_01", "old_idol_02"], 0, -0.8, 0], ["gob_bones_01", 2.4, 0.8, 20], ["wolf_bones_01", -2.4, 1.0, 60, 0.8], ["giant_cap_01", 2.6, -2.2, 0, 0.55], ["bloodroot_01", -1.6, 2.0, 0]],
 		"lamps": [[0, 1.0, 0.8, WARM, 1.3, 4.0]], "bands": [["corrupted_treant"], [], ["forest_slime", "forest_slime"], ["wolf", "wolf"]], "chests": ["", "", "wooden_chest", ""], "chest_at": Vector2(-2.6, -1.4)},
-	"wayside_shrine": {"name": "Wayside Shrine", "count": 5, "radius": 2.0, "where": ["road"], "ground": [[GRAVEL, 0.8, 0.35]],
+	"wayside_shrine": {"name": "Wayside Shrine", "count": 7, "radius": 2.0, "where": ["road"], "ground": [[GRAVEL, 0.8, 0.35]],
 		"objects": [[["old_shrine_01", "old_shrine_02"], 0, 0, 0], ["white_blossom_01", 1.3, 0.5, 0]], "lamps": [[0, 1.3, 0.7, WARM, 1.6, 4.5]], "bands": [[]], "chests": [""]},
 	# ---------------------------------------------------------------- the old forest
 	"fallen_giant": {"name": "Fallen Giant", "count": 4, "radius": 5.0, "where": ["wood", "oldwood", "wolfwood"], "ground": [[MOSS, 1.1, 0.8]],
@@ -115,7 +118,7 @@ const SITES: Dictionary = {
 		"lamps": [[0, 1.2, -0.9, WARM, 2.4, 5.0], [2.3, 1.9, -0.6, WARM, 1.6, 5.0]], "bands": [[]], "chests": ["wooden_chest", "", ""], "chest_at": Vector2(-2.8, -0.8)},
 	"uprooted": {"name": "Uprooted Oak", "count": 5, "radius": 4.8, "where": ["wood", "blight", "wolfwood", "autumn"], "ground": [[DIRT, 0.7, 0.6], [FLOOR, 1.1, 0.7]],
 		"objects": [["giant_roots_01", 0, 0.6, 0, 1.1]], "bands": [[], ["giant_spider"], []], "chests": [""]},
-	"giant_mushrooms": {"name": "Mushroom Hollow", "count": 5, "radius": 5.0, "where": ["wood", "mire", "birchwood", "oldwood"], "ground": [[MOSS, 1.1, 0.9]],
+	"giant_mushrooms": {"name": "Mushroom Hollow", "count": 7, "radius": 5.0, "where": ["wood", "mire", "birchwood", "oldwood"], "ground": [[MOSS, 1.1, 0.9]],
 		"objects": [[["giant_cap_01", "giant_cap_03", "giant_cap_02"], -1.0, -1.6, 0, 1.2], [["giant_cap_01", "giant_cap_03", "giant_cap_02"], 2.4, -0.4, 140, 0.8], [["giant_cap_03", "giant_cap_03", "giant_cap_01"], -2.8, 1.4, 60, 0.6], ["mushrooms_01", 0.8, 1.6, 0], ["mushrooms_03", -0.6, 2.4, 40], ["mushrooms_06", 2.8, 2.0, 80], ["glowcap_01", 1.2, -2.8, 0]],
 		"lamps": [[-1.8, 1.0, 0.8, TEAL, 1.5, 5.0]], "bands": [["forest_slime", "forest_slime"], [], []], "chests": ["", "", "wooden_chest"], "chest_at": Vector2(0.8, 3.0)},
 	"old_bones": {"name": "Bones of the Old One", "count": 3, "radius": 5.5, "where": ["wood", "wolfwood", "blight"], "ground": [[DIRT, 0.6, 0.5], [MOSS, 1.1, 0.6]],
@@ -124,9 +127,9 @@ const SITES: Dictionary = {
 		"objects": [["cave_web_01", -2.8, -2.6, 30], ["cave_web_02", 3.0, -2.2, -35], ["cave_eggs_01", 0.2, -2.4, 0], ["cave_eggs_02", -3.6, 1.6, 60], ["camp_tent_03", 2.8, 2.0, -50], ["snag_01", -4.6, -3.6, 0, 0.9], ["snag_03", 4.6, -4.0, 90, 0.9]],
 		"bands": [["giant_spider", "giant_spider", "giant_spider"]], "chests": ["wooden_chest"], "chest_at": Vector2(-0.4, 0.8)},
 	# ---------------------------------------------------------------- along the roads
-	"way_marker": {"name": "", "count": 14, "radius": 0.9, "where": ["verge"], "ground": [],
+	"way_marker": {"name": "", "count": 20, "radius": 0.9, "where": ["verge"], "ground": [],
 		"objects": [[["rune_marker_01", "rune_marker_02", "rune_marker_03"], 0, 0, 0]], "bands": [[]], "chests": [""]},
-	"road_lamp": {"name": "", "count": 8, "radius": 0.9, "where": ["verge"], "ground": [],
+	"road_lamp": {"name": "", "count": 13, "radius": 0.9, "where": ["verge"], "ground": [],
 		"objects": [["camp_lamp_01", 0, 0, 0]], "lamps": [[0.7, 1.9, 0, WARM, 2.0, 6.5]], "bands": [[]], "chests": [""]},
 }
 

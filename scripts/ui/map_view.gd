@@ -11,10 +11,14 @@ const INK: Color = Color(0.2, 0.14, 0.09)
 const BONE: Color = Color(0.95, 0.9, 0.78)
 const GOLD: Color = Color(1.0, 0.82, 0.38)
 const BLOOD: Color = Color(0.62, 0.13, 0.08)
+## Names of the small things show when the map is zoomed in to this many metres.
+const CLOSE_UP: float = 288.0
 const PLACES: Dictionary = {
 	"homestead": ["Old Homestead", "house"],
 	"farm": ["Hollow Farm", "house"],
 	"lake_cabin": ["Lake Cabin", "house"],
+	"trapper_cabin": ["Trapper's Cabin", "house"],
+	"south_farm": ["Southern Farm", "house"],
 	"ruins": ["Plateau Ruins", "ruin"],
 	"stone_ring": ["Ring of Stones", "ring"],
 }
@@ -149,7 +153,7 @@ func _draw_marks() -> void:
 		var p: Vector2 = world_to_local(site["at"])
 		if _visible(p, 6.0):
 			find_icon(_marks, p, k)
-			if show_labels and view_size < ForestTerrain.SIZE * 0.6:
+			if show_labels and view_size < CLOSE_UP:
 				_label(p + Vector2(0, 14 * k), site["name"], 13, Color(0.25, 0.18, 0.1, 0.9))
 	for n: Node in get_tree().get_nodes_in_group(TreasureChest3D.GROUP):
 		var chest: TreasureChest3D = n as TreasureChest3D
@@ -159,7 +163,7 @@ func _draw_marks() -> void:
 	if show_labels:
 		for pond: Dictionary in WorldPlaces.PONDS:
 			_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
-		if view_size < ForestTerrain.SIZE * 0.6:  # the small names once zoomed in
+		if view_size < CLOSE_UP:  # the small names once zoomed in
 			for o: Vector3 in ForestTerrain.MEADOWS:
 				_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
 	if player != null and is_instance_valid(player):
@@ -215,7 +219,7 @@ func _place_icon(p: Vector2, kind: String, k: float) -> void:
 ## A parchment seal with a small drawing: the places of WorldPlaces.
 static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
 	var tint: Color = {"shrine": Color(0.42, 0.22, 0.5), "ruin": Color(0.3, 0.45, 0.42), "cave": Color(0.36, 0.34, 0.33),
-		"bandit": Color(0.5, 0.36, 0.2)}.get(kind, Color(0.55, 0.3, 0.16))
+		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4)}.get(kind, Color(0.55, 0.3, 0.16))
 	ci.draw_circle(p, 12.0 * k, tint)
 	ci.draw_arc(p, 12.0 * k, 0, TAU, 28, INK, 1.8, true)
 	var at: Callable = func(x: float, y: float) -> Vector2: return p + Vector2(x, y) * k
@@ -244,6 +248,20 @@ static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0)
 		"bandit":
 			ci.draw_line(at.call(-6, 6), at.call(5, -6), BONE, 2.2 * k, true)
 			ci.draw_line(at.call(6, 6), at.call(-5, -6), BONE, 2.2 * k, true)
+		"battle":  # a torn banner
+			ci.draw_line(at.call(-4, 8), at.call(-4, -8), BONE, 1.8 * k, true)
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-4, -8), at.call(7, -7), at.call(4, -3), at.call(7, 1), at.call(-4, 0)]), BONE)
+		"witch":  # a cauldron
+			ci.draw_circle(at.call(0, 2), 5.6 * k, BONE)
+			ci.draw_line(at.call(-7, -3), at.call(7, -3), BONE, 2.4 * k, true)
+			for x: float in [-2.5, 2.0]:
+				ci.draw_circle(at.call(x, -6.5 - x * 0.3), 1.4 * k, BONE)
+		"hamlet":  # a house with a broken roof
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-6, 7), at.call(-6, -1), at.call(-1, -7), at.call(0, -3), at.call(3, -4), at.call(6, 0), at.call(6, 7)]), BONE)
+			ci.draw_rect(Rect2(at.call(-1.6, 2), Vector2(3.2, 5) * k), INK)
+		"serpent":
+			ci.draw_polyline(PackedVector2Array([at.call(-7, 5), at.call(-4, -1), at.call(-1, 1), at.call(1, 5), at.call(4, 4), at.call(4, -3), at.call(1, -7)]), BONE, 2.4 * k, true)
+			ci.draw_circle(at.call(1, -7), 2.2 * k, BONE)
 
 
 ## Gold arrow pointing the way the player faces, on a soft glow.

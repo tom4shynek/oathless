@@ -15,10 +15,15 @@ const SPOTS: Array[Array] = [
 	["bandit_chest", "bandit_hideout", Vector2(2.6, -4.6)], ["bandit_chest", "bandit_hideout", Vector2(-8.2, 4.6)],
 	["bandit_chest", "encampment", Vector2(5.0, 4.6)], ["bandit_chest", "encampment", Vector2(3.0, -8.0)], ["bandit_chest", "stone_ring", Vector2(2.4, 1.6)],
 	["ancient_chest", "ancient_ruins", Vector2(-2.8, -2.4)], ["ancient_chest", "ancient_ruins", Vector2(7.4, 4.0)], ["ancient_chest", "ruins", Vector2(0.0, -1.5)],
+	["wooden_chest", "trapper_cabin", Vector2(4.0, 4.5)], ["wooden_chest", "south_farm", Vector2(-4.0, 4.5)],
+	["ancient_chest", "old_battlefield", Vector2(3.4, -2.6)], ["wooden_chest", "old_battlefield", Vector2(-9.5, 1.5)],
+	["ancient_chest", "witch_hollow", Vector2(3.0, -3.0)], ["wooden_chest", "witch_hollow", Vector2(-8.5, 1.0)],
+	["bandit_chest", "forsaken_hamlet", Vector2(0.6, -2.6)], ["bandit_chest", "forsaken_hamlet", Vector2(10.5, -1.0)], ["wooden_chest", "forsaken_hamlet", Vector2(-10.5, 1.5)],
+	["ancient_chest", "serpent_stones", Vector2(-2.6, -5.6)], ["ancient_chest", "serpent_stones", Vector2(5.6, 2.2)],
 	["boss_chest", "ancient_forest_shrine", Vector2(2.9, -2.6)],
 ]
 ## More wooden ones, each in its own corner of the woods.
-const IN_THE_WOODS: int = 15
+const IN_THE_WOODS: int = 29
 const APART: float = 34.0
 const FOUND_AT: float = 16.0
 const CHECK: float = 0.5

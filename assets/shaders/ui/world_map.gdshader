@@ -10,8 +10,8 @@ uniform sampler2D splat_b : filter_linear, repeat_disable;   // dry grass, mud
 uniform sampler2D canopy_tex : filter_linear, repeat_disable; // r crowns, g built things
 uniform float world_size = 240.0;
 // Ponds (WorldPlaces.PONDS): centre, half axes; their water levels.
-uniform vec4 ponds[3];
-uniform float pond_levels[3];
+uniform vec4 ponds[6];
+uniform float pond_levels[6];
 // The encampment's palisade ring, open at the gate.
 uniform vec2 encamp_c = vec2(84.0, 44.0);
 uniform float encamp_r = 19.0;
@@ -105,7 +105,7 @@ void fragment() {
 		col = mix(col, INK, cl * (1.0 - cliff * 0.5));
 		// The ponds: at most one is near.
 		int near = 0;
-		for (int i = 1; i < 3; i++) {
+		for (int i = 1; i < 6; i++) {
 			if (length((w - ponds[i].xy) / ponds[i].zw) < length((w - ponds[near].xy) / ponds[near].zw)) {
 				near = i;
 			}

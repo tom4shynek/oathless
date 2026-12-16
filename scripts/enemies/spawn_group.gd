@@ -14,6 +14,6 @@ extends Resource
 @export var spread: float = 4.0
 ## Metres from the spawn (danger grows outwards), and between two bands of this group.
 @export var min_from_spawn: float = 20.0
-@export var max_from_spawn: float = 330.0
+@export var max_from_spawn: float = 470.0
 @export var apart: float = 35.0
 @export var respawn_time: float = 180.0

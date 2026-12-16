@@ -57,7 +57,7 @@ var lamps: Array[Dictionary] = []
 ## Extra camp fires (x, z): flames, smoke and light from ForestFx.
 var fire_spots: Array[Vector2] = []
 ## ... and the smaller ones of the wild camps.
-var small_fires: Array[Vector2] = []
+var small_fires: Array[Vector3] = []
 ## The finds in the woods (ForestWildSites): id, name, at, radius, band, chest, chest_at, found.
 var wild_sites: Array[Dictionary] = []
 ## Built things for the map: x, z, footprint radius.
@@ -178,7 +178,7 @@ func region(x: float, z: float) -> String:
 	var p: Vector2 = Vector2(x, z)
 	if terrain.plateau_mask(p) > 0.5:
 		return "plateau"
-	if p.distance_to(terrain.HILL_C) < terrain.HILL_R * 0.85:
+	if terrain.on_hill(p, 0.85):
 		return "hill"
 	if terrain.pond_dist(p) < 2.2:
 		return "wet"
@@ -390,7 +390,7 @@ func _rocks() -> void:
 		else:
 			_rock("boulder" if roll < 0.6 else "rock_cluster", x, z, rng.randf_range(0.8, 1.4))
 		placed += 1
-		if placed > 1100:
+		if placed > 275 * AREA:
 			break
 	# Scattered groups across the forest and on the plateau.
 	for i: int in int(160 * AREA):

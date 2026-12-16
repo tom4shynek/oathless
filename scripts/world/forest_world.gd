@@ -1,6 +1,6 @@
 class_name ForestWorld
 extends Node3D
-## The 3D forest (the game's main world): a 480 × 480 m piece of forest built
+## The 3D forest (the game's main world): a 672 × 672 m piece of forest built
 ## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
 ## hills, ponds, a clearing with a campfire, meadows and glades, the goblin
 ## encampment and the places of WorldPlaces (wolves, ruins, cave, shrine …);
@@ -18,7 +18,7 @@ const MODELS_DIR: String = "res://assets/source_models/wildwood/"
 const GROUND_DIR: String = "res://assets/textures/ground/"
 
 const SITE_NAMES: Dictionary = {"homestead": "Old Homestead", "farm": "Hollow Farm", "lake_cabin": "Lake Cabin",
-	"ruins": "Plateau Ruins", "stone_ring": "Ring of Stones"}
+	"trapper_cabin": "Trapper's Cabin", "south_farm": "Southern Farm", "ruins": "Plateau Ruins", "stone_ring": "Ring of Stones"}
 
 @export var seed_value: int = 4242
 ## Debug: parts not to build ("forest", "env", "fx").
