@@ -265,7 +265,7 @@ def make(name):
     heavy = sum(tris(p) for p in parts)
     locks = [p for p in parts if "stations" in p]
     jelly = [p for p in parts if p.data.materials[0].name == "slime"]
-    veins = [p for p in parts if name == "treant" and p.name.startswith("veins")]  # painted on the bark
+    veins = [p for p in parts if "treant" in name and p.name.startswith("veins")]  # painted on the bark
     solid = [p for p in parts if p not in locks and p not in jelly and p not in veins]
     lows = [decimated(p, tris(p) if "keep" in p else t) for p, t in zip(solid, budget(solid, total))]
     lows = unwrap(lows, size)

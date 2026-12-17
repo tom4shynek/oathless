@@ -62,10 +62,12 @@ const STATIONS: Dictionary = {
 ## The elite enemies (chapter 9.3), then each next to its common relative.
 const ELITES: Dictionary = {
 	"alpha_wolf": ["Alpha Wolf", 40.0, 12.0], "giant_bear": ["Giant Bear", 40.0, 12.0], "goblin_shaman": ["Goblin Shaman", 25.0, 9.0], "ancient_guardian": ["Ancient Guardian", 22.0, 8.0],
+	"blighted_treant": ["Blighted Treant", 22.0, 8.0], "elder_treant": ["Elder Treant", 22.0, 8.0],
 }
 ## Shown closed and open; the lid turns on its hinge.
 const CHESTS: Dictionary = {
 	"wooden_chest": ["Wooden Chest", 24.0, 20.0], "bandit_chest": ["Bandit Chest", 24.0, 20.0], "ancient_chest": ["Ancient Chest", 24.0, 20.0], "boss_chest": ["Boss Chest", 24.0, 20.0],
+	"wardens_chest": ["Wardens' Chest", 24.0, 14.0],
 }
 const LID_OPEN: float = -105.0
 const FINDS: Dictionary = {
@@ -75,6 +77,7 @@ const FINDS: Dictionary = {
 const MATERIALS: Dictionary = {
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
 	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0],
+	"forest_heart": ["Forest Heart", 10.0, 12.0], "guardian_seed": ["Guardian Seed", 8.0, 8.0], "forest_guardian_trophy": ["Forest Guardian Trophy", 12.0, 4.0],
 }
 ## Potions, meals and what else is made by hand.
 const PROVISIONS: Dictionary = {

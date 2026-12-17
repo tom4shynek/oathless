@@ -3,14 +3,6 @@
 [ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
 [ext_resource type="Resource" path="res://data/items/ancient_flower.tres" id="i_ancient_flower"]
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
-[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="x_forest_bloom"]
-
-[sub_resource type="Resource" id="more_forest_bloom"]
-script = ExtResource("2_loot")
-item = ExtResource("x_forest_bloom")
-min_amount = 1
-max_amount = 2
-chance = 1.0
 
 [resource]
 script = ExtResource("1_def")
@@ -26,4 +18,4 @@ chip_color = Color(0.35, 0.5, 0.25, 1)
 patch_min = 1
 patch_max = 1
 places = {"ancient_ruins": 1, "ancient_forest_shrine": 1}
-extra_drops = Array[ExtResource("2_loot")]([SubResource("more_forest_bloom")])
+extra_drops = Array[ExtResource("2_loot")]([])

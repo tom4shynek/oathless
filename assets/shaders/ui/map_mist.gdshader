@@ -5,7 +5,9 @@ shader_type canvas_item;
 
 // ExploredMap: how near the player has come, half metres.
 uniform sampler2D near_tex : filter_linear, repeat_disable;
-uniform float world_size = 672.0;
+// The north-western corner of the world and how far it goes from there.
+uniform vec2 world_from = vec2(-336.0, -576.0);
+uniform vec2 world_span = vec2(672.0, 912.0);
 uniform float sees = 48.0;
 // As in world_map.gdshader.
 uniform vec2 view_center = vec2(0.0);
@@ -42,7 +44,7 @@ float fbm(vec2 p) {
 
 void fragment() {
 	vec2 w = view_center + (UV - 0.5) * rect_size / min(rect_size.x, rect_size.y) * view_size;
-	float far = texture(near_tex, w / world_size + 0.5).r * 127.5 - sees;  // metres beyond what he knows
+	float far = texture(near_tex, (w - world_from) / world_span).r * 127.5 - sees;  // metres beyond what he knows
 	COLOR = vec4(0.0);
 	if (far > -42.0) {
 		float drift = TIME * 0.02;

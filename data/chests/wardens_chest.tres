@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="ChestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure/chest_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Texture2D" path="res://assets/icons/boss_chest.png" id="icon"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="coin"]
+[ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="ancient_bark"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="primal_essence"]
+[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="forest_bloom"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="crystal_shard"]
+[ext_resource type="Resource" path="res://data/items/ancient_elixir.tres" id="ancient_elixir"]
+[ext_resource type="Resource" path="res://data/items/guardian_maul.tres" id="guardian_maul"]
+[ext_resource type="Resource" path="res://data/items/guardian_blade.tres" id="guardian_blade"]
+[ext_resource type="Resource" path="res://data/items/guardian_fang.tres" id="guardian_fang"]
+[ext_resource type="Resource" path="res://data/items/forestheart_bow.tres" id="forestheart_bow"]
+[ext_resource type="Resource" path="res://data/items/forestheart_staff.tres" id="forestheart_staff"]
+[ext_resource type="Resource" path="res://data/items/forestheart_wand.tres" id="forestheart_wand"]
+
+[sub_resource type="Resource" id="loot_coin"]
+script = ExtResource("2_loot")
+item = ExtResource("coin")
+min_amount = 120
+max_amount = 180
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_ancient_bark"]
+script = ExtResource("2_loot")
+item = ExtResource("ancient_bark")
+min_amount = 5
+max_amount = 7
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("primal_essence")
+min_amount = 2
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_forest_bloom"]
+script = ExtResource("2_loot")
+item = ExtResource("forest_bloom")
+min_amount = 3
+max_amount = 5
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("ancient_fragment")
+min_amount = 5
+max_amount = 8
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("spirit_essence")
+min_amount = 3
+max_amount = 5
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_crystal_shard"]
+script = ExtResource("2_loot")
+item = ExtResource("crystal_shard")
+min_amount = 4
+max_amount = 6
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_ancient_elixir"]
+script = ExtResource("2_loot")
+item = ExtResource("ancient_elixir")
+min_amount = 1
+max_amount = 2
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_guardian_maul"]
+script = ExtResource("2_loot")
+item = ExtResource("guardian_maul")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_guardian_blade"]
+script = ExtResource("2_loot")
+item = ExtResource("guardian_blade")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_guardian_fang"]
+script = ExtResource("2_loot")
+item = ExtResource("guardian_fang")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_forestheart_bow"]
+script = ExtResource("2_loot")
+item = ExtResource("forestheart_bow")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_forestheart_staff"]
+script = ExtResource("2_loot")
+item = ExtResource("forestheart_staff")
+chance = 1.0
+
+[sub_resource type="Resource" id="treasure_forestheart_wand"]
+script = ExtResource("2_loot")
+item = ExtResource("forestheart_wand")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_def")
+id = "wardens_chest"
+display_name = "Wardens' Chest"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/chests/wardens_chest.gltf"
+half_size = Vector2(1.95, 1.3)
+glow = Color(1, 0.8, 0.42, 1)
+grand = true
+experience = 250
+refill_time = 0.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_ancient_bark"), SubResource("loot_primal_essence"), SubResource("loot_forest_bloom"), SubResource("loot_ancient_fragment"), SubResource("loot_spirit_essence"), SubResource("loot_crystal_shard"), SubResource("loot_ancient_elixir")])
+treasures = Array[ExtResource("2_loot")]([SubResource("treasure_guardian_maul"), SubResource("treasure_guardian_blade"), SubResource("treasure_guardian_fang"), SubResource("treasure_forestheart_bow"), SubResource("treasure_forestheart_staff"), SubResource("treasure_forestheart_wand")])
+treasure_count = 1
+treasure_chance = 1.0

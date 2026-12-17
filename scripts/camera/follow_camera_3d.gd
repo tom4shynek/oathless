@@ -17,6 +17,12 @@ extends Camera3D
 ## Seconds of the target's way it looks ahead.
 @export var look_ahead: float = 0.2
 
+## Steps back this much more (a big fight).
+var extra: float = 0.0
+## Keeps this in sight too: looks this share of the way towards it, LEAN_MAX metres at most.
+var also: Node3D
+const LEAN: float = 0.45
+const LEAN_MAX: float = 5.0
 var _focus: Vector3
 var _distance: float
 var _ahead: Vector3 = Vector3.ZERO
@@ -43,8 +49,10 @@ func _process(delta: float) -> void:
 		var way: Vector3 = (at - _last) / maxf(delta, 0.001)
 		_last = at
 		_ahead = _ahead.lerp((way * Vector3(1.0, 0.0, 1.0)).limit_length(8.0) * look_ahead, 1.0 - exp(-3.0 * delta))
+		if also != null and is_instance_valid(also):
+			at += ((also.global_position - at) * Vector3(1.0, 0.0, 1.0) * LEAN).limit_length(LEAN_MAX)
 		_focus = _focus.lerp(at + _ahead + Vector3(0.0, 0.9, 0.0), 1.0 - exp(-follow_sharpness * delta))
-	_distance = lerpf(_distance, distance, 1.0 - exp(-zoom_sharpness * delta))
+	_distance = lerpf(_distance, distance + extra, 1.0 - exp(-(zoom_sharpness if extra == 0.0 else 2.5) * delta))
 	_apply()
 
 
@@ -55,7 +63,7 @@ func snap() -> void:
 		_last = target.global_position
 		_ahead = Vector3.ZERO
 		_focus = target.global_position + Vector3(0.0, 0.9, 0.0)
-	_distance = distance
+	_distance = distance + extra
 	_apply()
 
 

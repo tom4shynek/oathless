@@ -3,7 +3,7 @@ extends Node3D
 ## Puts the treasure chests into Wildwood where the Content Bible wants them
 ## (chapter 12): plain ones by the houses and hidden in the woods, the bandits'
 ## and goblins' in their camps, ancient ones in the ruins, the great one under
-## the corrupted tree. Remembers which the player has found (the maps show
+## the corrupted tree, the wardens' in the Ancient Grove. Remembers which the player has found (the maps show
 ## them) and fills emptied ones again after a while.
 
 signal chest_opened(chest: TreasureChest3D)
@@ -21,6 +21,7 @@ const SPOTS: Array[Array] = [
 	["bandit_chest", "forsaken_hamlet", Vector2(0.6, -2.6)], ["bandit_chest", "forsaken_hamlet", Vector2(10.5, -1.0)], ["wooden_chest", "forsaken_hamlet", Vector2(-10.5, 1.5)],
 	["ancient_chest", "serpent_stones", Vector2(-2.6, -5.6)], ["ancient_chest", "serpent_stones", Vector2(5.6, 2.2)],
 	["boss_chest", "ancient_forest_shrine", Vector2(2.9, -2.6)],
+	["wardens_chest", "ancient_grove", Vector2(0.0, -3.6)],
 ]
 ## More wooden ones, each in its own corner of the woods.
 const IN_THE_WOODS: int = 29
@@ -50,7 +51,8 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 		if not world.scatter.sites.has(spot[1]):
 			push_warning("No %s for its chest" % spot[1])
 			continue
-		var p: Vector2 = _free_near((world.scatter.sites[spot[1]] as Vector2) + spot[2], kinds[spot[0]])
+		var wanted: Vector2 = (world.scatter.sites[spot[1]] as Vector2) + spot[2]
+		var p: Vector2 = wanted if kinds[spot[0]].grand else _free_near(wanted, kinds[spot[0]])
 		if p == Vector2.INF:
 			push_warning("No room for the %s of %s" % [spot[0], spot[1]])
 			continue
@@ -93,7 +95,7 @@ func _add(def: ChestDefinition, p: Vector2) -> void:
 	chest.name = "%s_%d" % [def.id, chests.size()]
 	# Faces the camera (south), a little askew, and lies with the ground.
 	var up: Vector3 = _world.terrain.normal(p.x, p.y)
-	var forward: Vector3 = Basis(Vector3.UP, _rng.randf_range(-0.55, 0.55)) * Vector3.BACK
+	var forward: Vector3 = Vector3.BACK if def.grand else Basis(Vector3.UP, _rng.randf_range(-0.55, 0.55)) * Vector3.BACK
 	var side: Vector3 = up.cross(forward).normalized()
 	chest.transform = Transform3D(Basis(side, up, side.cross(up)), Vector3(p.x, _world.height_at(p.x, p.y) - 0.03, p.y))
 	add_child(chest)
@@ -107,7 +109,8 @@ func _add(def: ChestDefinition, p: Vector2) -> void:
 
 
 func _on_opened(chest: TreasureChest3D) -> void:
-	_refill[chest] = chest.definition.refill_time
+	if chest.definition.refill_time > 0.0:
+		_refill[chest] = chest.definition.refill_time
 	chest_opened.emit(chest)
 
 
@@ -200,4 +203,5 @@ func load_state(state: Dictionary) -> void:
 		chest.found = true
 		if float(state[key]) >= 0.0:
 			chest.set_emptied()
-			_refill[chest] = float(state[key])
+			if chest.definition.refill_time > 0.0:
+				_refill[chest] = float(state[key])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/forest_guardian_trophy.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_guardian_trophy"
+display_name = "Forest Guardian Trophy"
+description = "Proof, for those who will not believe you."
+icon = ExtResource("icon")
+max_stack = 1
+category = "material"
+model_3d = "res://assets/source_models/items/forest_guardian_trophy.gltf"
+model_scale = 1.3
+rarity = 3

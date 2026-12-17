@@ -111,7 +111,7 @@ func _candidate(habitat: String, radius: float) -> Vector2:
 		"road":
 			return any if path > radius + 2.0 and path < radius + 6.0 else Vector2.INF
 		"verge":
-			var road: PackedVector2Array = t.paths[rng.randi() % t.paths.size()]
+			var road: PackedVector2Array = t.paths[rng.randi() % WorldPlaces.PATHS.size()]
 			var k: int = rng.randi() % (road.size() - 1)
 			var side: Vector2 = (road[k + 1] - road[k]).orthogonal().normalized() * (2.7 if rng.randf() < 0.5 else -2.7)
 			var by: Vector2 = road[k].lerp(road[k + 1], rng.randf()) + side

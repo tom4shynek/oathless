@@ -3,14 +3,6 @@
 [ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
 [ext_resource type="Resource" path="res://data/items/moonflower.tres" id="i_moonflower"]
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
-[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="x_mooncap"]
-
-[sub_resource type="Resource" id="more_mooncap"]
-script = ExtResource("2_loot")
-item = ExtResource("x_mooncap")
-min_amount = 1
-max_amount = 1
-chance = 0.3
 
 [resource]
 script = ExtResource("1_def")
@@ -28,4 +20,4 @@ patch_max = 3
 patches_per_hectare = 0.35
 regions = PackedStringArray("meadow", "birchwood")
 min_spawn_distance = 60.0
-extra_drops = Array[ExtResource("2_loot")]([SubResource("more_mooncap")])
+extra_drops = Array[ExtResource("2_loot")]([])

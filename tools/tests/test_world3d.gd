@@ -45,6 +45,8 @@ func _run() -> void:
 	_test_enemy_kit()
 	await _test_tempers(world)
 	await _test_wildlife(world)
+	_test_grove(world)
+	await _test_guardian(world)
 	_test_kit(world)
 	_test_creature_kit()
 	_test_location_kit()
@@ -131,7 +133,7 @@ func _test_wild_sites(world: ForestWorld) -> void:
 ## The bigger world: meadows and glades, the goblin encampment and its path.
 func _test_expansion(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
-	_check("the world is 672 m across", is_equal_approx(ForestTerrain.SIZE, 672.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.RES)
+	_check("the world is 672 x 912 m", is_equal_approx(ForestTerrain.SIZE, 672.0) and is_equal_approx(ForestTerrain.DEEP, 912.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.ROWS)
 	var outer: int = 0
 	for tr: Vector3 in world.scatter.trees:
 		if maxf(absf(tr.x), absf(tr.y)) > 85.0:
@@ -667,10 +669,20 @@ func _reachable(world: ForestWorld, kind: String) -> Dictionary:
 			continue
 		var p: Vector2 = t["pos"]
 		var d: float = p.distance_to(Vector2(sp.x, sp.z))
-		if d < bd and world.is_walkable(p.x + float(t["radius"]) + 1.0, p.y):
+		if d < bd and world.is_walkable(p.x + float(t["radius"]) + 1.0, p.y) and _open_stand(world, t):
 			best = t
 			bd = d
 	return best
+
+
+## Nothing but the target itself where _work() stands.
+func _open_stand(world: ForestWorld, t: Dictionary) -> bool:
+	var at: Vector2 = (t["pos"] as Vector2) + Vector2(float(t["radius"]) + 0.9, 0.0)
+	for i: int in world.scatter.obstacles.size():
+		var o: Vector3 = world.scatter.obstacles[i]
+		if i != int(t["obstacle"]) and Vector2(o.x, o.y).distance_to(at) < o.z + 0.9:
+			return false
+	return true
 
 
 ## Stands beside the target and swings until it is gone. Returns the swings used.
@@ -725,7 +737,7 @@ func _test_foraging(world: ForestWorld) -> void:
 		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id)
 		ores += 1 if id.begins_with("ore_") else 0
 		plants += 1 if def.kind == "plant" else 0
-	_check("all 7 ores and 12 plants grow in the world", ores == 7 and plants == 12, "%d ores, %d plants" % [ores, plants])
+	_check("all 7 ores and 14 plants grow in the world", ores == 7 and plants == 14, "%d ores, %d plants" % [ores, plants])
 	var at: Vector2 = plant["pos"]
 	_check("tools don't see plants", world.harvest.find_target(at, Vector2.ZERO, 0.3).get("name", "") != plant["name"])
 	player.global_position = Vector3(at.x, world.height_at(at.x, at.y + 0.5), at.y + 0.5)
@@ -997,7 +1009,13 @@ func _test_treasure(world: ForestWorld) -> void:
 				break
 		if seen.size() != def.loot.size() + def.treasures.size():
 			bad.append("%s gave only %d kinds" % [id, seen.size()])
-	_check("every chest gives what its table says", kinds.size() == 4 and bad.is_empty(), ", ".join(bad))
+	_check("every chest gives what its table says", kinds.size() == 5 and bad.is_empty(), ", ".join(bad))
+	var epics: int = 0
+	for k: int in 60:
+		var found: Dictionary[ItemDefinition, int] = kinds["wardens_chest"].roll(rng)
+		var weapons: Array = found.keys().filter(func(item: ItemDefinition) -> bool: return item.weapon != null and item.rarity == 3)
+		epics += 1 if weapons.size() == 1 else 0
+	_check("the wardens' chest always holds one epic weapon", epics == 60, str(epics))
 	var chest: TreasureChest3D = chests.chests[6]
 	var at: Vector2 = chest.ground() + Vector2(0.0, chest.definition.half_size.y + 0.7)
 	player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
@@ -1041,6 +1059,17 @@ func _test_treasure(world: ForestWorld) -> void:
 	for i: int in 40:
 		await physics_frame
 	_check("it fills up again once he is far away", still_open and not chest.is_open and is_zero_approx(lid.rotation_degrees.x))
+	# The great chest in the Ancient Grove opens once, and stays empty in a saved journey too.
+	var great: TreasureChest3D = chests.chests.filter(func(one: TreasureChest3D) -> bool: return one.definition.id == "wardens_chest")[0]
+	_check("the wardens' chest stands in the middle of the grove", great.ground().distance_to(WorldPlaces.centre("ancient_grove")) < 5.0)
+	great.open()
+	for i: int in 70:
+		await physics_frame
+	var state: Dictionary = JSON.parse_string(JSON.stringify(chests.save_state()))
+	var emptied: bool = great.is_emptied() and not chests._refill.has(great)
+	great.refill()
+	chests.load_state(state)
+	_check("it opens once in a journey", emptied and great.is_emptied() and not chests._refill.has(great))
 	for n: Node in [prompt, rewards, chests, player]:
 		n.queue_free()
 	await process_frame
@@ -1154,6 +1183,7 @@ func _test_skills(world: ForestWorld) -> void:
 		await physics_frame
 		for e: Enemy3D in foes:
 			e.set_physics_process(false)
+			e._visual.rotation.y = -PI * 0.5  # towards him, so that their backs are farther away
 		player.face(Vector2.RIGHT)
 		belt.forget_rest()
 		belt.put(1, t.id)
@@ -1471,6 +1501,8 @@ func _test_crafting(world: ForestWorld) -> void:
 	var crafting: Crafting = Crafting.new()
 	root.add_child(crafting)
 	crafting.setup(player.inventory)
+	var epics: Array[RecipeDefinition] = crafting.at_station("arcane_station")
+	_check("the altar makes epic gear and only that", epics.size() > 15 and epics.all(func(r: RecipeDefinition) -> bool: return r.result.rarity == 3))
 	var sources: Dictionary[String, bool] = {"water": true}
 	for file: String in DirAccess.get_files_at("res://data/harvestables"):
 		var def: HarvestableDefinition = load("res://data/harvestables/" + file) as HarvestableDefinition
@@ -1659,7 +1691,7 @@ func _test_enemy_kit() -> void:
 		if def.id + ".tres" != f or def.loot.is_empty() or def.loot.any(func(l: LootEntry) -> bool: return l.item == null):
 			bad.append("%s: id or loot" % f)
 		model.free()
-	_check("17 enemies with animated models and loot", n == 17 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
+	_check("20 enemies with animated models and loot", n == 20 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
 
 
 func _test_tempers(world: ForestWorld) -> void:
@@ -1735,14 +1767,26 @@ func _test_wildlife(world: ForestWorld) -> void:
 	for e: Enemy3D in wild.enemies():
 		kinds[e.definition.id] = true
 		if e.definition.elite:
-			elites[e.definition.id] = WorldPlaces.at(e.ground(), 2.0)
+			elites[e.definition.id] = elites.get(e.definition.id, []) + [WorldPlaces.at(e.ground(), 2.0)]
 		if e.definition.temper == "aggressive" and e.ground().distance_to(sp) < 35.0:
 			near_danger += 1
 		if not wild._open_ground(e.ground(), 0.1):
-			in_rock.append(e.name)
+			in_rock.append("%s at %s" % [e.definition.id, e.ground()])
 		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
-	_check("15 kinds of creatures live in the wild", kinds.size() == 15, str(kinds.size()))
-	_check("elites rule their places", elites == {"alpha_wolf": "wolf_territory", "giant_bear": "bear_territory", "ancient_guardian": "ancient_ruins"}, str(elites))
+	_check("17 kinds of creatures live in the wild", kinds.size() == 17, str(kinds.size()))
+	_check("elites rule their places", elites == {"alpha_wolf": ["wolf_territory"], "giant_bear": ["bear_territory"], "ancient_guardian": ["ancient_ruins"],
+		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"]}, str(elites))
+	var strangers: PackedStringArray = []
+	var treants: int = 0
+	for e: Enemy3D in wild.enemies():
+		if world.terrain.taint(e.ground()) > 0.8:
+			treants += 1
+			if not e.definition.id in ["blighted_treant", "elder_treant"]:
+				strangers.append("%s at %s" % [e.definition.id, e.ground()])
+	_check("only blighted treants live in the Corrupted Forest", treants >= 50 and strangers.is_empty(), "%d; %s" % [treants, ", ".join(strangers)])
+	var bark: LootEntry = (load("res://data/enemies/blighted_treant.tres") as EnemyDefinition).loot_for("ancient_bark")
+	var elder: EnemyDefinition = load("res://data/enemies/elder_treant.tres")
+	_check("treants always give bark, the elder ones primal essence too", bark.chance >= 1.0 and elder.loot_for("ancient_bark").chance >= 1.0 and elder.loot_for("primal_essence").chance >= 1.0)
 	_check("no wild danger at the spawn", near_danger == 0, str(near_danger))
 	_check("nobody stands in a rock", in_rock.is_empty(), ", ".join(in_rock))
 	_check("creatures far away sleep", awake < wild.enemies().size() / 3, "%d of %d awake" % [awake, wild.enemies().size()])
@@ -1765,6 +1809,133 @@ func _test_wildlife(world: ForestWorld) -> void:
 
 
 ## Everything placed comes from the Wildwood kit.
+## What grows far out, and the closed ring of rocks round the Ancient Grove.
+func _test_grove(world: ForestWorld) -> void:
+	var spawn: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	var nearest: Dictionary[String, float] = {}
+	var count: Dictionary[String, int] = {}
+	var blooms: int = 0
+	var in_grove: int = 0
+	var elders: int = 0
+	for t: Dictionary in world.harvest.targets:
+		var id: String = (t["def"] as HarvestableDefinition).id
+		count[id] = count.get(id, 0) + 1
+		nearest[id] = minf(nearest.get(id, INF), spawn.distance_to(t["pos"]))
+		blooms += 1 if id == "forest_bloom" and world.terrain.taint(t["pos"]) > 0.4 else 0
+		in_grove += 1 if WorldPlaces.at(t["pos"]) == "ancient_grove" else 0
+		elders += 1 if id == "elder_tree" and world.terrain.taint(t["pos"]) > 0.4 else 0
+	_check("hardwood trees stand only far from the middle", count.get("old_ironwood", 0) >= 40 and nearest["old_ironwood"] > 180.0, "%d, the nearest %.0f m" % [count.get("old_ironwood", 0), nearest.get("old_ironwood", 0.0)])
+	_check("mooncaps and forest blooms grow, the blooms most in the Corrupted Forest, none in the grove", count.get("mooncap", 0) >= 12 and count.get("forest_bloom", 0) > blooms and blooms >= 20 and in_grove == 0, "%d mooncaps, %d blooms, %d of them in the blight" % [count.get("mooncap", 0), count.get("forest_bloom", 0), blooms])
+	_check("elder trees only in the Corrupted Forest", elders >= 8 and count.get("elder_tree", 0) == elders, "%d of %d" % [elders, count.get("elder_tree", 0)])
+	var givers: PackedStringArray = []
+	for def: HarvestableDefinition in HarvestableDefinition.load_all():
+		if (def.drop_item != null and def.drop_item.id == "hardwood") or def.extra_drops.any(func(l: LootEntry) -> bool: return l.item.id == "hardwood"):
+			givers.append(def.id)
+	_check("only the old trees give hardwood", givers == PackedStringArray(["old_ironwood"]), ", ".join(givers))
+	var hollow: Vector2 = WorldPlaces.centre("guardian_hollow")
+	var grove: Vector2 = WorldPlaces.centre("ancient_grove")
+	_check("the Guardian waits at the edge of the map", ForestTerrain.TOP + hollow.y < 70.0 and ForestTerrain.TOP + grove.y < 30.0)
+	_check("the hollow can be walked into, the grove only through its gate", _flood(world, hollow, true) and not _flood(world, grove, true) and _flood(world, grove, false))
+
+
+## Is there a way from `from` out into the forest? `sealed`: with the thorns in the gate.
+func _flood(world: ForestWorld, from: Vector2, sealed: bool) -> bool:
+	const STEP: float = 0.5
+	const SIDE: float = 58.0
+	var gate: Vector2 = WorldPlaces.centre("guardian_hollow") + GuardianLayouts.SEAL_AT
+	var blocked: Dictionary[Vector2i, bool] = {}
+	for o: Vector3 in world.scatter.obstacles:
+		if Vector2(o.x, o.y).distance_to(gate) < SIDE * 1.6:
+			var r: float = o.z + 0.3
+			for x: int in range(floori((o.x - r) / STEP), ceili((o.x + r) / STEP) + 1):
+				for z: int in range(floori((o.y - r) / STEP), ceili((o.y + r) / STEP) + 1):
+					if Vector2(x, z).distance_to(Vector2(o.x, o.y) / STEP) * STEP < r:
+						blocked[Vector2i(x, z)] = true
+	var seen: Dictionary[Vector2i, bool] = {}
+	var open: Array[Vector2i] = []
+	for x: int in range(-8, 9):  # somewhere free near the middle
+		for z: int in range(-8, 9):
+			var c: Vector2i = Vector2i((from / STEP).round()) + Vector2i(x, z)
+			if not blocked.has(c):
+				open.append(c)
+				seen[c] = true
+	while not open.is_empty():
+		var c: Vector2i = open.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + d
+			var p: Vector2 = Vector2(n) * STEP
+			if seen.has(n) or blocked.has(n) or not world.is_walkable(p.x, p.y):
+				continue
+			if sealed and absf(p.x - gate.x) < GuardianHollow3D.SEAL_SIZE.x * 0.5 + 0.3 and absf(p.y - gate.y) < GuardianHollow3D.SEAL_SIZE.z * 0.5 + 0.3:
+				continue
+			if maxf(absf(p.x - gate.x), absf(p.y - gate.y)) > SIDE:
+				return true
+			seen[n] = true
+			open.append(n)
+	return false
+
+
+## The boss: sleeps, wakes, hurts, calls for help, gives up, falls for good, and the gate opens.
+func _test_guardian(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var hollow: GuardianHollow3D = GuardianHollow3D.new()
+	root.add_child(hollow)
+	hollow.setup(world, player)
+	var boss: Guardian3D = hollow.guardian
+	var c: Vector2 = WorldPlaces.centre("guardian_hollow")
+	var rim: Vector3 = Vector3(c.x, world.height_at(c.x, c.y + 16.0), c.y + 16.0)
+	var away: Vector3 = Vector3(c.x, world.height_at(c.x, c.y + 34.0), c.y + 34.0)
+	player.global_position = rim
+	for i: int in 90:
+		await physics_frame
+	_check("the Guardian sleeps until somebody comes near", boss.state == Enemy3D.State.IDLE and not hollow.is_open() and not hollow.fallen)
+	var seen: Dictionary[StringName, bool] = {}
+	var least: int = player.health.max_health
+	boss.attacked.connect(func(_e: Enemy3D) -> void: seen[boss._move_now] = true)
+	player.global_position = Vector3(c.x, world.height_at(c.x, c.y + 3.0), c.y + 3.0)
+	for i: int in 1700:
+		if i == 900:  # a little farther off
+			player.global_position = Vector3(c.x, world.height_at(c.x, c.y + 12.0), c.y + 12.0)
+		least = mini(least, player.health.current)
+		player.health.reset()
+		await physics_frame
+	_check("it wakes with a roar, strikes, stamps and calls roots", seen.size() == 4 and least < player.health.max_health, "%s, hp %d" % [seen.keys(), least])
+	_check("nothing scares or staggers it", boss.is_hostile() and boss.phase == 0)
+	boss.receive_hit(_blow(110))
+	for i: int in 400:
+		player.health.reset()
+		await physics_frame
+	_check("at two thirds of its health it calls for help", boss.phase == 1 and hollow.enemies().size() == 3, "phase %d, %d alive" % [boss.phase, hollow.enemies().size()])
+	player.global_position = away
+	for i: int in 240:
+		player.global_position = away
+		await physics_frame
+	_check("who runs away finds it whole and alone", boss.health.current == boss.health.max_health and boss.phase == 0 and hollow.enemies().size() == 1)
+	player.global_position = rim
+	boss.receive_hit(_blow(1000))
+	await physics_frame
+	var loot: PackedStringArray = []
+	for n: Node in hollow.get_children():
+		if n is ResourceDrop3D and not loot.has((n as ResourceDrop3D).item.id):
+			loot.append((n as ResourceDrop3D).item.id)
+	_check("it leaves the Forest Heart and its other treasures", loot.has("forest_heart") and loot.size() == 6, ", ".join(loot))
+	_check("the gate opens when it falls", hollow.is_open() and hollow.fallen)
+	for i: int in 420:
+		await physics_frame
+	_check("the thorns are gone", hollow.get_node_or_null("Seal") == null)
+	var state: Dictionary = JSON.parse_string(JSON.stringify(hollow.save_state()))
+	hollow.queue_free()
+	var later: GuardianHollow3D = GuardianHollow3D.new()
+	root.add_child(later)
+	later.setup(world, player)
+	later.load_state(state)
+	await physics_frame
+	_check("in a saved journey it stays fallen and the gate open", later.enemies().is_empty() and later.is_open() and later.fallen)
+	later.queue_free()
+	player.queue_free()
+	await physics_frame
+
+
 func _test_kit(wild: ForestWorld) -> void:
 	var wc: Dictionary = wild.scatter.counts
 	_check("homesteads and ruins built", wc.get("hut", 0) == 6 and wc.get("ruin_wall", 0) >= 4

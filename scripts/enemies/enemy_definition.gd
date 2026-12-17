@@ -12,6 +12,8 @@ extends Resource
 @export_group("Body")
 ## Skinned model with idle, walk, run, hurt, die and the attack clips.
 @export_file("*.glb", "*.gltf") var model_3d: String = ""
+## Its own scene if it needs more than Enemy3D (a boss); empty = the common one.
+@export_file("*.tscn") var scene_3d: String = ""
 @export var model_scale_3d: float = 1.0
 @export var max_health_3d: int = 10
 @export var body_radius_3d: float = 0.32

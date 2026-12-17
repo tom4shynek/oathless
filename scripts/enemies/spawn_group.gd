@@ -10,6 +10,8 @@ extends Resource
 ## Else: "meadow", "wood" (any), "road", "water", or a kind of WorldPlaces.WOODS ("autumn", "wolfwood", "mire" ...).
 @export var habitats: PackedStringArray = []
 @export var bands: int = 1
+## Draws its spots from a stream of its own: added later without moving the others.
+@export var own_stream: bool = false
 ## Metres round the band's spot they spread over.
 @export var spread: float = 4.0
 ## Metres from the spawn (danger grows outwards), and between two bands of this group.

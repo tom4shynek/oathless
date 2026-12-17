@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="i_ancient_bark"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="i_wood"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="i_spirit_essence"]
+
+[sub_resource type="Resource" id="loot_wood"]
+script = ExtResource("2_loot")
+item = ExtResource("i_wood")
+min_amount = 3
+max_amount = 4
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("i_spirit_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.35
+
+
+[resource]
+script = ExtResource("1_def")
+id = "elder_tree"
+kind = "tree"
+max_health = 18
+drop_min = 2
+drop_max = 3
+families_3d = PackedStringArray("elder")
+leaves_family_3d = "stump"
+destroy_effect = "fall"
+chip_color = Color(0.72, 0.64, 0.46, 1)
+drop_item = ExtResource("i_ancient_bark")
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_wood"), SubResource("loot_spirit_essence")])

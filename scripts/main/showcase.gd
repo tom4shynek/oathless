@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds, craft, skills, bow; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight"]
 
 var main: Node3D
 var dir: String = ""
@@ -257,7 +257,7 @@ func _perf() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	for spot: Array in [["spawn", Vector2(world.spawn_point().x, world.spawn_point().z)], ["encampment", ForestTerrain.ENCAMP_C + Vector2(0, 5)],
 			["wolves", WorldPlaces.centre("wolf_territory") + Vector2(0, 8)], ["cottage", _find_spot("stone_cottage")],
-			["bandit camp", _find_spot("bandit_camp")]]:
+			["bandit camp", _find_spot("bandit_camp")], ["guardian", WorldPlaces.centre("guardian_hollow") + Vector2(0, 6)], ["corrupted forest", WorldPlaces.BLIGHT_PATHS[2][4]], ["thornheart", WorldPlaces.centre("thornheart") + Vector2(0, 6)]]:
 		for creatures: bool in [true, false]:
 			for bands: Node3D in [main.enemies, main.wild]:
 				bands.visible = creatures
@@ -498,3 +498,147 @@ func _skills() -> void:
 	await _frames(5)
 	await _save("tree_drag")
 	window.set_open(false)
+
+
+## The way to the Guardian, the whole fight in pictures and the gate that opens.
+func _boss() -> void:
+	var hollow: GuardianHollow3D = main.hollow
+	var boss: Guardian3D = hollow.guardian
+	var c: Vector2 = WorldPlaces.centre(GuardianHollow3D.PLACE)
+	_dress()
+	main.announcer.visible = false
+	await _go(c + Vector2(0, 24), 30.0)
+	await _physics(60)
+	await _save("boss_way_in")
+	await _go(c + Vector2(0, 13.6), 34.0)
+	await _physics(40)
+	await _save("boss_asleep")
+	await _low("boss_portrait", c + Vector2(2.2, 11.5), 2.6, c + Vector2(0, -5), 4.6)
+	await _go(c + Vector2(0, 6), 24.0)
+	var shots: Dictionary[StringName, int] = {}
+	var tick: Array[int] = [0]
+	var wanted: Dictionary[int, String] = {}
+	boss.attacked.connect(func(_e: Enemy3D) -> void:
+		var m: StringName = boss._move_now
+		shots[m] = shots.get(m, 0) + 1
+		if shots[m] <= 2:
+			wanted[tick[0] + int(boss._length() * 60.0 * {&"roar": 0.5, &"slam": 0.42, &"claws": 0.45, &"roots": 0.95}[m])] = "boss_%s_%d" % [m, shots[m]])
+	for i: int in 60 * 34:
+		tick[0] = i
+		if not is_instance_valid(boss) or boss.is_dead():
+			break
+		player.health.heal(100)
+		if i in [60 * 14, 60 * 23]:
+			var blow: HitInfo = HitInfo.new(100, player_ground(), 0.0, player)
+			boss.receive_hit(blow)
+		var to: Vector2 = boss.ground() - player_ground()
+		scripted.set_move_vector(to.normalized() if to.length() > 3.4 else Vector2(0.4, 0.5) if to.length() < 2.6 else Vector2.ZERO)
+		if i % 34 == 1:
+			scripted.press(InputProvider.ATTACK)
+		await get_tree().physics_frame
+		if wanted.has(i):
+			await _save(wanted[i])
+	scripted.set_move_vector(Vector2.ZERO)
+	if is_instance_valid(boss) and not boss.is_dead():
+		boss.receive_hit(HitInfo.new(999, player_ground(), 0.0, player))
+	main.announcer.visible = true
+	await _physics(100)
+	await _save("boss_falls")
+	main.announcer.visible = false
+	await _physics(120)
+	await _save("boss_fallen")
+	await _physics(120)
+	await _go(c + Vector2(0, -11), 26.0)
+	await _physics(120)
+	await _save("boss_gate_open")
+
+
+## Behind the gate: the wardens' chest, shut and opened; then what else the far forest gives.
+func _grove() -> void:
+	_dress()
+	main.announcer.visible = false
+	main.hollow.load_state({"fallen": true})
+	var c: Vector2 = WorldPlaces.centre("ancient_grove")
+	await _go(c + Vector2(0, 4), 34.0)
+	await _physics(120)
+	await _save("grove")
+	await _go(c + Vector2(0.6, -0.4), 17.0)
+	await _physics(20)
+	await _save("grove_chest")
+	await _low("grove_low", c + Vector2(4.5, 7.0), 2.4, c + Vector2(0, -3.6), 1.8)
+	scripted.press(InputProvider.INTERACT)
+	await _physics(70)
+	await _save("grove_chest_opens")
+	await _physics(90)
+	await _save("grove_chest_open")
+	for spec: Array in [["tree", "ironwood", 17.0], ["plant", "mooncap", 11.0], ["plant", "forest_bloom", 11.0], ["tree", "elder", 20.0]]:
+		var t: Dictionary = _nearest_target(spec[0], spec[1])
+		await _go(_open_side(t["pos"], float(t["radius"]) + 1.6), spec[2])
+		await _save("grows_%s_%d" % [spec[1], int(spec[2])])
+
+
+## The Corrupted Forest: its edge, its roads and glades, and who lives there.
+func _blight() -> void:
+	_dress()
+	main.announcer.visible = false
+	var road: Array = WorldPlaces.BLIGHT_PATHS[0]
+	await _go(Vector2(141, -252), 30.0)
+	await _physics(150)
+	await _save("blight_edge")
+	# Where the living forest ends, at three spots along the winding edge.
+	for x: float in [-250.0, -30.0, 290.0]:
+		var z: float = ForestTerrain.BLIGHT_FROM
+		while z > -460.0 and world.terrain.taint(Vector2(x, z)) < 0.5:
+			z -= 2.0
+		await _go(_open_side(Vector2(x, z), 1.0), 34.0)
+		await _physics(60)
+		await _save("blight_border_%d" % int(x))
+	for spec: Array in [["road", (road[5] as Vector2).lerp(road[6], 0.5)], ["road", (WorldPlaces.BLIGHT_PATHS[2][4] as Vector2)], ["road", WorldPlaces.BLIGHT_PATHS[7][2]]]:
+		await _go(spec[1], 22.0)
+		await _physics(100)
+		await _save("blight_road_%d" % int(spec[1].x))
+	for id: String in WorldPlaces.PLACES:
+		if WorldPlaces.PLACES[id]["icon"] != "blight":
+			continue
+		var c: Vector2 = WorldPlaces.centre(id)
+		player.health.heal(100)
+		await _go(_open_side(c, float(WorldPlaces.PLACES[id]["radius"]) * 0.55), 27.0)
+		await _physics(40)
+		await _save("blight_" + id)
+		if id in ["hollow_giant", "thornheart", "weeping_pools"]:
+			await _low("blight_low_" + id, c + Vector2(4.0, 17.0), 3.4, c, 3.6)
+		for i: int in 3:
+			player.health.heal(100)
+			scripted.press(InputProvider.ATTACK)
+			await _physics(40)
+		await _save("blight_fight_" + id)
+	for bands: Node3D in [main.wild]:
+		for e: Enemy3D in main.wild.enemies():
+			if e.definition.id in ["elder_treant", "blighted_treant"] and e.ground().distance_to(WorldPlaces.centre("withered_circle")) < 12.0:
+				await _go(e.ground() + Vector2(0, 5.0), 11.0)
+				await _save("blight_close_" + e.definition.id)
+
+
+## A picture from a camera standing low at `from`, without the signs on the screen.
+func _low(shot: String, from: Vector2, height: float, to: Vector2, aim: float) -> void:
+	var low: Camera3D = Camera3D.new()
+	low.fov = 52.0
+	low.far = 400.0
+	add_child(low)
+	low.look_at_from_position(Vector3(from.x, world.height_at(from.x, from.y) + height, from.y), Vector3(to.x, world.height_at(to.x, to.y) + aim, to.y))
+	low.make_current()
+	main.get_node("HUD").visible = false
+	await _frames(20)
+	await _save(shot)
+	main.get_node("HUD").visible = true
+	camera.make_current()
+	low.queue_free()
+
+
+## In the best iron, with the Guardian Blade.
+func _dress() -> void:
+	for piece: Array in [["head", "helm"], ["chest", "chestplate"], ["legs", "pants"], ["feet", "boots"], ["hands", "gloves"]]:
+		player.equipment.remake(piece[0], ItemDefinition.by_id("guardian_iron_" + piece[1]))
+	if not player.tools.slots.has(ItemDefinition.by_id("guardian_blade")):
+		player.inventory.add(ItemDefinition.by_id("guardian_blade"))
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id("guardian_blade")))

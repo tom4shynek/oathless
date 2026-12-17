@@ -44,12 +44,14 @@ func _ready() -> void:
 	_lid = model.find_child("Lid", true, false) as MeshInstance3D
 	_full = _body.mesh
 	for part: MeshInstance3D in [_body, _lid]:
-		part.visibility_range_end = DRAW_DISTANCE
+		part.visibility_range_end = DRAW_DISTANCE * (1.6 if definition.grand else 1.0)
 	var box: BoxShape3D = BoxShape3D.new()
 	box.size = Vector3(definition.half_size.x * 2.0, 2.0, definition.half_size.y * 2.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.shape = box
 	shape.position.y = 0.6
+	if definition.grand:
+		box.size.y = 5.0
 	add_child(shape)
 	_light = OmniLight3D.new()
 	_light.light_color = definition.glow
@@ -59,6 +61,10 @@ func _ready() -> void:
 	_light.distance_fade_enabled = true
 	_light.distance_fade_begin = 30.0
 	_light.distance_fade_length = 10.0
+	if definition.grand:
+		_light.omni_range = 9.0
+		_light.position = Vector3(0.0, 2.4, 2.0)
+		_light.distance_fade_begin = 60.0
 	add_child(_light)
 
 
@@ -98,7 +104,7 @@ func open() -> bool:
 	is_open = true
 	_restart_tween()
 	_tween.tween_property(_lid, "rotation_degrees:x", LID_OPEN, LID_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.parallel().tween_property(_light, "light_energy", 3.2, LID_TIME * 0.6)
+	_tween.parallel().tween_property(_light, "light_energy", 8.0 if definition.grand else 3.2, LID_TIME * 0.6)
 	_tween.tween_callback(_spill)
 	_tween.tween_property(_light, "light_energy", 0.0, 1.6)
 	opened.emit(self)
@@ -149,13 +155,20 @@ func _without_loot() -> Mesh:
 	if _emptied.has(definition.id):
 		return _emptied[definition.id]
 	var out: ArrayMesh = ArrayMesh.new()
+	var marked: bool = false  # a model may name its treasure: materials loot_*
 	for i: int in _full.get_surface_count():
+		marked = marked or _full.surface_get_material(i).resource_name.contains("loot")
+	for i: int in _full.get_surface_count():
+		if marked and not _full.surface_get_material(i).resource_name.contains("loot"):
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _full.surface_get_arrays(i))
+			out.surface_set_material(out.get_surface_count() - 1, _full.surface_get_material(i))
+			continue
 		var arrays: Array = _full.surface_get_arrays(i)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var box: AABB = AABB(points[0], Vector3.ZERO)
 		for p: Vector3 in points:
 			box = box.expand(p)
-		var inside: bool = box.position.y > 0.17 and box.position.x > -definition.half_size.x and box.end.x < definition.half_size.x
+		var inside: bool = marked or box.position.y > 0.17 and box.position.x > -definition.half_size.x and box.end.x < definition.half_size.x
 		if inside:
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/blighted_treant.tres" id="blighted_treant"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "blight_wanderers"
+own_stream = true
+members = Array[ExtResource("2_def")]([ExtResource("blighted_treant")])
+habitats = PackedStringArray("blightwood")
+bands = 22
+spread = 2.5
+apart = 34.0
+min_from_spawn = 280.0
+max_from_spawn = 760.0
+respawn_time = 300.0

@@ -23,7 +23,12 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 	if goblins != null:
 		keep_off.assign(goblins.camps)
 	keep_off.append_array(_site_centres())
+	var shared: RandomNumberGenerator = _rng
 	for g: SpawnGroup in groups:
+		_rng = shared
+		if g.own_stream:
+			_rng = RandomNumberGenerator.new()
+			_rng.seed = seed_value + hash(g.id)
 		if g.place != "":
 			_at_place(g)
 			continue
@@ -37,6 +42,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 			keep_off.append(p)
 			_add_band(p, g.members, g.spread, g.respawn_time)
 			band_group.append(g.id)
+	_rng = shared
 	_at_sites()
 	for i: int in camps.size():
 		spawn_camp(i)
@@ -58,6 +64,8 @@ func _at_sites() -> void:
 		var band: Array = site["band"]
 		if band.is_empty() or band == WildSiteLayouts.GOBLINS:
 			continue
+		if world.terrain.taint(site["at"]) > 0.3:
+			band = ["blighted_treant"]  # nobody else stays in the Corrupted Forest
 		var members: Array[EnemyDefinition] = []
 		for id: String in band:
 			members.append(load("res://data/enemies/%s.tres" % id) as EnemyDefinition)
@@ -108,7 +116,12 @@ func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vec
 
 func _candidate(habitat: String) -> Vector2:
 	var edge: float = ForestTerrain.HALF - 14.0
+	if habitat == "blightwood":
+		var far: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(14.0 - ForestTerrain.TOP, -ForestTerrain.HALF))
+		return far if world.terrain.path_dist(far) > 3.5 and world.terrain.taint(far) > 0.8 else Vector2.ZERO
 	var any: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(-edge, edge))
+	if world.terrain.taint(any) > 0.3:
+		return Vector2.ZERO
 	match habitat:
 		"wood":
 			return any if world.terrain.opening_mask(any) < 0.4 and world.terrain.path_dist(any) > 5.0 else Vector2.ZERO
@@ -127,7 +140,8 @@ func _candidate(habitat: String) -> Vector2:
 	if woods.is_empty():
 		return Vector2.ZERO
 	var w: Dictionary = woods[_rng.randi() % woods.size()]
-	return (w["at"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * float(w["radius"])
+	var there: Vector2 = (w["at"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * float(w["radius"])
+	return there if world.terrain.taint(there) < 0.3 else Vector2.ZERO
 
 
 func _too_near(p: Vector2, others: Array[Vector2], distance: float) -> bool:

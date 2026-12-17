@@ -33,9 +33,9 @@ const SURFACE_SHADER: Shader = preload("res://assets/shaders/world/surface.gdsha
 
 ## Families too small to cast a useful shadow; drawn only near the camera.
 const SMALL: Array[String] = ["grass", "grass_tall", "grass_dry", "clover", "ivy", "flowers", "dock", "reeds", "lilypads",
-	"mushrooms", "stones", "branch"]
+	"mushrooms", "stones", "branch", "blight_caps"]
 ## Low plants that do not sway (wind measured at ~0.3 ms for all grass: grasses keep it).
-const STILL: Array[String] = ["clover", "ivy", "flowers", "dock", "mushrooms", "stones", "branch", "lilypads"]
+const STILL: Array[String] = ["clover", "ivy", "flowers", "dock", "mushrooms", "stones", "branch", "lilypads", "blight_caps"]
 ## Mid-size plants: drawn far, but no shadow (the cost is in the shadow pass).
 const NO_SHADOW: Array[String] = ["fern", "bush", "berry_bush", "dead_bush", "juniper", "sapling",
 	"sapling_conifer", "roots", "slab", "mossy_stone"]
@@ -135,9 +135,12 @@ func _reserve(x: float, z: float, r: float, layer: String = "solid") -> void:
 	(g[c] as Array).append(Vector3(x, z, r))
 
 
+## How far north things may be placed now: the first passes keep to the old square, ForestBlight opens the rest.
+var _top: float = ForestTerrain.HALF
+
+
 func _inside(x: float, z: float, margin: float = 1.0) -> bool:
-	var h: float = terrain.HALF - margin
-	return absf(x) < h and absf(z) < h
+	return absf(x) < terrain.HALF - margin and z < terrain.HALF - margin and z > margin - _top
 
 
 ## Adds one instance. tilt: 0 = upright, 1 = follow the ground normal.
@@ -190,6 +193,8 @@ func region(x: float, z: float) -> String:
 		return "wet"
 	if terrain.opening_mask(p) > 0.5:
 		return "meadow"
+	if terrain.taint(p) > 0.5:
+		return "blightwood"
 	for wood: Dictionary in WorldPlaces.WOODS:
 		var rad: float = wood["radius"]
 		if p.distance_to(wood["at"]) < rad + n_species.get_noise_2d(x, z) * rad * 0.25:
@@ -212,6 +217,8 @@ func density(x: float, z: float) -> float:
 			d *= 0.55
 		"mire", "blight":
 			d *= 0.6
+		"blightwood":
+			d = minf(1.0, d * 1.15)
 	return d
 
 
@@ -306,11 +313,13 @@ func run() -> void:
 		ForestLocations.new(self).build()
 		await _tell(0.1)
 		ForestWildSites.new(self).build()
+		ForestLocations.new(self).build_north()
 	await _bake_cover_grid()
 	lap.call("built")
 	await _tell(0.24, "Growing the forest")
 	_rocks()
 	lap.call("rocks")
+	_old_trees()
 	await _tell(0.28)
 	_forest()
 	_meadows()
@@ -326,6 +335,10 @@ func run() -> void:
 		ForestSettlement.new(self).details()
 	_gatherables()
 	lap.call("gather")
+	if extras:
+		await _tell(0.46, "Letting the blight in")
+		ForestBlight.new(self).build()
+		lap.call("blight")
 	await _tell(0.48, "Sowing the grass")
 	await _ground_cover()
 	lap.call("cover")
@@ -333,7 +346,7 @@ func run() -> void:
 		StationYard.new(self).build()
 	await _tell(0.84, "Treading the paths")
 	terrain.tread_paths()
-	await _on_all_cores(terrain.paint_row, ForestTerrain.SPLAT_RES, 0.86, 1.0)
+	await _on_all_cores(terrain.paint_row, ForestTerrain.SPLAT_ROWS, 0.86, 1.0)
 	lap.call("splat")
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--timings"):
 		print("Scatter ms: ", ", ".join(times))
@@ -473,6 +486,9 @@ func _forest() -> void:
 			var d: float = _cover_at(px, pz)
 			if d < 0.04 or rng.randf() > minf(1.0, d * 1.1):
 				continue
+			var taint: float = terrain.taint(Vector2(px, pz))
+			if taint > 0.0 and rng.randf() < taint:
+				continue  # left to ForestBlight
 			var pick: Array = tree_for(px, pz)
 			var fam: String = pick[0]
 			var spacing: float = float(pick[1]) * lerpf(0.85, 0.52, d)
@@ -485,6 +501,39 @@ func _forest() -> void:
 		var p: Vector2 = terrain.CLEARING_C + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(7.0, 11.0)
 		if terrain.path_dist(p) > 3.5 and _free(p.x, p.y, 4.0, ["tree", "solid"]):
 			_tree("oak", p.x, p.y, 5.0, 1.15)
+
+
+## The rare giants first, the forest grows round them: every "tree" harvestable that says how many there are
+## (patches_per_hectare) and how far out (min_spawn_distance). Drawn from a stream of their own.
+func _old_trees() -> void:
+	var own: RandomNumberGenerator = RandomNumberGenerator.new()
+	own.seed = srng.seed + 777
+	for def: HarvestableDefinition in HarvestableDefinition.load_all():
+		if def.kind != "tree" or def.patches_per_hectare <= 0.0:
+			continue
+		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * terrain.SIZE / 10000.0)
+		for i: int in wanted * 30:
+			if wanted <= 0:
+				break
+			var p: Vector2 = Vector2(own.randf_range(-terrain.HALF + 8.0, terrain.HALF - 8.0), own.randf_range(-terrain.HALF + 8.0, terrain.HALF - 8.0))
+			if not _gather_spot(def, p, true) or density(p.x, p.y) < 0.4 or terrain.path_dist(p) < 5.0 or terrain.slope(p.x, p.y) > 0.14 \
+					or not _free(p.x, p.y, 7.0, ["tree"]) or not _free(p.x, p.y, 2.0):
+				continue
+			_old_tree(def, p, own)
+			wanted -= 1
+
+
+func _old_tree(def: HarvestableDefinition, p: Vector2, own: RandomNumberGenerator) -> void:
+	var names: Array = families[def.families_3d[0]]
+	var scale: float = own.randf_range(def.scale_min, def.scale_max)
+	var ref: Array = place(names[own.randi() % names.size()], p.x, p.y, scale, 0.0, 0.12, own.randf() * TAU)
+	_reserve(p.x, p.y, 5.5, "tree")
+	_reserve(p.x, p.y, 1.6)
+	trees.append(Vector3(p.x, p.y, 5.0 * scale))
+	obstacles.append(Vector3(p.x, p.y, def.solid_radius * scale))
+	_harvestable(ref, p.x, p.y, obstacles.size() - 1)
+	terrain.paint(p, 6.0 * scale, terrain.CH_FLOOR, 0.75, 0.5)
+	terrain.paint(p, 2.4 * scale, terrain.CH_MOSS, 0.8, 0.4)
 
 
 ## Lone broad trees out in the meadows, a fallen log or a boulder now and then.
@@ -514,10 +563,10 @@ func _tree(fam: String, x: float, z: float, spacing: float, scale: float = -1.0)
 	_reserve(x, z, spacing, "tree")
 	_reserve(x, z, 0.7)
 	var crown: float = {"oak": 4.5, "beech": 4.0, "autumn": 4.0, "spruce": 3.0, "fir": 3.0,
-		"pine": 3.0, "birch": 2.4, "twisted": 2.5, "snag": 0.8}.get(fam, 3.0) * sc
+		"pine": 3.0, "birch": 2.4, "twisted": 2.5, "snag": 0.8, "blightwood": 4.2, "blight_snag": 1.2}.get(fam, 3.0) * sc
 	trees.append(Vector3(x, z, crown))
 	var trunk: float = {"oak": 0.55, "beech": 0.5, "autumn": 0.5, "spruce": 0.42, "fir": 0.42,
-		"pine": 0.38, "birch": 0.3, "twisted": 0.4, "snag": 0.38}.get(fam, 0.4) * sc
+		"pine": 0.38, "birch": 0.3, "twisted": 0.4, "snag": 0.38, "blightwood": 0.8, "blight_snag": 0.55}.get(fam, 0.4) * sc
 	obstacles.append(Vector3(x, z, trunk))
 	_harvestable(ref, x, z, obstacles.size() - 1)
 	var conifer: bool = fam in ["spruce", "fir", "pine"]
@@ -545,7 +594,7 @@ func _bush_for(reg: String) -> String:
 			return _pick("fern") if roll < 0.55 else _pick(["bush", "sapling"][rng.randi() % 2])
 		"autumn":
 			return _pick(["bush", "berry_bush", "sapling"][rng.randi() % 3]) if roll < 0.5 else _pick("fern")
-		"blight":
+		"blight", "blightwood":
 			return _pick(["dead_bush", "dead_bush", "fern", "stump_broken"][rng.randi() % 4])
 		"mire":
 			return _pick(["fern", "dead_bush", "reeds", "bush"][rng.randi() % 4])
@@ -646,7 +695,7 @@ func _pond_shore() -> void:
 
 
 func _path_details() -> void:
-	for path: PackedVector2Array in terrain.paths:
+	for path: PackedVector2Array in terrain.paths.slice(0, WorldPlaces.PATHS.size()):
 		for i: int in path.size() - 1:
 			var a: Vector2 = path[i]
 			var b: Vector2 = path[i + 1]
@@ -672,26 +721,28 @@ func _path_details() -> void:
 var _cover_density: PackedFloat32Array
 var _cover_region: PackedStringArray
 var _cover_res: int = 0
+var _cover_rows: int = 0
 
 
 func _bake_cover_grid() -> void:
 	_cover_res = int(terrain.SIZE / COVER_STEP) + 1
-	_cover_density.resize(_cover_res * _cover_res)
-	_cover_region.resize(_cover_res * _cover_res)
-	await _on_all_cores(_cover_row, _cover_res, 0.18, 0.24)
+	_cover_rows = int(terrain.DEEP / COVER_STEP) + 1
+	_cover_density.resize(_cover_rows * _cover_res)
+	_cover_region.resize(_cover_rows * _cover_res)
+	await _on_all_cores(_cover_row, _cover_rows, 0.18, 0.24)
 
 
 func _cover_row(z: int) -> void:
 	for x: int in _cover_res:
 		var wx: float = -terrain.HALF + x * COVER_STEP
-		var wz: float = -terrain.HALF + z * COVER_STEP
+		var wz: float = -terrain.TOP + z * COVER_STEP
 		_cover_density[z * _cover_res + x] = density(wx, wz)
 		_cover_region[z * _cover_res + x] = region(wx, wz)
 
 
 func _cover_at(x: float, z: float) -> float:
 	var fx: float = clampf((x + terrain.HALF) / COVER_STEP, 0.0, _cover_res - 1.001)
-	var fz: float = clampf((z + terrain.HALF) / COVER_STEP, 0.0, _cover_res - 1.001)
+	var fz: float = clampf((z + terrain.TOP) / COVER_STEP, 0.0, _cover_rows - 1.001)
 	var ix: int = int(fx)
 	var iz: int = int(fz)
 	var k: int = iz * _cover_res + ix
@@ -701,14 +752,14 @@ func _cover_at(x: float, z: float) -> float:
 
 func _region_at(x: float, z: float) -> String:
 	var ix: int = clampi(int(round((x + terrain.HALF) / COVER_STEP)), 0, _cover_res - 1)
-	var iz: int = clampi(int(round((z + terrain.HALF) / COVER_STEP)), 0, _cover_res - 1)
+	var iz: int = clampi(int(round((z + terrain.TOP) / COVER_STEP)), 0, _cover_rows - 1)
 	return _cover_region[iz * _cover_res + ix]
 
 
 ## Grass thick where the sun reaches, forest floor plants under the trees. Strips one
 ## chunk deep are sown on all cores, each from its own random stream, then put together.
 func _ground_cover() -> void:
-	var strips: int = ceili(terrain.SIZE / CHUNK) + 1
+	var strips: int = ceili(terrain.HALF / CHUNK) - floori(-terrain.TOP / CHUNK)
 	_strips.resize(strips)
 	await _on_all_cores(_sow_strip, strips, 0.48, 0.82)
 	for strip: Dictionary in _strips:
@@ -734,12 +785,13 @@ var _strips: Array[Dictionary] = []
 
 
 func _sow_strip(k: int) -> void:
+	var arena: Vector2 = WorldPlaces.centre("guardian_hollow")
 	var r: RandomNumberGenerator = RandomNumberGenerator.new()
-	r.seed = srng.seed + 1000 + k
+	var first: int = floori(-terrain.TOP / CHUNK) + k
+	r.seed = srng.seed + 1000 + first - floori(-terrain.HALF / CHUNK)  # the old square keeps its grass
 	var out: Dictionary = {}
 	var step: float = 0.55
-	var first: int = floori(-terrain.HALF / CHUNK) + k
-	var z: float = maxf(first * CHUNK, -terrain.HALF + 1.0) + 0.05
+	var z: float = maxf(first * CHUNK, -terrain.TOP + 1.0) + 0.05
 	var z_end: float = minf((first + 1) * CHUNK, terrain.HALF - 1.0)
 	while z < z_end:
 		var x: float = -terrain.HALF + 1.0
@@ -755,6 +807,8 @@ func _sow_strip(k: int) -> void:
 				continue
 			if terrain.place_mask(p) > 0.6 and r.randf() < 0.7:
 				continue  # trampled ground in the camps and ruins
+			if p.distance_squared_to(arena) < 196.0 and r.randf() < 0.85:
+				continue  # the Guardian's floor
 			if not _free(px, pz, 0.15):
 				continue
 			var fam: String = _cover_family(_region_at(px, pz), shade, r)
@@ -781,6 +835,8 @@ func _sow_strip(k: int) -> void:
 
 func _cover_family(reg: String, shade: float, r: RandomNumberGenerator) -> String:
 	var roll: float = r.randf()
+	if reg == "blightwood":
+		return "" if roll < 0.62 else ("grass_dry" if roll < 0.86 else ("fern" if roll < 0.9 else ("stones" if roll < 0.985 else "blight_caps")))
 	if reg == "blight":
 		return "" if roll < 0.55 else ("grass_dry" if roll < 0.9 else "stones")
 	if shade > 0.55:
@@ -823,7 +879,7 @@ func _flower_drifts() -> void:
 ## Ores, herbs and things lying about, in patches where their definitions say they occur.
 func _gatherables() -> void:
 	for def: HarvestableDefinition in HarvestableDefinition.load_all():
-		if not def.harvestable or def.families_3d.is_empty():
+		if not def.harvestable or def.families_3d.is_empty() or def.kind == "tree":
 			continue
 		for id: String in def.places:
 			var c: Vector2 = WorldPlaces.centre(id) if WorldPlaces.PLACES.has(id) else terrain.ENCAMP_C
@@ -937,6 +993,11 @@ func _mesh(name: String, small: bool, still: bool) -> Mesh:
 	root.free()
 	meshes[name] = mesh
 	return mesh
+
+
+## A model of the kit for things that stand on their own (the Guardian's seal).
+func kit_mesh(name: String) -> Mesh:
+	return _mesh(name, false, true)
 
 
 ## The mesh of an item lying on the ground (ItemDefinition.model_3d: a kit model or a file), lit like the world.

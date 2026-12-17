@@ -3,14 +3,6 @@
 [ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
 [ext_resource type="Resource" path="res://data/items/glowcap.tres" id="i_glowcap"]
 [ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
-[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="x_mooncap"]
-
-[sub_resource type="Resource" id="more_mooncap"]
-script = ExtResource("2_loot")
-item = ExtResource("x_mooncap")
-min_amount = 1
-max_amount = 1
-chance = 0.4
 
 [resource]
 script = ExtResource("1_def")
@@ -29,4 +21,4 @@ patches_per_hectare = 0.6
 regions = PackedStringArray("oldwood", "wolfwood", "mixed", "mire")
 shade_min = 0.7
 places = {"forest_cave": 4}
-extra_drops = Array[ExtResource("2_loot")]([SubResource("more_mooncap")])
+extra_drops = Array[ExtResource("2_loot")]([])

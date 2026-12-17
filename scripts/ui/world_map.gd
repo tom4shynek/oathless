@@ -96,7 +96,7 @@ func set_open(open: bool) -> void:
 	if open:
 		_layout()
 		view.view_size = ForestTerrain.SIZE
-		view.view_center = Vector2.ZERO
+		view.view_center = _clamp_center(Vector2.ZERO)
 		_where.text = "You are in: %s" % _world.place_name(_player.global_position.x, _player.global_position.z)
 		_dim.visible = true
 		_dim.modulate.a = 0.0
@@ -115,7 +115,8 @@ func set_open(open: bool) -> void:
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var side: float = floorf(minf(vp.y * 0.84, vp.x - 420.0))
-	view.custom_minimum_size = Vector2(side, side)
+	view.custom_minimum_size = Vector2(floorf(side * ForestTerrain.SIZE / ForestTerrain.DEEP), side)
+	view.size = view.custom_minimum_size
 	_sheet.reset_size()
 	_sheet.position = ((vp - _sheet.get_combined_minimum_size()) * 0.5).floor()
 
@@ -125,8 +126,10 @@ func _centre_on_player() -> void:
 
 
 func _clamp_center(c: Vector2) -> Vector2:
-	var lim: float = maxf(0.0, (ForestTerrain.SIZE - view.view_size) * 0.5)
-	return c.clamp(Vector2(-lim, -lim), Vector2(lim, lim))
+	var seen: Vector2 = view.size / minf(view.size.x, view.size.y) * view.view_size
+	var lim: Vector2 = ((Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP) - seen) * 0.5).max(Vector2.ZERO)
+	var middle: Vector2 = Vector2(0.0, ForestTerrain.HALF - ForestTerrain.DEEP * 0.5)
+	return c.clamp(middle - lim, middle + lim)
 
 
 func _on_map_input(event: InputEvent) -> void:
@@ -170,7 +173,7 @@ func _legend() -> Control:
 	col.add_child(legend)
 	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
-			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
 			["contour", "Contours (1.5 m)"], ["mist", "Not explored yet"]]:
 		legend.add_child(_legend_row(entry[0], entry[1]))
@@ -218,7 +221,7 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.camp_icon(ci, c, false, 1.0)
 		"encampment":
 			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
-		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent":
+		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "blight", "guardian", "grove":
 			MapView.place_icon(ci, c, kind, 0.95)
 		"chest":
 			MapView.chest_icon(ci, c, 1.1)

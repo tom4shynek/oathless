@@ -18,6 +18,15 @@ const GROUND: Dictionary = {
 	"old_battlefield": [[ForestTerrain.CH_DIRT, 1.0, 0.75], [ForestTerrain.CH_DRY, 1.2, 0.5]],
 	"witch_hollow": [[ForestTerrain.CH_MUD, 0.8, 0.7], [ForestTerrain.CH_FLOOR, 1.4, 0.9]],
 	"forsaken_hamlet": [[ForestTerrain.CH_DIRT, 1.0, 0.75], [ForestTerrain.CH_GRAVEL, 0.4, 0.6]],
+	"blight_gate": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"weeping_pools": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"hollow_giant": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"bone_glade": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"thornheart": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"withered_circle": [[ForestTerrain.CH_MUD, 0.95, 0.75], [ForestTerrain.CH_FLOOR, 1.3, 0.9], [ForestTerrain.CH_DIRT, 0.55, 0.6]],
+	"wardens_rest": [[ForestTerrain.CH_MOSS, 1.0, 0.7], [ForestTerrain.CH_FLOOR, 1.3, 0.9]],
+	"guardian_hollow": [[ForestTerrain.CH_MUD, 0.9, 0.7], [ForestTerrain.CH_FLOOR, 1.35, 0.9], [ForestTerrain.CH_MOSS, 1.1, 0.5]],
+	"ancient_grove": [[ForestTerrain.CH_MOSS, 1.1, 0.9], [ForestTerrain.CH_FLOOR, 0.9, 0.35]],
 	"serpent_stones": [[ForestTerrain.CH_GRAVEL, 0.8, 0.65], [ForestTerrain.CH_MOSS, 1.2, 0.7]],
 }
 
@@ -35,8 +44,20 @@ func _init(scatter: ForestScatter) -> void:
 	_footprints = JSON.parse_string(FileAccess.get_file_as_string(FOOTPRINTS))
 
 
+## The places of the old square.
 func build() -> void:
+	_build_side(false)
+
+
+## ... and those beyond its northern edge.
+func build_north() -> void:
+	_build_side(true)
+
+
+func _build_side(north: bool) -> void:
 	for id: String in WorldPlaces.PLACES:
+		if (WorldPlaces.centre(id).y < -t.HALF) != north:
+			continue
 		_place(id, WorldPlaces.centre(id), WorldPlaces.PLACES[id]["radius"], LocationLayouts.LAYOUTS[id])
 
 
@@ -64,6 +85,10 @@ func _set_up(o: Array, c: Vector2, turn: float = 0.0, flip: bool = false, tilt: 
 	var kind: String = s.kinds.get(String(o[0]).substr(0, String(o[0]).rfind("_")), "")
 	if kind == "ore" or kind == "herb":
 		_gatherable(ref, p, scale, kind == "ore")
+		return
+	if String(o[0]).begins_with("elder"):
+		s.trees.append(Vector3(p.x, p.y, 4.0 * scale))
+		_gatherable(ref, p, scale, true)
 		return
 	if String(o[0]).begins_with("gob_firepit"):
 		s.fire_spots.append(p)

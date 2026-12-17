@@ -26,7 +26,8 @@ from wildwood import M, C, UP, mixc, mulc, path, tube, smooth01  # noqa: E402
 from wildwood_build import _bm_box, place  # noqa: E402
 
 CHEST_OUT = os.path.join(W.PROJECT, "assets", "source_models", "chests")
-R.OWN.update({"glow_ruby": ("detail", False, 0.0, 0.12, "#a00c14", 0.35), "glow_corrupt": ("detail", False, 0.0, 0.5, "#7a20e0", 1.2)})
+R.OWN.update({"glow_ruby": ("detail", False, 0.0, 0.12, "#a00c14", 0.35), "glow_corrupt": ("detail", False, 0.0, 0.5, "#7a20e0", 1.2),
+              "loot_gold": ("detail", False, 1.0, 0.36, "#c88828", 0.16), "loot_steel": ("detail", False, 1.0, 0.3, None, 0), "loot_wood": ("detail", False, 0.0, 0.7, None, 0), "loot_glow": ("detail", False, 0.0, 0.12, "#ffffff", 0.25)})
 GOLD, OLDGOLD, COPPER = C("#c89a48"), C("#8c6428"), C("#b0623a")
 
 
@@ -430,6 +431,117 @@ def boss_chest(rng):
     return b, l, Vector((0, d / 2, h))
 
 
+def wardens_chest(rng):
+    """The wardens' great chest in the Ancient Grove, as high as a man: pale elder wood on a plinth of carved stone, bound in gold, the stag of the
+    wardens with a green stone between its antlers on the lid, roots of the grove round it, gold and old arms inside. Made small, then enlarged."""
+    b, l = M(), M()
+    w, d, h, rise, base = 1.32, 0.76, 0.66, 0.27, 0.12
+    tint = "#a08a66"
+    rock = W.rock_colour(rng, 0.45, "#b4b8b0")
+    for hw, hd, z, t in ((w / 2 + 0.17, d / 2 + 0.17, 0.02, 0.034), (w / 2 + 0.085, d / 2 + 0.085, 0.085, 0.034)):  # two steps of cut stone
+        n = 5 if z < 0.05 else 4
+        for k in range(n):
+            x = (k + 0.5) / n * 2 - 1
+            place(b, _bm_box((hw / n * 0.985, hd, t), 0.009, 1, 0.003, rng), "stone_block", Vector((x * hw, rng.uniform(-0.004, 0.004), z)), (0, 0, 0), rock, uv=0.9, sharp=math.radians(40))
+    for k in range(7):
+        glyph(b, rng, Vector(((k - 3) * 0.2, -d / 2 - 0.087, 0.085)), X, UP, -Y, 0.042, 0.007)
+    boards(b, rng, w, d, base, h, 4, 0.05, tint)
+    root = lambda f, th, co: mixc(C("#6c5c48"), C("#a8946c"), f)  # noqa: E731
+    for sx in (-1, 1):
+        for sy in (-1, 1):  # corner posts shod in gold
+            p = Vector((sx * w / 2, sy * d / 2, 0))
+            box(b, p + UP * (base + h) / 2, (0.06, 0.06, (h - base) / 2), "timber", ST.wooden("#7c6848"), bev=0.012)
+            for z, hh in ((base + 0.04, 0.045), (h - 0.035, 0.035), ((base + h) / 2, 0.016)):
+                box(b, p + UP * z, (0.068, 0.068, hh), "metal_gold", gold(GOLD if hh > 0.02 else OLDGOLD), bev=0.008)
+            for q in (-1, 1):
+                rivet(b, p + Vector((q * 0.034, sy * 0.07, base + 0.04)), 0.011, GOLD, "metal_gold")
+        for z in (base + 0.055, h - 0.04):
+            box(b, (sx * (w / 2 + 0.01), 0, z), (0.01, d / 2 - 0.05, 0.026), "metal_gold", gold(OLDGOLD))
+        lathe(b, Vector((sx * (w / 2 + 0.014), 0, 0.42)), [(0.075, 0.0), (0.105, 0.0), (0.112, 0.02), (0.094, 0.032), (0.075, 0.02)], gold(), "metal_gold", n=22, axis=X * sx)  # rings to carry it by
+        tube(b, [Vector((sx * (w / 2 + 0.05 + 0.02 * math.sin(math.pi * k / 12)), -0.1 * math.cos(math.pi * k / 12), 0.42 - 0.15 * math.sin(math.pi * k / 12))) for k in range(13)], [0.017] * 13, "metal_gold", sides=8, colfn=lambda f, th, co: OLDGOLD)
+    for z, c in ((base + 0.055, OLDGOLD), (h - 0.04, GOLD)):
+        for s in (-1, 1):
+            box(b, (0, s * (d / 2 + 0.01), z), (w / 2 - 0.05, 0.012, 0.028), "metal_gold", gold(c))
+    for x in (-0.4, 0.4):  # straps down the front with the signs of the wardens
+        box(b, (x, -d / 2 - 0.01, (base + h) / 2), (0.05, 0.012, (h - base) / 2 - 0.02), "metal_gold", gold(OLDGOLD))
+        for z in (0.27, 0.39, 0.51):
+            glyph(b, rng, Vector((x, -d / 2 - 0.021, z)), X, UP, -Y, 0.058, 0.009)
+        for z in (0.21, 0.33, 0.45, 0.56):
+            for q in (-1, 1):
+                rivet(b, (x + q * 0.036, -d / 2 - 0.022, z), 0.0085, GOLD, "metal_gold")
+    c = Vector((0, -d / 2 - 0.012, 0.36))  # a golden tree between the straps
+    trunk = [c + Vector((0, -0.006, -0.17)), c + Vector((0.008, -0.012, -0.06)), c + Vector((-0.004, -0.012, 0.03))]
+    tube(b, trunk, [0.026, 0.019, 0.015], "metal_gold", sides=8, colfn=lambda f, th, co: GOLD)
+    for k in range(9):
+        a = math.pi * (0.06 + 0.88 * k / 8)
+        e = c + Vector((math.cos(a) * 0.23, -0.004, 0.03 + math.sin(a) * 0.15))
+        m_ = trunk[-1].lerp(e, 0.5) + Vector((0, -0.008, 0.018))
+        tube(b, [trunk[-1] - UP * 0.02, m_, e], [0.011, 0.009, 0.004], "metal_gold", sides=6, colfn=lambda f, th, co: GOLD)
+        gem(b, e - Y * 0.006, -Y, 0.019, C("#2c9c50"), "glow_green", n=6)
+    for k in range(7):
+        a = -math.pi * (0.1 + 0.8 * k / 6)
+        tube(b, [trunk[0] + UP * 0.02, trunk[0] + Vector((math.cos(a) * 0.1, 0, math.sin(a) * 0.015)), trunk[0] + Vector((math.cos(a) * 0.24, 0.004, math.sin(a) * 0.03))], [0.013, 0.009, 0.003], "metal_gold", sides=6, colfn=lambda f, th, co: OLDGOLD)
+    # The grove has grown round it.
+    for pts, r in (([(-0.95, -0.42, 0.0), (-0.8, -0.5, 0.06), (-0.71, -0.44, 0.2), (-0.7, -0.22, 0.34), (-0.71, 0.05, 0.4), (-0.74, 0.35, 0.3), (-0.9, 0.5, 0.02)], 0.045), ([(0.98, -0.3, 0.0), (0.82, -0.46, 0.05), (0.71, -0.45, 0.16), (0.58, -0.44, 0.2), (0.5, -0.43, 0.14), (0.42, -0.5, 0.04)], 0.036),
+                   ([(0.9, 0.5, 0.0), (0.76, 0.42, 0.1), (0.72, 0.2, 0.25), (0.71, -0.05, 0.24), (0.8, -0.3, 0.04)], 0.04), ([(-0.6, -0.72, 0.0), (-0.5, -0.56, 0.05), (-0.34, -0.5, 0.06), (-0.2, -0.55, 0.02)], 0.026)):
+        vine(b, rng, [Vector(p) for p in pts], r, 12)
+    ST.moss_tufts(b, rng, [(-w / 2 - 0.1, -d / 2 - 0.1, 0.05), (w / 2 + 0.1, d / 2, 0.05), (-w / 2, d / 2 + 0.1, 0.05), (w / 2 + 0.12, -d / 2 - 0.12, 0.02), (-0.2, -d / 2 - 0.16, 0.02)], 10)
+    # The treasure: its own materials, so that it goes when the chest is emptied.
+    hoard(b, rng, (0, 0, 0.45), (w / 2 - 0.06, d / 2 - 0.06, 0.17), 170, GOLD, "loot_gold")
+    for x, y, tilt, yaw, L, g in ((-0.3, 0.05, 0.5, 0.3, 0.42, "#2c9c50"), (0.2, 0.1, -0.42, -0.2, 0.46, "#c01820"), (0.38, -0.02, -0.75, 0.5, 0.36, "#4060d8")):  # swords thrust into the gold, hilts up
+        ax = Vector((math.sin(tilt), 0.25 * math.sin(yaw), math.cos(tilt))).normalized()
+        s_ = ax.cross(Y).normalized()
+        o = Vector((x, y, 0.5))
+        n0 = len(b.faces)
+        beam(b, rng, o - ax * 0.06, o + ax * L * 0.45, 0.05, 0.008, Y, "#c8ccd0", bevel=0.002, wear=0.1)
+        b.faces[n0:] = [(f[0], f[1], f[2], "loot_steel", *f[4:]) for f in b.faces[n0:]]
+        q = o + ax * L * 0.45
+        tube(b, [q - s_ * 0.085 + ax * 0.02, q, q + s_ * 0.085 + ax * 0.02], [0.008, 0.015, 0.008], "loot_gold", sides=8, colfn=lambda f, th, co: GOLD)
+        tube(b, [q, q + ax * 0.13], [0.013, 0.012], "loot_wood", sides=8, colfn=lambda f, th, co: C("#4c2c1c"))
+        gem(b, q + ax * 0.15, ax, 0.022, C(g), "loot_glow", n=6)
+    for k in range(13):
+        x, y = rng.uniform(-0.52, 0.52), rng.uniform(-0.28, 0.1)
+        gem(b, (x, y, 0.47 + 0.15 * max(0, 1 - (x / 0.6) ** 2 - (y / 0.32) ** 2) ** 0.7), UP + R.around(rng, 0.45, 0), rng.uniform(0.022, 0.036), C(rng.choice(("#c01820", "#2c9c50", "#4060d8", "#d89020"))), "loot_glow")
+    # Lid.
+    pts = arch(d + 0.02, rise, h + 0.004, 10)
+    ns = normals2(pts)
+    for p, q in zip(pts, pts[1:]):
+        t = (q - p).normalized()
+        n = Vector((0, -t.z, t.y))
+        beam(l, rng, (p + q) / 2 - X * w / 2 - n * 0.02, (p + q) / 2 + X * w / 2 - n * 0.02, (q - p).length * 1.03, 0.04, n, tint, bevel=0.007, wear=0.6)
+    for sx in (-1, 1):
+        arch_end(l, sx * (w / 2 - 0.03), arch(d - 0.03, rise - 0.02, h + 0.004, 10), 0.05, "timber", ST.wooden("#8c7650"))
+        for x, hw, c in ((w / 2 - 0.03, 0.045, GOLD), (0.4, 0.04, OLDGOLD), (0.17, 0.022, OLDGOLD)):
+            arch_band(l, sx * x, hw, pts, 0.013, "metal_gold", gold(c), 0.001)
+            for k in range(1, 10):
+                rivet(l, pts[k] + ns[k] * 0.016 + X * sx * x, 0.011 if hw > 0.03 else 0.007, GOLD, "metal_gold")
+        rim = [Vector((sx * (w / 2 + 0.018), p.y, p.z)) for p in arch(d * 0.62, rise * 0.62, h + 0.03, 10)]
+        tube(l, rim, [0.012] * len(rim), "metal_gold", sides=6, colfn=lambda f, th, co: GOLD)
+        gem(l, (sx * (w / 2 + 0.01), 0, h + 0.1), X * sx, 0.042, C("#2c9c50"), "glow_green", n=8)
+    box(l, (0, -d / 2 - 0.022, h + 0.024), (w / 2, 0.012, 0.022), "metal_gold", gold())
+    # The stag over the lock.
+    f = Vector((0, -d / 2 - 0.05, h + 0.06))
+    lathe(l, f + Vector((0, 0.02, 0)), [(0.11, 0.0), (0.14, 0.0), (0.146, 0.02), (0.125, 0.034), (0.1, 0.024), (0, 0.02)], gold(), "metal_gold", n=28, axis=-Y)
+    lathe(l, f + Vector((0, -0.02, 0.05)), [(0.0, -0.17), (0.026, -0.16), (0.036, -0.11), (0.056, -0.03), (0.062, 0.02), (0.045, 0.055), (0, 0.07)], lambda co, n: mulc(GOLD, 0.65 + 0.6 * NB(co, 30)), "metal_gold", n=16, bump=0.1, seed=2)
+    gem(l, f + Vector((0, -0.078, 0.07)), Vector((0, -1, 0.35)), 0.026, C("#3cd060"), "glow_green", n=8)
+    for sx in (-1, 1):
+        ball(l, f + Vector((sx * 0.04, -0.062, 0.02)), 0.0095, C("#4cf080"), "glow_green", 1.0)
+        tube(l, [f + Vector((sx * 0.05, -0.02, 0.08)), f + Vector((sx * 0.1, -0.02, 0.1)), f + Vector((sx * 0.15, -0.01, 0.085))], [0.016, 0.02, 0.003], "metal_gold", sides=7, colfn=lambda f_, th, co: GOLD)
+        main = [f + Vector(v) for v in ((sx * 0.025, -0.02, 0.1), (sx * 0.07, -0.02, 0.18), (sx * 0.17, 0.01, 0.23), (sx * 0.25, 0.05, 0.31), (sx * 0.255, 0.09, 0.42))]
+        tube(l, main, [0.021, 0.018, 0.0155, 0.012, 0.002], "metal_gold", sides=8, colfn=lambda f_, th, co: mixc(OLDGOLD, GOLD, f_))
+        for k, v in ((1, (-0.02, -0.03, 0.12)), (2, (0.02, -0.02, 0.15)), (2, (0.12, -0.02, 0.02)), (3, (0.1, 0.0, 0.06)), (3, (-0.05, 0.0, 0.12))):
+            v = Vector((sx * v[0], v[1], v[2]))
+            tube(l, [main[k], main[k] + v * 0.55 - UP * 0.006, main[k] + v], [0.012, 0.0095, 0.0015], "metal_gold", sides=6, colfn=lambda f_, th, co: mixc(OLDGOLD, GOLD, f_))
+    for pts_, r in (([(-0.7, -0.3, h + 0.02), (-0.62, -0.24, h + 0.2), (-0.5, -0.05, h + 0.285), (-0.3, 0.12, h + 0.27), (-0.1, 0.16, h + 0.26)], 0.026), ([(0.7, 0.28, h + 0.02), (0.6, 0.2, h + 0.22), (0.5, 0.0, h + 0.285), (0.3, -0.06, h + 0.283)], 0.024)):
+        vine(l, rng, [Vector(p) for p in pts_], r, 11)
+    k = 2.35
+    tiled = {"timber", "stone_block", "bark_oak", "metal_gold", "loot_gold", "loot_steel"}
+    for m in (b, l):
+        m.verts = [v * k for v in m.verts]
+        m.faces = [(i, [(u[0] * k, u[1] * k) for u in uv] if mat in tiled else uv, col, mat, nrm) for i, uv, col, mat, nrm in m.faces]
+    return b, l, Vector((0, d / 2, h)) * k
+
+
 # ================================================================ unique finds
 
 def finger_ring(m, at, r, w, t, col, mat, tilt=0.18, n=30):
@@ -791,7 +903,7 @@ def monster_glue(m, rng):
     cord(m, Vector((0, 0, 0.1235)), UP, 0.064, 3, 0.0042, "#a08858")
 
 
-CHESTS = [wooden_chest, bandit_chest, ancient_chest, boss_chest]
+CHESTS = [wooden_chest, bandit_chest, ancient_chest, boss_chest, wardens_chest]
 FINDS = [ring_of_vitality, hunters_pendant, forest_amulet, ancient_ring, goblins_lucky_coin, guardians_heart, explorers_map]
 MATERIALS = [leather, copper_ingot, iron_ingot, wood_plank, monster_glue]
 MENU = [backpack, talent_book]

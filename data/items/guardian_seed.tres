@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/guardian_seed.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "guardian_seed"
+display_name = "Guardian Seed"
+description = "Small enough for a pocket, patient enough for a thousand years."
+icon = ExtResource("icon")
+max_stack = 10
+category = "material"
+model_3d = "res://assets/source_models/items/guardian_seed.gltf"
+model_scale = 1.6
+rarity = 3

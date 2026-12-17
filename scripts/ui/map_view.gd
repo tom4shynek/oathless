@@ -78,7 +78,8 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D, p_ex
 		_mist = ShaderMaterial.new()
 		_mist.shader = MIST
 		_mist.set_shader_parameter("near_tex", explored.texture)
-		_mist.set_shader_parameter("world_size", ForestTerrain.SIZE)
+		_mist.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+		_mist.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
 		_mist.set_shader_parameter("sees", ExploredMap.SEES)
 		_mist.set_shader_parameter("circle", circle)
 		var over: ColorRect = ColorRect.new()
@@ -249,7 +250,7 @@ func _place_icon(p: Vector2, kind: String, k: float) -> void:
 ## A parchment seal with a small drawing: the places of WorldPlaces.
 static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
 	var tint: Color = {"shrine": Color(0.42, 0.22, 0.5), "ruin": Color(0.3, 0.45, 0.42), "cave": Color(0.36, 0.34, 0.33),
-		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4)}.get(kind, Color(0.55, 0.3, 0.16))
+		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4), "guardian": Color(0.2, 0.34, 0.12), "grove": Color(0.5, 0.42, 0.14), "blight": Color(0.17, 0.26, 0.14)}.get(kind, Color(0.55, 0.3, 0.16))
 	ci.draw_circle(p, 12.0 * k, tint)
 	ci.draw_arc(p, 12.0 * k, 0, TAU, 28, INK, 1.8, true)
 	var at: Callable = func(x: float, y: float) -> Vector2: return p + Vector2(x, y) * k
@@ -289,6 +290,21 @@ static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0)
 		"hamlet":  # a house with a broken roof
 			ci.draw_colored_polygon(PackedVector2Array([at.call(-6, 7), at.call(-6, -1), at.call(-1, -7), at.call(0, -3), at.call(3, -4), at.call(6, 0), at.call(6, 7)]), BONE)
 			ci.draw_rect(Rect2(at.call(-1.6, 2), Vector2(3.2, 5) * k), INK)
+		"guardian":  # antlers over two eyes
+			for s: float in [-1.0, 1.0]:
+				ci.draw_polyline(PackedVector2Array([at.call(s * 1.5, 2), at.call(s * 4.5, -2), at.call(s * 4.0, -8)]), BONE, 1.9 * k, true)
+				ci.draw_line(at.call(s * 4.5, -2), at.call(s * 8.0, -5), BONE, 1.6 * k, true)
+				ci.draw_circle(at.call(s * 2.4, 5), 1.6 * k, Color(0.6, 1.0, 0.35))
+		"blight":  # a dead tree with a green heart
+			ci.draw_line(at.call(0, 8), at.call(0, -1), BONE, 2.8 * k, true)
+			for s: float in [-1.0, 1.0]:
+				ci.draw_polyline(PackedVector2Array([at.call(0, 0), at.call(s * 4.0, -4), at.call(s * 3.0, -8.5)]), BONE, 1.6 * k, true)
+				ci.draw_line(at.call(s * 4.0, -4), at.call(s * 7.5, -5.5), BONE, 1.3 * k, true)
+			ci.draw_circle(at.call(0, 2.5), 2.6 * k, Color(0.45, 0.95, 0.3))
+		"grove":  # a round tree
+			ci.draw_line(at.call(0, 8), at.call(0, 0), BONE, 2.6 * k, true)
+			for q: Vector2 in [Vector2(0, -5), Vector2(-4, -1), Vector2(4, -1)]:
+				ci.draw_circle(at.call(q.x, q.y), 4.0 * k, BONE)
 		"serpent":
 			ci.draw_polyline(PackedVector2Array([at.call(-7, 5), at.call(-4, -1), at.call(-1, 1), at.call(1, 5), at.call(4, 4), at.call(4, -3), at.call(1, -7)]), BONE, 2.4 * k, true)
 			ci.draw_circle(at.call(1, -7), 2.2 * k, BONE)

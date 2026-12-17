@@ -8,7 +8,11 @@ uniform sampler2D height_tex : filter_linear, repeat_disable;
 uniform sampler2D splat_a : filter_linear, repeat_disable;   // floor, dirt, moss, gravel
 uniform sampler2D splat_b : filter_linear, repeat_disable;   // dry grass, mud
 uniform sampler2D canopy_tex : filter_linear, repeat_disable; // r crowns, g built things
-uniform float world_size = 240.0;
+// The north-western corner of the world and how far it goes from there.
+uniform vec2 world_from = vec2(-336.0, -576.0);
+uniform vec2 world_span = vec2(672.0, 912.0);
+// How far the blight has got (ForestTerrain.taint_texture()).
+uniform sampler2D blight_tex : filter_linear, repeat_disable, hint_default_black;
 // Ponds (WorldPlaces.PONDS): centre, half axes; their water levels.
 uniform vec4 ponds[6];
 uniform float pond_levels[6];
@@ -53,7 +57,7 @@ float fbm(vec2 p) {
 }
 
 vec2 to_tex(vec2 w) {
-	return (w + world_size * 0.5) / world_size;
+	return (w - world_from) / world_span;
 }
 
 float height_at(vec2 w) {
@@ -121,6 +125,10 @@ void fragment() {
 		}
 		float shore = 1.0 - smoothstep(0.0, 0.25 + m_per_px * 0.2, abs(h - water_y));
 		col = mix(col, vec3(0.2, 0.3, 0.32), shore * step(length(pd), 1.4) * 0.7);
+		// The blight: a dark wash over the land, veins of green in it.
+		float ill = texture(blight_tex, tuv).r;
+		col = mix(col, col * vec3(0.5, 0.58, 0.5), ill);
+		col = mix(col, vec3(0.38, 0.66, 0.22), ill * (1.0 - smoothstep(0.0, 0.035, abs(fbm(w * 0.045 + 7.0) - 0.5))) * 0.45);
 		// Tree crowns: painted blobs with a lit north-west rim and a dark outline.
 		float c0 = texture(canopy_tex, tuv).r;
 		float c1 = texture(canopy_tex, to_tex(w + vec2(1.1, 1.1))).r;
@@ -129,6 +137,7 @@ void fragment() {
 		float lit = clamp((c0 - c1) * 1.6, 0.0, 1.0);
 		vec3 leaf = mix(vec3(0.27, 0.37, 0.24), vec3(0.34, 0.44, 0.27), fbm(w * 0.25));
 		leaf = mix(leaf, vec3(0.5, 0.58, 0.34), lit * 0.8);
+		leaf = mix(leaf, leaf * vec3(0.62, 0.6, 0.66), ill);
 		float rim = crown * (1.0 - smoothstep(0.58, 0.78, c0 + wob));
 		col = mix(col, leaf, crown * 0.92);
 		col = mix(col, vec3(0.16, 0.22, 0.14), rim * 0.55);
@@ -154,7 +163,7 @@ void fragment() {
 		float gl = max(iso_line(w.x / grid, 0.6), iso_line(w.y / grid, 0.6));
 		col = mix(col, INK, gl * 0.08);
 		// Map edge.
-		float edge = min(min(tuv.x, 1.0 - tuv.x), min(tuv.y, 1.0 - tuv.y)) * world_size;
+		float edge = min(min(tuv.x, 1.0 - tuv.x) * world_span.x, min(tuv.y, 1.0 - tuv.y) * world_span.y);
 		col = mix(col, INK, (1.0 - smoothstep(0.0, 2.0 * m_per_px, edge)) * 0.6);
 	}
 	// Paper: grain, a sepia cast, darker towards the edges.

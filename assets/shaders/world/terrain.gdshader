@@ -15,7 +15,11 @@ uniform sampler2D tex_gravel : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D tex_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D splat_a : filter_linear;
 uniform sampler2D splat_b : filter_linear;
-uniform float world_half = 80.0;
+// The north-western corner of the world and how far it goes from there.
+uniform vec2 world_from = vec2(-336.0, -576.0);
+uniform vec2 world_span = vec2(672.0, 912.0);
+// How far the blight has got (ForestTerrain.taint_texture()).
+uniform sampler2D blight_tex : filter_linear, repeat_disable, hint_default_black;
 uniform float tile = 5.0;
 uniform float rock_tile = 3.5;
 uniform vec3 tint : source_color = vec3(1.0);
@@ -47,7 +51,7 @@ vec3 triplanar(sampler2D t, vec3 p, vec3 n) {
 
 void fragment() {
 	vec2 p = wpos.xz;
-	vec2 suv = (p + world_half) / (world_half * 2.0);
+	vec2 suv = (p - world_from) / world_span;
 	vec4 a = texture(splat_a, suv);
 	vec4 b = texture(splat_b, suv);
 	float large = fbm(p * 0.03);
@@ -92,6 +96,9 @@ void fragment() {
 	col = mix(col, c_rock, rock);
 
 	col *= 0.85 + 0.3 * large;
+	// Sick ground in the corrupted north.
+	float ill = texture(blight_tex, suv).r;
+	col = mix(col, mix(vec3(lum(col)), col, 0.55) * vec3(0.80, 0.84, 0.76), ill);
 	ALBEDO = col * tint;
 	ROUGHNESS = mix(0.95, 0.8, rock);
 	SPECULAR = 0.25;

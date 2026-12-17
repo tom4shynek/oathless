@@ -840,9 +840,11 @@ CREATURES = {
     "goblin_shaman": (lambda: biped(SHAMAN, 1.16), two_clips),
     "forest_skeleton": (lambda: biped(SKELETON, 1.0), two_clips), "ancient_guardian": (lambda: biped(GUARDIAN, 1.32), two_clips),
     "forest_bandit": (lambda: biped(BANDIT, 1.0), two_clips), "corrupted_treant": (lambda: biped(TREANT, 1.0), two_clips),
+    "blighted_treant": (lambda: biped(TREANT, 1.0), two_clips), "elder_treant": (lambda: biped(TREANT, 1.36), two_clips),
+    "corrupted_guardian": (lambda: __import__("guardian_rig").rig(), lambda r: __import__("guardian_rig").clips(r)),
     "giant_spider": (lambda: spider(1.0), spider_clips), "forest_slime": (lambda: slime(1.0), slime_clips),
 }
-SOFT = {"deer": 0.014, "wolf": 0.02, "alpha_wolf": 0.02, "rabbit": 0.012, "corrupted_treant": 0.07, "bear": 0.06, "giant_bear": 0.06, "wild_boar": 0.04, "forest_skeleton": 0.012, "ancient_guardian": 0.015}
+SOFT = {"deer": 0.014, "wolf": 0.02, "alpha_wolf": 0.02, "rabbit": 0.012, "corrupted_treant": 0.07, "blighted_treant": 0.07, "elder_treant": 0.09, "bear": 0.06, "giant_bear": 0.06, "wild_boar": 0.04, "forest_skeleton": 0.012, "ancient_guardian": 0.015, "corrupted_guardian": 0.08}
 
 
 # ---------------------------------------------------------------- the file
@@ -882,6 +884,8 @@ def rig(cid, folder=OUT):
     make, clips_of = CREATURES[cid]
     r = make()
     W = slime_weights(r, prims) if cid == "forest_slime" else skin(r, prims, SOFT.get(cid, 0.03))
+    if hasattr(r, "own"):
+        W = r.own(r, prims, W)
     clips = clips_of(r)
     blob = bytearray()
 

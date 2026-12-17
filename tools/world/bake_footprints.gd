@@ -11,7 +11,10 @@ const LOW: float = 0.45
 const HIGH: float = 1.7
 ## Stepped over or walked on.
 const FLAT: PackedStringArray = ["anc_floor", "cave_rails", "cave_eggs", "shrine_dais", "wolf_bones", "wolf_kill", "wolf_lair",
-	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush", "rune_dial", "camp_bedroll", "old_walk", "cave_web", "reeds", "hex_ring", "dell_ring", "war_spears"]
+	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush", "rune_dial", "camp_bedroll", "old_walk", "cave_web", "reeds", "hex_ring", "dell_ring", "war_spears", "boss_floor", "boss_pool", "boss_relic", "boss_pods", "blight_caps"]
+
+## These stand sunk in the ground this deep.
+const SUNK: Dictionary[String, float] = {"boss_gate_01": GuardianLayouts.SUNK}
 
 
 func _initialize() -> void:
@@ -39,6 +42,7 @@ func _initialize() -> void:
 func _circles(model: String) -> Array:
 	var root_node: Node = (load(KIT + model + ".gltf") as PackedScene).instantiate()
 	var cells: Dictionary = {}
+	var down: Vector3 = Vector3.UP * SUNK.get(model, 0.0)
 	for mi: MeshInstance3D in root_node.find_children("*", "MeshInstance3D", true, false):
 		for i: int in mi.mesh.get_surface_count():
 			var mat: String = mi.mesh.surface_get_material(i).resource_name
@@ -48,7 +52,7 @@ func _circles(model: String) -> Array:
 			var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			for k: int in range(0, idx.size(), 3):
-				_mark(cells, v[idx[k]], v[idx[k + 1]], v[idx[k + 2]])
+				_mark(cells, v[idx[k]] - down, v[idx[k + 1]] - down, v[idx[k + 2]] - down)
 	root_node.free()
 	return _merge(cells)
 

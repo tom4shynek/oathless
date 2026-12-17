@@ -16,11 +16,14 @@ const DIR: String = "res://data/chests/"
 ## Light that comes out of it.
 @export var glow: Color = Color("#ffc070")
 
+## A great chest that has its place: it stands exactly where WorldChests3D says, straight, seen from afar, with more light.
+@export var grand: bool = false
+
 @export_group("Opening")
 ## Aggressive creatures this close keep it shut (0 = nobody minds).
 @export var guard_radius: float = 0.0
 @export var experience: int = 5
-## Fills up again after this long (s), once the player is far away.
+## Fills up again after this long (s), once the player is far away; 0 = never, it opens once in a journey.
 @export var refill_time: float = 900.0
 
 @export_group("Loot")

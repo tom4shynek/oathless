@@ -7,6 +7,15 @@ extends RefCounted
 ## [x, y, z, colour, energy, range]. The rest (camera, sky, sun) is for the pictures.
 
 const LAYOUTS: Dictionary = {
+	"guardian_hollow": GuardianLayouts.HOLLOW,
+	"ancient_grove": GuardianLayouts.GROVE,
+	"blight_gate": BlightLayouts.GATE,
+	"wardens_rest": BlightLayouts.REST,
+	"weeping_pools": BlightLayouts.POOLS,
+	"hollow_giant": BlightLayouts.GIANT,
+	"bone_glade": BlightLayouts.BONES,
+	"thornheart": BlightLayouts.HEART,
+	"withered_circle": BlightLayouts.CIRCLE,
 	"wolf_territory": {
 		"from": Vector3(6.5, 5.6, 15.5), "to": Vector3(0.2, 1.0, -0.8), "ground": "forest_floor", "sky": Color("#56666c"), "sun": 3.0, "ring": 13.0,
 		"lamps": [],

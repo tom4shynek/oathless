@@ -9,6 +9,8 @@ signal grown
 
 const CELL: float = 4.0
 const CELLS: int = int(ForestTerrain.SIZE / CELL)
+const ROWS: int = int(ForestTerrain.DEEP / CELL)
+const CORNER: Vector2 = Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP)
 ## He knows the land this far round him (m); marks and names appear a little nearer.
 const SEES: float = 48.0
 const MARKS: float = 36.0
@@ -27,9 +29,9 @@ var _last: Vector2 = Vector2.INF
 
 
 func _init() -> void:
-	_near.resize(CELLS * CELLS)
+	_near.resize(ROWS * CELLS)
 	_near.fill(255)
-	_image = Image.create_from_data(CELLS, CELLS, false, Image.FORMAT_R8, _near)
+	_image = Image.create_from_data(CELLS, ROWS, false, Image.FORMAT_R8, _near)
 	texture = ImageTexture.create_from_image(_image)
 
 
@@ -48,10 +50,10 @@ func _physics_process(_delta: float) -> void:
 
 ## Somebody stood at `at`.
 func see(at: Vector2) -> void:
-	var c: Vector2 = (at + Vector2.ONE * ForestTerrain.SIZE * 0.5) / CELL - Vector2(0.5, 0.5)
+	var c: Vector2 = (at - CORNER) / CELL - Vector2(0.5, 0.5)
 	var r: float = REACH / CELL
 	var changed: bool = false
-	for y: int in range(maxi(0, ceili(c.y - r)), mini(CELLS - 1, floori(c.y + r)) + 1):
+	for y: int in range(maxi(0, ceili(c.y - r)), mini(ROWS - 1, floori(c.y + r)) + 1):
 		var wide: float = sqrt(maxf(r * r - (y - c.y) * (y - c.y), 0.0))
 		for x: int in range(maxi(0, ceili(c.x - wide)), mini(CELLS - 1, floori(c.x + wide)) + 1):
 			var d: int = int(sqrt((x - c.x) * (x - c.x) + (y - c.y) * (y - c.y)) * CELL * 2.0)
@@ -64,8 +66,8 @@ func see(at: Vector2) -> void:
 
 ## Does he know what is at `at`?
 func knows(at: Vector2) -> bool:
-	var c: Vector2i = Vector2i(((at + Vector2.ONE * ForestTerrain.SIZE * 0.5) / CELL).floor())
-	return Rect2i(0, 0, CELLS, CELLS).has_point(c) and _near[c.y * CELLS + c.x] * 0.5 < MARKS
+	var c: Vector2i = Vector2i(((at - CORNER) / CELL).floor())
+	return Rect2i(0, 0, CELLS, ROWS).has_point(c) and _near[c.y * CELLS + c.x] * 0.5 < MARKS
 
 
 func reveal_all() -> void:
@@ -82,19 +84,24 @@ func share() -> float:
 
 
 func _show() -> void:
-	_image.set_data(CELLS, CELLS, false, Image.FORMAT_R8, _near)
+	_image.set_data(CELLS, ROWS, false, Image.FORMAT_R8, _near)
 	texture.update(_image)
 	grown.emit()
 
 
 func save_state() -> Dictionary:
-	return {"cells": CELLS, "near": Marshalls.raw_to_base64(_near.compress(FileAccess.COMPRESSION_ZSTD))}
+	return {"cells": CELLS, "rows": ROWS, "near": Marshalls.raw_to_base64(_near.compress(FileAccess.COMPRESSION_ZSTD))}
 
 
+## The world has grown to the north since the first journeys: their map belongs at the southern end.
 func load_state(state: Dictionary) -> void:
-	if int(state.get("cells", 0)) != CELLS:
+	var rows: int = int(state.get("rows", state.get("cells", 0)))
+	if int(state.get("cells", 0)) != CELLS or rows > ROWS or rows <= 0:
 		return
-	var got: PackedByteArray = Marshalls.base64_to_raw(str(state.get("near", ""))).decompress(CELLS * CELLS, FileAccess.COMPRESSION_ZSTD)
-	if got.size() == CELLS * CELLS:
-		_near = got
-		_show()
+	var got: PackedByteArray = Marshalls.base64_to_raw(str(state.get("near", ""))).decompress(rows * CELLS, FileAccess.COMPRESSION_ZSTD)
+	if got.size() != rows * CELLS:
+		return
+	_near.resize((ROWS - rows) * CELLS)
+	_near.fill(255)
+	_near.append_array(got)
+	_show()

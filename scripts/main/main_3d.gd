@@ -17,9 +17,12 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
 ## Seconds lying fallen before getting up at the spawn.
 @export var revive_delay: float = 3.5
+## The camera steps back this much when the Guardian fights.
+const BOSS_VIEW: float = 9.0
 
 
 var world: ForestWorld
+var hollow: GuardianHollow3D
 var chests: WorldChests3D
 var stations: WorldStations3D
 var crafting: Crafting
@@ -76,6 +79,10 @@ func _ready() -> void:
 	stations.setup(world)
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
+	hollow = GuardianHollow3D.new()
+	hollow.name = "Hollow"
+	add_child(hollow)
+	hollow.setup(world, player)
 	_add_maps()
 	_add_progress()
 	_add_windows()
@@ -90,6 +97,10 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.snap()
+	hollow.fight_began.connect(func() -> void:
+		camera.extra = BOSS_VIEW
+		camera.also = hollow.guardian)
+	hollow.fight_ended.connect(_on_boss_over)
 	# Let the first frames compile shaders behind the loading screen, then fade it out.
 	for i: int in 3:
 		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
@@ -126,7 +137,7 @@ func _add_maps() -> void:
 
 ## Experience for what happens in the world; kills and talents that reach into it.
 func _add_progress() -> void:
-	var bands: Array[EnemyBands3D] = [enemies, wild]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow]
 	rewards = ExperienceRewards.new()
 	rewards.name = "Rewards"
 	add_child(rewards)
@@ -170,7 +181,7 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "explored": explored, "player": player}
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "explored": explored, "player": player}
 	saver.setup(world, player, parts)
 	saver.restore(SaveGames.header, SaveGames.state)
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
@@ -184,7 +195,7 @@ func _add_saver() -> void:
 	rewards.discovered.connect(want)
 	chests.chest_opened.connect(want)
 	crafting.crafted.connect(want.unbind(1))
-	for b: EnemyBands3D in [enemies, wild]:
+	for b: EnemyBands3D in [enemies, wild, hollow]:
 		b.enemy_died.connect(want)
 
 
@@ -210,7 +221,7 @@ func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
 	$HUD.move_child(numbers, 0)
-	var bands: Array[EnemyBands3D] = [enemies, wild]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow]
 	numbers.setup(player, bands)
 	var bar: HBoxContainer = HBoxContainer.new()  # no panel: the skills, the slots and the experience over them
 	bar.name = "Bar"
@@ -291,6 +302,13 @@ func _on_pause_chosen(id: StringName) -> void:
 		return
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TitleScreen.SCENE)
+
+
+func _on_boss_over(won: bool) -> void:
+	camera.extra = 0.0
+	camera.also = null
+	if won:
+		announcer.announce("The Guardian has fallen", "The Ancient Grove lies open")
 
 
 func _on_player_fell() -> void:

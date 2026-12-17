@@ -221,6 +221,33 @@ func _fireflies(parent: Node3D, terrain: ForestTerrain) -> void:
 		p.position = Vector3(spot.x, terrain.height(spot.x, spot.y) + 1.4, spot.y)
 
 
+## Green spores drifting round whoever walks through the Corrupted Forest (BlightAir moves them along).
+static func spores(parent: Node3D) -> GPUParticles3D:
+	var pm: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	pm.gravity = Vector3(0.05, 0.06, 0.02)
+	pm.initial_velocity_min = 0.05
+	pm.initial_velocity_max = 0.25
+	pm.spread = 180.0
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.9
+	pm.turbulence_noise_scale = 5.0
+	pm.scale_min = 0.4
+	pm.scale_max = 1.3
+	var g: Gradient = Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0))
+	g.add_point(0.25, Color(1, 1, 1, 0.9))
+	g.add_point(0.7, Color(1, 1, 1, 0.5))
+	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0))
+	var gt: GradientTexture1D = GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	var p: GPUParticles3D = _particles(parent, "Spores", 130, 9.0, Vector3(17, 2.6, 15), 0.075,
+		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(0.5, 1.0, 0.32), 3.4, true), pm)
+	p.local_coords = false
+	p.emitting = false
+	return p
+
+
 func _leaves(parent: Node3D, terrain: ForestTerrain) -> void:
 	var pm: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	pm.gravity = Vector3(0.4, -0.7, 0.25)

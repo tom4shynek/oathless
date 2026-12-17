@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="item_ancient_bark"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
+[ext_resource type="Resource" path="res://data/items/treant_core.tres" id="item_treant_core"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="item_spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="x_hardwood"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="x_primal_essence"]
+
+[sub_resource type="Resource" id="loot_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_spirit_essence")
+min_amount = 2
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_ancient_bark"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_bark")
+min_amount = 3
+max_amount = 5
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_wood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_wood")
+min_amount = 8
+max_amount = 8
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_treant_core"]
+script = ExtResource("2_loot")
+item = ExtResource("item_treant_core")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="more_hardwood"]
+script = ExtResource("2_loot")
+item = ExtResource("x_hardwood")
+min_amount = 4
+max_amount = 6
+chance = 1.0
+
+[sub_resource type="Resource" id="more_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("x_primal_essence")
+min_amount = 1
+max_amount = 2
+chance = 1.0
+
+[resource]
+script = ExtResource("1_def")
+id = "elder_treant"
+display_name = "Elder Treant"
+elite = true
+model_3d = "res://assets/source_models/creatures/elder_treant.gltf"
+max_health_3d = 110
+body_radius_3d = 1.05
+height_3d = 5.2
+poise_3d = 1.0
+aggro_radius_3d = 13.0
+leash_radius_3d = 26.0
+wander_speed_3d = 0.6
+chase_speed_3d = 2.7
+walk_anim_speed_3d = 0.71
+run_anim_speed_3d = 2.21
+attack_range_3d = 3.1
+attack_damage_3d = 9
+attack_time_3d = 1.5
+attack_cooldown_3d = 1.5
+special = "roots"
+special_anim = &"attack"
+special_min = 3.0
+special_max = 13.0
+special_damage = 5
+special_time = 1.5
+special_cooldown = 4.6
+special_radius = 2.4
+special_slow = 0.0
+special_slow_time = 1.6
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core"), SubResource("loot_spirit_essence"), SubResource("more_hardwood"), SubResource("more_primal_essence")])

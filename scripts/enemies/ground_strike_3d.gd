@@ -14,6 +14,8 @@ signal struck(hit_player: bool)
 var style: String = "roots"
 var radius: float = 1.7
 var delay: float = 0.8
+## Its own colour of the ring (transparent = that of the style).
+var tint: Color = Color.TRANSPARENT
 var hit: HitInfo
 var target: Player3D
 
@@ -37,7 +39,7 @@ func _ready() -> void:
 	_ring_mat = StandardMaterial3D.new()
 	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ring_mat.albedo_color = STYLES[style]["ring"]
+	_ring_mat.albedo_color = tint if tint.a > 0.0 else STYLES[style]["ring"]
 	_ring.material_override = _ring_mat
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)

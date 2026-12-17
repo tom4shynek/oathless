@@ -11,12 +11,13 @@ var heights: ImageTexture
 var splat_a: Texture2D
 var splat_b: Texture2D
 var canopy: ImageTexture
+var taint: ImageTexture
 var pond_levels: PackedFloat32Array = []
 
 
 func _init(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
-	var img: Image = Image.create_from_data(ForestTerrain.RES, ForestTerrain.RES, false, Image.FORMAT_RF,
+	var img: Image = Image.create_from_data(ForestTerrain.RES, ForestTerrain.ROWS, false, Image.FORMAT_RF,
 		t.heights.to_byte_array())
 	heights = ImageTexture.create_from_image(img)
 	if world.splat_textures.size() >= 2:
@@ -27,28 +28,29 @@ func _init(world: ForestWorld) -> void:
 		splat_a = ImageTexture.create_from_image(blank)
 		splat_b = splat_a
 	pond_levels = t.pond_levels
+	taint = t.taint_texture()
 	canopy = ImageTexture.create_from_image(_bake_canopy(world.scatter))
 
 
 static func _bake_canopy(s: ForestScatter) -> Image:
 	var n: int = CANOPY_RES
 	var data: PackedByteArray = PackedByteArray()
-	data.resize(n * n * 2)
+	data.resize(n * int(ForestTerrain.DEEP) * 2)
 	data.fill(0)
 	for tr: Vector3 in s.trees:
 		_disc(data, n, 0, Vector2(tr.x, tr.y), tr.z * 0.85, 1.2)
 	for b: Vector3 in s.built:
 		_disc(data, n, 1, Vector2(b.x, b.y), b.z * 0.75, 0.6)
-	return Image.create_from_data(n, n, false, Image.FORMAT_RG8, data)
+	return Image.create_from_data(n, int(ForestTerrain.DEEP), false, Image.FORMAT_RG8, data)
 
 
 ## Max-blends a soft disc (radius r, soft edge in metres) into one channel.
 static func _disc(data: PackedByteArray, n: int, ch: int, c: Vector2, r: float, soft: float) -> void:
 	var half: float = ForestTerrain.HALF
 	var cx: float = c.x + half
-	var cz: float = c.y + half
+	var cz: float = c.y + ForestTerrain.TOP
 	var reach: float = r + soft
-	for z: int in range(maxi(0, int(cz - reach)), mini(n - 1, int(cz + reach) + 1) + 1):
+	for z: int in range(maxi(0, int(cz - reach)), mini(int(ForestTerrain.DEEP) - 1, int(cz + reach) + 1) + 1):
 		for x: int in range(maxi(0, int(cx - reach)), mini(n - 1, int(cx + reach) + 1) + 1):
 			var d: float = Vector2(x + 0.5 - cx, z + 0.5 - cz).length()
 			var v: int = int(clampf((r + soft * 0.5 - d) / soft, 0.0, 1.0) * 255.0)
@@ -63,7 +65,9 @@ func apply(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("splat_a", splat_a)
 	mat.set_shader_parameter("splat_b", splat_b)
 	mat.set_shader_parameter("canopy_tex", canopy)
-	mat.set_shader_parameter("world_size", ForestTerrain.SIZE)
+	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
+	mat.set_shader_parameter("blight_tex", taint)
 	var ponds: PackedVector4Array = []
 	for pond: Dictionary in WorldPlaces.PONDS:
 		ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))

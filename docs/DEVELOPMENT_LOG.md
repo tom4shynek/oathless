@@ -1,5 +1,29 @@
 # OATHLESS – Development Log
 
+## The Corrupted Forest before the Guardian (2026-12-17)
+
+- **The world grew to the north**: 672 × 912 m (`ForestTerrain.NORTH`, `TOP`, `ROWS`). Nothing that stood before was moved; the old square stays -336..336, the new land is z -336..-576. Once more: raise `NORTH` (and `ROWS`, `SPLAT_ROWS`), add places and a pass with a random stream of its own.
+- **Corrupted Forest**, the whole north (about a quarter of the world): `ForestBlight` grows it (black trees with green cracks, thorns, roots, sap, rocks; worse towards the Guardian), `BlightLayouts` holds its seven glades (Thorngate, Wardens' Rest, Weeping Pools, The Hollow Giant, Glade of Bones, Thornheart, Withered Circle), `WorldPlaces.BLIGHT_PATHS` its roads, `BlightAir` the dim green air and spores. `ForestTerrain.taint(p)` tells how far the blight has got.
+- **Its edge** winds: tongues and bays of up to some 100 m, sharp here and fading there, with islets on both sides (`ForestTerrain._bake_taint()`, a 3 m field that the ground and map shaders read as a texture). Living and black trees mix by its value; finds inside it are kept by a treant.
+- **Who lives there**: only treants with green light. 50 Blighted Treants in the woods and 12 in the glades (Ancient Bark always), six **Elder Treants** (elite, 110 health, Ancient Bark and Primal Essence always). They return after 5 and 8 minutes. Elder trees and most Forest Blooms grow there now, so all the rare things for epic sets come before the boss.
+- The Guardian's Hollow and the Ancient Grove moved to the new northern edge, unchanged but for the treant he calls (green now).
+- **Ancient Grove**: no enemies, nothing to gather; the **Wardens' Chest**, over five metres wide, opens once in a journey and always holds one random epic weapon (of six), coins and rare materials. New in `ChestDefinition`: `grand`, and `refill_time = 0` = never fills again.
+- Map, minimap and mist cover the taller world; old journeys load, what they had explored stays explored.
+- Building the world takes about 17-19 s here (more land); a picture in the Corrupted Forest costs 25 ms of GPU, less than at the homestead (35 ms).
+- Pictures: `docs/blight/`. Tests: 310 passed. The elites and the boss are not balanced by play yet.
+
+## The Corrupted Forest Guardian and the Ancient Grove (2026-12-17)
+
+- **Guardian's Hollow** at the northern edge of the map (140, -276), with its own path, dark wood and a closed ring of rocks; the only way on is the gate in the north, shut by a seal of thorns. Behind it the **Ancient Grove** (140, -313).
+- **The boss** (280 health, sleeps until somebody is within 13 m): claws, a stamp with both fists (wide ring), roots under the feet (one, three, then five places). At 66 % and 33 % of its health it roars, calls spiders and a treant, and gets faster. Who runs away or falls finds it whole. It falls once: Forest Heart, Guardian Seed, trophy, bark, essences, fragments; the seal withers and the grove stays open (saved).
+- The camera steps back and leans towards it; it has lights of its own (visual layer 10) so that dark bark stands out.
+- **Grove**: five elder trees (Ancient Bark), seven Forest Blooms, an Ancient Guardian and two treants (Primal Essence).
+- **Real sources**: Mooncap and Forest Bloom are plants, Hardwood comes from 117 old ironwood trees, none nearer than 180 m to the start. The temporary sources from common trees and plants are gone (treants and chests keep theirs).
+- **Arcane Station** stands by the homestead from the start and makes all epic gear, for testing. Later it is to be crafted (probably at the workbench) from Hardwood, Iron Ingot, Forest Bloom and the Forest Heart among others; until then the Forest Heart has no use. When each station comes to the yard is still to be decided.
+- The shape of the forest moved a little (new places and trees), old journeys load.
+- Not done: what the Guardian Seed is for, the Forgotten Portal. The fight is not balanced by play yet.
+- Tests: 305 passed.
+
 ## Gear in four tiers in the game: stations, recipes, bow (2026-12-17)
 
 - Three new stations by the homestead (11 in all): **Weapon Station** (weapons and shields, tiers 1-3), **Armor Station** (armour, tiers 1-3), **Arcane Station** (everything epic). Arrows are made at the workbench.

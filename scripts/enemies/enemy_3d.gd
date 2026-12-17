@@ -469,6 +469,11 @@ func _on_died() -> void:
 	marks.hide_bar()
 	_drop_loot()
 	died.emit(self)
+	_sink()
+
+
+## Lies a while, then the ground takes it.
+func _sink() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_interval(5.0)
 	tw.tween_property(_visual, "position:y", -0.9 - definition.body_radius_3d, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -480,7 +485,11 @@ func _drop_loot() -> void:
 		var amount: int = entry.roll(_rng)
 		if amount > 0:
 			ResourceDrop3D.spill(get_parent(), world, entry.item, amount, ResourceDrop3D.mesh_from(entry.item.model_3d),
-				entry.item.model_scale, global_position, 3, _rng)
+				entry.item.model_scale, _loot_at(), 3, _rng)
+
+
+func _loot_at() -> Vector3:
+	return global_position
 
 
 # ---------------------------------------------------------------- movement / visuals

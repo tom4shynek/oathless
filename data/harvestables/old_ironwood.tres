@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="i_hardwood"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="i_wood"]
+[ext_resource type="Resource" path="res://data/items/bark.tres" id="i_bark"]
+
+[sub_resource type="Resource" id="loot_wood"]
+script = ExtResource("2_loot")
+item = ExtResource("i_wood")
+min_amount = 2
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_bark"]
+script = ExtResource("2_loot")
+item = ExtResource("i_bark")
+min_amount = 1
+max_amount = 2
+chance = 0.6
+
+
+[resource]
+script = ExtResource("1_def")
+id = "old_ironwood"
+kind = "tree"
+max_health = 14
+drop_min = 2
+drop_max = 4
+patches_per_hectare = 2.6
+patch_min = 1
+patch_max = 1
+regions = PackedStringArray("mixed", "oldwood", "wolfwood", "autumn", "birchwood")
+min_spawn_distance = 185.0
+solid_radius = 0.85
+scale_min = 0.92
+scale_max = 1.12
+families_3d = PackedStringArray("ironwood")
+leaves_family_3d = "stump"
+destroy_effect = "fall"
+chip_color = Color(0.42, 0.27, 0.17, 1)
+drop_item = ExtResource("i_hardwood")
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_wood"), SubResource("loot_bark")])

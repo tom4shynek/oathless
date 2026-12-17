@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="i_mooncap"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "mooncap"
+kind = "plant"
+max_health = 1
+drop_min = 1
+drop_max = 2
+patches_per_hectare = 0.95
+patch_min = 1
+patch_max = 2
+patch_radius = 2.0
+shade_min = 0.5
+min_spawn_distance = 70.0
+places = {
+"witch_hollow": 3,
+"forest_cave": 2,
+"ancient_forest_shrine": 2
+}
+scale_min = 0.8
+scale_max = 1.1
+families_3d = PackedStringArray("mooncap")
+destroy_effect = "pick"
+chip_color = Color(0.72, 0.78, 0.95, 1)
+drop_item = ExtResource("i_mooncap")

@@ -83,7 +83,10 @@ func spawn_camp(index: int) -> Array[Enemy3D]:
 				if _open_ground(q, def.body_radius_3d + 0.25) and _apart(q, def, out):
 					p = q
 					break
-		var e: Enemy3D = ENEMY_SCENE.instantiate() as Enemy3D
+			if p == c:
+				p = _nearest_open(c, def.body_radius_3d + 0.15)
+		var scene: PackedScene = ENEMY_SCENE if def.scene_3d == "" else load(def.scene_3d) as PackedScene
+		var e: Enemy3D = scene.instantiate() as Enemy3D
 		e.definition = def
 		e.world = world
 		e.target = player

@@ -1,10 +1,12 @@
-"""The four elite enemies of the Content Bible (chapter 9.3). Each starts from the parts of its common relative in
+"""The four elite enemies of the Content Bible (chapter 9.3) and the treants of the corrupted forest. Each starts from the parts of its common relative in
 creatures.py and is made bigger, heavier and given its own gear:
 
   alpha_wolf        the wolf: black and silver, raised hackles, long fangs, hunters' arrows, a scarred eye
   giant_bear        the bear: a mossy hump, grizzled fur, a broken spear, one blind eye
   goblin_shaman     the goblin: crow mantle, skull cap, ragged cape, war paint, crystal staff, spirit vials
   ancient_guardian  the skeleton: carved stone and gold armour, a glowing core in the ribs, greatsword and stone shield
+  blighted_treant   the treant with the Guardian's green sap instead of the violet (not an elite)
+  elder_treant      a third bigger: antlers of root, thorns, a heart of green fire in the open chest, a mantle of moss
 
 Detailed check pictures:  Blender -b --factory-startup --python tools/blender/elites.py -- look=/dir [only=alpha_wolf]
 Game versions:            Blender -b --factory-startup --python tools/blender/elites.py -- [only=alpha_wolf,giant_bear]
@@ -617,13 +619,100 @@ def ancient_guardian():
     parts += moss_on("guard_moss", spots, np.random.default_rng(3), 0.035)
     return scaled(parts, 1.32)
 
+# ------------------------------------------------------------------ the Guardian's own
 
-ELITES = {"alpha_wolf": alpha_wolf, "giant_bear": giant_bear, "goblin_shaman": goblin_shaman, "ancient_guardian": ancient_guardian}
+SAP, SAP_L = rgb("#58e824"), rgb("#b8ff5c")
+
+
+def greened(parts):
+    """All that is violet about the treant turns into the Guardian's green; the rest keeps its colour."""
+    def turn(P, c):
+        violet = np.clip((np.minimum(c[:, 0], c[:, 2]) - c[:, 1]) / np.maximum(c.max(1), 1e-4), 0, 1)
+        g = np.stack([c[:, 0] * 0.4, np.maximum(c[:, 2], c[:, 0]) * 0.95, c[:, 1] * 0.35], 1)
+        return mix(c, g, np.clip(violet * 3.0, 0, 1))
+    for p in parts:
+        n = p.name.split(".")[0]
+        if n in ("veins", "ey"):
+            recolour(p, lambda P, c: c.max(1, keepdims=True) * SAP)
+        else:
+            recolour(p, turn)
+    return parts
+
+
+def blighted_treant():
+    return greened(C.treant())
+
+
+def elder_treant():
+    parts = greened(C.treant())
+    rng = np.random.default_rng(77)
+    bark, dark, pale = rgb("#40362c"), rgb("#1a1512"), rgb("#8c7c60")
+    body = part(parts, "treant")
+
+    def bulk(P):
+        """Broad in the shoulders, deep in the chest."""
+        P = P.copy()
+        t = np.exp(-((P[:, 2] - 1.95) / 0.42) ** 2)
+        P[:, 0] *= 1 + 0.2 * t * (np.abs(P[:, 0]) < 0.75)
+        P[:, 0] += 0.15 * np.sign(P[:, 0]) * t * ss(0.7, 0.8, np.abs(P[:, 0]))
+        P[:, 1] = P[:, 1] * (1 + 0.16 * t * ss(0.5, 0.2, np.abs(P[:, 0])))
+        return P
+    warp(parts, bulk)
+    skin = Skin(body)
+    # Antlers: two great roots that rise from the shoulders and fork.
+    horn = []
+    tip = lambda a, d, l, r: horn.append(([a, a + d * l * 0.5 + V(0, 0, 0.03), a + d * l + V(0, 0, 0.1 * l)], [r, r * 0.7, 0.002], bark, pale))  # noqa: E731
+    for sx in (-1, 1):
+        main = [V(sx * 0.2, 0.06, 2.3), V(sx * 0.42, 0.08, 2.66), V(sx * 0.82, 0.02, 2.9), V(sx * 1.1, -0.1, 3.28), V(sx * 1.06, -0.2, 3.72), V(sx * 1.2, -0.3, 4.05)]
+        q = S.spline(main, 4)
+        n = len(q) - 1
+        horn.append((q, [0.125 * (1 - i / n) ** 0.8 + 0.004 for i in range(n + 1)], bark, pale))
+        for i, d, l in ((4, (0.1, 0.1, 1), 0.5), (8, (0.9, -0.2, 0.5), 0.55), (10, (-0.5, 0.1, 1), 0.6), (13, (1, -0.1, 0.4), 0.5), (15, (-0.7, -0.1, 0.7), 0.38), (17, (0.9, 0, 0.6), 0.3)):
+            e = nrm(V(sx * d[0], d[1], d[2]))
+            tip(q[i], e, l, 0.07 * (1 - i / n) + 0.02)
+            tip(q[i] + e * l * 0.5, nrm(e + V(sx * rng.uniform(-0.6, 0.6), rng.uniform(-0.5, 0.2), 0.5)), l * 0.5, 0.03)
+    # Thorns break through the shoulders, the arms and the back.
+    for _ in range(64):
+        sx = rng.choice((-1, 1))
+        a, b = ((V(sx * 0.3, 0.0, 2.15), V(sx * 0.95, 0.06, 2.0)), (V(sx * 0.95, 0.0, 1.95), V(sx * 1.1, -0.3, 1.4)), (V(0, 0.1, 1.2), V(0, 0.1, 2.4)))[rng.integers(0, 3)]
+        c = lerp(a, b, rng.uniform(0.0, 1.0))
+        d = nrm(V(rng.normal(sx * 0.4, 0.5), rng.normal(0.35, 0.6), rng.normal(0.5, 0.5)))
+        p, n = skin.near(c + d * 0.6)
+        l = rng.uniform(0.12, 0.34)
+        horn.append(([p - n * 0.03, p + nrm(n + d) * l * 0.5, p + nrm(n + d) * l + V(0, 0, 0.12 * l)], [0.036, 0.02, 0.001], dark, pale))
+    parts.append(S.spikes("antlers", horn, mat("bark"), 7, 4))
+    # The chest has burst open: a green heart behind ribs of root.
+    f = V(0.02, skin.hit((0.02, -1.5, 1.5), (0, 1, 0))[0][1], 1.5)
+    ribs = []
+    for sx in (-1, 1):
+        for k in range(4):
+            z = 0.2 - 0.13 * k
+            w = 0.27 - 0.02 * abs(k - 1)
+            ribs.append((S.spline([f + V(sx * w, 0.1, z + 0.05), f + V(sx * w * 0.75, -0.08, z + 0.03), f + V(sx * w * 0.35, -0.15, z), f + V(sx * 0.02, -0.11, z - 0.05)], 4), [0.04 - 0.0026 * i for i in range(13)], bark, pale))
+    for p, r, *_ in ribs:
+        del r[len(p):]
+    parts.append(S.spikes("ribs", ribs, mat("bark"), 7, 3))
+    parts.append(S.eyes("heart", [(f + V(0, -0.02, 0.02), 0.15, SAP * 0.4), (f + V(0.06, -0.05, 0.1), 0.08, SAP * 0.7), (f + V(-0.05, -0.05, -0.08), 0.085, SAP * 0.55)], mat("glow")))
+    # Sap runs up the antlers.
+    vn = []
+    for sx in (-1, 1):
+        for k in range(3):
+            q = [V(*p) + V(0.0, -0.085 + 0.012 * i * 0.4, 0.02 * (k - 1)) * (1 - i / 26) for i, p in enumerate(S.spline([V(sx * 0.16, -0.06, 2.2), V(sx * 0.42, 0.05, 2.66), V(sx * 0.82, -0.02, 2.9), V(sx * 1.1, -0.12, 3.28)], 6))]
+            vn.append((q, [0.017 * (1 - i / len(q)) ** 0.6 + 0.001 for i in range(len(q))], SAP, SAP_L))
+    parts.append(S.spikes("sap", vn, mat("glow"), 5, 2))
+    pods = [skin.near(V(*p)) for p in ((0.6, 0.3, 2.3), (0.45, 0.4, 2.2), (-0.62, 0.35, 2.25), (-0.4, 0.45, 2.1), (0.2, 0.6, 1.8), (-0.15, 0.6, 1.6), (1.0, -0.2, 2.1), (-1.1, 0.1, 1.9))]
+    parts.append(S.eyes("pods", [(p + n * 0.02, r, SAP * 0.8) for (p, n), r in zip(pods, (0.075, 0.05, 0.08, 0.055, 0.07, 0.05, 0.045, 0.05))], mat("glow")))
+    spots = [(skin.near(V(x, y, 2.7))[0], V(0, 0, 1), r) for x, y, r in ((0.5, 0.06, 0.16), (0.32, 0.12, 0.15), (0.72, 0.06, 0.12), (-0.5, 0.06, 0.17), (-0.32, 0.14, 0.14), (-0.75, 0.08, 0.12))]
+    parts += moss_on("mantle", spots, rng, 0.17)
+    return scaled(parts, 1.36)
+
+
+ELITES = {"alpha_wolf": alpha_wolf, "giant_bear": giant_bear, "goblin_shaman": goblin_shaman, "ancient_guardian": ancient_guardian, "blighted_treant": blighted_treant, "elder_treant": elder_treant}
 # name: (file id, triangles for the baked parts, texture size, bake ray reach in metres)
 G.GAME.update({"alpha_wolf": ("alpha_wolf", 7500, 2048, 0.016), "giant_bear": ("giant_bear", 8500, 2048, 0.028), "goblin_shaman": ("goblin_shaman", 20000, 2048, 0.01),
-        "ancient_guardian": ("ancient_guardian", 24000, 2048, 0.01)})
+        "ancient_guardian": ("ancient_guardian", 24000, 2048, 0.01), "blighted_treant": ("blighted_treant", 15000, 2048, 0.024), "elder_treant": ("elder_treant", 20000, 2048, 0.032)})
 C.CREATURES.update({n: (f, 1) for n, f in ELITES.items()})
-C.VIEWS.update({"goblin_shaman": (-25, 9), "ancient_guardian": (-22, 8)})
+C.VIEWS.update({"blighted_treant": (-18, 7), "elder_treant": (-18, 7), "goblin_shaman": (-25, 9), "ancient_guardian": (-22, 8)})
 
 
 def main():

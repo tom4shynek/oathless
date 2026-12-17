@@ -1,6 +1,6 @@
 class_name ForestWorld
 extends Node3D
-## The 3D forest (the game's main world): a 672 × 672 m piece of forest built
+## The 3D forest (the game's main world): a 672 × 912 m piece of forest built
 ## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
 ## hills, ponds, a clearing with a campfire, meadows and glades, the goblin
 ## encampment and the places of WorldPlaces (wolves, ruins, cave, shrine …);
@@ -88,6 +88,11 @@ func _ready() -> void:
 	add_child(fx_root)
 	if not skip.contains("fx"):
 		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires, scatter.hearths)
+	if environment != null:
+		var air: BlightAir = BlightAir.new()
+		air.name = "BlightAir"
+		add_child(air)
+		air.setup(self)
 	_add_post()
 	if OS.get_cmdline_user_args().has("--timings"):
 		print("World, ms since start: ", ", ".join(times))
@@ -127,7 +132,7 @@ func height_at(x: float, z: float) -> float:
 
 ## Can a walker stand here? Not on cliffs, in a pond or outside the map.
 func is_walkable(x: float, z: float) -> bool:
-	if absf(x) > ForestTerrain.HALF - 2.0 or absf(z) > ForestTerrain.HALF - 2.0:
+	if absf(x) > ForestTerrain.HALF - 2.0 or z > ForestTerrain.HALF - 2.0 or z < 2.0 - ForestTerrain.TOP:
 		return false
 	if terrain.pond_dist(Vector2(x, z)) < 1.0:
 		return false
@@ -187,6 +192,8 @@ func place_name(x: float, z: float) -> String:
 			return "Granite Plateau" if p.distance_to(ForestTerrain.PLATEAU_C) < 60.0 else "Cave Crag"
 		"hill":
 			return "Heath Hill"
+		"blightwood":
+			return "Corrupted Forest"
 	for wood: Dictionary in WorldPlaces.WOODS:
 		if p.distance_to(wood["at"]) < float(wood["radius"]):
 			return wood["name"]
@@ -208,7 +215,9 @@ func _add_terrain() -> void:
 	splat_textures = splats
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
-	mat.set_shader_parameter("world_half", ForestTerrain.HALF)
+	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
+	mat.set_shader_parameter("blight_tex", terrain.taint_texture())
 	for mesh: ArrayMesh in terrain.build_meshes():
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		mi.mesh = mesh
