@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_7mndp"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_callv"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/dirty_fighting.png" id="3_6eydl"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/light_iron.png" id="4_nwca3"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/storm_of_steel.png" id="5_dx36w"]
+
+[sub_resource type="Resource" id="Resource_x8usb"]
+resource_name = "reaver_01"
+script = ExtResource("2_callv")
+id = "reaver_01"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "reaver"
+at = Vector2(-525, -208)
+links = PackedStringArray("dirty_fighting", "heavy_hand")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_1ddl4"]
+resource_name = "reaver_02"
+script = ExtResource("2_callv")
+id = "reaver_02"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "reaver"
+at = Vector2(-443, -351)
+links = PackedStringArray("dirty_fighting", "quick_knives")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_n2yf3"]
+resource_name = "dirty_fighting"
+script = ExtResource("2_callv")
+id = "dirty_fighting"
+display_name = "Dirty Fighting"
+description = "+15 % damage to the stunned, slowed, bleeding and poisoned"
+icon = ExtResource("3_6eydl")
+calling = "warrior"
+path = "reaver"
+at = Vector2(-591, -341)
+links = PackedStringArray("reaver_01", "reaver_02", "reaver_04", "reaver_05")
+max_rank = 2
+bonus = {
+"exploit": 0.15
+}
+
+[sub_resource type="Resource" id="Resource_2b7df"]
+resource_name = "reaver_04"
+script = ExtResource("2_callv")
+id = "reaver_04"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "reaver"
+at = Vector2(-744, -321)
+links = PackedStringArray("dirty_fighting", "light_iron")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_gl1vu"]
+resource_name = "reaver_05"
+script = ExtResource("2_callv")
+id = "reaver_05"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "reaver"
+at = Vector2(-650, -484)
+links = PackedStringArray("dirty_fighting", "light_iron")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_tdk7k"]
+resource_name = "light_iron"
+script = ExtResource("2_callv")
+id = "light_iron"
+display_name = "Light Iron"
+description = "Heavy armour slows you down half as much"
+icon = ExtResource("4_nwca3")
+calling = "warrior"
+path = "reaver"
+at = Vector2(-812, -469)
+links = PackedStringArray("reaver_04", "reaver_05", "storm_of_steel")
+max_rank = 2
+bonus = {
+"light_iron": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_1bel5"]
+resource_name = "storm_of_steel"
+script = ExtResource("2_callv")
+id = "storm_of_steel"
+display_name = "Storm of Steel"
+description = "Strength counts for daggers and Dexterity for swords"
+icon = ExtResource("5_dx36w")
+kind = 4
+calling = "warrior"
+path = "reaver"
+at = Vector2(-948, -547)
+links = PackedStringArray("light_iron")
+bonus = {
+"storm_of_steel": 1.0
+}
+
+[resource]
+script = ExtResource("1_7mndp")
+id = "reaver"
+display_name = "Reaver"
+calling = "warrior"
+other_calling = "hunter"
+angle = -2.6179938779914944
+half_width = 0.22689280275926285
+talents = Array[ExtResource("2_callv")]([SubResource("Resource_x8usb"), SubResource("Resource_1ddl4"), SubResource("Resource_n2yf3"), SubResource("Resource_2b7df"), SubResource("Resource_gl1vu"), SubResource("Resource_tdk7k"), SubResource("Resource_1bel5")])

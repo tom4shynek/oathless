@@ -42,6 +42,8 @@ var world: ForestWorld
 var source: Node3D
 var target: Player3D
 var lifetime: float = 2.6
+## Flies through trunks and crowns (a falling star).
+var ghost: bool = false
 
 var _velocity: Vector3 = Vector3.ZERO
 var _age: float = 0.0
@@ -135,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	# Trunks and rocks.
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, 1)
 	var r: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-	if not r.is_empty():
+	if not r.is_empty() and not ghost:
 		_explode(r["position"], false)
 		return
 	global_position = to

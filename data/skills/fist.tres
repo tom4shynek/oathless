@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fist"
+display_name = "Fist"
+kind = "sword"
+damage_3d = 2
+reach_m = 1.6

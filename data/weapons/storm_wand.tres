@@ -6,6 +6,7 @@
 script = ExtResource("1_weapon")
 id = "storm_wand"
 display_name = "Storm Wand"
+kind = "wand"
 damage = 1
 harvest_damage = {
 "rock": 0,

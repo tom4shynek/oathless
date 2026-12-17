@@ -4,9 +4,11 @@ extends Control
 ## with markers on top: the player's arrow, goblin camps (red, grey once
 ## cleared), the goblin encampment's banner, homesteads and ruins, chests found but not opened – and, with
 ## `show_labels`, their names in a map hand. Used round (the minimap) and
-## square (the full map). Reads the world; changes nothing.
+## square (the full map). What the player has not seen (ExploredMap) lies in mist,
+## without marks. Reads the world; changes nothing.
 
 const SHADER: Shader = preload("res://assets/shaders/ui/world_map.gdshader")
+const MIST: Shader = preload("res://assets/shaders/ui/map_mist.gdshader")
 const INK: Color = Color(0.2, 0.14, 0.09)
 const BONE: Color = Color(0.95, 0.9, 0.78)
 const GOLD: Color = Color(1.0, 0.82, 0.38)
@@ -38,10 +40,13 @@ var icon_scale: float = 1.0
 var world: ForestWorld
 var player: Player3D
 var camps: EnemyCamps3D
+## Null = everything is known.
+var explored: ExploredMap
 
 var _paper: ColorRect
 var _marks: Control
 var _mat: ShaderMaterial
+var _mist: ShaderMaterial
 static var _font: SystemFont
 
 
@@ -62,12 +67,26 @@ func _ready() -> void:
 	add_child(_marks)
 
 
-func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D) -> void:
+func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D, p_explored: ExploredMap = null) -> void:
 	world = p_world
 	player = p_player
 	camps = p_camps
 	world.map_data().apply(_mat)
 	_mat.set_shader_parameter("circle", circle)
+	explored = p_explored
+	if explored != null and _mist == null:
+		_mist = ShaderMaterial.new()
+		_mist.shader = MIST
+		_mist.set_shader_parameter("near_tex", explored.texture)
+		_mist.set_shader_parameter("world_size", ForestTerrain.SIZE)
+		_mist.set_shader_parameter("sees", ExploredMap.SEES)
+		_mist.set_shader_parameter("circle", circle)
+		var over: ColorRect = ColorRect.new()
+		over.material = _mist
+		over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(over)
+		move_child(over, _marks.get_index())
 
 
 ## A serif face for place names (the OS's book fonts; Godot's default if none).
@@ -95,9 +114,11 @@ func _process(_delta: float) -> void:
 		return
 	if follow and player != null and is_instance_valid(player):
 		view_center = Vector2(player.global_position.x, player.global_position.z)
-	_mat.set_shader_parameter("view_center", view_center)
-	_mat.set_shader_parameter("view_size", view_size)
-	_mat.set_shader_parameter("rect_size", size)
+	for mat: ShaderMaterial in [_mat, _mist]:
+		if mat != null:
+			mat.set_shader_parameter("view_center", view_center)
+			mat.set_shader_parameter("view_size", view_size)
+			mat.set_shader_parameter("rect_size", size)
 	_mat.set_shader_parameter("grid", 20.0 if view_size > 90.0 else 10.0)
 	_marks.queue_redraw()
 
@@ -143,7 +164,7 @@ func _draw_marks() -> void:
 			if show_labels:
 				_label(p + Vector2(0, 24 * k), "Goblin Encampment", 17, Color(0.45, 0.08, 0.04))
 				_label(p + Vector2(0, 42 * k), "%d goblins" % alive if alive > 0 else "cleared", 13, Color(0.3, 0.2, 0.12))
-		elif circle:  # a pointer on the rim towards it
+		elif circle and _known(c):  # a pointer on the rim towards it, once he has been there
 			var dir: Vector2 = (p - size * 0.5).normalized()
 			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
 			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
@@ -162,16 +183,25 @@ func _draw_marks() -> void:
 			chest_icon(_marks, p, k)
 	if show_labels:
 		for pond: Dictionary in WorldPlaces.PONDS:
-			_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
+			if _known(pond["at"]):
+				_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
 		if view_size < CLOSE_UP:  # the small names once zoomed in
 			for o: Vector3 in ForestTerrain.MEADOWS:
-				_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
+				if _known(Vector2(o.x, o.y)):
+					_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
 	if player != null and is_instance_valid(player):
 		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
 			player.facing(), k)
 
 
+func _known(at: Vector2) -> bool:
+	return explored == null or explored.knows(at)
+
+
+## In the view and not in the mist.
 func _visible(p: Vector2, margin: float) -> bool:
+	if not _known(local_to_world(p)):
+		return false
 	if circle:
 		return p.distance_to(size * 0.5) < minf(size.x, size.y) * 0.5 - margin
 	return Rect2(Vector2.ZERO, size).grow(-margin * 0.5).has_point(p)

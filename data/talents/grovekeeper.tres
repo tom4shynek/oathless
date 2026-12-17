@@ -1,0 +1,436 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_0elxf"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_ttefd"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/old_growth.png" id="3_ioc2i"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/barkskin.png" id="4_v8oh3"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/wide_circle.png" id="5_vj1lx"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/deep_breath.png" id="6_ym3s3"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/entangling_roots.png" id="7_o41py"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/frost_fern.png" id="8_d85cb"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/moonlight.png" id="9_7iqfy"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/lingering_spell.png" id="10_x86gn"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/healing_spring.png" id="11_0y4ky"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/falling_star.png" id="12_6vluq"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/evil_eye.png" id="13_10cva"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/green_thumb.png" id="14_mgym8"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/heavy_words.png" id="15_rf6xl"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/sun_keeper.png" id="16_ttvid"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/heart_of_the_forest.png" id="17_qrug3"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/world_root.png" id="18_68bjv"]
+
+[sub_resource type="Resource" id="Resource_5w3q0"]
+resource_name = "grovekeeper_01"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_01"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(196, 265)
+links = PackedStringArray("grovekeeper_02", "grovekeeper_03", "wanderer_13", "wanderer_14")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_4fk0g"]
+resource_name = "grovekeeper_02"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_02"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(198, 379)
+links = PackedStringArray("grovekeeper_01", "old_growth", "barkskin")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_6q8e3"]
+resource_name = "grovekeeper_03"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_03"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "grovekeeper"
+at = Vector2(305, 300)
+links = PackedStringArray("grovekeeper_01", "barkskin", "wide_circle")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_lstsg"]
+resource_name = "old_growth"
+script = ExtResource("2_ttefd")
+id = "old_growth"
+display_name = "Old Growth"
+description = "+10 % damage with staves"
+icon = ExtResource("3_ioc2i")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(193, 489)
+links = PackedStringArray("grovekeeper_02", "grovekeeper_07", "runeguard_01")
+max_rank = 2
+bonus = {
+"staff_damage": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_m0rcu"]
+resource_name = "barkskin"
+script = ExtResource("2_ttefd")
+id = "barkskin"
+display_name = "Barkskin"
+description = "+4 defense while you wear no metal"
+icon = ExtResource("4_v8oh3")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(313, 423)
+links = PackedStringArray("grovekeeper_02", "grovekeeper_03", "grovekeeper_07", "grovekeeper_08")
+max_rank = 3
+bonus = {
+"bark_defense": 4.0
+}
+
+[sub_resource type="Resource" id="Resource_trh7g"]
+resource_name = "wide_circle"
+script = ExtResource("2_ttefd")
+id = "wide_circle"
+display_name = "Wide Circle"
+description = "The burst of your staff reaches 12 % further"
+icon = ExtResource("5_vj1lx")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(412, 327)
+links = PackedStringArray("grovekeeper_03", "frost_fern")
+max_rank = 3
+bonus = {
+"spell_area": 0.12
+}
+
+[sub_resource type="Resource" id="Resource_fkmet"]
+resource_name = "grovekeeper_07"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_07"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(298, 548)
+links = PackedStringArray("old_growth", "barkskin", "deep_breath", "entangling_roots")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_nka5k"]
+resource_name = "grovekeeper_08"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_08"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(437, 446)
+links = PackedStringArray("barkskin", "entangling_roots", "frost_fern")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_6a8d0"]
+resource_name = "deep_breath"
+script = ExtResource("2_ttefd")
+id = "deep_breath"
+display_name = "Deep Breath"
+description = "+20 % regeneration"
+icon = ExtResource("6_ym3s3")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(252, 676)
+links = PackedStringArray("grovekeeper_07", "grovekeeper_12", "moonlight")
+max_rank = 3
+bonus = {
+"regeneration": 0.2
+}
+
+[sub_resource type="Resource" id="Resource_wp70j"]
+resource_name = "entangling_roots"
+script = ExtResource("2_ttefd")
+id = "entangling_roots"
+display_name = "Entangling Roots"
+description = "Roots hold everyone in a circle for 3 s"
+icon = ExtResource("7_o41py")
+kind = 3
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(429, 580)
+links = PackedStringArray("grovekeeper_07", "grovekeeper_08", "moonlight", "lingering_spell")
+
+[sub_resource type="Resource" id="Resource_hcme6"]
+resource_name = "frost_fern"
+script = ExtResource("2_ttefd")
+id = "frost_fern"
+display_name = "Frost Fern"
+description = "Your magic slows by a fifth for 2 s"
+icon = ExtResource("8_d85cb")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(573, 439)
+links = PackedStringArray("grovekeeper_08", "wide_circle", "lingering_spell", "grovekeeper_15")
+max_rank = 2
+bonus = {
+"magic_slow": 0.2
+}
+
+[sub_resource type="Resource" id="Resource_a68p7"]
+resource_name = "grovekeeper_12"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_12"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "grovekeeper"
+at = Vector2(239, 784)
+links = PackedStringArray("deep_breath", "healing_spring")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ninst"]
+resource_name = "moonlight"
+script = ExtResource("2_ttefd")
+id = "moonlight"
+display_name = "Moonlight"
+description = "5 % of magic damage comes back as health"
+icon = ExtResource("9_7iqfy")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(402, 715)
+links = PackedStringArray("deep_breath", "entangling_roots", "healing_spring", "grovekeeper_17")
+max_rank = 2
+bonus = {
+"magic_leech": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_kwloy"]
+resource_name = "lingering_spell"
+script = ExtResource("2_ttefd")
+id = "lingering_spell"
+display_name = "Lingering Spell"
+description = "What you leave on the ground stays 2 s longer"
+icon = ExtResource("10_x86gn")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(566, 593)
+links = PackedStringArray("entangling_roots", "frost_fern", "grovekeeper_17", "falling_star")
+max_rank = 2
+bonus = {
+"spell_time": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_n0bhw"]
+resource_name = "grovekeeper_15"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_15"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(680, 458)
+links = PackedStringArray("frost_fern")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_yi0ur"]
+resource_name = "healing_spring"
+script = ExtResource("2_ttefd")
+id = "healing_spring"
+display_name = "Healing Spring"
+description = "Water wells up under you for 8 s and heals you while you stand in it"
+icon = ExtResource("11_0y4ky")
+kind = 3
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(363, 843)
+links = PackedStringArray("grovekeeper_12", "moonlight", "evil_eye")
+
+[sub_resource type="Resource" id="Resource_7xu1n"]
+resource_name = "grovekeeper_17"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_17"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(546, 738)
+links = PackedStringArray("moonlight", "lingering_spell", "grovekeeper_20", "grovekeeper_21")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_eg3ip"]
+resource_name = "falling_star"
+script = ExtResource("2_ttefd")
+id = "falling_star"
+display_name = "Falling Star"
+description = "A burning stone falls on your target and bursts"
+icon = ExtResource("12_6vluq")
+kind = 3
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(700, 594)
+links = PackedStringArray("lingering_spell", "grovekeeper_21", "green_thumb")
+
+[sub_resource type="Resource" id="Resource_l3y0t"]
+resource_name = "evil_eye"
+script = ExtResource("2_ttefd")
+id = "evil_eye"
+display_name = "Evil Eye"
+description = "Whoever your magic struck takes 5 % more damage from you for 4 s"
+icon = ExtResource("13_10cva")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(303, 970)
+links = PackedStringArray("healing_spring", "heavy_words")
+max_rank = 3
+bonus = {
+"evil_eye": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_js3pu"]
+resource_name = "grovekeeper_20"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_20"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "grovekeeper"
+at = Vector2(498, 886)
+links = PackedStringArray("grovekeeper_17", "heavy_words", "grovekeeper_24")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_0i1ua"]
+resource_name = "grovekeeper_21"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_21"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(701, 735)
+links = PackedStringArray("grovekeeper_17", "falling_star", "grovekeeper_24", "sun_keeper")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_kmsh3"]
+resource_name = "green_thumb"
+script = ExtResource("2_ttefd")
+id = "green_thumb"
+display_name = "Green Thumb"
+description = "Potions, herbs and meals heal a quarter more"
+icon = ExtResource("14_mgym8")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(839, 573)
+links = PackedStringArray("falling_star", "sun_keeper")
+max_rank = 2
+bonus = {
+"food_healing": 0.25
+}
+
+[sub_resource type="Resource" id="Resource_mubkt"]
+resource_name = "heavy_words"
+script = ExtResource("2_ttefd")
+id = "heavy_words"
+display_name = "Heavy Words"
+description = "+12 % magic damage to whoever is slowed"
+icon = ExtResource("15_rf6xl")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(455, 1017)
+links = PackedStringArray("evil_eye", "grovekeeper_20", "heart_of_the_forest")
+max_rank = 2
+bonus = {
+"heavy_words": 0.12
+}
+
+[sub_resource type="Resource" id="Resource_fkl5m"]
+resource_name = "grovekeeper_24"
+script = ExtResource("2_ttefd")
+id = "grovekeeper_24"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(663, 895)
+links = PackedStringArray("grovekeeper_20", "grovekeeper_21", "heart_of_the_forest", "world_root")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_kp01p"]
+resource_name = "sun_keeper"
+script = ExtResource("2_ttefd")
+id = "sun_keeper"
+display_name = "Sun Keeper"
+description = "Staves reach 3 m further"
+icon = ExtResource("16_ttvid")
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(839, 733)
+links = PackedStringArray("grovekeeper_21", "green_thumb")
+bonus = {
+"staff_range": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_n1gre"]
+resource_name = "heart_of_the_forest"
+script = ExtResource("2_ttefd")
+id = "heart_of_the_forest"
+display_name = "Heart of the Forest"
+description = "A young treant rises beside you when you are in need"
+icon = ExtResource("17_qrug3")
+kind = 4
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(572, 1069)
+links = PackedStringArray("heavy_words", "grovekeeper_24")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_celf5"]
+resource_name = "world_root"
+script = ExtResource("2_ttefd")
+id = "world_root"
+display_name = "World Root"
+description = "The burst of your staff roots everyone in it for 1 s and gives you 1 health for each"
+icon = ExtResource("18_68bjv")
+kind = 4
+calling = "mage"
+path = "grovekeeper"
+at = Vector2(855, 859)
+links = PackedStringArray("grovekeeper_24")
+bonus = {
+"world_root": 1.0
+}
+
+[resource]
+script = ExtResource("1_0elxf")
+id = "grovekeeper"
+display_name = "Grovekeeper"
+motto = "Staff and old magic"
+calling = "mage"
+angle = 0.9337511498169663
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_ttefd")]([SubResource("Resource_5w3q0"), SubResource("Resource_4fk0g"), SubResource("Resource_6q8e3"), SubResource("Resource_lstsg"), SubResource("Resource_m0rcu"), SubResource("Resource_trh7g"), SubResource("Resource_fkmet"), SubResource("Resource_nka5k"), SubResource("Resource_6a8d0"), SubResource("Resource_wp70j"), SubResource("Resource_hcme6"), SubResource("Resource_a68p7"), SubResource("Resource_ninst"), SubResource("Resource_kwloy"), SubResource("Resource_n0bhw"), SubResource("Resource_yi0ur"), SubResource("Resource_7xu1n"), SubResource("Resource_eg3ip"), SubResource("Resource_l3y0t"), SubResource("Resource_js3pu"), SubResource("Resource_0i1ua"), SubResource("Resource_kmsh3"), SubResource("Resource_mubkt"), SubResource("Resource_fkl5m"), SubResource("Resource_kp01p"), SubResource("Resource_n1gre"), SubResource("Resource_celf5")])

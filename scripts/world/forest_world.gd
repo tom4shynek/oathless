@@ -134,6 +134,16 @@ func is_walkable(x: float, z: float) -> bool:
 	return terrain.slope(x, z) <= max_walk_slope
 
 
+## Does a fire burn within `reach` metres?
+func is_by_fire(at: Vector3, reach: float) -> bool:
+	if fx == null:
+		return false
+	for f: Vector2 in fx.fires:
+		if f.distance_squared_to(Vector2(at.x, at.z)) < reach * reach:
+			return true
+	return false
+
+
 ## Where the player starts: by the campfire, facing the clearing.
 func spawn_point() -> Vector3:
 	var p: Vector2 = ForestTerrain.CLEARING_C + Vector2(-2.5, 4.0)

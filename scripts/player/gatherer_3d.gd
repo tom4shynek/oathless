@@ -38,7 +38,7 @@ var _arc: SwingArc3D  # the streak of the current cut
 var _charge: WandCharge3D
 var _weapon: WeaponDefinition
 var _duration: float = 0.5  # of the current swing
-var _critical: bool = false
+var _second: float = 0.0  # until the Twin Storm's second bolt (s)
 
 
 func _ready() -> void:
@@ -63,6 +63,10 @@ func _physics_process(delta: float) -> void:
 			_wish = PATIENCE
 		elif input.is_action_held(InputProvider.ATTACK) and _time < 0.0:
 			_wish = maxf(_wish, delta)
+	if _second > 0.0:
+		_second -= delta
+		if _second <= 0.0 and not player.is_dead() and _weapon.ranged_3d:
+			_fire_bolt(stats.total(Stats.TWIN_STORM))
 	if _time >= 0.0:
 		_time += delta
 		if _foe != null and is_instance_valid(_foe) and not _foe.is_dead():
@@ -94,7 +98,7 @@ func cancel() -> void:
 
 ## Starts a swing with the tool in hand. False = no tool / already swinging.
 func swing() -> bool:
-	if _time >= 0.0 or tools == null or player.is_dead() or player.is_rolling():
+	if _time >= 0.0 or tools == null or player.is_dead() or player.is_rolling() or player.skills.caster.is_casting():
 		return false
 	var item: ItemDefinition = tools.selected_item()
 	if item == null or item.weapon == null:
@@ -117,14 +121,14 @@ func swing() -> bool:
 			player.face((t["pos"] as Vector2) - me)
 		else:
 			player.face(_way())
-	_duration = _weapon.swing_time_3d / stats.scale(Stats.RANGED_SPEED if _weapon.ranged_3d else Stats.MELEE_SPEED)
+	_duration = _weapon.swing_time_3d / player.prowess.pace(_weapon)
 	var clip: StringName = _weapon.anim_3d
 	_forehand = not (_forehand and _since_swing < COMBO)
 	if clip == &"slash" and not _forehand:
 		clip = &"slash_back"
 	_arc = null
 	player.play_action(clip, _duration)
-	player.move_scale = _weapon.move_multiplier
+	player.move_scale = player.prowess.swing_walk(_weapon)
 	if _foe != null and not _weapon.ranged_3d and me.distance_to(_foe.ground()) > _foe.definition.body_radius_3d + 1.1:
 		player.lunge(_foe.ground() - me, 3.2)
 	if _weapon.ranged_3d:
@@ -152,34 +156,21 @@ func use_slot(index: int) -> void:
 		tools.select(index)
 
 
-## Damage of one blow at `foe` with the bonuses; sets _critical.
-func _damage(foe: Enemy3D) -> int:
-	var power: float = stats.scale(Stats.RANGED if _weapon.ranged_3d else Stats.MELEE)
-	if player.is_badly_hurt():
-		power += stats.total(Stats.FURY)
-	if foe != null and foe.health.current < foe.health.max_health * PlayerStats.EXECUTE_SHARE:
-		power += stats.total(Stats.EXECUTE)
-	_critical = randf() < stats.total(Stats.CRIT)
-	if _critical:
-		power *= PlayerStats.CRIT_BASE + stats.total(Stats.CRIT_POWER)
-	return maxi(1, PlayerStats.whole(_weapon.damage_3d * power))
-
-
 func is_swinging() -> bool:
 	return _time >= 0.0
 
 
 func _land_blow() -> void:
 	var me: Vector2 = _ground_pos()
+	player.prowess.begin(_weapon)
 	if _weapon.ranged_3d:
 		_fire_bolt()
 		return
 	var foes: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), me, player.facing(), _weapon.reach_m, _weapon.arc_degrees_3d + stats.total(Stats.ARC))
 	if not foes.is_empty():
 		for e: Enemy3D in foes:
-			var hit: HitInfo = HitInfo.new(_damage(e), me, _weapon.knockback_3d * stats.scale(Stats.KNOCKBACK), player)
-			hit.critical = _critical
-			e.receive_hit(hit)
+			e.receive_hit(player.prowess.blow(_weapon, e))
+		player.prowess.swing_landed(_weapon, foes[0])
 		enemies_hit.emit(foes, _weapon.damage_3d)
 		return
 	var harvest: ForestHarvest = _harvest()
@@ -192,37 +183,64 @@ func _land_blow() -> void:
 	blow_landed.emit(t, dmg)
 
 
-## The wand: a bolt from its tip at the auto-target (or straight ahead).
-func _fire_bolt() -> void:
+## Wand or staff: a bolt from its tip at the auto-target (or straight ahead). `share` = of its strength.
+func _fire_bolt(share: float = 1.0) -> void:
+	if _charge != null and is_instance_valid(_charge):
+		_charge.release()
+	_charge = null
 	var t: Enemy3D = _ranged_target()
+	var hit: HitInfo = player.prowess.blow(_weapon, t)
+	if share < 1.0:
+		hit.damage = maxi(1, PlayerStats.whole(hit.damage * share))
+	elif stats.has(Stats.TWIN_STORM):
+		_second = 0.14
+	_loose(t, hit, _weapon)
+
+
+## A bolt that comes of itself (the Living Rune).
+func loose_bolt(foe: Enemy3D, damage: int) -> void:
+	var hit: HitInfo = HitInfo.new(damage, _ground_pos(), 1.0, player)
+	hit.charged = true
+	_loose(foe, hit, null)
+
+
+## A bolt of a skill.
+func send_bolt(foe: Enemy3D, hit: HitInfo, w: WeaponDefinition) -> LightningBolt3D:
+	return _loose(foe, hit, w)
+
+
+func _loose(t: Enemy3D, hit: HitInfo, w: WeaponDefinition) -> LightningBolt3D:
 	var f: Vector2 = player.facing()
 	var from: Vector3 = player.tool_tip()
 	if from.distance_to(player.global_position + Vector3.UP * 1.2) > 1.7 or Vector2(from.x, from.z).distance_to(_ground_pos() + f * 0.6) > 0.75:
 		from = player.global_position + Vector3(f.x * 0.75 - f.y * 0.2, 1.4, f.y * 0.75 + f.x * 0.2)
-	if _charge != null and is_instance_valid(_charge):
-		_charge.release()
-	_charge = null
+	var far: float = player.prowess.reach(w) if w != null else 12.0
 	var at: Vector3 = t.global_position + Vector3(0.0, 0.7, 0.0) if t != null \
-		else from + Vector3(f.x, -0.05, f.y) * _weapon.range_3d
+		else from + Vector3(f.x, -0.05, f.y) * far
 	var bolt: LightningBolt3D = LightningBolt3D.new()
-	bolt.damage = _damage(t)
-	bolt.critical = _critical
-	bolt.chain = stats.total(Stats.CHAIN)
-	bolt.knockback = _weapon.knockback_3d
+	bolt.hit = hit
+	if w != null:
+		bolt.chain = stats.total(Stats.CHAIN)
+		if bolt.chain <= 0.0 and randf() < stats.total(Stats.LEAP_CHANCE):
+			bolt.chain = 0.6
+		if w.splash_3d > 0.0:
+			bolt.splash = w.splash_3d * stats.scale(Stats.SPELL_AREA)
+			bolt.roots = stats.has(Stats.WORLD_ROOT)
 	bolt.world = player.world
 	bolt.attacker = player
 	bolt.target = t
-	bolt.max_distance = _weapon.range_3d + stats.total(Stats.RANGE) + 4.0
+	bolt.max_distance = far + 4.0
 	player.get_parent().add_child(bolt)
 	bolt.tied = true
-	bolt.launch(from, at, _weapon.projectile_speed_3d)
+	bolt.launch(from, at, w.projectile_speed_3d if w != null else 28.0)
 	bolt_fired.emit(bolt)
+	return bolt
 
 
 func _ranged_target() -> Enemy3D:
 	if targeting != null and targeting.target != null and is_instance_valid(targeting.target) and not targeting.target.is_dead():
 		return targeting.target
-	var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), _ground_pos(), Vector2.ZERO, _weapon.range_3d + stats.total(Stats.RANGE))
+	var found: Array[Enemy3D] = Enemy3D.find_in_arc(get_tree(), _ground_pos(), Vector2.ZERO, player.prowess.reach(_weapon))
 	return Enemy3D.worst(found)
 
 

@@ -14,18 +14,25 @@ const FLICKER: float = 0.035
 ## The lightning stays in the air this long after the hit (s).
 const FADE: float = 0.14
 
-var damage: int = 3
-var knockback: float = 1.5
+## The blow it carries.
+var hit: HitInfo = HitInfo.new(3, Vector2.ZERO, 1.5)
 var world: ForestWorld
 var attacker: Node3D
 ## What it hunts (an Enemy3D or anything with receive_hit and is_dead).
 var target: Node3D
 var max_distance: float = 18.0
-var critical: bool = false
+## Bursts this wide (m): half of the damage to everyone else there. 0 = it does not.
+var splash: float = 0.0
+## ... and holds them for a moment, giving the player a point of health for each (the World Root talent).
+var roots: bool = false
+const ROOT_TIME: float = 1.0
 ## Leaps on to one more enemy near the first with this share of the damage (0 = does not).
 var chain: float = 0.0
 ## How far it leaps (m).
 const LEAP: float = 7.0
+## How many more it reaches, one after another.
+var leaps: int = 1
+var _met: Array[Node3D] = []  # by this bolt and those before it
 
 var _velocity: Vector3 = Vector3.ZERO
 var _speed: float = 28.0
@@ -75,10 +82,9 @@ func _physics_process(delta: float) -> void:
 	if _target_ok():
 		var aim: Vector3 = _aim_point()
 		if Geometry3D.get_closest_point_to_segment(aim, from, to).distance_to(aim) <= 0.5:
-			var hit: HitInfo = HitInfo.new(damage, Vector2(from.x, from.z), knockback, attacker)
-			hit.critical = critical
-			target.call("receive_hit", hit)
-			if chain > 0.0:
+			hit.source_position = Vector2(from.x, from.z)
+			_strike(target, hit)
+			if chain > 0.0 and leaps > 0:
 				_leap(aim)
 			_burst(aim, target)
 			return
@@ -142,28 +148,48 @@ static func _length(points: Array[Vector3]) -> float:
 
 ## A weaker bolt goes on to the nearest other enemy.
 func _leap(from: Vector3) -> void:
+	_met.append(target)
 	for e: Enemy3D in Enemy3D.find_in_arc(get_tree(), Vector2(from.x, from.z), Vector2.ZERO, LEAP):
-		if e == target or not e.is_hostile():
+		if _met.has(e) or not e.is_hostile():
 			continue
 		var next: LightningBolt3D = LightningBolt3D.new()
-		next.damage = maxi(1, roundi(damage * chain))
-		next.knockback = knockback * 0.5
+		next.hit = hit.echo(maxi(1, roundi(hit.damage * chain)), Vector2(from.x, from.z), hit.knockback * 0.5)
 		next.world = world
 		next.attacker = attacker
 		next.target = e
+		next.leaps = leaps - 1
+		next.chain = chain if next.leaps > 0 else 0.0
+		next._met = _met
 		next.max_distance = LEAP + 4.0
 		get_parent().add_child(next)
 		next.launch(from, e.global_position + Vector3(0.0, 0.7, 0.0), _speed)
 		return
 
 
+func _strike(whom: Node3D, blow: HitInfo) -> void:
+	if roots:
+		blow.slow_time = maxf(blow.slow_time, ROOT_TIME)
+		blow.slow_scale = 0.0
+	var taken: bool = whom.call("receive_hit", blow)
+	var caster: Player3D = attacker as Player3D
+	if taken and caster != null and is_instance_valid(caster) and whom is Enemy3D:
+		caster.prowess.bolt_landed(whom, blow.damage)
+		if roots:
+			caster.health.heal(1)
+
+
 func _burst(at: Vector3, enemy: Node3D) -> void:
+	if splash > 0.0:
+		var here: Vector2 = Vector2(at.x, at.z)
+		for e: Enemy3D in Enemy3D.find_in_arc(get_tree(), here, Vector2.ZERO, splash):
+			if e != enemy:
+				_strike(e, hit.echo(maxi(1, roundi(hit.damage * 0.5)), here, hit.knockback))
 	_done = true
 	global_position = at
 	_history.push_front(at)
 	_ball.visible = false
 	_light.visible = false
-	LightningHit3D.strike(get_parent(), at, enemy, world, 1.35 if critical else 1.0)
+	LightningHit3D.strike(get_parent(), at, enemy, world, (1.35 if hit.critical else 1.0) * (1.25 if splash > 0.0 else 1.0))
 	struck.emit(at, enemy)
 
 

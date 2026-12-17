@@ -13,6 +13,8 @@ const INTERACT: StringName = &"interact"
 const DODGE: StringName = &"dodge"
 ## Hotbar slot keys: hotbar_1, hotbar_2, … (see hotbar_action()).
 const HOTBAR_SLOTS: int = 10
+## Active skills: skill_1 … (see skill_action()).
+const SKILL_SLOTS: int = 3
 
 ## Disabled providers report no intent.
 @export var enabled: bool = true
@@ -41,6 +43,10 @@ func is_action_held(_action: StringName) -> bool:
 ## Action name for hotbar slot `index` (0-based): &"hotbar_1" …
 static func hotbar_action(index: int) -> StringName:
 	return StringName("hotbar_%d" % (index + 1))
+
+
+static func skill_action(index: int) -> StringName:
+	return StringName("skill_%d" % (index + 1))
 
 
 ## Adds an action with its keys unless the project's input map has it.

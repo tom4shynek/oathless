@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds, craft; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft, skills; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills"]
 
 var main: Node3D
 var dir: String = ""
@@ -172,6 +172,7 @@ func _maps() -> void:
 	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
 	await _go(Vector2(world.spawn_point().x, world.spawn_point().z), 24.0)
 	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
 	map.set_open(true)
 	await _frames(20)
 	await _save("world_map")
@@ -215,13 +216,18 @@ func _ui() -> void:
 	talents.set_open(true)
 	await _frames(30)
 	await _save("talents_empty")
-	player.progression.refund(24)
-	for id: String in ["heavy_hand", "heavy_hand", "heavy_hand", "wide_swing", "wide_swing", "ram", "battle_rhythm", "battle_rhythm", "battle_rhythm", "finisher", "finisher", "thick_skin",
-			"oathless_fury", "fleet_foot", "fleet_foot", "storm_touched", "practised_hands", "gatherer", "gatherer"]:
-		player.talents.learn(id)
-	talents._on_hovered(talents.node_of("shield_wall"), true)
-	await _frames(50)
+	player.progression.refund(70)
+	for goal: String in ["unseen", "shadowstep", "cold_blood", "dirty_fighting", "riposte", "keen_eye", "hardy"]:
+		for id: String in player.talents.way_to(goal):
+			while player.talents.learn(id):
+				pass
+	await _frames(30)
 	await _save("talents")
+	var death: TalentDefinition = player.talents.get_talent("death_by_inches")
+	talents.board.look_at(death.at * 0.8, 0.8, true)
+	talents.board._set_hover(death)
+	await _frames(20)
+	await _save("talents_close")
 	talents.set_open(false)
 	await _frames(20)
 	player.health.apply_hit(HitInfo.new(9))
@@ -360,3 +366,73 @@ func _craft() -> void:
 		await _save("craft_%s" % station.definition.id)
 	main.crafting_window.set_open(false)
 	await _frames(15)
+
+
+## Every active skill on a band that comes for him in the meadow by the spawn, then the tree with the three places.
+func _skills() -> void:
+	const FRAMES: Dictionary[String, Array] = {  # when it looks best
+		"shield_slam": [20], "bears_challenge": [26], "stone_wall": [24], "whirlwind": [14, 40], "lunge": [7], "war_cry": [24, 80],
+		"shadowstep": [10], "fan_of_knives": [19], "smoke": [60], "chain_lightning": [20], "ball_lightning": [70], "storm_nova": [17, 22],
+		"entangling_roots": [50], "healing_spring": [100], "falling_star": [52, 66, 72]}
+	player.progression.refund(400)
+	for pass_: int in 24:
+		for t: TalentDefinition in player.talents.talents:
+			while player.talents.learn(t.id):
+				pass
+	for id: String in ["iron_shield", "iron_chestplate", "iron_leggings", "iron_boots"]:
+		player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, 1)
+		for i: int in player.inventory.size():
+			if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == id:
+				player.equipment.equip_from(i)
+	var at: Vector2 = _open_side(player_ground() + Vector2(1, 0), 7.0)
+	for id: String in FRAMES:
+		var belt: SkillBelt = player.skills
+		var band: Array[Enemy3D] = []
+		await _go(at, 12.0)
+		player.prowess.forget()
+		player.health.heal(200)
+		for k: int in 4:
+			var e: Enemy3D = (load("res://scenes/enemies/enemy_3d.tscn") as PackedScene).instantiate() as Enemy3D
+			e.definition = load("res://data/enemies/%s.tres" % ["forest_goblin", "forest_bandit", "wolf", "forest_skeleton"][k])
+			e.world = world
+			e.target = player
+			main.add_child(e)
+			var p: Vector2 = at + Vector2.from_angle(-2.6 + k * 0.75) * (4.4 if id != "chain_lightning" else 5.5)
+			e.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+			e.home = e.global_position
+			e.health.max_health = 60
+			e.health.current = 60
+			band.append(e)
+		scripted.press(InputProvider.hotbar_action(0 if id not in ["chain_lightning", "ball_lightning", "storm_nova"] else 1))
+		await _physics(46 if id != "lunge" else 8)
+		belt.forget_rest()
+		belt.put(0, "war_cry" if id != "war_cry" else "lunge")
+		belt.put(2, "storm_nova" if id != "storm_nova" else "ball_lightning")
+		belt.put(1, id)
+		if id == "storm_nova":
+			belt._rest["war_cry"] = 9.0
+		scripted.press(InputProvider.skill_action(1))
+		var frame: int = 0
+		for f: int in FRAMES[id]:
+			await _physics(f - frame)
+			frame = f
+			await _save("%s_%d" % [id, f])
+		await _physics(30)
+		for e: Enemy3D in band:
+			if is_instance_valid(e):
+				e.queue_free()
+		await _physics(150 if id in ["smoke", "ball_lightning", "healing_spring", "stone_wall", "entangling_roots"] else 20)
+		if id in ["entangling_roots", "healing_spring"]:
+			await _physics(400)
+	var window: TalentWindow = main.talent_window
+	window.set_open(true)
+	await _frames(40)
+	await _save("tree_places")
+	window.board._set_hover(player.talents.get_talent("falling_star"))
+	await _frames(5)
+	await _save("tree_card")
+	window.board._set_hover(null)
+	window.places.carry(player.talents.get_talent("falling_star"), window.places.slots[2].get_global_rect().get_center() + Vector2(14, 20))
+	await _frames(5)
+	await _save("tree_drag")
+	window.set_open(false)

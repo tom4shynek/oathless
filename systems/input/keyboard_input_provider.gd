@@ -2,7 +2,7 @@ class_name KeyboardInputProvider
 extends InputProvider
 ## Reads the project's InputMap actions. Bound today: WASD + arrow keys for
 ## movement, mouse wheel / +/- for zoom, left mouse / J for attack / swing,
-## E for interact (picking), Space / pad B for the dodge roll, 1-9 and 0 for the hotbar. Gamepad stick events are bound to the
+## Q, right mouse and R for the three skills, E for interact (picking), Space / pad B for the dodge roll, 1-9 and 0 for the hotbar. Gamepad stick events are bound to the
 ## same actions, so a controller works through this provider too.
 
 const ACTION_LEFT: StringName = &"move_left"
@@ -22,6 +22,22 @@ func _ready() -> void:
 	for i: int in HOTBAR_SLOTS:  # the project's input map names only the first four
 		var key: Array[Key] = [DIGITS[i]]
 		InputProvider.ensure_action(hotbar_action(i), key)
+	const SKILL_KEYS: Array[Key] = [KEY_Q, KEY_NONE, KEY_R]  # the middle one is the right mouse button
+	const SKILL_PADS: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER]
+	for i: int in SKILL_SLOTS:
+		if InputMap.has_action(skill_action(i)):
+			continue
+		var keys: Array[Key] = []
+		if SKILL_KEYS[i] != KEY_NONE:
+			keys.append(SKILL_KEYS[i])
+		InputProvider.ensure_action(skill_action(i), keys)
+		if SKILL_KEYS[i] == KEY_NONE:
+			var mouse: InputEventMouseButton = InputEventMouseButton.new()
+			mouse.button_index = MOUSE_BUTTON_RIGHT
+			InputMap.action_add_event(skill_action(i), mouse)
+		var shoulder: InputEventJoypadButton = InputEventJoypadButton.new()
+		shoulder.button_index = SKILL_PADS[i]
+		InputMap.action_add_event(skill_action(i), shoulder)
 	if not InputMap.has_action(DODGE):
 		var space: Array[Key] = [KEY_SPACE]
 		InputProvider.ensure_action(DODGE, space)
@@ -71,4 +87,6 @@ func _one_shot_actions() -> Array[StringName]:
 	var actions: Array[StringName] = [ATTACK, INTERACT, DODGE]
 	for i: int in HOTBAR_SLOTS:
 		actions.append(hotbar_action(i))
+	for i: int in SKILL_SLOTS:
+		actions.append(skill_action(i))
 	return actions

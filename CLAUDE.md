@@ -9,7 +9,7 @@ iOS later.
   the 672 × 672 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and ten
   places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, the pause menu on Esc, eight crafting stations by the homestead (E).
+  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eight crafting stations by the homestead (E).
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -48,7 +48,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -62,6 +62,8 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/item_icons.gd
 # Round talent pictures from the models → assets/icons/talents (needs a window; then re-import)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/talent_icons.gd
+# The skill tree (texts, effects, places, links) from tools/talents/talent_plan.gd → data/talents/<path>.tres
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/talents/build_talents.gd
 
 # The OATHLESS lettering and emblems, buttons of the title menu (needs only Blender's Python; out=/dir only=gold) → docs/title/logo; the used ones live in assets/title
 $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/title_logo.py
@@ -124,9 +126,9 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 | Folder | Contents |
 |---|---|
 | `scenes/` | `title/` (the first scene), `main/` (the world), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
-| `scripts/` | `title/` (title screen: stage, backdrop, fireflies, menu), `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `crafting/` (stations, recipes, rules), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
+| `scripts/` | `title/` (title screen: stage, backdrop, fireflies, menu), `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `skills/` (active skills: belt, caster, effects), `crafting/` (stations, recipes, rules), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
 | `systems/` | Cross-cutting systems independent of any scene (today: `input/`, `save/`) |
-| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `stations/`, `recipes/`, `harvestables/` |
+| `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `stations/`, `recipes/`, `harvestables/`, `skills/` |
 | `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
 | `docs/` | GDD, spec, development log; screenshots `forest_3d/`, kit sheets `wildwood/`, `hero/`, `goblins/` |
@@ -163,13 +165,19 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
   `kind`, model, swing) + `ItemDefinition` with `weapon` set and `max_stack = 1`; add it to the
   player's `Tools.slots` / `Inventory.starting_items` in `scenes/player/player_3d.tscn`.
 - New thing to wear = `ItemDefinition` with `equipment` (slot, bonus, set); armour also needs its mesh in `HeroOutfit.PIECES`.
-  New talent = `TalentDefinition` in `data/talents/` + a picture. Bonuses are `{stat: amount}` with the names in `Stats`;
-  gameplay asks `player.stats.total()` / `scale()`, never the items or talents.
+- The skill tree is one web of 202 nodes written by `tools/talents/build_talents.gd`: change a talent in `talent_plan.gd` (line = kind, name, ranks, text, picture, `stat=amount`), never in `data/talents/`.
+  `sleeps` instead of a bonus = the game can't do it yet (14 of them: the bow, its skills, allies); give it its stat when it can.
+  Bonuses are `{stat: amount}` with the names in `Stats`; gameplay asks `player.stats.total()` / `scale()`, never the items or talents.
+  What depends on the moment of a fight (backstab, third cut, hidden ...) lives in `Prowess` (`player.prowess`), effects of a blow travel in `HitInfo`.
+  A weapon's `kind` says which attribute it goes by; armour has a `material`.
+- Active skill = a SKILL talent with `skill` instead of a bonus + `data/skills/<talent id>.tres` (`SkillDefinition`: rest, needs, movement, numbers) + its branch in `SkillCaster._land()`;
+  blows go through `SkillCaster.deal()`, lasting effects through `Prowess.grant()`, pictures of it through `SkillFx`. Three are carried (`player.skills`, `SkillBelt`): Q, right mouse, R. E stays for picking and opening.
 - New UI = the minimap's tones and serif through `UiStyle` (`draw_key`, `title`, `rule`), `WoodPanel` and `GameWindow`, but quiet:
   the bold gold frame belongs to the minimap alone; windows have a hairline edge, the action bar no panel at all.
 - New enemy = `EnemyDefinition` in `data/enemies/` + a rigged model (`creatures_rig.py`), and a
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene.
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site).
+- The maps know only what the player has seen: `ExploredMap` (`main.explored`). A new mark on the map must ask `MapView._visible()` / `_known()`; tools that need the whole map call `explored.reveal_all()`.
 - New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in
   `data/stations/` + its spot in `StationYard.SPOTS`.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule

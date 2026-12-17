@@ -1,25 +1,22 @@
 class_name TalentWindow
 extends GameWindow
-## The skill tree (K, also N): three ways side by side – Warrior, Ranger,
-## Survivor – each growing from simple talents at the top to one great talent
-## at the foot. A click learns, the card beside the mouse explains; every
-## point can be taken back.
+## The skill tree (K, also N), over the whole screen: the TalentBoard with the
+## great circle, the attributes and what the shapes mean in the corners. A
+## click learns, a right click takes a point back, the card beside the mouse
+## explains.
 
 const ACTION: StringName = &"toggle_talents"
-const BRANCH_W: float = 440.0
-const ROW_H: float = 124.0
-const COLUMN_X: PackedFloat32Array = [92.0, 220.0, 348.0]
-const MOTTO: Dictionary[String, String] = {
-	"warrior": "Strength, iron and stubbornness", "ranger": "Speed, sharp eyes and lightning", "survivor": "The forest feeds those who know it",
-}
+const ATTRIBUTES: Array = [[Stats.STRENGTH, "warrior"], [Stats.DEXTERITY, "hunter"], [Stats.INTELLIGENCE, "mage"], [Stats.VITALITY, "core"]]
+const SHAPES: PackedStringArray = ["+1 attribute", "Passive", "Skill you use", "Great talent", "Still asleep"]
+const EDGE: float = 34.0
 
 var player: Player3D
-var _nodes: Dictionary[String, TalentNode] = {}
-var _boards: Dictionary[String, Control] = {}
-var _spent: Dictionary[String, Label] = {}
+var board: TalentBoard
+var places: SkillPlaces
 var _points: Label
 var _level: Label
 var _reset: Button
+var _corners: Control
 
 
 func action() -> StringName:
@@ -38,115 +35,122 @@ func setup(p_player: Player3D) -> void:
 	_refresh()
 
 
-func node_of(id: String) -> TalentNode:
-	return _nodes[id]
-
-
-func _build() -> Control:
-	return WoodPanel.make(32)
-
-
 func _opened() -> void:
+	board.whole()
 	_refresh()
 
 
+## It hides the whole world, so that is not drawn meanwhile.
+func set_open(open: bool) -> void:
+	super(open)
+	if not open:
+		places.let_go()
+		get_viewport().disable_3d = false
+	else:
+		get_tree().create_timer(0.25).timeout.connect(func() -> void:
+			if is_open:
+				get_viewport().disable_3d = true)
+
+
+## Over the whole screen instead of in its middle.
+func _centre() -> void:
+	_sheet.position = Vector2.ZERO
+	_sheet.size = _dim.get_viewport_rect().size
+	_sheet.pivot_offset = _sheet.size * 0.5
+
+
 func _fill() -> void:
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	_sheet.add_child(col)
-	var head: HBoxContainer = HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
-	col.add_child(head)
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board = TalentBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sheet.add_child(board)
+	board.setup(player.talents)
+	board.hovered.connect(_on_hovered)
+	board.clicked.connect(_on_clicked)
+	places = SkillPlaces.new()
+	_sheet.add_child(places)
+	places.setup(player)
+	places.position = Vector2(EDGE - 8.0, 128.0)
+	places.hovered.connect(func(t: TalentDefinition, at: Rect2) -> void:
+		if t != null:
+			tip.show_talent(t, player.talents, at)
+		else:
+			tip.hide_card())
+	board.carried.connect(places.carry)
+	board.dropped.connect(places.drop)
 	var names: VBoxContainer = VBoxContainer.new()
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	names.add_theme_constant_override("separation", 0)
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.add_child(UiStyle.text("Skills & Talents", 34, UiStyle.TITLE, true))
+	names.position = Vector2(EDGE, 20)
+	names.add_child(UiStyle.text("Skills & Talents", 40, UiStyle.TITLE, true))
 	_level = UiStyle.text("", 18, UiStyle.TEXT_DIM, true)
 	names.add_child(_level)
-	head.add_child(names)
-	_points = UiStyle.text("", 26, UiStyle.SELECTED_BORDER, true)
-	head.add_child(_points)
+	_sheet.add_child(names)
+	var right: VBoxContainer = VBoxContainer.new()
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.add_theme_constant_override("separation", 8)
+	_sheet.add_child(right)
+	_points = UiStyle.text("", 32, UiStyle.SELECTED_BORDER, true)
+	_points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right.add_child(_points)
 	_reset = Button.new()
 	_reset.text = "  Take all back  "
-	UiStyle.button(_reset, 17)
-	_reset.custom_minimum_size.y = 38
-	_reset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UiStyle.button(_reset, 16)
+	_reset.custom_minimum_size.y = 34
+	_reset.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_reset.pressed.connect(func() -> void: player.talents.reset())
-	head.add_child(_reset)
-	col.add_child(UiStyle.rule())
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	col.add_child(row)
-	for branch: String in TalentTree.BRANCHES:
-		row.add_child(_branch(branch))
-	var hint: Label = UiStyle.text("Click – learn      A row opens once enough points are in its branch      K / Esc – close", 15, UiStyle.TEXT_DIM)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(hint)
+	right.add_child(_reset)
+	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_corners = Control.new()
+	_corners.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corners.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_corners.draw.connect(_draw_corners)
+	_sheet.add_child(_corners)
+	var hint: Label = UiStyle.text("Click – learn      Right click – take back      Wheel / pinch – zoom      Drag – move      K / Esc – close", 15, UiStyle.TEXT_DIM)
+	_sheet.add_child(hint)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)
+	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 
-func _branch(branch: String) -> Control:
-	var board: Control = Control.new()
-	board.custom_minimum_size = Vector2(BRANCH_W, 78.0 + ROW_H * 5.0 + 14.0)
-	board.draw.connect(_draw_board.bind(board, branch))
-	_boards[branch] = board
-	for spec: Array in [[branch.capitalize(), 29, UiStyle.BRANCH[branch].lightened(0.3), 8.0], [MOTTO[branch], 15, UiStyle.TEXT_DIM, 43.0]]:
-		var l: Label = UiStyle.text(spec[0], spec[1], spec[2], true)
-		l.position = Vector2(0, spec[3])
-		l.size = Vector2(BRANCH_W, 34)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		board.add_child(l)
-	var spent: Label = UiStyle.text("", 24, UiStyle.BRANCH[branch].lightened(0.3), true)
-	spent.position = Vector2(BRANCH_W - 70.0, 14.0)
-	spent.size = Vector2(50, 34)
-	spent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	board.add_child(spent)
-	_spent[branch] = spent
-	for t: TalentDefinition in player.talents.in_branch(branch):
-		var node: TalentNode = TalentNode.new()
-		board.add_child(node)
-		node.setup(t, player.talents)
-		node.position = _centre_of(t) - node.size * 0.5
-		node.chosen.connect(_on_chosen)
-		node.hovered.connect(_on_hovered)
-		_nodes[t.id] = node
-	return board
-
-
-func _centre_of(t: TalentDefinition) -> Vector2:
-	return Vector2(COLUMN_X[t.column], 78.0 + ROW_H * (t.tier + 0.42) + (6.0 if t.keystone else 0.0))
-
-
-func _draw_board(board: Control, branch: String) -> void:
-	var color: Color = UiStyle.BRANCH[branch]
-	var tree: TalentTree = player.talents
-	var r: Rect2 = Rect2(Vector2.ZERO, board.size)
-	board.draw_style_box(UiStyle.box(Color(0.0, 0.0, 0.0, 0.28), Color(color, 0.22), 2, 8), r)
-	for k: int in 10:  # the branch's light from above
-		board.draw_rect(Rect2(3, 3 + k * 9, r.size.x - 6, 9), Color(color, 0.085 * (1.0 - k / 10.0)))
-	board.draw_line(Vector2(24, 74), Vector2(r.size.x - 24, 74), Color(color, 0.4), 1.5)
-	UiStyle.draw_diamond(board, Vector2(r.size.x * 0.5, 74), 6.0, UiStyle.WOOD_DARK, color)
-	var spent: int = tree.spent(branch)
-	for tier: int in range(1, 5):  # where each row opens
-		var y: float = 78.0 + ROW_H * tier - 7.0
-		var open: bool = spent >= TalentTree.TIER_POINTS[tier]
-		for x: int in range(34, int(r.size.x) - 24, 12):
-			board.draw_line(Vector2(x, y), Vector2(x + 5, y), Color(color, 0.3 if open else 0.13), 1.5)
-		UiStyle.draw_diamond(board, Vector2(20, y), 12.0, UiStyle.WOOD_DARK, color if open else Color(0.6, 0.52, 0.4, 0.5))
-		var number: String = str(TalentTree.TIER_POINTS[tier])
-		var w: float = ThemeDB.fallback_font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		board.draw_string(ThemeDB.fallback_font, Vector2(20 - w * 0.5, y + 4.5), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiStyle.TEXT if open else UiStyle.TEXT_DIM)
-	for t: TalentDefinition in tree.in_branch(branch):
-		if t.requires == "":
-			continue
-		var before: TalentDefinition = tree.get_talent(t.requires)
-		var a: Vector2 = _centre_of(before)
-		var b: Vector2 = _centre_of(t)
-		var done: bool = tree.is_full(before)
-		var line: PackedVector2Array = [a, b] if is_equal_approx(a.x, b.x) else [a, Vector2(a.x, lerpf(a.y, b.y, 0.5)), Vector2(b.x, lerpf(a.y, b.y, 0.5)), b]
-		board.draw_polyline(line, Color(0, 0, 0, 0.55), 9.0, true)
-		board.draw_polyline(line, UiStyle.WOOD_LIGHT.lightened(0.1) if not done else color, 4.0, true)
-		if done:
-			board.draw_polyline(line, Color(1, 0.95, 0.8, 0.55), 1.4, true)
+func _draw_corners() -> void:
+	var font: Font = MapView.map_font()
+	var plate: StyleBoxFlat = UiStyle.box(Color(0.04, 0.034, 0.028, 0.78), UiStyle.EDGE, 1, 10)
+	var left: Rect2 = Rect2(EDGE - 8.0, _corners.size.y - 232.0, 196.0, 202.0)
+	var right: Rect2 = Rect2(_corners.size.x - EDGE - 192.0, left.position.y - 46.0, 200.0, 248.0)
+	_corners.draw_style_box(plate, left)
+	_corners.draw_style_box(plate, right)
+	var middle: float = _corners.size.x * 0.5
+	_corners.draw_style_box(plate, Rect2(middle - 380.0, _corners.size.y - 40.0, 760.0, 30.0))
+	_corners.draw_arc(right.position + Vector2(32.0, 216.0), 14.0, 0, TAU, 48, Color(0.5, 0.45, 0.36, 0.55), 3.0, true)
+	_corners.draw_string(font, right.position + Vector2(64.0, 223.0), SHAPES[4], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiStyle.TEXT_DIM)
+	for k: int in 4:
+		var at: Vector2 = left.position + Vector2(32.0, 32.0 + k * 46.0)
+		var c: Color = UiStyle.CALLING[ATTRIBUTES[k][1]]
+		var number: String = str(roundi(player.stats.total(ATTRIBUTES[k][0])))
+		_corners.draw_circle(at, 17.0, c.darkened(0.45), true, -1.0, true)
+		_corners.draw_arc(at, 17.0, 0, TAU, 48, c.lightened(0.1), 2.0, true)
+		var w: float = ThemeDB.fallback_font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		_corners.draw_string(ThemeDB.fallback_font, at + Vector2(-w * 0.5, 6.0), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 0.97, 0.88))
+		_corners.draw_string(font, at + Vector2(30.0, 7.0), Stats.title(ATTRIBUTES[k][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiStyle.CAPTION)
+		var m: Vector2 = right.position + Vector2(32.0, 32.0 + k * 46.0)
+		var gold: Color = Color(0.9, 0.78, 0.52)
+		match k:
+			0:
+				_corners.draw_arc(m, 9.0, 0, TAU, 32, gold, 2.0, true)
+			1:
+				_corners.draw_arc(m, 14.0, 0, TAU, 48, gold, 3.0, true)
+			2:
+				var hex: PackedVector2Array = TalentBoard._hex(m, 16.0)
+				hex.append_array([hex[0], hex[1]])
+				_corners.draw_polyline(hex, gold, 3.0, true)
+			3:
+				_corners.draw_arc(m, 14.0, 0, TAU, 48, TalentBoard.GOLD, 3.0, true)
+				for s: int in 8:
+					var d: Vector2 = Vector2.from_angle(TAU * s / 8.0)
+					_corners.draw_line(m + d * 16.0, m + d * 21.0, TalentBoard.GOLD, 3.0, true)
+		_corners.draw_string(font, m + Vector2(32.0, 7.0), SHAPES[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiStyle.CAPTION)
 
 
 func _refresh() -> void:
@@ -155,21 +159,21 @@ func _refresh() -> void:
 	_points.text = "%d skill point%s" % [p.points, "" if p.points == 1 else "s"]
 	_points.modulate = Color.WHITE if p.points > 0 else Color(1, 1, 1, 0.5)
 	_reset.disabled = player.talents.spent() == 0
-	for id: String in _nodes:
-		_nodes[id].refresh()
-	for branch: String in _boards:
-		_spent[branch].text = str(player.talents.spent(branch))
-		_boards[branch].queue_redraw()
+	board.refresh()
+	places.refresh()
+	_corners.queue_redraw()
 
 
-func _on_chosen(node: TalentNode) -> void:
-	if player.talents.learn(node.talent.id):
-		node.celebrate()
-	_on_hovered(node, true)
+func _on_clicked(t: TalentDefinition, button: MouseButton) -> void:
+	if button == MOUSE_BUTTON_RIGHT:
+		player.talents.forget(t.id)
+	elif player.talents.learn(t.id):
+		board.celebrate(t)
+	_on_hovered(t)
 
 
-func _on_hovered(node: TalentNode, on: bool) -> void:
-	if on:
-		tip.show_talent(node.talent, player.talents, node.get_global_rect())
+func _on_hovered(t: TalentDefinition) -> void:
+	if t != null:
+		tip.show_talent(t, player.talents, board.rect_of(t))
 	else:
 		tip.hide_card()

@@ -72,6 +72,14 @@ func unequip(slot: String, index: int = -1) -> bool:
 	return true
 
 
+## Does he wear something of `material` (in this slot)?
+func wears(material: String, slot: String = "") -> bool:
+	for s: String in _worn:
+		if (slot == "" or s == slot) and _worn[s].equipment.material == material:
+			return true
+	return false
+
+
 func pieces_of(set_def: EquipmentSet) -> int:
 	var n: int = 0
 	for slot: String in _worn:

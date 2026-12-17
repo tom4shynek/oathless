@@ -6,6 +6,8 @@
 script = ExtResource("1")
 id = "wooden_staff"
 display_name = "Wooden Staff"
+kind = "staff"
+splash_3d = 2.0
 harvest_damage = {
 "rock": 0,
 "tree": 0

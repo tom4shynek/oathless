@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "shaman_wand"
 display_name = "Shaman Wand"
+kind = "wand"
 harvest_damage = {
 "rock": 0,
 "tree": 0

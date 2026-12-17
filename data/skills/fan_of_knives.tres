@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="w"]
+script = ExtResource("2")
+id = "throwing_knife"
+display_name = "Throwing Knife"
+kind = "dagger"
+damage_3d = 3
+knockback_3d = 1.0
+ranged_3d = true
+range_3d = 10.0
+model_3d = "res://assets/source_models/weapons/iron_dagger.gltf"
+
+[resource]
+script = ExtResource("1")
+id = "fan_of_knives"
+rest = 8.0
+needs = "none"
+anim = &"slash"
+time = 0.45
+lands = 0.17
+walk = 0.6
+power = 1.0
+reach = 10.0
+count = 7
+weapon = SubResource("w")

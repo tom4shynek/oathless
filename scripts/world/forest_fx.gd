@@ -5,6 +5,8 @@ extends RefCounted
 ## ground mist over the pond and in hollows.
 
 
+## Where fires burn (x, z).
+var fires: PackedVector2Array = []
 var flicker_lights: Array[OmniLight3D] = []
 
 
@@ -32,6 +34,9 @@ static func _particle_material(tex: Texture2D, color: Color, emission: float, ad
 	m.albedo_texture = tex
 	m.albedo_color = Color(color.r * emission, color.g * emission, color.b * emission, color.a)
 	m.disable_receive_shadows = true
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # one right before the camera would fill the screen
+	m.distance_fade_min_distance = 1.5
+	m.distance_fade_max_distance = 4.0
 	return m
 
 
@@ -99,6 +104,7 @@ static func _fade_far(l: OmniLight3D) -> void:
 
 
 func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float = 1.0, lift: float = 0.0) -> void:
+	fires.append(c2)
 	var c: Vector3 = Vector3(c2.x, terrain.height(c2.x, c2.y) + lift, c2.y)
 	var fire: Node3D = Node3D.new()
 	fire.name = "Campfire" if size == 1.0 else "CampfireBig"

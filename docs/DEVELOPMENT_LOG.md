@@ -1,5 +1,38 @@
 # OATHLESS – Development Log
 
+## Active skills (2026-12-17)
+
+- Three skills at a time on **Q, right mouse button and R** (gamepad: LB, Y, RB); E stays for picking and opening. Six looks were proposed
+  (`docs/ui/skill_bar/`), number 4 was chosen: three slots like those of the action bar, left of it, a clock and seconds while a skill rests, a flash when it is ready, its line running out while it lasts.
+- 15 of the 18 skills work: Shield Slam, Bear's Challenge, Stone Wall, Whirlwind, Lunge, War Cry, Shadowstep, Fan of Knives, Smoke, Chain Lightning,
+  Ball Lightning, Storm Nova, Entangling Roots, Healing Spring, Falling Star. Lingering Spell works too. The Ranger's three wait for the bow and the wolf.
+- A newly learned skill takes the first free key; in the skill tree, "Your three skills" takes others by dragging. The choice is saved.
+- Magic skills work with anything in hand (a better wand or staff makes them stronger), Whirlwind and Lunge need a blade, Shield Slam and Stone Wall a shield.
+- Light motes right before the camera fade instead of filling the screen.
+- Pictures: `docs/skills/`. Tests: 280 passed. Not balanced by play yet.
+
+## The great circle: a new skill tree (2026-12-17)
+
+- Four looks were proposed (`docs/ui/talent_tree/`), the **Oath Ring** was chosen. One web of 202 nodes instead of 27 talents: six paths
+  (Guardian, Berserker, Assassin, Ranger, Stormcaller, Grovekeeper), three bridges (Reaver, Spellbow, Runeguard), the common circle in the middle.
+- New attributes: Strength, Dexterity, Intelligence, Vitality (90 small +1 nodes). Two points a level; older journeys get the missing points and
+  everything spent in the old tree back.
+- 81 passives and great talents work in fights (`Prowess`): blocking, thorns, bleeding and poison on enemies, backstabs, hiding after a kill, stuns, slowing, leaping and
+  double bolts, a storm that strikes by itself ... Staves burst and hurt those beside the target.
+- 30 nodes sleep (shown, can't be learned, the way leads through): 18 active skills, 8 Ranger talents for the bow, allies, spells on the ground.
+- Mining and gathering talents are gone with the old tree.
+- Window over the whole screen: zoom, drag, trackpad gestures, the way to a talent lights up, right click takes a point back. The world is not drawn behind it.
+- Not balanced by play yet.
+
+## Mist over the unexplored map (2026-12-17)
+
+- The map (M) lies in slow drifting mist until the player has walked there; the land shows through a little. About 48 m round him
+  becomes known for good and is saved with the journey. Marks, names and the minimap's pointer to the goblin encampment wait until he comes near.
+- The minimap shows only 35 m round the player, so it stays clear.
+- Older saves start with the mist lifted from the start and from the places, finds and chests already found.
+- Cost: about 0.6 ms a frame with the map open, 0.2 ms for every 2 m walked. The seven proposals and three strengths: `docs/ui/map_fog/`.
+- Tests: 236 passed.
+
 ## Saved games (2026-12-16)
 
 - The game saves itself: every minute, shortly after a level, kill, chest, talent, new place or something made, and when it is closed.

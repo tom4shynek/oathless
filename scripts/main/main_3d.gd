@@ -25,9 +25,11 @@ var stations: WorldStations3D
 var crafting: Crafting
 var player: Player3D
 var camera: FollowCamera3D
+var explored: ExploredMap
 var minimap: Minimap
 var world_map: WorldMap
 var toolbar: Toolbar
+var skill_bar: SkillBar
 var character_window: CharacterWindow
 var talent_window: TalentWindow
 var crafting_window: CraftingWindow
@@ -102,6 +104,10 @@ func _ready() -> void:
 
 ## Minimap in the top-right corner (resources list below it) and the full map on M.
 func _add_maps() -> void:
+	explored = ExploredMap.new()
+	explored.name = "Explored"
+	add_child(explored)
+	explored.setup(player)
 	minimap = Minimap.new()
 	minimap.name = "Minimap"
 	$HUD.add_child(minimap)
@@ -111,11 +117,11 @@ func _add_maps() -> void:
 	minimap.offset_right = -30.0
 	minimap.offset_top = 18.0
 	minimap.offset_bottom = 18.0 + minimap.size.y
-	minimap.setup(world, player, enemies)
+	minimap.setup(world, player, enemies, explored)
 	world_map = WorldMap.new()
 	world_map.name = "WorldMap"
 	add_child(world_map)
-	world_map.setup(world, player, enemies)
+	world_map.setup(world, player, enemies, explored)
 
 
 ## Experience for what happens in the world; kills and talents that reach into it.
@@ -163,14 +169,17 @@ func _add_saver() -> void:
 	saver.name = "Saver"
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
-		"progression": player.progression, "talents": player.talents, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "player": player}
+		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "explored": explored, "player": player}
 	saver.setup(world, player, parts)
 	saver.restore(SaveGames.header, SaveGames.state)
+	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
+		_recall()
 	SaveGames.state = {}
 	var want: Callable = saver.want.unbind(1)
 	player.progression.level_up.connect(want)
 	player.talents.changed.connect(saver.want)
+	player.skills.changed.connect(saver.want)
 	player.equipment.changed.connect(saver.want)
 	rewards.discovered.connect(want)
 	chests.chest_opened.connect(want)
@@ -179,21 +188,47 @@ func _add_saver() -> void:
 		b.enemy_died.connect(want)
 
 
+## A journey from before there was mist on the map: he knows the land round all he has found.
+func _recall() -> void:
+	var start: Vector3 = world.spawn_point()
+	explored.see(Vector2(start.x, start.z))
+	for pond: Dictionary in WorldPlaces.PONDS:
+		if rewards.seen.has(pond["name"]):
+			explored.see(pond["at"])
+	for site: Dictionary in world.scatter.wild_sites:
+		if site["found"]:
+			explored.see(site["at"])
+	for chest: TreasureChest3D in chests.chests:
+		if chest.found:
+			explored.see(chest.ground())
+	for id: String in WorldPlaces.PLACES:
+		if rewards.seen.has(WorldPlaces.PLACES[id]["name"]):
+			explored.see(WorldPlaces.PLACES[id]["at"])
+
+
 func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
 	$HUD.move_child(numbers, 0)
 	var bands: Array[EnemyBands3D] = [enemies, wild]
 	numbers.setup(player, bands)
-	var bar: VBoxContainer = VBoxContainer.new()  # no panel: only the slots and the experience over them
+	var bar: HBoxContainer = HBoxContainer.new()  # no panel: the skills, the slots and the experience over them
 	bar.name = "Bar"
-	bar.add_theme_constant_override("separation", 7)
+	bar.add_theme_constant_override("separation", 22)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$HUD.add_child(bar)
+	skill_bar = SkillBar.new()
+	bar.add_child(skill_bar)
+	skill_bar.setup(player)
+	var things: VBoxContainer = VBoxContainer.new()
+	things.add_theme_constant_override("separation", 7)
+	things.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(things)
 	var experience: ExperienceBar = ExperienceBar.new()
-	bar.add_child(experience)
+	things.add_child(experience)
 	experience.setup(player.progression)
 	toolbar = Toolbar.new()
-	bar.add_child(toolbar)
+	things.add_child(toolbar)
 	toolbar.setup(player.tools, player.inventory)
 	toolbar.slot_used.connect(player.gatherer.use_slot)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
@@ -225,7 +260,7 @@ func _add_hud() -> void:
 			if open:
 				saver.take_picture())
 	hint = ControlsHint.new()
-	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -350, 300, 324))
+	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
 	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, pause_menu]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:

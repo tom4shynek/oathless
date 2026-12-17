@@ -4,7 +4,7 @@ extends VBoxContainer
 ## then out of the way; H brings them back.
 
 const ACTION: StringName = &"toggle_help"
-const ROWS: Array[PackedStringArray] = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft"],
+const ROWS: Array[PackedStringArray] = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft"],
 	["I", "Character and backpack"], ["K", "Talents"], ["M", "Map"], ["Wheel", "Zoom"], ["Esc", "Pause"], ["H", "Show or hide this"]]
 const FIRST: float = 22.0
 
@@ -22,7 +22,11 @@ func _ready() -> void:
 		line.custom_minimum_size = Vector2(300, 26)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.draw.connect(func() -> void:
-			UiStyle.draw_key(line, Vector2(34, 13), row[0], 11.0)
+			if row[0] == "skills":
+				for i: int in InputProvider.SKILL_SLOTS:
+					UiStyle.draw_action(line, Vector2(11 + 23 * i, 13), InputProvider.skill_action(i), 10.5)
+			else:
+				UiStyle.draw_key(line, Vector2(34, 13), row[0], 11.0)
 			line.draw_string_outline(MapView.map_font(), Vector2(76, 19), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
 			line.draw_string(MapView.map_font(), Vector2(76, 19), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.CAPTION))
 		add_child(line)

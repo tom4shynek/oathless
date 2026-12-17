@@ -14,6 +14,13 @@ const CRIT_BASE: float = 1.5
 const HURT_SHARE: float = 0.4
 const EXECUTE_SHARE: float = 0.35
 
+## What one point of an attribute gives besides damage (weapon_power).
+const PER_POINT: Dictionary = {
+	Stats.KNOCKBACK: [Stats.STRENGTH, 0.01], Stats.CRIT: [Stats.DEXTERITY, 0.005],
+	Stats.RANGED_SPEED: [Stats.INTELLIGENCE, 0.01], Stats.HEALTH: [Stats.VITALITY, 2.0],
+}
+const DAMAGE_PER_POINT: float = 0.02
+
 var _bonuses: Dictionary = {}  # giver -> {stat: amount}
 
 
@@ -26,9 +33,40 @@ func set_bonus(giver: StringName, bonus: Dictionary) -> void:
 
 func total(stat: StringName) -> float:
 	var sum: float = 0.0
+	var weight: float = 1.0 - minf(_sum(Stats.LIGHT_IRON), 1.0) if stat == Stats.MOVE else 1.0
+	for giver: StringName in _bonuses:
+		var part: float = float((_bonuses[giver] as Dictionary).get(stat, 0.0))
+		sum += part * weight if part < 0.0 else part
+	if PER_POINT.has(stat):
+		sum += _sum(PER_POINT[stat][0]) * float(PER_POINT[stat][1])
+	return sum
+
+
+func _sum(stat: StringName) -> float:
+	var sum: float = 0.0
 	for giver: StringName in _bonuses:
 		sum += float((_bonuses[giver] as Dictionary).get(stat, 0.0))
 	return sum
+
+
+func has(stat: StringName) -> bool:
+	return total(stat) > 0.0
+
+
+## What the damage of a weapon is multiplied by: strength for heavy steel, dexterity for
+## daggers and bows, intelligence for wands and staves, and the talents.
+func weapon_power(w: WeaponDefinition) -> float:
+	var strength: float = total(Stats.STRENGTH) * DAMAGE_PER_POINT
+	var dexterity: float = total(Stats.DEXTERITY) * DAMAGE_PER_POINT
+	var magic: float = total(Stats.RANGED) + total(Stats.INTELLIGENCE) * DAMAGE_PER_POINT
+	if w.is_magic():
+		return maxf(0.1, 1.0 + magic + (total(Stats.STAFF) if w.kind == "staff" else 0.0))
+	if w.kind == "bow":
+		return maxf(0.1, 1.0 + dexterity)
+	var own: float = dexterity if w.kind == "dagger" else strength
+	if has(Stats.STORM_OF_STEEL):
+		own = strength + dexterity
+	return maxf(0.1, 1.0 + total(Stats.MELEE) + own + magic * total(Stats.RUNED_BLADE))
 
 
 ## 1.0 + the bonus: what a speed or a damage is multiplied by.
@@ -37,8 +75,8 @@ func scale(stat: StringName) -> float:
 
 
 ## Share of a blow that armour takes away (0..1).
-func damage_reduction() -> float:
-	var d: float = maxf(total(Stats.DEFENSE), 0.0)
+func damage_reduction(more_defense: float = 0.0) -> float:
+	var d: float = maxf((total(Stats.DEFENSE) + more_defense) * scale(Stats.ARMOR_POWER), 0.0)
 	return d / (d + DEFENSE_HALF)
 
 

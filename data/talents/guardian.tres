@@ -1,0 +1,440 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_5s16l"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_jgma0"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/thick_skin.png" id="3_k4yxm"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/wall_of_oak.png" id="4_ox7as"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/shield_arm.png" id="5_bhrb2"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/ram.png" id="6_38n6r"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/shield_slam.png" id="7_uhchm"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/thorn_hide.png" id="8_tpuwy"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/stand_fast.png" id="9_xfs8h"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/grudge.png" id="10_3hmss"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/bears_challenge.png" id="11_0173a"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/stone_wall.png" id="12_6umha"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/iron_discipline.png" id="13_dol5t"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/last_line.png" id="14_op8ae"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/blood_price.png" id="15_456io"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/stone_blood.png" id="16_ycgnd"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/unbroken.png" id="17_fy4tu"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/the_mountain.png" id="18_npngw"]
+
+[sub_resource type="Resource" id="Resource_cks04"]
+resource_name = "guardian_01"
+script = ExtResource("2_jgma0")
+id = "guardian_01"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-196, 265)
+links = PackedStringArray("guardian_02", "guardian_03", "wanderer_16", "wanderer_15")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_p2g3i"]
+resource_name = "guardian_02"
+script = ExtResource("2_jgma0")
+id = "guardian_02"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-198, 379)
+links = PackedStringArray("guardian_01", "thick_skin", "wall_of_oak")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_obmwp"]
+resource_name = "guardian_03"
+script = ExtResource("2_jgma0")
+id = "guardian_03"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "guardian"
+at = Vector2(-305, 300)
+links = PackedStringArray("guardian_01", "wall_of_oak", "shield_arm")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_4bydm"]
+resource_name = "thick_skin"
+script = ExtResource("2_jgma0")
+id = "thick_skin"
+display_name = "Thick Skin"
+description = "+3 health"
+icon = ExtResource("3_k4yxm")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-193, 489)
+links = PackedStringArray("guardian_02", "runeguard_02")
+max_rank = 3
+bonus = {
+"health": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_ce5k3"]
+resource_name = "wall_of_oak"
+script = ExtResource("2_jgma0")
+id = "wall_of_oak"
+display_name = "Wall of Oak"
+description = "+6 defense"
+icon = ExtResource("4_ox7as")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-313, 423)
+links = PackedStringArray("guardian_02", "guardian_03", "guardian_07", "guardian_08")
+max_rank = 3
+bonus = {
+"defense": 6.0
+}
+
+[sub_resource type="Resource" id="Resource_f0xin"]
+resource_name = "shield_arm"
+script = ExtResource("2_jgma0")
+id = "shield_arm"
+display_name = "Shield Arm"
+description = "+5 % chance that your shield stops a blow"
+icon = ExtResource("5_bhrb2")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-412, 327)
+links = PackedStringArray("guardian_03", "guardian_08", "thorn_hide")
+max_rank = 3
+bonus = {
+"block": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_eb4lk"]
+resource_name = "guardian_07"
+script = ExtResource("2_jgma0")
+id = "guardian_07"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-298, 548)
+links = PackedStringArray("wall_of_oak", "ram", "shield_slam")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_y5h8w"]
+resource_name = "guardian_08"
+script = ExtResource("2_jgma0")
+id = "guardian_08"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-437, 446)
+links = PackedStringArray("wall_of_oak", "shield_arm", "shield_slam", "thorn_hide")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ogajt"]
+resource_name = "ram"
+script = ExtResource("2_jgma0")
+id = "ram"
+display_name = "Ram"
+description = "+20 % knockback"
+icon = ExtResource("6_38n6r")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-252, 676)
+links = PackedStringArray("guardian_07", "guardian_12", "stand_fast")
+max_rank = 2
+bonus = {
+"knockback": 0.2
+}
+
+[sub_resource type="Resource" id="Resource_4hnh7"]
+resource_name = "shield_slam"
+script = ExtResource("2_jgma0")
+id = "shield_slam"
+display_name = "Shield Slam"
+description = "Stuns everything in front of you for 2 s"
+icon = ExtResource("7_uhchm")
+kind = 3
+calling = "warrior"
+path = "guardian"
+at = Vector2(-429, 580)
+links = PackedStringArray("guardian_07", "guardian_08", "stand_fast", "grudge")
+
+[sub_resource type="Resource" id="Resource_7f366"]
+resource_name = "thorn_hide"
+script = ExtResource("2_jgma0")
+id = "thorn_hide"
+display_name = "Thorn Hide"
+description = "A tenth of every blow returns to whoever struck it"
+icon = ExtResource("8_tpuwy")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-573, 439)
+links = PackedStringArray("guardian_08", "shield_arm", "grudge", "guardian_15")
+max_rank = 3
+bonus = {
+"thorns": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_fwp73"]
+resource_name = "guardian_12"
+script = ExtResource("2_jgma0")
+id = "guardian_12"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "guardian"
+at = Vector2(-239, 784)
+links = PackedStringArray("ram", "bears_challenge")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_p5e82"]
+resource_name = "stand_fast"
+script = ExtResource("2_jgma0")
+id = "stand_fast"
+display_name = "Stand Fast"
+description = "+10 defense while you stand still"
+icon = ExtResource("9_xfs8h")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-402, 715)
+links = PackedStringArray("ram", "shield_slam", "bears_challenge")
+max_rank = 2
+bonus = {
+"stand_defense": 10.0
+}
+
+[sub_resource type="Resource" id="Resource_wvbgf"]
+resource_name = "grudge"
+script = ExtResource("2_jgma0")
+id = "grudge"
+display_name = "Grudge"
+description = "+15 % damage for 4 s after your shield stops a blow"
+icon = ExtResource("10_3hmss")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-566, 593)
+links = PackedStringArray("shield_slam", "thorn_hide", "guardian_17", "stone_wall")
+max_rank = 2
+bonus = {
+"grudge": 0.15
+}
+
+[sub_resource type="Resource" id="Resource_my5h7"]
+resource_name = "guardian_15"
+script = ExtResource("2_jgma0")
+id = "guardian_15"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-680, 458)
+links = PackedStringArray("thorn_hide", "stone_wall")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_yu1qi"]
+resource_name = "bears_challenge"
+script = ExtResource("2_jgma0")
+id = "bears_challenge"
+display_name = "Bear's Challenge"
+description = "Everyone near comes for you; you take 30 % less for 6 s"
+icon = ExtResource("11_0173a")
+kind = 3
+calling = "warrior"
+path = "guardian"
+at = Vector2(-363, 843)
+links = PackedStringArray("guardian_12", "stand_fast", "iron_discipline", "guardian_20")
+
+[sub_resource type="Resource" id="Resource_jt37x"]
+resource_name = "guardian_17"
+script = ExtResource("2_jgma0")
+id = "guardian_17"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-546, 738)
+links = PackedStringArray("grudge", "guardian_20", "guardian_21")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_c82qh"]
+resource_name = "stone_wall"
+script = ExtResource("2_jgma0")
+id = "stone_wall"
+display_name = "Stone Wall"
+description = "For 4 s nothing gets through your shield"
+icon = ExtResource("12_6umha")
+kind = 3
+calling = "warrior"
+path = "guardian"
+at = Vector2(-700, 594)
+links = PackedStringArray("grudge", "guardian_15", "guardian_21")
+
+[sub_resource type="Resource" id="Resource_oo270"]
+resource_name = "iron_discipline"
+script = ExtResource("2_jgma0")
+id = "iron_discipline"
+display_name = "Iron Discipline"
+description = "Armour protects 10 % better"
+icon = ExtResource("13_dol5t")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-303, 970)
+links = PackedStringArray("bears_challenge", "blood_price")
+max_rank = 2
+bonus = {
+"armor_power": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_y6t0m"]
+resource_name = "guardian_20"
+script = ExtResource("2_jgma0")
+id = "guardian_20"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "guardian"
+at = Vector2(-498, 886)
+links = PackedStringArray("bears_challenge", "guardian_17", "blood_price", "guardian_24")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_qjxjb"]
+resource_name = "guardian_21"
+script = ExtResource("2_jgma0")
+id = "guardian_21"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-701, 735)
+links = PackedStringArray("guardian_17", "stone_wall", "guardian_24", "stone_blood")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_68ccm"]
+resource_name = "last_line"
+script = ExtResource("2_jgma0")
+id = "last_line"
+display_name = "Last Line"
+description = "+3 defense for every enemy close to you"
+icon = ExtResource("14_op8ae")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-839, 573)
+links = PackedStringArray("stone_blood")
+max_rank = 2
+bonus = {
+"near_defense": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_74skt"]
+resource_name = "blood_price"
+script = ExtResource("2_jgma0")
+id = "blood_price"
+display_name = "Blood Price"
+description = "+1 health for every kill"
+icon = ExtResource("15_456io")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-455, 1017)
+links = PackedStringArray("iron_discipline", "guardian_20", "unbroken")
+max_rank = 2
+bonus = {
+"life_on_kill": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_643na"]
+resource_name = "guardian_24"
+script = ExtResource("2_jgma0")
+id = "guardian_24"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "guardian"
+at = Vector2(-663, 895)
+links = PackedStringArray("guardian_20", "guardian_21", "the_mountain")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_wkkt0"]
+resource_name = "stone_blood"
+script = ExtResource("2_jgma0")
+id = "stone_blood"
+display_name = "Stone Blood"
+description = "You heal half as fast again while below half health"
+icon = ExtResource("16_ycgnd")
+calling = "warrior"
+path = "guardian"
+at = Vector2(-839, 733)
+links = PackedStringArray("guardian_21", "last_line", "the_mountain")
+max_rank = 2
+bonus = {
+"hurt_regen": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_j04r6"]
+resource_name = "unbroken"
+script = ExtResource("2_jgma0")
+id = "unbroken"
+display_name = "Unbroken"
+description = "The blow that should kill you does not. Once in three minutes"
+icon = ExtResource("17_fy4tu")
+kind = 4
+calling = "warrior"
+path = "guardian"
+at = Vector2(-572, 1069)
+links = PackedStringArray("blood_price")
+bonus = {
+"unbroken": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_eo4m7"]
+resource_name = "the_mountain"
+script = ExtResource("2_jgma0")
+id = "the_mountain"
+display_name = "The Mountain"
+description = "You take a fifth less damage and nothing can push you"
+icon = ExtResource("18_npngw")
+kind = 4
+calling = "warrior"
+path = "guardian"
+at = Vector2(-855, 859)
+links = PackedStringArray("guardian_24", "stone_blood")
+bonus = {
+"damage_taken": -0.2,
+"immovable": 1.0
+}
+
+[resource]
+script = ExtResource("1_5s16l")
+id = "guardian"
+display_name = "Guardian"
+motto = "Shield and plate"
+calling = "warrior"
+angle = -4.075343803406759
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_jgma0")]([SubResource("Resource_cks04"), SubResource("Resource_p2g3i"), SubResource("Resource_obmwp"), SubResource("Resource_4bydm"), SubResource("Resource_ce5k3"), SubResource("Resource_f0xin"), SubResource("Resource_eb4lk"), SubResource("Resource_y5h8w"), SubResource("Resource_ogajt"), SubResource("Resource_4hnh7"), SubResource("Resource_7f366"), SubResource("Resource_fwp73"), SubResource("Resource_p5e82"), SubResource("Resource_wvbgf"), SubResource("Resource_my5h7"), SubResource("Resource_yu1qi"), SubResource("Resource_jt37x"), SubResource("Resource_c82qh"), SubResource("Resource_oo270"), SubResource("Resource_y6t0m"), SubResource("Resource_qjxjb"), SubResource("Resource_68ccm"), SubResource("Resource_74skt"), SubResource("Resource_643na"), SubResource("Resource_wkkt0"), SubResource("Resource_j04r6"), SubResource("Resource_eo4m7")])

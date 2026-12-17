@@ -19,7 +19,8 @@ func setup(player: Player3D, bands: Array[EnemyBands3D]) -> void:
 		_show(player.global_position + Vector3.UP * 1.9, "+%d" % healed, UiStyle.GOOD, 24))
 	player.dodged.connect(func() -> void:
 		_show(player.global_position + Vector3.UP * 1.9, "Slipped away", Color(0.7, 0.9, 1.0), 20))
-
+	player.blocked.connect(func() -> void:
+		_show(player.global_position + Vector3.UP * 1.9, "Blocked", Color(0.95, 0.86, 0.62), 20))
 	player.evaded.connect(func() -> void:
 		_show(player.global_position + Vector3.UP * 1.9, "Dodged", Color(0.8, 0.95, 0.85), 20))
 
@@ -27,7 +28,8 @@ func setup(player: Player3D, bands: Array[EnemyBands3D]) -> void:
 func _watch(e: Enemy3D) -> void:
 	e.health.damaged.connect(func(hit: HitInfo) -> void:
 		_show(e.global_position + Vector3.UP * (e.definition.height_3d * 0.85), str(hit.damage) + ("!" if hit.critical else ""),
-			Color(1.0, 0.8, 0.3) if hit.critical else Color(0.98, 0.95, 0.88), 34 if hit.critical else 23))
+			Color(1.0, 0.8, 0.3) if hit.critical else Color(0.78, 0.9, 0.5) if hit.lingering else Color(0.98, 0.95, 0.88),
+			34 if hit.critical else 18 if hit.lingering else 23))
 
 
 func _show(at: Vector3, words: String, color: Color, font_size: int) -> void:

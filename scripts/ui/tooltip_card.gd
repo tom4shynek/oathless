@@ -135,23 +135,33 @@ func _set_lines(s: EquipmentSet, equipment: Equipment) -> void:
 
 func show_talent(t: TalentDefinition, tree: TalentTree, beside: Rect2) -> void:
 	var now: int = tree.rank(t.id)
-	begin(t.display_name, UiStyle.BRANCH[t.branch].lightened(0.25), ("Great talent" if t.keystone else "Rank %d / %d" % [now, t.max_rank]), beside)
+	var kinds: Array[String] = ["", "Attribute", "Rank %d / %d" % [now, t.max_rank], "Skill you use", "Great talent"]
+	begin(t.display_name, UiStyle.CALLING[t.calling].lightened(0.25), kinds[t.kind], beside)
 	add_rule()
 	add_line(t.description, Color(0.88, 0.81, 0.67), 17, true)
+	if t.max_rank > 1:
+		for stat: StringName in t.bonus:
+			if not Stats.counts(stat):
+				continue
+			var one: float = float(t.bonus[stat])
+			if now > 0:
+				add_line("Now: " + Stats.line(stat, one * now), UiStyle.TEXT, 16)
+			if now < t.max_rank:
+				add_line(("Next: " if now > 0 else "") + Stats.line(stat, one * (now + 1)), UiStyle.GOOD, 16)
+	var skill: SkillDefinition = SkillDefinition.of(t.id)
+	if skill != null:
+		add_line("Rests %d s%s" % [roundi(skill.rest), "" if skill.needs == "none" else ", " + SkillDefinition.NEEDS[skill.needs]], UiStyle.CAPTION, 16)
 	add_rule()
-	for stat: StringName in t.bonus:
-		var one: float = float(t.bonus[stat])
-		if now > 0:
-			add_line("Now: " + Stats.line(stat, one * now), UiStyle.TEXT, 17)
-		if now < t.max_rank:
-			add_line(("Next: " if now > 0 else "") + Stats.line(stat, one * (now + 1)), UiStyle.GOOD, 17)
-	var lock: String = tree.locked_by(t)
-	if tree.is_full(t):
-		add_line("Fully learned", UiStyle.TITLE, 15)
-	elif lock != "":
-		add_line(lock, UiStyle.BAD, 15)
+	if t.sleeps:
+		add_line("Still asleep. It can't be learned yet, but the way leads on through it.", UiStyle.TEXT_DIM, 15)
+	elif tree.is_full(t):
+		add_line("Learned" if skill == null else "Learned – drag it to one of your three keys", UiStyle.TITLE, 15)
+	elif not tree.is_open(t):
+		add_line("%d points away from what you know" % tree.way_to(t.id).size(), UiStyle.BAD, 15)
 	elif tree.progression.points <= 0:
 		add_line("No skill points left", UiStyle.TEXT_DIM, 15)
 	else:
 		add_line("Click to learn", UiStyle.TITLE, 15)
+	if now > 0:
+		add_line("Right click to take a point back" if tree.can_forget(t.id) else "Others hang on it, it can't be taken back", Color(UiStyle.TEXT_DIM, 0.65), 14)
 	finish()

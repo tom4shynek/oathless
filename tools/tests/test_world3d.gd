@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_treasure(world)
 	await _test_backpack(world)
 	await _test_progress(world)
+	await _test_skills(world)
 	await _test_windows(world)
 	await _test_crafting(world)
 	_test_enemy_kit()
@@ -54,6 +55,7 @@ func _run() -> void:
 	await _test_title()
 	await _test_saves(world)
 	_test_pause()
+	await _test_explored(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -844,34 +846,67 @@ func _test_progress(world: ForestWorld) -> void:
 	await process_frame
 	var p: Progression = player.progression
 	var tree: TalentTree = player.talents
-	_check("27 talents in three branches of nine", tree.talents.size() == 27 and tree.in_branch("ranger").size() == 9)
+	_check("the great circle: 202 talents, six paths, three bridges and the middle", tree.talents.size() == 202 and tree.paths.size() == 10
+		and tree.paths.filter(func(x: TalentPath) -> bool: return x.is_bridge()).size() == 3)
 	var bad: PackedStringArray = []
-	var places: Dictionary = {}
+	var code: String = ""
+	for folder: String in ["player", "combat", "enemies", "progression", "items", "main", "ui", "skills"]:
+		for file: String in DirAccess.get_files_at("res://scripts/" + folder):
+			if file.ends_with(".gd") and file != "stats.gd":
+				code += FileAccess.get_file_as_string("res://scripts/%s/%s" % [folder, file])
+	var names: Dictionary = (load("res://scripts/progression/stats.gd") as Script).get_script_constant_map()
 	for t: TalentDefinition in tree.talents:
-		var place: String = "%s %d %d" % [t.branch, t.tier, t.column]
-		if t.icon == null or places.has(place) or (t.requires != "" and (tree.get_talent(t.requires) == null or tree.get_talent(t.requires).tier >= t.tier)):
-			bad.append(t.id)
-		places[place] = true
+		if t.kind >= TalentDefinition.Kind.PASSIVE and t.icon == null:
+			bad.append("%s: picture" % t.id)
+		if t.bonus.is_empty() != (t.sleeps or t.id == TalentTree.START or SkillDefinition.of(t.id) != null) or (t.kind == TalentDefinition.Kind.SKILL and not t.sleeps and SkillDefinition.of(t.id) == null):
+			bad.append("%s: does nothing" % t.id)
+		for id: String in t.links:
+			if tree.get_talent(id) == null or not tree.get_talent(id).links.has(t.id):
+				bad.append("%s: link to %s" % [t.id, id])
+		for o: TalentDefinition in tree.talents:
+			if o != t and o.at.distance_to(t.at) < TalentBoard.RADIUS[o.kind] + TalentBoard.RADIUS[t.kind]:
+				bad.append("%s over %s" % [t.id, o.id])
 		for stat: StringName in t.bonus:
 			if not Stats.LINES.has(stat):
 				bad.append("%s: %s" % [t.id, stat])
-	_check("talents have pictures, places and known bonuses", bad.is_empty(), ", ".join(bad))
+			elif not code.contains("Stats." + str(names.find_key(stat))):
+				bad.append("%s: nobody asks for %s" % [t.id, stat])
+	_check("talents have pictures, room, links both ways and bonuses that the game uses", bad.is_empty(), ", ".join(bad.slice(0, 8)))
 	var ups: Array[int] = [0]
 	p.level_up.connect(func(_l: int) -> void: ups[0] += 1)
 	p.gain(p.needed() + 5)
-	_check("enough experience makes a level and a point", p.level == 2 and ups[0] == 1 and p.points == 2 and p.experience == 5 and player.health.max_health == 21)
-	_check("deep talents are locked at first", not tree.learn("oathless_fury") and not tree.learn("wide_swing") and tree.locked_by(tree.get_talent("wide_swing")) != "")
-	p.refund(100)
+	_check("enough experience makes a level and two points", p.level == 2 and ups[0] == 1 and p.points == 4 and p.experience == 5 and player.health.max_health == 21)
+	_check("the way starts in the middle", not tree.learn("oathless_fury") and not tree.learn("heavy_hand") and tree.is_open(tree.get_talent("hardy")) and not tree.is_open(tree.get_talent("berserker_01")))
+	_check("a sleeping talent can't be learned, the way leads through it", not tree.can_learn(tree.get_talent("split_shot")) and not tree.way_to("the_wild_hunt").has("split_shot"))
+	var way: PackedStringArray = tree.way_to("heavy_hand")
+	p.refund(20)
+	for id: String in way:
+		tree.learn(id)
+	_check("the cheapest way leads there", tree.rank("heavy_hand") == 1 and way.size() == 5 and tree.spent() == way.size(), ", ".join(way))
+	_check("what others hang on can't be taken back, the end can", not tree.forget(way[1]) and tree.forget("heavy_hand") and tree.rank("heavy_hand") == 0)
+	tree.load_state({"heavy_hand": 3, "fleet_foot": 2})
+	_check("talents of the tree before come back as points", tree.spent() == 0 and p.points == 4 + 20 - 4 + 5)
+	var old: Dictionary = p.save_state()
+	p.load_state({"level": 7, "experience": 3, "points": 2})
+	_check("a journey from when a level gave one point gets the rest", p.points == 2 + 7)
+	p.load_state(old)
+	_check("... and only once", p.points == int(old["points"]))
+	tree.load_state({"ring": {"hardy": 1, "unseen": 1}})
+	_check("what hangs on nothing comes back as points", tree.spent() == 1 and tree.rank("unseen") == 0)
+	tree.reset()
+	p.points = 4
+	p.refund(400)
 	var points: int = p.points
-	for pass_: int in 8:  # take whatever opens until nothing is left
+	for pass_: int in 24:  # take whatever opens until nothing is left
 		for t: TalentDefinition in tree.talents:
 			while tree.learn(t.id):
 				pass
 	var full: int = 0
 	for t: TalentDefinition in tree.talents:
-		full += t.max_rank
+		full += t.max_rank if not t.sleeps and t.id != TalentTree.START else 0
 	_check("with enough points every talent can be learned", tree.spent() == full and p.points == points - full, "%d of %d" % [tree.spent(), full])
-	_check("talents reach the numbers", is_equal_approx(player.stats.total(Stats.MELEE), 0.24) and player.health.max_health == 30 and is_equal_approx(player.stats.total(Stats.SECOND_WIND), 0.5))
+	_check("talents reach the numbers", is_equal_approx(player.stats.total(Stats.MELEE), 0.24) and player.stats.total(Stats.STRENGTH) >= 18.0
+		and player.health.max_health == 21 + 18 + roundi(player.stats.total(Stats.VITALITY)) * 2, "%d health" % player.health.max_health)
 	player.health.reset()
 	for k: int in 60:  # some blows are dodged
 		player._invulnerable_left = 0.0
@@ -879,6 +914,9 @@ func _test_progress(world: ForestWorld) -> void:
 		if player._wind_rest > 0.0:
 			break
 	_check("the second wind saves him once", not player.is_dead() and player.health.current >= 15, str(player.health.current))
+	tree.reset()
+	player.health.reset()
+	await _test_prowess(world, player)
 	var world_player: Vector2 = Vector2(player.global_position.x, player.global_position.z)
 	var goblin: EnemyDefinition = load("res://data/enemies/forest_goblin.tres")
 	var a: Enemy3D = _spawn_enemy(world, goblin, player, world.spawn_point() + Vector3(4, 0, 0))
@@ -886,12 +924,13 @@ func _test_progress(world: ForestWorld) -> void:
 	await physics_frame
 	player.gatherer._weapon = _item("storm_wand").weapon
 	player.targeting.target = a
+	player.stats.set_bonus(&"test", {Stats.CHAIN: 0.6})
 	var hp: int = b.health.current
 	player.gatherer._fire_bolt()
 	for k: int in 60:
 		await physics_frame
 	_check("forked lightning reaches the second goblin", b.health.current < hp and world_player != Vector2.INF, "hp %d" % b.health.current)
-	tree.reset()
+	player.stats.set_bonus(&"test", {})
 	_check("all points can be taken back", tree.spent() == 0 and p.points == points and is_zero_approx(player.stats.total(Stats.MELEE)))
 	var rewards: ExperienceRewards = ExperienceRewards.new()
 	root.add_child(rewards)
@@ -1001,6 +1040,280 @@ func _test_treasure(world: ForestWorld) -> void:
 	await process_frame
 
 
+## What the talents do in a fight, one after another (bonuses given directly).
+## The active skills: keys, rest, places, and what each of them does.
+func _test_skills(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var keys: ScriptedInputProvider = player.input_provider as ScriptedInputProvider
+	for k: int in 3:
+		await physics_frame
+	var belt: SkillBelt = player.skills
+	var caster: SkillCaster = belt.caster
+	var tree: TalentTree = player.talents
+	var real: KeyboardInputProvider = KeyboardInputProvider.new()
+	root.add_child(real)
+	var mouse: InputEventMouseButton = InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_RIGHT
+	mouse.pressed = true
+	real._unhandled_input(mouse)
+	_check("the right mouse button is the second skill", real.consume_action(&"skill_2") and not real.consume_action(&"skill_1"))
+	real.queue_free()
+	player.progression.refund(400)
+	for id: String in tree.way_to("whirlwind"):
+		tree.learn(id)
+	_check("a learned skill takes the first free key", tree.rank("whirlwind") == 1 and belt.slots[0] == "whirlwind", str(belt.slots))
+	for pass_: int in 24:
+		for t: TalentDefinition in tree.talents:
+			while tree.learn(t.id):
+				pass
+	_check("only three are carried", not belt.slots.has("") and belt.slots[0] == "whirlwind", str(belt.slots))
+	var wolf: EnemyDefinition = (load("res://data/enemies/ancient_guardian.tres") as EnemyDefinition).duplicate()
+	wolf.poise_3d = 0.0
+	wolf.elite = false
+	wolf.max_health_3d = 400
+	# Each skill on three enemies that stand still around him.
+	var results: PackedStringArray = []
+	for t: TalentDefinition in tree.talents:
+		var skill: SkillDefinition = SkillDefinition.of(t.id)
+		if skill == null:
+			continue
+		player.global_position = world.spawn_point()
+		player.prowess.forget()
+		player.health.reset()
+		player.stats.set_bonus(&"test", {Stats.DODGE: -5.0})
+		if not player.inventory.has("wooden_shield") and player.equipment.get_item("shield") == null:
+			player.inventory.add(_item("wooden_shield"), 1)
+		for i: int in player.inventory.size():
+			if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == "wooden_shield" and player.equipment.get_item("shield") == null:
+				player.equipment.equip_from(i)
+		player.tools.select(0)
+		var foes: Array[Enemy3D] = []
+		for at: Vector3 in [Vector3(1.6, 0, 0.4), Vector3(2.0, 0, -0.8), Vector3(1.8, 0, 1.4)]:
+			var e: Enemy3D = _spawn_enemy(world, wolf, player, player.global_position + at)
+			foes.append(e)
+		await physics_frame
+		for e: Enemy3D in foes:
+			e.set_physics_process(false)
+		player.face(Vector2.RIGHT)
+		belt.forget_rest()
+		belt.put(1, t.id)
+		var before: Vector3 = player.global_position
+		keys.press(&"skill_2")
+		var most: int = 0
+		for k: int in roundi(skill.time * 60.0) + 12:
+			await physics_frame
+			for e: Enemy3D in foes:
+				most = maxi(most, 1 if e.status.speed_scale() < 0.1 else 0)
+		if belt.rest_left(t.id) <= 0.0:
+			results.append("%s: did not happen" % t.id)
+		for k: int in 70 if t.id in ["falling_star", "ball_lightning", "chain_lightning"] else 25:
+			await physics_frame
+		var hurt: int = foes.filter(func(e: Enemy3D) -> bool: return e.health.current < e.health.max_health).size()
+		var ok: bool = true
+		match t.id:
+			"bears_challenge": ok = is_equal_approx(player.prowess.shelter(), 0.3) and foes.all(func(e: Enemy3D) -> bool: return e.state in [Enemy3D.State.CHASE, Enemy3D.State.ATTACK])
+			"stone_wall": ok = player.prowess.blocks()
+			"war_cry": ok = player.prowess.lasts(&"war_cry") and foes.all(func(e: Enemy3D) -> bool: return e.state != Enemy3D.State.FLEE)
+			"shadowstep": ok = player.global_position.distance_to(before) > 1.0 and player.prowess.lasts(&"shadowstep")
+			"smoke": ok = player.is_hidden() and not foes[0]._target_ok()
+			"healing_spring":
+				player.health.current = 5
+				for k: int in 120:
+					await physics_frame
+				ok = player.health.current >= 7
+			"entangling_roots": ok = hurt == 3 and most == 1
+			"lunge", "fan_of_knives": ok = hurt >= 1
+			_: ok = hurt == 3
+		if not ok:
+			results.append("%s: %d hurt, %s" % [t.id, hurt, player.global_position - before])
+		for e: Enemy3D in foes:
+			e.queue_free()
+		for n: Node in root.get_children():
+			if n is BallLightning3D or n is HealingSpring3D or n is EntanglingRoots3D:
+				n.queue_free()
+		await physics_frame
+	_check("each of the fifteen skills does its thing", results.is_empty(), "; ".join(results))
+	# rest
+	belt.put(0, "war_cry")
+	belt.forget_rest()
+	var goblin: Enemy3D = _spawn_enemy(world, load("res://data/enemies/forest_goblin.tres"), player, player.global_position + Vector3(4, 0, 0))
+	await physics_frame
+	_check("a skill is used once, then rests", belt.use(0) and not belt.use(0))
+	for k: int in 45:
+		await physics_frame
+	_check("the weak run from the war cry", goblin.state == Enemy3D.State.FLEE)
+	var left: float = belt.rest_left("war_cry")
+	_check("it rests on while on another key", left > 20.0 and not belt.use(0) and is_equal_approx(left, belt.rest_left("war_cry")))
+	for k: int in 240:
+		await physics_frame
+	_check("... but not for long", goblin.state != Enemy3D.State.FLEE)
+	goblin.queue_free()
+	belt.put(1, "smoke")
+	belt.put(0, "smoke")
+	_check("a skill moved to a taken key changes places", belt.slots[0] == "smoke" and belt.slots[1] == "war_cry")
+	belt.forget_rest()
+	belt.put(2, "stone_wall")
+	player.equipment.unequip("shield")
+	_check("the wall needs a shield", not belt.use(2) and belt.rest_left("stone_wall") == 0.0)
+	player.prowess.forget()
+	belt.use(0)
+	player.roll()
+	_check("a roll breaks a skill off and it costs nothing", not caster.is_casting() and belt.rest_left("smoke") == 0.0)
+	for k: int in 50:
+		await physics_frame
+	belt.put(2, "storm_nova")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(belt.save_state()))
+	belt.put(0, "")
+	belt.load_state(kept)
+	_check("the three are kept", belt.slots == PackedStringArray(["smoke", "war_cry", "storm_nova"]), str(belt.slots))
+	belt.load_state({"slots": ["nonsense", "smoke", "smoke"]})
+	_check("unknown and doubled ones are left out", belt.slots == PackedStringArray(["", "smoke", ""]), str(belt.slots))
+	# the bar and the places in the tree
+	var bar: SkillBar = SkillBar.new()
+	root.add_child(bar)
+	bar.setup(player)
+	belt.use(1)
+	await process_frame
+	await process_frame
+	_check("the bar shows the skill and its rest", bar.slots[1].talent.id == "smoke" and bar.slots[1].rest > 0.9 and bar.slots[0].talent == null)
+	bar.queue_free()
+	var window: TalentWindow = TalentWindow.new()
+	root.add_child(window)
+	window.setup(player)
+	window.set_open(true)
+	for k: int in 4:
+		await process_frame
+	var node: Control = Control.new()  # stands where the talent is drawn
+	root.add_child(node)
+	node.position = window.board.rect_of(tree.get_talent("lunge")).position
+	node.size = window.board.rect_of(tree.get_talent("lunge")).size
+	await _drag(node, window.places.slots[2])
+	_check("a skill is dragged from the tree to a key", belt.slots[2] == "lunge", str(belt.slots))
+	await _drag(window.places.slots[2], window.places.slots[0])
+	_check("... and from key to key", belt.slots[0] == "lunge" and belt.slots[2] == "", str(belt.slots))
+	await _drag(window.places.slots[0], node)
+	_check("... and away", belt.slots[0] == "", str(belt.slots))
+	tree.reset()
+	_check("what is taken back leaves its key", belt.slots == PackedStringArray(["", "", ""]))
+	window.set_open(false)
+	window.queue_free()
+	node.queue_free()
+	player.queue_free()
+	await process_frame
+
+
+func _test_prowess(world: ForestWorld, player: Player3D) -> void:
+	var s: PlayerStats = player.stats
+	var skill: Prowess = player.prowess
+	var sword: WeaponDefinition = _item("iron_sword").weapon
+	var dagger: WeaponDefinition = _item("iron_dagger").weapon
+	var staff: WeaponDefinition = _item("forest_staff").weapon
+	var wand: WeaponDefinition = _item("storm_wand").weapon
+	s.set_bonus(&"test", {Stats.STRENGTH: 10.0, Stats.INTELLIGENCE: 5.0})
+	_check("strength is for swords, intelligence for magic", is_equal_approx(s.weapon_power(sword), 1.2) and is_equal_approx(s.weapon_power(dagger), 1.0) and is_equal_approx(s.weapon_power(wand), 1.1))
+	s.set_bonus(&"test", {Stats.STRENGTH: 10.0, Stats.DEXTERITY: 5.0, Stats.STORM_OF_STEEL: 1.0})
+	_check("Storm of Steel joins strength and dexterity", is_equal_approx(s.weapon_power(sword), 1.3) and is_equal_approx(s.weapon_power(dagger), 1.3))
+	var guardian: EnemyDefinition = load("res://data/enemies/ancient_guardian.tres")
+	var foe: Enemy3D = _spawn_enemy(world, guardian, player, world.spawn_point() + Vector3(3, 0, 0))
+	await physics_frame
+	foe.set_physics_process(false)  # stands where it is
+	foe.global_position = player.global_position + Vector3(3, 0, 0)
+	var plain: int = sword.damage_3d
+	s.set_bonus(&"test", {Stats.THIRD_CUT: 1.0})
+	var cuts: Array[int] = []
+	skill._cuts = 0
+	for k: int in 3:
+		skill.begin(sword)
+		cuts.append(skill.blow(sword, foe).damage)
+	_check("every third cut hits twice as hard", cuts == [plain, plain, plain * 2], str(cuts))
+	foe._visual.rotation.y = PI * 0.5  # looks away
+	skill.begin(sword)
+	s.set_bonus(&"test", {Stats.BACKSTAB: 1.0})
+	var behind: int = skill.blow(sword, foe).damage
+	foe._visual.rotation.y = -PI * 0.5
+	_check("a stab in the back", behind == plain * 2 and skill.blow(sword, foe).damage == plain)
+	s.set_bonus(&"test", {Stats.BLEED: 6.0, Stats.DAGGER_POISON: 4.0, Stats.FESTERING: 0.5})
+	foe.receive_hit(skill.blow(dagger, foe))
+	var hp: int = foe.health.current
+	_check("a dagger leaves a wound and poison, another stab makes it worse", foe.status.bleed_left == 6 and foe.status.poison_left == 4
+		and skill.blow(dagger, foe).poison == 6 and foe.is_weakened())
+	for k: int in 120:
+		await physics_frame
+	_check("poison and wounds eat health", foe.health.current <= hp - 2, "%d of %d" % [foe.health.current, hp])
+	s.set_bonus(&"test", {Stats.MAGIC_SLOW: 0.4, Stats.STATIC: 1.0})
+	skill.begin(wand)
+	var first: HitInfo = skill.blow(wand, foe)
+	foe.receive_hit(first)
+	_check("magic slows and charges for the next bolt", foe.status.speed_scale() < 0.7 and foe.is_charged() and skill.blow(wand, foe).damage == wand.damage_3d * 2)
+	s.set_bonus(&"test", {Stats.OVERCHARGE: 1.0, Stats.WARD: 8.0})
+	skill._bolts = 4
+	skill.begin(wand)
+	_check("the fifth bolt is twice as strong, a spell protects", skill.blow(wand, null).damage == wand.damage_3d * 2 and is_equal_approx(skill.defense(), 8.0))
+	s.set_bonus(&"test", {Stats.BLADE_DANCE: 0.05, Stats.KILL_HASTE: 0.2, Stats.UNSEEN: 1.0})
+	for k: int in 4:
+		skill.swing_landed(sword, foe)
+	_check("hits without a pause quicken him", is_equal_approx(skill.pace(sword), 1.2), str(skill.pace(sword)))
+	player.on_kill(foe)
+	_check("a kill hides him: nobody goes for him, the next blow is tripled", player.is_hidden() and not foe._target_ok() and is_equal_approx(skill.pace(sword), 1.4))
+	skill.begin(sword)
+	_check("... and shows him again", skill.blow(sword, foe).damage == plain * 3 and not player.is_hidden())
+	var goblins: Array[Enemy3D] = []
+	for k: int in 2:
+		goblins.append(_spawn_enemy(world, guardian, player, player.global_position + Vector3(-4, 0, k * 1.5)))
+	await physics_frame
+	s.set_bonus(&"test", {Stats.WORLD_ROOT: 1.0})
+	player.health.current = 10
+	player.gatherer._weapon = staff
+	skill.begin(staff)
+	player.gatherer._loose(goblins[0], skill.blow(staff, goblins[0]), staff)
+	for k: int in 40:
+		await physics_frame
+	var second: int = guardian.max_health_3d - goblins[1].health.current
+	_check("the staff bursts: half to those beside, the World Root holds them and heals", second == 4 and player.health.current >= 12
+		and goblins[0].health.current == guardian.max_health_3d - staff.damage_3d, "%d, hp %d" % [second, player.health.current])
+	for g: Enemy3D in goblins:
+		g.queue_free()
+	foe.global_position = player.global_position + Vector3(2, 0, 0)
+	s.set_bonus(&"test", {Stats.THORNS: 0.5, Stats.UNBROKEN: 1.0, Stats.IMMOVABLE: 1.0})
+	hp = foe.health.current
+	player._invulnerable_left = 0.0
+	player._push = Vector2.ZERO
+	player.receive_hit(HitInfo.new(4, foe.ground(), 9.0, foe))
+	_check("thorns return a part, The Mountain is not pushed", foe.health.current == hp - 2 and player._push == Vector2.ZERO)
+	s.set_bonus(&"test", {Stats.UNBROKEN: 1.0})
+	player._invulnerable_left = 0.0
+	player.receive_hit(HitInfo.new(900, foe.ground(), 0.0, foe))
+	_check("Unbroken lives through the last blow once", not player.is_dead() and player._unbroken_rest > 0.0)
+	s.set_bonus(&"test", {Stats.BLOCK: 1.0})
+	player._invulnerable_left = 0.0
+	var shield: bool = skill.blocks()
+	player.equipment._worn["shield"] = _item("iron_shield")
+	_check("only a shield blocks", not shield and skill.blocks() and player.equipment.wears("metal"))
+	player.equipment._worn.clear()
+	s.set_bonus(&"test", {Stats.STORM_EYE: 1.0})
+	foe.state = Enemy3D.State.CHASE
+	hp = foe.health.current
+	skill._storm = Prowess.STORM_EVERY
+	for k: int in 3:
+		await physics_frame
+	_check("the Eye of the Storm strikes by itself", foe.health.current == hp - 4, "%d of %d" % [foe.health.current, hp])
+	s.set_bonus(&"gear", {Stats.MOVE: -0.2})
+	var fx: ForestFx = world.fx
+	world.fx = ForestFx.new()  # the tests build a world without fires
+	world.fx.fires.append(player.ground() + Vector2(3, 0))
+	s.set_bonus(&"test", {Stats.LIGHT_IRON: 1.0, Stats.FIRE_REGEN: 1.0})
+	for k: int in 20:
+		await physics_frame
+	_check("light iron does not slow, a fire heals faster", is_equal_approx(s.total(Stats.MOVE), 0.0) and is_equal_approx(skill.regeneration(), 2.0), str(skill.regeneration()))
+	world.fx = fx
+	s.set_bonus(&"gear", {})
+	s.set_bonus(&"test", {})
+	foe.queue_free()
+	skill.forget()
+	player.health.reset()
+	await physics_frame
+
+
 ## The backpack and the talents as the player uses them: keys, dragging with the mouse, right click, learning.
 func _test_windows(world: ForestWorld) -> void:
 	root.size = Vector2i(1920, 1080)
@@ -1036,11 +1349,18 @@ func _test_windows(world: ForestWorld) -> void:
 	talents.set_open(true)
 	await process_frame
 	_check("one window closes the other, the game still waits", talents.is_open and not bag.is_open and paused)
-	var node: TalentNode = talents.node_of("fleet_foot")
+	var node: TalentDefinition = player.talents.get_talent("hardy")
 	for i: int in 30:
 		await process_frame
-	await _click(node.get_global_rect().get_center())
-	_check("a click learns a talent", player.talents.rank("fleet_foot") == 1 and player.progression.points == 0)
+	await _click(talents.board.rect_of(node).get_center())
+	_check("a click learns a talent", player.talents.rank("hardy") == 1 and player.progression.points == 1)
+	_check("the card tells what it does", talents.tip.visible and talents.tip.text().contains("Hardy") and talents.tip.text().contains("+6 Health"), talents.tip.text())
+	var before_zoom: float = talents.board.zoom
+	talents.board._zoom_by(2.0, talents.board.size * 0.5)
+	for i: int in 30:
+		await process_frame
+	_check("the wheel brings the circle closer", talents.board.zoom > before_zoom * 1.5)
+	talents.board.whole()
 	var sheet: Rect2 = (talents._sheet as Control).get_global_rect()
 	var other: Rect2 = Rect2()
 	bag.set_open(true)
@@ -1843,3 +2163,35 @@ func _test_pause() -> void:
 	_check("pause: Main Menu is chosen, only once", got == ([&"title"] as Array[StringName]))
 	paused = false
 	menu.free()
+
+
+func _test_explored(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var seen: ExploredMap = ExploredMap.new()
+	root.add_child(seen)
+	var away: Vector2 = WorldPlaces.centre("wolf_territory")
+	_check("mist: at first he knows nothing", not seen.knows(away) and seen.share() == 0.0)
+	seen.setup(player)
+	await physics_frame
+	await physics_frame
+	var here: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	_check("mist: he knows what is round him, not what is far", seen.knows(here) and seen.knows(here + Vector2(30, 0)) and not seen.knows(here + Vector2(60, 0)) and not seen.knows(away))
+	var t0: int = Time.get_ticks_usec()
+	for i: int in 20:
+		seen.see(away + Vector2(i * 2.0, 0))
+	var one: float = (Time.get_ticks_usec() - t0) / 20000.0
+	_check("mist: a step of it takes under 2 ms", one < 2.0, "%.2f ms" % one)
+	_check("mist: where he has been stays known", seen.knows(away) and seen.knows(here))
+	var view: MapView = MapView.new()
+	view.size = Vector2(800, 800)
+	root.add_child(view)
+	view.setup(world, player, null, seen)
+	_check("mist: the map shows marks only there", view._visible(view.world_to_local(away), 5.0) and not view._visible(view.world_to_local(WorldPlaces.centre("serpent_stones")), 5.0))
+	var state: Dictionary = JSON.parse_string(JSON.stringify(seen.save_state()))
+	var other: ExploredMap = ExploredMap.new()
+	other.load_state(state)
+	_check("mist: saved and loaded it is the same", other._near == seen._near, "%d B" % JSON.stringify(state).length())
+	other.load_state({"cells": ExploredMap.CELLS, "near": "nonsense"})
+	_check("mist: a damaged record changes nothing", other._near == seen._near)
+	for n: Node in [view, other, seen, player]:
+		n.free()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bears_challenge"
+rest = 18.0
+needs = "none"
+anim = &"zap"
+time = 0.6
+lands = 0.22
+walk = 0.4
+power = 0.0
+radius = 11.0
+lasts = 6.0
+amount = 0.3

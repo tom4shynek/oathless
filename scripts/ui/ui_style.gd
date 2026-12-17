@@ -74,7 +74,8 @@ const EDGE: Color = Color(0.95, 0.88, 0.74, 0.13)
 const FRAME: float = 11.0
 ## common, uncommon, rare, epic
 const RARITY: Array[Color] = [Color(0.9, 0.86, 0.76), Color(0.56, 0.84, 0.46), Color(0.42, 0.7, 0.98), Color(0.8, 0.56, 1.0)]
-const BRANCH: Dictionary[String, Color] = {"warrior": Color("#e8743a"), "ranger": Color("#55b4e6"), "survivor": Color("#9cc750")}
+## The callings of the skill tree.
+const CALLING: Dictionary[String, Color] = {"warrior": Color("#e8693a"), "hunter": Color("#93c24a"), "mage": Color("#5aa8ee"), "core": Color("#e3c37a")}
 
 
 ## The wooden frame with its gold edges round `rect`: soft shadow, grain, ticks and a diamond in each corner.
@@ -139,6 +140,35 @@ static func draw_key(ci: CanvasItem, at: Vector2, text: String, r: float = 12.0)
 	var badge: StyleBoxFlat = box(WOOD_DARK, Color(PANEL_BORDER, 0.8), 2, roundi(r))
 	ci.draw_style_box(badge, Rect2(at - Vector2(half, r), Vector2(half, r) * 2.0))
 	ci.draw_string(font, at + Vector2(-w * 0.5, size * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, TEXT)
+
+
+## The key of an action as it is set now; a mouse button is a small mouse.
+static func draw_action(ci: CanvasItem, at: Vector2, action: StringName, r: float = 12.0) -> void:
+	for event: InputEvent in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
+		if event is InputEventMouseButton:
+			draw_mouse(ci, at, (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT, r)
+			return
+		if event is InputEventKey:
+			var code: Key = (event as InputEventKey).physical_keycode
+			draw_key(ci, at, OS.get_keycode_string(code if code != KEY_NONE else (event as InputEventKey).keycode), r)
+			return
+
+
+## A mouse with one of its buttons lit, on the same badge as the keys.
+static func draw_mouse(ci: CanvasItem, at: Vector2, right: bool, r: float = 12.0) -> void:
+	ci.draw_style_box(box(WOOD_DARK, Color(PANEL_BORDER, 0.8), 2, roundi(r)), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0))
+	var w: float = r * 0.46
+	var body: Rect2 = Rect2(at - Vector2(w, r * 0.66), Vector2(w * 2.0, r * 1.32))
+	var lit: StyleBoxFlat = box(SELECTED_BORDER, Color.TRANSPARENT, 0, 0)
+	if right:
+		lit.corner_radius_top_right = roundi(w)
+	else:
+		lit.corner_radius_top_left = roundi(w)
+	ci.draw_style_box(lit, Rect2(at.x if right else body.position.x, body.position.y, w, r * 0.6))
+	var shell: StyleBoxFlat = box(Color.TRANSPARENT, TEXT, 1, roundi(w))
+	shell.draw_center = false
+	ci.draw_style_box(shell, body)
+	ci.draw_line(Vector2(body.position.x, body.position.y + r * 0.6), Vector2(body.end.x, body.position.y + r * 0.6), TEXT, 1.0)
 
 
 static func title(node: Label, size: int, color: Color = TITLE) -> void:

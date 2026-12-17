@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "stone_sword"
 display_name = "Stone Sword"
+kind = "sword"
 harvest_damage = {
 "rock": 1,
 "tree": 1

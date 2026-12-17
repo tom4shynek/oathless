@@ -1,0 +1,290 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_d3j4d"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_y7bpf"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/hardy.png" id="3_35hgr"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/sure_foot.png" id="4_cqwkx"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/hearty_meals.png" id="5_c7ks0"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/campfire_tales.png" id="6_o50am"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/quick_learner.png" id="7_63b5o"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/second_wind.png" id="8_xgt1y"]
+
+[sub_resource type="Resource" id="Resource_om01g"]
+resource_name = "oathless"
+script = ExtResource("2_y7bpf")
+id = "oathless"
+display_name = "Oathless"
+kind = 0
+path = "wanderer"
+links = PackedStringArray("hardy", "sure_foot", "hearty_meals", "campfire_tales", "quick_learner", "second_wind")
+
+[sub_resource type="Resource" id="Resource_5wbgo"]
+resource_name = "hardy"
+script = ExtResource("2_y7bpf")
+id = "hardy"
+display_name = "Hardy"
+description = "+3 health"
+icon = ExtResource("3_35hgr")
+path = "wanderer"
+at = Vector2(0, -112)
+links = PackedStringArray("oathless", "wanderer_08", "wanderer_19")
+max_rank = 3
+bonus = {
+"health": 3.0
+}
+
+[sub_resource type="Resource" id="Resource_daf0g"]
+resource_name = "sure_foot"
+script = ExtResource("2_y7bpf")
+id = "sure_foot"
+display_name = "Sure Foot"
+description = "+3 % movement speed"
+icon = ExtResource("4_cqwkx")
+path = "wanderer"
+at = Vector2(97, -56)
+links = PackedStringArray("oathless", "wanderer_10", "wanderer_09")
+max_rank = 3
+bonus = {
+"move_speed": 0.03
+}
+
+[sub_resource type="Resource" id="Resource_t8q51"]
+resource_name = "hearty_meals"
+script = ExtResource("2_y7bpf")
+id = "hearty_meals"
+display_name = "Hearty Meals"
+description = "+35 % healing from food"
+icon = ExtResource("5_c7ks0")
+path = "wanderer"
+at = Vector2(97, 56)
+links = PackedStringArray("oathless", "wanderer_12", "wanderer_11")
+max_rank = 2
+bonus = {
+"food_healing": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_n1eov"]
+resource_name = "campfire_tales"
+script = ExtResource("2_y7bpf")
+id = "campfire_tales"
+display_name = "Campfire Tales"
+description = "You heal twice as fast by a fire"
+icon = ExtResource("6_o50am")
+path = "wanderer"
+at = Vector2(0, 112)
+links = PackedStringArray("oathless", "wanderer_14", "wanderer_13")
+max_rank = 2
+bonus = {
+"fire_regen": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_lr0u7"]
+resource_name = "quick_learner"
+script = ExtResource("2_y7bpf")
+id = "quick_learner"
+display_name = "Quick Learner"
+description = "+8 % experience"
+icon = ExtResource("7_63b5o")
+path = "wanderer"
+at = Vector2(-97, 56)
+links = PackedStringArray("oathless", "wanderer_16", "wanderer_15")
+max_rank = 2
+bonus = {
+"experience": 0.08
+}
+
+[sub_resource type="Resource" id="Resource_juvb4"]
+resource_name = "second_wind"
+script = ExtResource("2_y7bpf")
+id = "second_wind"
+display_name = "Second Wind"
+description = "Once in two minutes, a blow that should kill you puts you at half health instead"
+icon = ExtResource("8_xgt1y")
+path = "wanderer"
+at = Vector2(-97, -56)
+links = PackedStringArray("oathless", "wanderer_18", "wanderer_17")
+bonus = {
+"second_wind": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_f1f3d"]
+resource_name = "wanderer_08"
+script = ExtResource("2_y7bpf")
+id = "wanderer_08"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "wanderer"
+at = Vector2(-55, -205)
+links = PackedStringArray("hardy", "wanderer_09", "wanderer_19", "assassin_01")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_t0lx8"]
+resource_name = "wanderer_09"
+script = ExtResource("2_y7bpf")
+id = "wanderer_09"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "wanderer"
+at = Vector2(55, -205)
+links = PackedStringArray("sure_foot", "wanderer_08", "wanderer_10", "ranger_01")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_fy0tn"]
+resource_name = "wanderer_10"
+script = ExtResource("2_y7bpf")
+id = "wanderer_10"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "wanderer"
+at = Vector2(150, -150)
+links = PackedStringArray("sure_foot", "wanderer_09", "wanderer_11", "ranger_01")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_arggd"]
+resource_name = "wanderer_11"
+script = ExtResource("2_y7bpf")
+id = "wanderer_11"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "wanderer"
+at = Vector2(205, -55)
+links = PackedStringArray("hearty_meals", "wanderer_10", "wanderer_12", "stormcaller_01")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_jhrsg"]
+resource_name = "wanderer_12"
+script = ExtResource("2_y7bpf")
+id = "wanderer_12"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "wanderer"
+at = Vector2(205, 55)
+links = PackedStringArray("hearty_meals", "wanderer_11", "wanderer_13", "stormcaller_01")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_u380t"]
+resource_name = "wanderer_13"
+script = ExtResource("2_y7bpf")
+id = "wanderer_13"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "wanderer"
+at = Vector2(150, 150)
+links = PackedStringArray("campfire_tales", "wanderer_12", "wanderer_14", "grovekeeper_01")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_hvik6"]
+resource_name = "wanderer_14"
+script = ExtResource("2_y7bpf")
+id = "wanderer_14"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "wanderer"
+at = Vector2(55, 205)
+links = PackedStringArray("campfire_tales", "wanderer_13", "wanderer_15", "grovekeeper_01")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_itlal"]
+resource_name = "wanderer_15"
+script = ExtResource("2_y7bpf")
+id = "wanderer_15"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "wanderer"
+at = Vector2(-55, 205)
+links = PackedStringArray("quick_learner", "wanderer_14", "wanderer_16", "guardian_01")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_fwkbn"]
+resource_name = "wanderer_16"
+script = ExtResource("2_y7bpf")
+id = "wanderer_16"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "wanderer"
+at = Vector2(-150, 150)
+links = PackedStringArray("quick_learner", "wanderer_15", "wanderer_17", "guardian_01")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_5dr7b"]
+resource_name = "wanderer_17"
+script = ExtResource("2_y7bpf")
+id = "wanderer_17"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "wanderer"
+at = Vector2(-205, 55)
+links = PackedStringArray("second_wind", "wanderer_16", "wanderer_18", "berserker_01")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_por2q"]
+resource_name = "wanderer_18"
+script = ExtResource("2_y7bpf")
+id = "wanderer_18"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "wanderer"
+at = Vector2(-205, -55)
+links = PackedStringArray("second_wind", "wanderer_17", "wanderer_19", "berserker_01")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_nwshc"]
+resource_name = "wanderer_19"
+script = ExtResource("2_y7bpf")
+id = "wanderer_19"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "wanderer"
+at = Vector2(-150, -150)
+links = PackedStringArray("hardy", "wanderer_18", "wanderer_08", "assassin_01")
+bonus = {
+"intelligence": 1.0
+}
+
+[resource]
+script = ExtResource("1_d3j4d")
+id = "wanderer"
+display_name = "Wanderer"
+talents = Array[ExtResource("2_y7bpf")]([SubResource("Resource_om01g"), SubResource("Resource_5wbgo"), SubResource("Resource_daf0g"), SubResource("Resource_t8q51"), SubResource("Resource_n1eov"), SubResource("Resource_lr0u7"), SubResource("Resource_juvb4"), SubResource("Resource_f1f3d"), SubResource("Resource_t0lx8"), SubResource("Resource_fy0tn"), SubResource("Resource_arggd"), SubResource("Resource_jhrsg"), SubResource("Resource_u380t"), SubResource("Resource_hvik6"), SubResource("Resource_itlal"), SubResource("Resource_fwkbn"), SubResource("Resource_5dr7b"), SubResource("Resource_por2q"), SubResource("Resource_nwshc")])

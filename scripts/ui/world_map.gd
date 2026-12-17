@@ -61,10 +61,10 @@ static func ensure_action() -> void:
 	InputMap.action_add_event(ACTION, key)
 
 
-func setup(world: ForestWorld, player: Player3D, camps: EnemyCamps3D) -> void:
+func setup(world: ForestWorld, player: Player3D, camps: EnemyCamps3D, explored: ExploredMap = null) -> void:
 	_world = world
 	_player = player
-	view.setup(world, player, camps)
+	view.setup(world, player, camps, explored)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -172,7 +172,7 @@ func _legend() -> Control:
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
 			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
-			["contour", "Contours (1.5 m)"]]:
+			["contour", "Contours (1.5 m)"], ["mist", "Not explored yet"]]:
 		legend.add_child(_legend_row(entry[0], entry[1]))
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -248,6 +248,10 @@ func _legend_icon(ci: Control, kind: String) -> void:
 		"water":
 			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.4, 0.56, 0.58))
 			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.2, 0.3, 0.32), false, 1.5)
+		"mist":
+			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.5, 0.58, 0.54))
+			for o: Vector3 in [Vector3(-6, 2, 5), Vector3(1, -1, 6), Vector3(7, 3, 4.5)]:
+				ci.draw_circle(c + Vector2(o.x, o.y), o.z, Color(0.79, 0.81, 0.76, 0.75))
 		"contour":
 			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), paper)
 			for i: int in 3:

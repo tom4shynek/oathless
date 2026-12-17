@@ -15,8 +15,8 @@ const MAX_LEVEL: int = 50
 ## Experience for level 2, and how much more each further level takes.
 @export var first_level: int = 40
 @export var level_growth: int = 25
-@export var points: int = 1
-@export var points_per_level: int = 1
+@export var points: int = 2
+@export var points_per_level: int = 2
 @export var health_per_level: int = 1
 
 var level: int = 1
@@ -63,13 +63,14 @@ func _apply() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"level": level, "experience": experience, "points": points}
+	return {"level": level, "experience": experience, "points": points, "per_level": points_per_level}
 
 
 func load_state(state: Dictionary) -> void:
 	level = clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
 	experience = clampi(int(state.get("experience", 0)), 0, needed() - 1)
 	points = maxi(int(state.get("points", 0)), 0)
+	points += maxi(points_per_level - int(state.get("per_level", 1)), 0) * level  # journeys from when a level gave less
 	_apply()
 	points_changed.emit(points)
 	experience_changed.emit(experience, needed())

@@ -28,7 +28,7 @@ static func canvas(parent: Node3D) -> MeshInstance3D:
 
 
 ## A glow that faces the camera (`ring` = a wave on the ground), `size` metres across.
-static func ball(parent: Node3D, size: float, strength: float, ring: bool = false) -> MeshInstance3D:
+static func ball(parent: Node, size: float, strength: float, ring: bool = false) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	var quad: QuadMesh = QuadMesh.new()
 	if ring:

@@ -1,0 +1,440 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_kkoid"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_b6y1o"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/storm_touched.png" id="3_uleb8"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/quick_hands.png" id="4_bijo1"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/far_reach.png" id="5_n32jp"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/static.png" id="6_4iel2"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/chain_lightning.png" id="7_ydtfc"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/spark_step.png" id="8_1o63y"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/glass_storm.png" id="9_35c6b"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/thunderclap.png" id="10_5sva8"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/ball_lightning.png" id="11_7jtq8"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/storm_nova.png" id="12_7chnw"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/leaping_spark.png" id="13_rfs7a"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/blood_ink.png" id="14_dry7r"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/copper_nerves.png" id="15_yul04"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/overcharge.png" id="16_r0c4o"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/eye_of_the_storm.png" id="17_0lrbs"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/twin_storm.png" id="18_nemb3"]
+
+[sub_resource type="Resource" id="Resource_c1vkt"]
+resource_name = "stormcaller_01"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_01"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(328, 37)
+links = PackedStringArray("stormcaller_02", "stormcaller_03", "wanderer_12", "wanderer_11")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_um7tu"]
+resource_name = "stormcaller_02"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_02"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(428, -18)
+links = PackedStringArray("stormcaller_01", "storm_touched", "quick_hands")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_xrlwb"]
+resource_name = "stormcaller_03"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_03"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "stormcaller"
+at = Vector2(413, 114)
+links = PackedStringArray("stormcaller_01", "quick_hands", "far_reach")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_qb36l"]
+resource_name = "storm_touched"
+script = ExtResource("2_b6y1o")
+id = "storm_touched"
+display_name = "Storm-Touched"
+description = "+8 % magic damage"
+icon = ExtResource("3_uleb8")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(520, -78)
+links = PackedStringArray("stormcaller_02", "static", "spellbow_02")
+max_rank = 3
+bonus = {
+"ranged_damage": 0.08
+}
+
+[sub_resource type="Resource" id="Resource_pl7an"]
+resource_name = "quick_hands"
+script = ExtResource("2_b6y1o")
+id = "quick_hands"
+display_name = "Quick Hands"
+description = "+7 % casting speed"
+icon = ExtResource("4_bijo1")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(523, 60)
+links = PackedStringArray("stormcaller_02", "stormcaller_03", "stormcaller_07", "stormcaller_08")
+max_rank = 3
+bonus = {
+"ranged_speed": 0.07
+}
+
+[sub_resource type="Resource" id="Resource_8nldg"]
+resource_name = "far_reach"
+script = ExtResource("2_b6y1o")
+id = "far_reach"
+display_name = "Far Reach"
+description = "+2 m range of wands and staves"
+icon = ExtResource("5_n32jp")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(489, 193)
+links = PackedStringArray("stormcaller_03", "stormcaller_08")
+max_rank = 2
+bonus = {
+"wand_range": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_g1gff"]
+resource_name = "stormcaller_07"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_07"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(624, -16)
+links = PackedStringArray("quick_hands", "static", "chain_lightning")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_gge81"]
+resource_name = "stormcaller_08"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_08"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(604, 156)
+links = PackedStringArray("quick_hands", "far_reach", "chain_lightning", "spark_step")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_5t4fg"]
+resource_name = "static"
+script = ExtResource("2_b6y1o")
+id = "static"
+display_name = "Static"
+description = "Whoever your magic struck takes 8 % more from your next bolt within 4 s"
+icon = ExtResource("6_4iel2")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(712, -120)
+links = PackedStringArray("storm_touched", "stormcaller_07", "stormcaller_12", "glass_storm")
+max_rank = 2
+bonus = {
+"static": 0.08
+}
+
+[sub_resource type="Resource" id="Resource_a22xy"]
+resource_name = "chain_lightning"
+script = ExtResource("2_b6y1o")
+id = "chain_lightning"
+display_name = "Chain Lightning"
+description = "A bolt that leaps between four enemies"
+icon = ExtResource("7_ydtfc")
+kind = 3
+calling = "mage"
+path = "stormcaller"
+at = Vector2(717, 82)
+links = PackedStringArray("stormcaller_07", "stormcaller_08", "glass_storm", "thunderclap")
+
+[sub_resource type="Resource" id="Resource_a5g7c"]
+resource_name = "spark_step"
+script = ExtResource("2_b6y1o")
+id = "spark_step"
+display_name = "Spark Step"
+description = "Casting slows you down half as much"
+icon = ExtResource("8_1o63y")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(667, 277)
+links = PackedStringArray("stormcaller_08", "thunderclap", "stormcaller_15")
+max_rank = 2
+bonus = {
+"cast_move": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_f44of"]
+resource_name = "stormcaller_12"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_12"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "stormcaller"
+at = Vector2(799, -186)
+links = PackedStringArray("static", "ball_lightning")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_48644"]
+resource_name = "glass_storm"
+script = ExtResource("2_b6y1o")
+id = "glass_storm"
+display_name = "Glass Storm"
+description = "+4 % critical chance of bolts"
+icon = ExtResource("9_35c6b")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(820, -9)
+links = PackedStringArray("static", "chain_lightning", "stormcaller_17")
+max_rank = 3
+bonus = {
+"bolt_crit": 0.04
+}
+
+[sub_resource type="Resource" id="Resource_1i41r"]
+resource_name = "thunderclap"
+script = ExtResource("2_b6y1o")
+id = "thunderclap"
+display_name = "Thunderclap"
+description = "Critical bolts stun for half a second"
+icon = ExtResource("10_5sva8")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(797, 193)
+links = PackedStringArray("chain_lightning", "spark_step", "stormcaller_17", "storm_nova")
+max_rank = 2
+bonus = {
+"crit_stun": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_bqln6"]
+resource_name = "stormcaller_15"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_15"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(737, 360)
+links = PackedStringArray("spark_step", "storm_nova")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_f77xs"]
+resource_name = "ball_lightning"
+script = ExtResource("2_b6y1o")
+id = "ball_lightning"
+display_name = "Ball Lightning"
+description = "A slow globe that strikes all it passes"
+icon = ExtResource("11_7jtq8")
+kind = 3
+calling = "mage"
+path = "stormcaller"
+at = Vector2(912, -107)
+links = PackedStringArray("stormcaller_12", "leaping_spark", "stormcaller_20")
+
+[sub_resource type="Resource" id="Resource_ybp77"]
+resource_name = "stormcaller_17"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_17"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(912, 104)
+links = PackedStringArray("glass_storm", "thunderclap", "stormcaller_20")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_sqc33"]
+resource_name = "storm_nova"
+script = ExtResource("2_b6y1o")
+id = "storm_nova"
+display_name = "Storm Nova"
+description = "Lightning bursts out of you and throws everyone back"
+icon = ExtResource("12_7chnw")
+kind = 3
+calling = "mage"
+path = "stormcaller"
+at = Vector2(864, 309)
+links = PackedStringArray("thunderclap", "stormcaller_15", "stormcaller_21", "blood_ink")
+
+[sub_resource type="Resource" id="Resource_ahiua"]
+resource_name = "leaping_spark"
+script = ExtResource("2_b6y1o")
+id = "leaping_spark"
+display_name = "Leaping Spark"
+description = "A tenth chance that a bolt leaps on to another enemy"
+icon = ExtResource("13_rfs7a")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(991, -223)
+links = PackedStringArray("ball_lightning", "copper_nerves")
+max_rank = 2
+bonus = {
+"leap_chance": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_1kf7m"]
+resource_name = "stormcaller_20"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_20"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "stormcaller"
+at = Vector2(1016, -11)
+links = PackedStringArray("ball_lightning", "stormcaller_17", "copper_nerves", "stormcaller_24")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_5w8om"]
+resource_name = "stormcaller_21"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_21"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(987, 240)
+links = PackedStringArray("storm_nova", "overcharge")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_du4wa"]
+resource_name = "blood_ink"
+script = ExtResource("2_b6y1o")
+id = "blood_ink"
+display_name = "Blood Ink"
+description = "+10 % magic damage while you are badly hurt"
+icon = ExtResource("14_dry7r")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(916, 440)
+links = PackedStringArray("storm_nova", "overcharge")
+max_rank = 2
+bonus = {
+"hurt_magic": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_pd0f0"]
+resource_name = "copper_nerves"
+script = ExtResource("2_b6y1o")
+id = "copper_nerves"
+display_name = "Copper Nerves"
+description = "A blow quickens your casting by 20 % for 4 s"
+icon = ExtResource("15_yul04")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(1108, -114)
+links = PackedStringArray("leaping_spark", "stormcaller_20", "eye_of_the_storm")
+bonus = {
+"hurt_haste": 0.2
+}
+
+[sub_resource type="Resource" id="Resource_53imk"]
+resource_name = "stormcaller_24"
+script = ExtResource("2_b6y1o")
+id = "stormcaller_24"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "stormcaller"
+at = Vector2(1107, 126)
+links = PackedStringArray("stormcaller_20", "eye_of_the_storm", "twin_storm")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_w1y64"]
+resource_name = "overcharge"
+script = ExtResource("2_b6y1o")
+id = "overcharge"
+display_name = "Overcharge"
+description = "Every fifth bolt is twice as strong"
+icon = ExtResource("16_r0c4o")
+calling = "mage"
+path = "stormcaller"
+at = Vector2(1054, 360)
+links = PackedStringArray("stormcaller_21", "blood_ink", "twin_storm")
+bonus = {
+"overcharge": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_dbxgt"]
+resource_name = "eye_of_the_storm"
+script = ExtResource("2_b6y1o")
+id = "eye_of_the_storm"
+display_name = "Eye of the Storm"
+description = "A storm walks with you and strikes an enemy near you every 2.5 s"
+icon = ExtResource("17_0lrbs")
+kind = 4
+calling = "mage"
+path = "stormcaller"
+at = Vector2(1211, -39)
+links = PackedStringArray("copper_nerves", "stormcaller_24")
+bonus = {
+"storm_eye": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_byfxb"]
+resource_name = "twin_storm"
+script = ExtResource("2_b6y1o")
+id = "twin_storm"
+display_name = "Twin Storm"
+description = "Every bolt is followed by a second one at 40 % of its strength"
+icon = ExtResource("18_nemb3")
+kind = 4
+calling = "mage"
+path = "stormcaller"
+at = Vector2(1172, 310)
+links = PackedStringArray("stormcaller_24", "overcharge")
+bonus = {
+"twin_storm": 0.4
+}
+
+[resource]
+script = ExtResource("1_kkoid")
+id = "stormcaller"
+display_name = "Stormcaller"
+motto = "Wand and lightning"
+calling = "mage"
+angle = 0.11344640137963143
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_b6y1o")]([SubResource("Resource_c1vkt"), SubResource("Resource_um7tu"), SubResource("Resource_xrlwb"), SubResource("Resource_qb36l"), SubResource("Resource_pl7an"), SubResource("Resource_8nldg"), SubResource("Resource_g1gff"), SubResource("Resource_gge81"), SubResource("Resource_5t4fg"), SubResource("Resource_a22xy"), SubResource("Resource_a5g7c"), SubResource("Resource_f44of"), SubResource("Resource_48644"), SubResource("Resource_1i41r"), SubResource("Resource_bqln6"), SubResource("Resource_f77xs"), SubResource("Resource_ybp77"), SubResource("Resource_sqc33"), SubResource("Resource_ahiua"), SubResource("Resource_1kf7m"), SubResource("Resource_5w8om"), SubResource("Resource_du4wa"), SubResource("Resource_pd0f0"), SubResource("Resource_53imk"), SubResource("Resource_w1y64"), SubResource("Resource_dbxgt"), SubResource("Resource_byfxb")])

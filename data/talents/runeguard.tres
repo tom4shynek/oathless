@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_27swl"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_w5bvk"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/runed_blade.png" id="3_i10h8"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/stone_ward.png" id="4_52fnl"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/living_rune.png" id="5_mbncq"]
+
+[sub_resource type="Resource" id="Resource_gson1"]
+resource_name = "runeguard_01"
+script = ExtResource("2_w5bvk")
+id = "runeguard_01"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "runeguard"
+at = Vector2(82, 559)
+links = PackedStringArray("runed_blade", "old_growth")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_75rbf"]
+resource_name = "runeguard_02"
+script = ExtResource("2_w5bvk")
+id = "runeguard_02"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "runeguard"
+at = Vector2(-82, 559)
+links = PackedStringArray("runed_blade", "thick_skin")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_lh46a"]
+resource_name = "runed_blade"
+script = ExtResource("2_w5bvk")
+id = "runed_blade"
+display_name = "Runed Blade"
+description = "Half of your bonus to magic damage counts for your blade too"
+icon = ExtResource("3_i10h8")
+calling = "mage"
+path = "runeguard"
+at = Vector2(0, 683)
+links = PackedStringArray("runeguard_01", "runeguard_02", "runeguard_04", "runeguard_05")
+max_rank = 2
+bonus = {
+"runed_blade": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_4hjuy"]
+resource_name = "runeguard_04"
+script = ExtResource("2_w5bvk")
+id = "runeguard_04"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "runeguard"
+at = Vector2(94, 805)
+links = PackedStringArray("runed_blade", "stone_ward")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_jqrvu"]
+resource_name = "runeguard_05"
+script = ExtResource("2_w5bvk")
+id = "runeguard_05"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "runeguard"
+at = Vector2(-94, 805)
+links = PackedStringArray("runed_blade", "stone_ward")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_um5if"]
+resource_name = "stone_ward"
+script = ExtResource("2_w5bvk")
+id = "stone_ward"
+display_name = "Stone Ward"
+description = "Spells give you 8 defense for 4 s"
+icon = ExtResource("4_52fnl")
+calling = "mage"
+path = "runeguard"
+at = Vector2(0, 938)
+links = PackedStringArray("runeguard_04", "runeguard_05", "living_rune")
+max_rank = 2
+bonus = {
+"ward": 8.0
+}
+
+[sub_resource type="Resource" id="Resource_navxe"]
+resource_name = "living_rune"
+script = ExtResource("2_w5bvk")
+id = "living_rune"
+display_name = "Living Rune"
+description = "Every fifth swing that hits sends a bolt of lightning along"
+icon = ExtResource("5_mbncq")
+kind = 4
+calling = "mage"
+path = "runeguard"
+at = Vector2(0, 1094)
+links = PackedStringArray("stone_ward")
+bonus = {
+"living_rune": 1.0
+}
+
+[resource]
+script = ExtResource("1_27swl")
+id = "runeguard"
+display_name = "Runeguard"
+calling = "mage"
+other_calling = "warrior"
+angle = 1.5707963267948966
+half_width = 0.22689280275926285
+talents = Array[ExtResource("2_w5bvk")]([SubResource("Resource_gson1"), SubResource("Resource_75rbf"), SubResource("Resource_lh46a"), SubResource("Resource_4hjuy"), SubResource("Resource_jqrvu"), SubResource("Resource_um5if"), SubResource("Resource_navxe")])

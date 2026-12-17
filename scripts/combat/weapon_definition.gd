@@ -5,6 +5,8 @@ extends Resource
 
 @export var id: String = ""
 @export var display_name: String = ""
+## Which attribute and talents it goes by: strength for swords, spears and tools, dexterity for daggers and bows, intelligence for wands and staves.
+@export_enum("sword", "dagger", "spear", "tool", "wand", "staff", "bow") var kind: String = "tool"
 ## Damage per hit against harvestables not in harvest_damage.
 @export var damage: int = 1
 ## Movement speed multiplier while swinging.
@@ -35,7 +37,13 @@ extends Resource
 @export var ranged_3d: bool = false
 @export var range_3d: float = 15.0
 @export var projectile_speed_3d: float = 28.0
+## The bolt bursts: half of its damage to everyone else this near (m). 0 = it does not (wands).
+@export var splash_3d: float = 0.0
 
 
 func damage_against(kind: String) -> int:
 	return int(harvest_damage.get(kind, damage))
+
+
+func is_magic() -> bool:
+	return kind in ["wand", "staff"]

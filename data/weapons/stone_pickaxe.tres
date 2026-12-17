@@ -6,6 +6,7 @@
 script = ExtResource("1_weapon")
 id = "stone_pickaxe"
 display_name = "Stone Pickaxe"
+kind = "tool"
 move_multiplier = 0.35
 harvest_damage = {
 "rock": 3,

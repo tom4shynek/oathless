@@ -41,10 +41,10 @@ func _ready() -> void:
 	add_child(_caption)
 
 
-func setup(world: ForestWorld, player: Player3D, camps: EnemyCamps3D) -> void:
+func setup(world: ForestWorld, player: Player3D, camps: EnemyCamps3D, explored: ExploredMap = null) -> void:
 	_world = world
 	_player = player
-	view.setup(world, player, camps)
+	view.setup(world, player, camps, explored)
 
 
 func place_text() -> String:

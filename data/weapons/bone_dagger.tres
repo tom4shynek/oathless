@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "bone_dagger"
 display_name = "Bone Dagger"
+kind = "dagger"
 harvest_damage = {
 "rock": 1,
 "tree": 1

@@ -1,0 +1,428 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_m54q1"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_ky0uj"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/steady_draw.png" id="3_hskqq"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/keen_eye.png" id="4_wd2cx"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/fleet_foot.png" id="5_q86lb"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/long_flight.png" id="6_le8ux"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/split_shot.png" id="7_5yjhi"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/barbed_heads.png" id="8_6jppj"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/fletcher.png" id="9_os5wh"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/piercing_point.png" id="10_ulnui"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/rain_of_arrows.png" id="11_afygg"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/call_the_wolf.png" id="12_tf3im"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/wolfs_run.png" id="13_kq5ah"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/pack_instinct.png" id="14_s23xg"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/cruel_aim.png" id="15_74rgo"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/far_mark.png" id="16_iyjgb"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/one_arrow_one_life.png" id="17_joft7"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/alpha.png" id="18_eb48c"]
+
+[sub_resource type="Resource" id="Resource_l72ri"]
+resource_name = "ranger_01"
+script = ExtResource("2_ky0uj")
+id = "ranger_01"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(132, -303)
+links = PackedStringArray("ranger_02", "ranger_03", "wanderer_09", "wanderer_10")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ciecd"]
+resource_name = "ranger_02"
+script = ExtResource("2_ky0uj")
+id = "ranger_02"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(230, -361)
+links = PackedStringArray("ranger_01", "steady_draw", "keen_eye")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_mhjd7"]
+resource_name = "ranger_03"
+script = ExtResource("2_ky0uj")
+id = "ranger_03"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "ranger"
+at = Vector2(108, -414)
+links = PackedStringArray("ranger_01", "keen_eye", "fleet_foot")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_hfwng"]
+resource_name = "steady_draw"
+script = ExtResource("2_ky0uj")
+id = "steady_draw"
+display_name = "Steady Draw"
+description = "+8 % bow damage"
+icon = ExtResource("3_hskqq")
+calling = "hunter"
+path = "ranger"
+at = Vector2(328, -412)
+links = PackedStringArray("ranger_02", "ranger_07", "long_flight", "spellbow_01")
+max_rank = 3
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_g457r"]
+resource_name = "keen_eye"
+script = ExtResource("2_ky0uj")
+id = "keen_eye"
+display_name = "Keen Eye"
+description = "+4 % critical chance"
+icon = ExtResource("4_wd2cx")
+calling = "hunter"
+path = "ranger"
+at = Vector2(210, -482)
+links = PackedStringArray("ranger_02", "ranger_03", "ranger_07")
+max_rank = 3
+bonus = {
+"crit_chance": 0.04
+}
+
+[sub_resource type="Resource" id="Resource_np1xf"]
+resource_name = "fleet_foot"
+script = ExtResource("2_ky0uj")
+id = "fleet_foot"
+display_name = "Fleet Foot"
+description = "+4 % movement speed"
+icon = ExtResource("5_q86lb")
+calling = "hunter"
+path = "ranger"
+at = Vector2(78, -520)
+links = PackedStringArray("ranger_03", "ranger_08", "barbed_heads")
+max_rank = 3
+bonus = {
+"move_speed": 0.04
+}
+
+[sub_resource type="Resource" id="Resource_jliml"]
+resource_name = "ranger_07"
+script = ExtResource("2_ky0uj")
+id = "ranger_07"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(326, -532)
+links = PackedStringArray("steady_draw", "keen_eye", "long_flight", "split_shot")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_3rtih"]
+resource_name = "ranger_08"
+script = ExtResource("2_ky0uj")
+id = "ranger_08"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(167, -601)
+links = PackedStringArray("fleet_foot", "split_shot")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_hipfy"]
+resource_name = "long_flight"
+script = ExtResource("2_ky0uj")
+id = "long_flight"
+display_name = "Long Flight"
+description = "Arrows fly a quarter further"
+icon = ExtResource("6_le8ux")
+calling = "hunter"
+path = "ranger"
+at = Vector2(460, -557)
+links = PackedStringArray("steady_draw", "ranger_07", "ranger_12", "fletcher")
+max_rank = 2
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_ot6uw"]
+resource_name = "split_shot"
+script = ExtResource("2_ky0uj")
+id = "split_shot"
+display_name = "Split Shot"
+description = "Three arrows from one string"
+icon = ExtResource("7_5yjhi")
+kind = 3
+calling = "hunter"
+path = "ranger"
+at = Vector2(288, -662)
+links = PackedStringArray("ranger_07", "ranger_08", "fletcher", "piercing_point")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_gjjyy"]
+resource_name = "barbed_heads"
+script = ExtResource("2_ky0uj")
+id = "barbed_heads"
+display_name = "Barbed Heads"
+description = "Arrows leave a wound that bleeds for 4 s"
+icon = ExtResource("8_6jppj")
+calling = "hunter"
+path = "ranger"
+at = Vector2(94, -716)
+links = PackedStringArray("fleet_foot", "piercing_point", "ranger_15")
+max_rank = 2
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_adpjb"]
+resource_name = "ranger_12"
+script = ExtResource("2_ky0uj")
+id = "ranger_12"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "ranger"
+at = Vector2(560, -599)
+links = PackedStringArray("long_flight", "rain_of_arrows")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_b4q68"]
+resource_name = "fletcher"
+script = ExtResource("2_ky0uj")
+id = "fletcher"
+display_name = "Fletcher"
+description = "A third of your arrows can be picked up again"
+icon = ExtResource("9_os5wh")
+calling = "hunter"
+path = "ranger"
+at = Vector2(418, -705)
+links = PackedStringArray("long_flight", "split_shot", "rain_of_arrows", "ranger_17")
+max_rank = 2
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_6qut6"]
+resource_name = "piercing_point"
+script = ExtResource("2_ky0uj")
+id = "piercing_point"
+display_name = "Piercing Point"
+description = "Arrows go through the first enemy"
+icon = ExtResource("10_ulnui")
+calling = "hunter"
+path = "ranger"
+at = Vector2(231, -787)
+links = PackedStringArray("split_shot", "barbed_heads", "call_the_wolf")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_1vsft"]
+resource_name = "ranger_15"
+script = ExtResource("2_ky0uj")
+id = "ranger_15"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(56, -818)
+links = PackedStringArray("barbed_heads", "call_the_wolf")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_vghxg"]
+resource_name = "rain_of_arrows"
+script = ExtResource("2_ky0uj")
+id = "rain_of_arrows"
+display_name = "Rain of Arrows"
+description = "Arrows fall on a place of your choice for 4 s"
+icon = ExtResource("11_afygg")
+kind = 3
+calling = "hunter"
+path = "ranger"
+at = Vector2(548, -736)
+links = PackedStringArray("ranger_12", "fletcher", "wolfs_run", "ranger_20")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_kkm87"]
+resource_name = "ranger_17"
+script = ExtResource("2_ky0uj")
+id = "ranger_17"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(366, -842)
+links = PackedStringArray("fletcher", "ranger_20", "ranger_21")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ls5oy"]
+resource_name = "call_the_wolf"
+script = ExtResource("2_ky0uj")
+id = "call_the_wolf"
+display_name = "Call the Wolf"
+description = "A wolf fights at your side for 30 s"
+icon = ExtResource("12_tf3im")
+kind = 3
+calling = "hunter"
+path = "ranger"
+at = Vector2(164, -903)
+links = PackedStringArray("piercing_point", "ranger_15", "pack_instinct")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_xrfl1"]
+resource_name = "wolfs_run"
+script = ExtResource("2_ky0uj")
+id = "wolfs_run"
+display_name = "Wolf's Run"
+description = "+10 % speed for 4 s after a kill"
+icon = ExtResource("13_kq5ah")
+calling = "hunter"
+path = "ranger"
+at = Vector2(688, -747)
+links = PackedStringArray("rain_of_arrows", "cruel_aim")
+max_rank = 2
+bonus = {
+"hunt_speed": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_clmmj"]
+resource_name = "ranger_20"
+script = ExtResource("2_ky0uj")
+id = "ranger_20"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "ranger"
+at = Vector2(518, -874)
+links = PackedStringArray("rain_of_arrows", "ranger_17", "cruel_aim", "ranger_24")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_bbm6e"]
+resource_name = "ranger_21"
+script = ExtResource("2_ky0uj")
+id = "ranger_21"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(286, -975)
+links = PackedStringArray("ranger_17", "ranger_24")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_oma2m"]
+resource_name = "pack_instinct"
+script = ExtResource("2_ky0uj")
+id = "pack_instinct"
+display_name = "Pack Instinct"
+description = "+6 % damage to whatever your wolf has bitten"
+icon = ExtResource("14_s23xg")
+calling = "hunter"
+path = "ranger"
+at = Vector2(77, -1013)
+links = PackedStringArray("call_the_wolf", "far_mark")
+max_rank = 3
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_kdtk2"]
+resource_name = "cruel_aim"
+script = ExtResource("2_ky0uj")
+id = "cruel_aim"
+display_name = "Cruel Aim"
+description = "+25 % critical damage"
+icon = ExtResource("15_74rgo")
+calling = "hunter"
+path = "ranger"
+at = Vector2(653, -903)
+links = PackedStringArray("wolfs_run", "ranger_20", "one_arrow_one_life")
+max_rank = 2
+bonus = {
+"crit_power": 0.25
+}
+
+[sub_resource type="Resource" id="Resource_gxugh"]
+resource_name = "ranger_24"
+script = ExtResource("2_ky0uj")
+id = "ranger_24"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "ranger"
+at = Vector2(444, -1022)
+links = PackedStringArray("ranger_20", "ranger_21", "one_arrow_one_life", "alpha")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_jcvrm"]
+resource_name = "far_mark"
+script = ExtResource("2_ky0uj")
+id = "far_mark"
+display_name = "Far Mark"
+description = "+1 % damage of bolts and arrows for every metre to the target"
+icon = ExtResource("16_iyjgb")
+calling = "hunter"
+path = "ranger"
+at = Vector2(215, -1093)
+links = PackedStringArray("pack_instinct", "alpha")
+max_rank = 3
+bonus = {
+"far_mark": 0.01
+}
+
+[sub_resource type="Resource" id="Resource_sekr7"]
+resource_name = "one_arrow_one_life"
+script = ExtResource("2_ky0uj")
+id = "one_arrow_one_life"
+display_name = "One Arrow, One Life"
+description = "The first arrow at an unhurt enemy hits three times as hard"
+icon = ExtResource("17_joft7")
+kind = 4
+calling = "hunter"
+path = "ranger"
+at = Vector2(639, -1030)
+links = PackedStringArray("cruel_aim", "ranger_24")
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_r5qno"]
+resource_name = "alpha"
+script = ExtResource("2_ky0uj")
+id = "alpha"
+display_name = "Alpha"
+description = "The wolf never leaves you again and grows as you do"
+icon = ExtResource("18_eb48c")
+kind = 4
+calling = "hunter"
+path = "ranger"
+at = Vector2(317, -1170)
+links = PackedStringArray("ranger_24", "far_mark")
+sleeps = true
+
+[resource]
+script = ExtResource("1_m54q1")
+id = "ranger"
+display_name = "Ranger"
+motto = "Bow and leather"
+calling = "hunter"
+angle = -1.160643952576229
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_ky0uj")]([SubResource("Resource_l72ri"), SubResource("Resource_ciecd"), SubResource("Resource_mhjd7"), SubResource("Resource_hfwng"), SubResource("Resource_g457r"), SubResource("Resource_np1xf"), SubResource("Resource_jliml"), SubResource("Resource_3rtih"), SubResource("Resource_hipfy"), SubResource("Resource_ot6uw"), SubResource("Resource_gjjyy"), SubResource("Resource_adpjb"), SubResource("Resource_b4q68"), SubResource("Resource_6qut6"), SubResource("Resource_1vsft"), SubResource("Resource_vghxg"), SubResource("Resource_kkm87"), SubResource("Resource_ls5oy"), SubResource("Resource_xrfl1"), SubResource("Resource_clmmj"), SubResource("Resource_bbm6e"), SubResource("Resource_oma2m"), SubResource("Resource_kdtk2"), SubResource("Resource_gxugh"), SubResource("Resource_jcvrm"), SubResource("Resource_sekr7"), SubResource("Resource_r5qno")])

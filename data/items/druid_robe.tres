@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="worn"]
 script = ExtResource("eqs")
 slot = "chest"
+material = "cloth"
 bonus = {
 "defense": 7.0,
 "ranged_damage": 0.08

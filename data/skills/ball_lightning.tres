@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="w"]
+script = ExtResource("2")
+id = "bare_magic"
+display_name = "Bare Magic"
+kind = "wand"
+damage_3d = 4
+knockback_3d = 1.5
+ranged_3d = true
+range_3d = 14.0
+model_3d = ""
+
+[resource]
+script = ExtResource("1")
+id = "ball_lightning"
+rest = 14.0
+needs = "none"
+anim = &"zap"
+time = 0.55
+lands = 0.25
+walk = 0.5
+power = 0.6
+reach = 15.0
+radius = 3.2
+lasts = 5.0
+weapon = SubResource("w")

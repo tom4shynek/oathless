@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_o8115"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_mmycm"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/charged_arrows.png" id="3_dwbhw"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/fey_step.png" id="4_2i4ak"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/the_wild_hunt.png" id="5_ktfnv"]
+
+[sub_resource type="Resource" id="Resource_sr1sa"]
+resource_name = "spellbow_01"
+script = ExtResource("2_mmycm")
+id = "spellbow_01"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "spellbow"
+at = Vector2(443, -351)
+links = PackedStringArray("charged_arrows", "steady_draw")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_dw6cw"]
+resource_name = "spellbow_02"
+script = ExtResource("2_mmycm")
+id = "spellbow_02"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "spellbow"
+at = Vector2(525, -208)
+links = PackedStringArray("charged_arrows", "storm_touched")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_potac"]
+resource_name = "charged_arrows"
+script = ExtResource("2_mmycm")
+id = "charged_arrows"
+display_name = "Charged Arrows"
+description = "Arrows carry a spark of lightning"
+icon = ExtResource("3_dwbhw")
+calling = "hunter"
+path = "spellbow"
+at = Vector2(591, -341)
+links = PackedStringArray("spellbow_01", "spellbow_02", "spellbow_04", "spellbow_05")
+max_rank = 2
+sleeps = true
+
+[sub_resource type="Resource" id="Resource_vltbe"]
+resource_name = "spellbow_04"
+script = ExtResource("2_mmycm")
+id = "spellbow_04"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "spellbow"
+at = Vector2(650, -484)
+links = PackedStringArray("charged_arrows", "fey_step")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_aw5wa"]
+resource_name = "spellbow_05"
+script = ExtResource("2_mmycm")
+id = "spellbow_05"
+display_name = "+1 Intelligence"
+description = "+2 % magic damage, +1 % casting speed"
+kind = 1
+calling = "mage"
+path = "spellbow"
+at = Vector2(744, -321)
+links = PackedStringArray("charged_arrows", "fey_step")
+bonus = {
+"intelligence": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_7m1se"]
+resource_name = "fey_step"
+script = ExtResource("2_mmycm")
+id = "fey_step"
+display_name = "Fey Step"
+description = "A roll leaves a trail: everyone near it is 25 % slower for 2 s"
+icon = ExtResource("4_2i4ak")
+calling = "hunter"
+path = "spellbow"
+at = Vector2(812, -469)
+links = PackedStringArray("spellbow_04", "spellbow_05", "the_wild_hunt")
+max_rank = 2
+bonus = {
+"fey_step": 0.25
+}
+
+[sub_resource type="Resource" id="Resource_iilbp"]
+resource_name = "the_wild_hunt"
+script = ExtResource("2_mmycm")
+id = "the_wild_hunt"
+display_name = "The Wild Hunt"
+description = "Ghostly hounds chase whatever your arrow hits"
+icon = ExtResource("5_ktfnv")
+kind = 4
+calling = "hunter"
+path = "spellbow"
+at = Vector2(948, -547)
+links = PackedStringArray("fey_step")
+sleeps = true
+
+[resource]
+script = ExtResource("1_o8115")
+id = "spellbow"
+display_name = "Spellbow"
+calling = "hunter"
+other_calling = "mage"
+angle = -0.5235987755982988
+half_width = 0.22689280275926285
+talents = Array[ExtResource("2_mmycm")]([SubResource("Resource_sr1sa"), SubResource("Resource_dw6cw"), SubResource("Resource_potac"), SubResource("Resource_vltbe"), SubResource("Resource_aw5wa"), SubResource("Resource_7m1se"), SubResource("Resource_iilbp")])

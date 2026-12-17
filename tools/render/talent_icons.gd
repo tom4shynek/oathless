@@ -6,42 +6,15 @@ extends "res://tools/render/item_icons.gd"
 
 const OUT: int = 192
 const CANVAS: int = 768
+## Callings; what is in each picture stands in tools/talents/talent_plan.gd.
 const COLORS: Dictionary = {
-	"warrior": [Color("#e0642c"), Color("#3a0f0a"), Color("#ffc27a")],
-	"ranger": [Color("#3f9fd0"), Color("#0a1c34"), Color("#bfeaff")],
-	"survivor": [Color("#86b23c"), Color("#14260f"), Color("#f0f3a0")],
-}
-## talent -> [branch, effect, [model, size (1 = fills the circle), turn in degrees, x, y, mirrored]...]
-const PICTURES: Dictionary = {
-	"heavy_hand": ["warrior", "impact", ["iron_sword", 1.15, 0.0, 0.02, 0.0, false]],
-	"thick_skin": ["warrior", "none", ["bear_hide", 1.05, 0.0, 0.0, 0.02, false]],
-	"wide_swing": ["warrior", "arc", ["axe", 0.95, 12.0, 0.04, 0.04, false]],
-	"ram": ["warrior", "rings", ["reinforced_shield", 0.86, -14.0, 0.0, 0.0, false]],
-	"shield_wall": ["warrior", "none", ["iron_shield", 0.72, -16.0, -0.2, 0.03, false], ["iron_shield", 0.72, 16.0, 0.2, 0.03, true], ["iron_shield", 0.92, 0.0, 0.0, 0.02, false]],
-	"battle_rhythm": ["warrior", "sparks", ["copper_sword", 0.98, 0.0, 0.0, 0.0, false], ["copper_sword", 0.98, 0.0, 0.0, 0.0, true]],
-	"blood_price": ["warrior", "drops", ["guardians_heart", 0.95, 0.0, 0.0, 0.0, false]],
-	"finisher": ["warrior", "slash", ["bear_claw_dagger", 1.05, 0.0, 0.0, 0.0, false]],
-	"oathless_fury": ["warrior", "fire", ["forestblade", 1.2, -45.0, 0.0, -0.04, false]],
-	"fleet_foot": ["ranger", "speed", ["hunter_boots", 0.92, -8.0, 0.04, 0.0, false]],
-	"storm_touched": ["ranger", "bolt", ["wand", 1.1, 0.0, 0.0, 0.0, true]],
-	"slip_away": ["ranger", "speed", ["feather", 1.0, 20.0, 0.0, 0.0, false]],
-	"keen_eye": ["ranger", "sight", ["hunter_hood", 1.0, 0.0, 0.0, 0.05, false]],
-	"far_reach": ["ranger", "speed", ["iron_arrow", 1.15, 0.0, 0.0, 0.0, false]],
-	"wolfs_run": ["ranger", "speed", ["wolf_pelt", 1.05, 0.0, 0.0, 0.0, false]],
-	"quick_hands": ["ranger", "sparks", ["wand", 1.0, 0.0, 0.0, 0.0, false], ["shaman_wand", 1.0, 0.0, 0.0, 0.0, true]],
-	"cruel_aim": ["ranger", "slash", ["poison_arrow", 1.1, 0.0, 0.0, 0.0, true], ["iron_arrow", 1.1, 0.0, 0.0, 0.0, false]],
-	"forked_lightning": ["ranger", "fork", ["crystal_shard", 0.86, 0.0, 0.0, 0.1, false]],
-	"practised_hands": ["survivor", "impact", ["axe", 0.98, 0.0, 0.0, 0.0, false], ["pickaxe", 0.98, 0.0, 0.0, 0.0, true]],
-	"gatherer": ["survivor", "leaves", ["wild_berry", 1.02, 0.0, 0.0, 0.0, false]],
-	"prospector": ["survivor", "sparks", ["iron_ore", 0.72, 0.0, 0.0, 0.2, false], ["pickaxe", 0.98, 0.0, 0.0, -0.1, false]],
-	"quick_learner": ["survivor", "rings", ["explorers_map", 1.0, 0.0, 0.0, 0.0, false]],
-	"hearty_meals": ["survivor", "leaves", ["raw_meat", 0.95, -10.0, 0.0, 0.0, false]],
-	"magpie": ["survivor", "sparks", ["coin", 1.0, 0.0, 0.0, 0.05, false]],
-	"deep_breath": ["survivor", "leaves", ["spirit_bloom", 1.0, 0.0, 0.0, 0.0, false]],
-	"bitter_blood": ["survivor", "drops", ["venom_sac", 0.95, 0.0, 0.0, 0.0, false]],
-	"second_wind": ["survivor", "rings", ["treant_core", 1.0, 0.0, 0.0, 0.0, false]],
+	"warrior": [Color("#e0642c"), Color("#3a0f0a"), Color("#ffc27a")], "hunter": [Color("#7fae38"), Color("#122409"), Color("#e6f3a0")],
+	"mage": [Color("#3f8fd8"), Color("#0a1738"), Color("#bfe0ff")], "core": [Color("#c49a4c"), Color("#2c1c0c"), Color("#ffe9b0")],
 }
 
+var pictures: Dictionary = TalentPlan.pictures()
+var tints: Dictionary = COLORS
+var folder: String = "res://assets/icons/talents"
 var _cache: Dictionary[String, ImageTexture] = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -50,22 +23,24 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
+		elif a.begins_with("--out="):
+			folder = a.trim_prefix("--out=")
 	sheet_name = "icons"
 	models = {}
 	for kit: Dictionary in [HAND, ITEMS, MATERIALS, WEAPONS, ARMOR, FINDS, CHESTS, PLANTS]:
 		models.merge(kit)
 	cell = Vector2i.ONE * SIZE * SUPER
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/talents"))
-	for id: String in PICTURES:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	for id: String in pictures:
 		if only.is_empty() or only.has(id):
-			(await _picture(id)).save_png(ProjectSettings.globalize_path("res://assets/icons/talents/%s.png" % id))
+			(await _picture(id)).save_png(ProjectSettings.globalize_path(folder.path_join(id + ".png")))
 	print("Talent icons done")
 	quit()
 
 
 func _picture(id: String) -> Image:
-	var spec: Array = PICTURES[id]
-	var colors: Array = COLORS[spec[0]]
+	var spec: Array = pictures[id]
+	var colors: Array = tints[spec[0]]
 	_rng.seed = hash(id)
 	var vp: SubViewport = SubViewport.new()
 	vp.size = Vector2i(CANVAS, CANVAS)
@@ -82,7 +57,14 @@ func _picture(id: String) -> Image:
 	vp.add_child(behind)
 	for part: Array in spec.slice(2):
 		if not _cache.has(part[0]):
-			var im: Image = await _icon(part[0], 512)
+			var im: Image
+			if models.has(part[0]):
+				im = await _icon(part[0], 512)
+			else:  # only its finished icon
+				im = (load("res://assets/icons/%s.png" % part[0]) as Texture2D).get_image()
+				im.decompress()
+				im.convert(Image.FORMAT_RGBA8)
+				im.resize(512, 512, Image.INTERPOLATE_LANCZOS)
 			im.generate_mipmaps()
 			_cache[part[0]] = ImageTexture.create_from_image(im)
 		for layer: String in ["halo", "shade", "model"]:

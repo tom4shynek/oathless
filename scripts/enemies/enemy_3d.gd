@@ -28,6 +28,8 @@ enum State { IDLE, WANDER, CHASE, ATTACK, HURT, RETURN, FLEE, DEAD }
 const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline_3d.gdshader")
 ## Fleeing: until this far away, and at least this long.
 const SAFE_DISTANCE: float = 24.0
+## What a bolt of the player left on it lasts this long (s).
+const CHARGE_TIME: float = 4.0
 ## Driven on by a howl: faster for this long.
 const RAGE_TIME: float = 8.0
 
@@ -52,6 +54,10 @@ var _special: bool = false  # the attack under way is the second one
 var _attack_done: bool = false
 var _pastime_left: float = 0.0
 var _rage: float = 0.0
+var _charge: float = 0.0
+var _fear: float = 0.0  # runs from a war cry for this long
+var _stagger: float = 0.35  # how long this one keeps it from anything (s)
+var status: StatusEffects
 var _push: Vector2 = Vector2.ZERO
 # Getting round trunks and rocks: how long it has been stuck, and the detour under way.
 var _stuck: float = 0.0
@@ -76,6 +82,10 @@ func _ready() -> void:
 	if definition == null:
 		return
 	health.reset(definition.max_health_3d)
+	status = StatusEffects.new()
+	status.name = "Status"
+	status.health = health
+	add_child(status)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	var shape: CollisionShape3D = $Shape
@@ -129,7 +139,7 @@ func set_awake(on: bool) -> void:
 		remove_from_group(AWAKE)
 		if state != State.IDLE:  # back home meanwhile
 			global_position = home
-			health.reset()
+			_recover()
 			_set_state(State.IDLE)
 
 
@@ -158,13 +168,56 @@ func threat() -> int:
 func receive_hit(hit: HitInfo) -> bool:
 	if is_dead():
 		return false
-	return health.apply_hit(hit)
+	var taken: bool = health.apply_hit(hit)
+	if taken and not is_dead():
+		var slow: float = hit.slow_time
+		hit.slow_time *= 1.0 - definition.poise_3d * 0.5  # only for this one, the bolt may go on
+		status.take(hit)
+		hit.slow_time = slow
+		if hit.charged:
+			_charge = CHARGE_TIME
+	return taken
+
+
+## Struck by the player's magic a moment ago.
+func is_charged() -> bool:
+	return _charge > 0.0
+
+
+## Staggered, slowed, poisoned or bleeding.
+func is_weakened() -> bool:
+	return state == State.HURT or status.slow_left > 0.0 or status.poison_left > 0 or status.bleed_left > 0
+
+
+## Whole again.
+func _recover() -> void:
+	health.reset()
+	status.clear()
 
 
 ## Stirred up by a mate that was hit or spotted the player.
 func alert() -> void:
 	if state in [State.IDLE, State.WANDER, State.RETURN] and _target_ok():
 		_set_state(State.FLEE if _runs() else State.CHASE)
+
+
+## Called out (Bear's Challenge): comes for the player wherever it is.
+func provoke(by: Player3D) -> void:
+	if is_dead() or _runs():
+		return
+	target = by
+	_fear = 0.0
+	if state in [State.IDLE, State.WANDER, State.RETURN, State.FLEE]:
+		_set_state(State.CHASE)
+
+
+## Scared (War Cry): turns and runs for `time` seconds, then comes back.
+func frighten(time: float, of: Player3D) -> void:
+	if is_dead():
+		return
+	target = of
+	_fear = time
+	_set_state(State.FLEE)
 
 
 ## A howl: the whole band runs faster for a while.
@@ -193,6 +246,8 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_special_cooldown = maxf(0.0, _special_cooldown - delta)
 	_rage = maxf(0.0, _rage - delta)
+	_charge = maxf(0.0, _charge - delta)
+	_fear = maxf(0.0, _fear - delta)
 	var desired: Vector2 = Vector2.ZERO
 	var speed: float = 0.0
 	var me: Vector2 = ground()
@@ -210,12 +265,18 @@ func _physics_process(delta: float) -> void:
 		State.RETURN:
 			var h: Vector2 = Vector2(home.x, home.z)
 			if me.distance_to(h) < 1.0 or _state_time > 40.0:
-				health.reset()
+				_recover()
 				_rest()
 			desired = me.direction_to(h)
 			speed = definition.wander_speed_3d * 1.8
 		State.FLEE:
-			if not _target_ok() or (_state_time > 2.5 and me.distance_to(target_ground()) > SAFE_DISTANCE):
+			if not _runs():  # only scared
+				if _fear > 0.0 and _target_ok():
+					desired = target_ground().direction_to(me)
+					speed = definition.chase_speed_3d
+				else:
+					_set_state(State.CHASE)
+			elif not _target_ok() or (_state_time > 2.5 and me.distance_to(target_ground()) > SAFE_DISTANCE):
 				_settle(me)
 			else:
 				desired = target_ground().direction_to(me)
@@ -230,8 +291,9 @@ func _physics_process(delta: float) -> void:
 		State.ATTACK:
 			_attack(me, delta)
 		State.HURT:
-			if _state_time >= 0.35:
-				_set_state(State.RETURN if not _target_ok() else State.FLEE if _runs() else State.CHASE)
+			if _state_time >= _stagger:
+				_set_state(State.RETURN if not _target_ok() else State.FLEE if _runs() or _fear > 0.0 else State.CHASE)
+	speed *= status.speed_scale()
 	if speed > 0.0:
 		desired = _steer(me, _round_obstacles(desired, speed, delta))
 	_move(desired, speed, delta)
@@ -299,7 +361,7 @@ func _attack(me: Vector2, delta: float) -> void:
 func _look_for_player() -> void:
 	if definition.temper not in ["aggressive", "timid"] or not _target_ok():
 		return
-	if ground().distance_to(target_ground()) > definition.aggro_radius_3d:
+	if ground().distance_to(target_ground()) > definition.aggro_radius_3d * target.stats.scale(Stats.NOTICED):
 		return
 	if definition.temper == "timid":
 		_set_state(State.FLEE)
@@ -324,7 +386,7 @@ func _rest() -> void:
 func _settle(me: Vector2) -> void:
 	if _target_ok() and target_ground().distance_to(Vector2(home.x, home.z)) < SAFE_DISTANCE and me.distance_to(Vector2(home.x, home.z)) < 60.0:
 		home = global_position
-	health.reset()
+	_recover()
 	_set_state(State.RETURN)
 
 
@@ -371,6 +433,8 @@ func _clear_shot() -> bool:
 
 func _on_damaged(hit: HitInfo) -> void:
 	marks.show_bar()
+	if hit.lingering:
+		return
 	_flash.albedo_color.a = 0.5
 	_show_overlay(_outline if _targeted else _flash)
 	var tw: Tween = create_tween()
@@ -386,9 +450,11 @@ func _on_damaged(hit: HitInfo) -> void:
 		target = hit.attacker
 	_alert_band()
 	# A blow interrupts an attack before it lands; after the blow it is ignored.
-	if (state != State.ATTACK or not _attack_done) and _rng.randf() >= definition.poise_3d:
+	var stun: float = hit.stun * (1.0 - definition.poise_3d)
+	if stun > 0.1 or ((state != State.ATTACK or not _attack_done) and _rng.randf() >= definition.poise_3d):
+		_stagger = maxf(0.35, stun)
 		_set_state(State.HURT)
-		_play(&"hurt", 0.35)
+		_play(&"hurt", _stagger)
 	else:
 		alert()
 
@@ -537,7 +603,7 @@ func _set_state(s: State) -> void:
 
 
 func _target_ok() -> bool:
-	return target != null and is_instance_valid(target) and not target.is_dead()
+	return target != null and is_instance_valid(target) and not target.is_dead() and not target.is_hidden()
 
 
 ## The most dangerous of `found` (nearest first), the nearest of those.

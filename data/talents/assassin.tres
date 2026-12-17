@@ -1,0 +1,438 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_5di3u"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_njsnu"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/quick_knives.png" id="3_bmqwg"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/silent_step.png" id="4_rkjuk"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/backstab.png" id="5_wxc5i"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/slip_away.png" id="6_f4dql"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/shadowstep.png" id="7_7e5qb"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/poisoned_edge.png" id="8_5ha6m"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/soft_leather.png" id="9_l3pf2"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/vital_points.png" id="10_44wbm"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/fan_of_knives.png" id="11_ki7ge"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/smoke.png" id="12_sxmop"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/cut_and_run.png" id="13_klba5"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/opportunist.png" id="14_e64ii"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/night_walker.png" id="15_2pbv7"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/cold_blood.png" id="16_fn8eu"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/unseen.png" id="17_0ga7j"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/death_by_inches.png" id="18_p7y87"]
+
+[sub_resource type="Resource" id="Resource_mpokk"]
+resource_name = "assassin_01"
+script = ExtResource("2_njsnu")
+id = "assassin_01"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-132, -303)
+links = PackedStringArray("assassin_02", "assassin_03", "wanderer_08", "wanderer_19")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_fj0kj"]
+resource_name = "assassin_02"
+script = ExtResource("2_njsnu")
+id = "assassin_02"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-230, -361)
+links = PackedStringArray("assassin_01", "quick_knives", "silent_step")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_wurfq"]
+resource_name = "assassin_03"
+script = ExtResource("2_njsnu")
+id = "assassin_03"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "assassin"
+at = Vector2(-108, -414)
+links = PackedStringArray("assassin_01", "silent_step", "backstab")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_xh6m0"]
+resource_name = "quick_knives"
+script = ExtResource("2_njsnu")
+id = "quick_knives"
+display_name = "Quick Knives"
+description = "+7 % dagger speed"
+icon = ExtResource("3_bmqwg")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-328, -412)
+links = PackedStringArray("assassin_02", "assassin_07", "slip_away", "reaver_02")
+max_rank = 3
+bonus = {
+"dagger_speed": 0.07
+}
+
+[sub_resource type="Resource" id="Resource_caqp4"]
+resource_name = "silent_step"
+script = ExtResource("2_njsnu")
+id = "silent_step"
+display_name = "Silent Step"
+description = "Enemies notice you from a tenth nearer"
+icon = ExtResource("4_rkjuk")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-210, -482)
+links = PackedStringArray("assassin_02", "assassin_03", "assassin_08")
+max_rank = 3
+bonus = {
+"noticed": -0.1
+}
+
+[sub_resource type="Resource" id="Resource_2niur"]
+resource_name = "backstab"
+script = ExtResource("2_njsnu")
+id = "backstab"
+display_name = "Backstab"
+description = "+20 % damage from behind"
+icon = ExtResource("5_wxc5i")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-78, -520)
+links = PackedStringArray("assassin_03", "assassin_08", "poisoned_edge")
+max_rank = 3
+bonus = {
+"backstab": 0.2
+}
+
+[sub_resource type="Resource" id="Resource_ii7sx"]
+resource_name = "assassin_07"
+script = ExtResource("2_njsnu")
+id = "assassin_07"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-326, -532)
+links = PackedStringArray("quick_knives", "shadowstep")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_fn2mh"]
+resource_name = "assassin_08"
+script = ExtResource("2_njsnu")
+id = "assassin_08"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-167, -601)
+links = PackedStringArray("silent_step", "backstab", "shadowstep", "poisoned_edge")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_skca1"]
+resource_name = "slip_away"
+script = ExtResource("2_njsnu")
+id = "slip_away"
+display_name = "Slip Away"
+description = "+5 % chance to slip a blow"
+icon = ExtResource("6_f4dql")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-460, -557)
+links = PackedStringArray("quick_knives", "assassin_12", "soft_leather")
+max_rank = 2
+bonus = {
+"dodge": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_aec45"]
+resource_name = "shadowstep"
+script = ExtResource("2_njsnu")
+id = "shadowstep"
+display_name = "Shadowstep"
+description = "Vanish and stand behind your target; your next cut is critical"
+icon = ExtResource("7_7e5qb")
+kind = 3
+calling = "hunter"
+path = "assassin"
+at = Vector2(-288, -662)
+links = PackedStringArray("assassin_07", "assassin_08", "soft_leather", "vital_points")
+
+[sub_resource type="Resource" id="Resource_py4yk"]
+resource_name = "poisoned_edge"
+script = ExtResource("2_njsnu")
+id = "poisoned_edge"
+display_name = "Poisoned Edge"
+description = "Daggers leave poison for 2 damage"
+icon = ExtResource("8_5ha6m")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-94, -716)
+links = PackedStringArray("assassin_08", "backstab", "vital_points", "assassin_15")
+max_rank = 3
+bonus = {
+"dagger_poison": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_e1mmd"]
+resource_name = "assassin_12"
+script = ExtResource("2_njsnu")
+id = "assassin_12"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "assassin"
+at = Vector2(-560, -599)
+links = PackedStringArray("slip_away")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_7jopw"]
+resource_name = "soft_leather"
+script = ExtResource("2_njsnu")
+id = "soft_leather"
+display_name = "Soft Leather"
+description = "+4 % chance to slip a blow in a leather tunic"
+icon = ExtResource("9_l3pf2")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-418, -705)
+links = PackedStringArray("slip_away", "shadowstep", "fan_of_knives", "assassin_17")
+max_rank = 2
+bonus = {
+"leather_dodge": 0.04
+}
+
+[sub_resource type="Resource" id="Resource_3744o"]
+resource_name = "vital_points"
+script = ExtResource("2_njsnu")
+id = "vital_points"
+display_name = "Vital Points"
+description = "+30 % critical damage with daggers"
+icon = ExtResource("10_44wbm")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-231, -787)
+links = PackedStringArray("shadowstep", "poisoned_edge", "assassin_17", "smoke")
+max_rank = 2
+bonus = {
+"dagger_crit_power": 0.3
+}
+
+[sub_resource type="Resource" id="Resource_gxxso"]
+resource_name = "assassin_15"
+script = ExtResource("2_njsnu")
+id = "assassin_15"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-56, -818)
+links = PackedStringArray("poisoned_edge", "smoke")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_c5tgb"]
+resource_name = "fan_of_knives"
+script = ExtResource("2_njsnu")
+id = "fan_of_knives"
+display_name = "Fan of Knives"
+description = "Seven knives, all at once"
+icon = ExtResource("11_ki7ge")
+kind = 3
+calling = "hunter"
+path = "assassin"
+at = Vector2(-548, -736)
+links = PackedStringArray("soft_leather", "cut_and_run", "assassin_20")
+
+[sub_resource type="Resource" id="Resource_8clvf"]
+resource_name = "assassin_17"
+script = ExtResource("2_njsnu")
+id = "assassin_17"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-366, -842)
+links = PackedStringArray("soft_leather", "vital_points", "assassin_21")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_e8nld"]
+resource_name = "smoke"
+script = ExtResource("2_njsnu")
+id = "smoke"
+display_name = "Smoke"
+description = "A cloud of smoke: nobody sees you for 5 s. A blow gives you away, but it hits three times as hard"
+icon = ExtResource("12_sxmop")
+kind = 3
+calling = "hunter"
+path = "assassin"
+at = Vector2(-164, -903)
+links = PackedStringArray("vital_points", "assassin_15", "assassin_21", "opportunist")
+
+[sub_resource type="Resource" id="Resource_37upu"]
+resource_name = "cut_and_run"
+script = ExtResource("2_njsnu")
+id = "cut_and_run"
+display_name = "Cut and Run"
+description = "+12 % speed for 4 s after a kill"
+icon = ExtResource("13_klba5")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-688, -747)
+links = PackedStringArray("fan_of_knives", "night_walker")
+max_rank = 2
+bonus = {
+"hunt_speed": 0.12
+}
+
+[sub_resource type="Resource" id="Resource_2tlvx"]
+resource_name = "assassin_20"
+script = ExtResource("2_njsnu")
+id = "assassin_20"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "assassin"
+at = Vector2(-518, -874)
+links = PackedStringArray("fan_of_knives", "night_walker", "assassin_24")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_fd1b7"]
+resource_name = "assassin_21"
+script = ExtResource("2_njsnu")
+id = "assassin_21"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-286, -975)
+links = PackedStringArray("assassin_17", "smoke", "assassin_24", "cold_blood")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_lf574"]
+resource_name = "opportunist"
+script = ExtResource("2_njsnu")
+id = "opportunist"
+display_name = "Opportunist"
+description = "+15 % damage to the stunned, slowed, bleeding and poisoned"
+icon = ExtResource("14_e64ii")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-77, -1013)
+links = PackedStringArray("smoke", "cold_blood")
+max_rank = 2
+bonus = {
+"exploit": 0.15
+}
+
+[sub_resource type="Resource" id="Resource_ep6qn"]
+resource_name = "night_walker"
+script = ExtResource("2_njsnu")
+id = "night_walker"
+display_name = "Night Walker"
+description = "+10 % critical chance against whoever has not noticed you"
+icon = ExtResource("15_2pbv7")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-653, -903)
+links = PackedStringArray("cut_and_run", "assassin_20", "unseen")
+max_rank = 2
+bonus = {
+"unseen_crit": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_x3rs6"]
+resource_name = "assassin_24"
+script = ExtResource("2_njsnu")
+id = "assassin_24"
+display_name = "+1 Dexterity"
+description = "+2 % damage with daggers and bows, +0.5 % critical chance"
+kind = 1
+calling = "hunter"
+path = "assassin"
+at = Vector2(-444, -1022)
+links = PackedStringArray("assassin_20", "assassin_21", "unseen")
+bonus = {
+"dexterity": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_kjwxb"]
+resource_name = "cold_blood"
+script = ExtResource("2_njsnu")
+id = "cold_blood"
+display_name = "Cold Blood"
+description = "The first blow within 3 s after a roll hits 40 % harder"
+icon = ExtResource("16_fn8eu")
+calling = "hunter"
+path = "assassin"
+at = Vector2(-215, -1093)
+links = PackedStringArray("assassin_21", "opportunist", "death_by_inches")
+bonus = {
+"cold_blood": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_6cspi"]
+resource_name = "unseen"
+script = ExtResource("2_njsnu")
+id = "unseen"
+display_name = "Unseen"
+description = "A kill hides you for 4 s: nobody sees you. The first blow out of hiding is tripled"
+icon = ExtResource("17_0ga7j")
+kind = 4
+calling = "hunter"
+path = "assassin"
+at = Vector2(-639, -1030)
+links = PackedStringArray("night_walker", "assassin_24")
+bonus = {
+"unseen": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ohg5e"]
+resource_name = "death_by_inches"
+script = ExtResource("2_njsnu")
+id = "death_by_inches"
+display_name = "Death by Inches"
+description = "Every stab into poison makes what is left of it half as strong again"
+icon = ExtResource("18_p7y87")
+kind = 4
+calling = "hunter"
+path = "assassin"
+at = Vector2(-317, -1170)
+links = PackedStringArray("cold_blood")
+bonus = {
+"festering": 0.5
+}
+
+[resource]
+script = ExtResource("1_5di3u")
+id = "assassin"
+display_name = "Assassin"
+motto = "Daggers and leather"
+calling = "hunter"
+angle = -1.980948701013564
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_njsnu")]([SubResource("Resource_mpokk"), SubResource("Resource_fj0kj"), SubResource("Resource_wurfq"), SubResource("Resource_xh6m0"), SubResource("Resource_caqp4"), SubResource("Resource_2niur"), SubResource("Resource_ii7sx"), SubResource("Resource_fn2mh"), SubResource("Resource_skca1"), SubResource("Resource_aec45"), SubResource("Resource_py4yk"), SubResource("Resource_e1mmd"), SubResource("Resource_7jopw"), SubResource("Resource_3744o"), SubResource("Resource_gxxso"), SubResource("Resource_c5tgb"), SubResource("Resource_8clvf"), SubResource("Resource_e8nld"), SubResource("Resource_37upu"), SubResource("Resource_2tlvx"), SubResource("Resource_fd1b7"), SubResource("Resource_lf574"), SubResource("Resource_ep6qn"), SubResource("Resource_x3rs6"), SubResource("Resource_kjwxb"), SubResource("Resource_6cspi"), SubResource("Resource_ohg5e")])

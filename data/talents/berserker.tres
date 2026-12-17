@@ -1,0 +1,438 @@
+[gd_resource type="Resource" script_class="TalentPath" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/talent_path.gd" id="1_54rxa"]
+[ext_resource type="Script" path="res://scripts/progression/talent_definition.gd" id="2_s435f"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/heavy_hand.png" id="3_cq4df"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/battle_rhythm.png" id="4_nm73o"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/wide_swing.png" id="5_kk3lq"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/open_wounds.png" id="6_xjdmu"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/whirlwind.png" id="7_i8peu"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/riposte.png" id="8_i1sta"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/blood_scent.png" id="9_jp47c"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/third_cut.png" id="10_bnb8i"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/lunge.png" id="11_53nht"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/war_cry.png" id="12_re7yt"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/clean_cut.png" id="13_0t26n"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/no_retreat.png" id="14_3i78s"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/finisher.png" id="15_quhcr"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/red_mist.png" id="16_u0yag"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/dance_of_blades.png" id="17_kg5ta"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/oathless_fury.png" id="18_yu307"]
+
+[sub_resource type="Resource" id="Resource_k6svc"]
+resource_name = "berserker_01"
+script = ExtResource("2_s435f")
+id = "berserker_01"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-328, 37)
+links = PackedStringArray("berserker_02", "berserker_03", "wanderer_17", "wanderer_18")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_aqw7a"]
+resource_name = "berserker_02"
+script = ExtResource("2_s435f")
+id = "berserker_02"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-428, -18)
+links = PackedStringArray("berserker_01", "heavy_hand", "battle_rhythm")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_q5cea"]
+resource_name = "berserker_03"
+script = ExtResource("2_s435f")
+id = "berserker_03"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "berserker"
+at = Vector2(-413, 114)
+links = PackedStringArray("berserker_01", "battle_rhythm", "wide_swing")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_tw2np"]
+resource_name = "heavy_hand"
+script = ExtResource("2_s435f")
+id = "heavy_hand"
+display_name = "Heavy Hand"
+description = "+8 % melee damage"
+icon = ExtResource("3_cq4df")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-520, -78)
+links = PackedStringArray("berserker_02", "berserker_07", "open_wounds", "reaver_01")
+max_rank = 3
+bonus = {
+"melee_damage": 0.08
+}
+
+[sub_resource type="Resource" id="Resource_eocgm"]
+resource_name = "battle_rhythm"
+script = ExtResource("2_s435f")
+id = "battle_rhythm"
+display_name = "Battle Rhythm"
+description = "+6 % swing speed"
+icon = ExtResource("4_nm73o")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-523, 60)
+links = PackedStringArray("berserker_02", "berserker_03", "berserker_07", "berserker_08")
+max_rank = 3
+bonus = {
+"melee_speed": 0.06
+}
+
+[sub_resource type="Resource" id="Resource_bdjrc"]
+resource_name = "wide_swing"
+script = ExtResource("2_s435f")
+id = "wide_swing"
+display_name = "Wide Swing"
+description = "Your swing reaches 20° wider"
+icon = ExtResource("5_kk3lq")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-489, 193)
+links = PackedStringArray("berserker_03")
+max_rank = 2
+bonus = {
+"swing_arc": 20.0
+}
+
+[sub_resource type="Resource" id="Resource_i3rk4"]
+resource_name = "berserker_07"
+script = ExtResource("2_s435f")
+id = "berserker_07"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-624, -16)
+links = PackedStringArray("heavy_hand", "battle_rhythm", "open_wounds", "whirlwind")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_bfic8"]
+resource_name = "berserker_08"
+script = ExtResource("2_s435f")
+id = "berserker_08"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-604, 156)
+links = PackedStringArray("battle_rhythm", "whirlwind", "riposte")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_vqsik"]
+resource_name = "open_wounds"
+script = ExtResource("2_s435f")
+id = "open_wounds"
+display_name = "Open Wounds"
+description = "Cuts leave a wound that bleeds for 2 more damage"
+icon = ExtResource("6_xjdmu")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-712, -120)
+links = PackedStringArray("heavy_hand", "berserker_07", "berserker_12", "blood_scent")
+max_rank = 3
+bonus = {
+"bleed": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_yuyth"]
+resource_name = "whirlwind"
+script = ExtResource("2_s435f")
+id = "whirlwind"
+display_name = "Whirlwind"
+description = "Spin three times through everything around you"
+icon = ExtResource("7_i8peu")
+kind = 3
+calling = "warrior"
+path = "berserker"
+at = Vector2(-717, 82)
+links = PackedStringArray("berserker_07", "berserker_08", "blood_scent", "third_cut")
+
+[sub_resource type="Resource" id="Resource_nqw8q"]
+resource_name = "riposte"
+script = ExtResource("2_s435f")
+id = "riposte"
+display_name = "Riposte"
+description = "For 3 s after a dodge, +50 % chance that your next cut is critical"
+icon = ExtResource("8_i1sta")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-667, 277)
+links = PackedStringArray("berserker_08", "third_cut")
+max_rank = 2
+bonus = {
+"riposte": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_6lqnl"]
+resource_name = "berserker_12"
+script = ExtResource("2_s435f")
+id = "berserker_12"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "berserker"
+at = Vector2(-799, -186)
+links = PackedStringArray("open_wounds", "lunge")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_h03sg"]
+resource_name = "blood_scent"
+script = ExtResource("2_s435f")
+id = "blood_scent"
+display_name = "Blood Scent"
+description = "+10 % swing speed for 5 s after a kill"
+icon = ExtResource("9_jp47c")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-820, -9)
+links = PackedStringArray("open_wounds", "whirlwind", "lunge", "berserker_17")
+max_rank = 2
+bonus = {
+"kill_haste": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_luck0"]
+resource_name = "third_cut"
+script = ExtResource("2_s435f")
+id = "third_cut"
+display_name = "Third Cut"
+description = "Every third swing hits twice as hard"
+icon = ExtResource("10_bnb8i")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-797, 193)
+links = PackedStringArray("whirlwind", "riposte", "berserker_17", "war_cry")
+bonus = {
+"third_cut": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_ja5n8"]
+resource_name = "berserker_15"
+script = ExtResource("2_s435f")
+id = "berserker_15"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-737, 360)
+links = PackedStringArray("war_cry")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_23uhj"]
+resource_name = "lunge"
+script = ExtResource("2_s435f")
+id = "lunge"
+display_name = "Lunge"
+description = "Cross six metres in a blink, blade first"
+icon = ExtResource("11_53nht")
+kind = 3
+calling = "warrior"
+path = "berserker"
+at = Vector2(-912, -107)
+links = PackedStringArray("berserker_12", "blood_scent", "berserker_20")
+
+[sub_resource type="Resource" id="Resource_x1egp"]
+resource_name = "berserker_17"
+script = ExtResource("2_s435f")
+id = "berserker_17"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-912, 104)
+links = PackedStringArray("blood_scent", "third_cut", "berserker_20", "berserker_21")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_f7mh4"]
+resource_name = "war_cry"
+script = ExtResource("2_s435f")
+id = "war_cry"
+display_name = "War Cry"
+description = "+25 % damage for 8 s, the weak turn and run"
+icon = ExtResource("12_re7yt")
+kind = 3
+calling = "warrior"
+path = "berserker"
+at = Vector2(-864, 309)
+links = PackedStringArray("third_cut", "berserker_15", "berserker_21", "no_retreat")
+
+[sub_resource type="Resource" id="Resource_3oag7"]
+resource_name = "clean_cut"
+script = ExtResource("2_s435f")
+id = "clean_cut"
+display_name = "Clean Cut"
+description = "+10 % damage to chiefs, guardians and other great enemies"
+icon = ExtResource("13_0t26n")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-991, -223)
+links = PackedStringArray("finisher")
+max_rank = 2
+bonus = {
+"giant_slayer": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_nv6su"]
+resource_name = "berserker_20"
+script = ExtResource("2_s435f")
+id = "berserker_20"
+display_name = "+1 Vitality"
+description = "+2 health"
+kind = 1
+path = "berserker"
+at = Vector2(-1016, -11)
+links = PackedStringArray("lunge", "berserker_17", "finisher")
+bonus = {
+"vitality": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_pr6yh"]
+resource_name = "berserker_21"
+script = ExtResource("2_s435f")
+id = "berserker_21"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-987, 240)
+links = PackedStringArray("berserker_17", "war_cry", "berserker_24", "red_mist")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_gva50"]
+resource_name = "no_retreat"
+script = ExtResource("2_s435f")
+id = "no_retreat"
+display_name = "No Retreat"
+description = "Nothing pushes you back in the middle of a swing"
+icon = ExtResource("14_3i78s")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-916, 440)
+links = PackedStringArray("war_cry", "red_mist")
+bonus = {
+"no_retreat": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_cqbia"]
+resource_name = "finisher"
+script = ExtResource("2_s435f")
+id = "finisher"
+display_name = "Finisher"
+description = "+25 % damage to enemies below a third of health"
+icon = ExtResource("15_quhcr")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-1108, -114)
+links = PackedStringArray("clean_cut", "berserker_20", "dance_of_blades")
+max_rank = 2
+bonus = {
+"execute": 0.25
+}
+
+[sub_resource type="Resource" id="Resource_b8uqh"]
+resource_name = "berserker_24"
+script = ExtResource("2_s435f")
+id = "berserker_24"
+display_name = "+1 Strength"
+description = "+2 % damage with swords and other heavy weapons, +1 % knockback"
+kind = 1
+calling = "warrior"
+path = "berserker"
+at = Vector2(-1107, 126)
+links = PackedStringArray("berserker_21", "dance_of_blades", "oathless_fury")
+bonus = {
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Resource_hw8qj"]
+resource_name = "red_mist"
+script = ExtResource("2_s435f")
+id = "red_mist"
+display_name = "Red Mist"
+description = "The fewer your hearts, the harder you hit: up to +10 % damage"
+icon = ExtResource("16_u0yag")
+calling = "warrior"
+path = "berserker"
+at = Vector2(-1054, 360)
+links = PackedStringArray("berserker_21", "no_retreat", "oathless_fury")
+max_rank = 3
+bonus = {
+"red_mist": 0.1
+}
+
+[sub_resource type="Resource" id="Resource_qq800"]
+resource_name = "dance_of_blades"
+script = ExtResource("2_s435f")
+id = "dance_of_blades"
+display_name = "Dance of Blades"
+description = "Every hit without a pause adds 5 % swing speed, up to half"
+icon = ExtResource("17_kg5ta")
+kind = 4
+calling = "warrior"
+path = "berserker"
+at = Vector2(-1211, -39)
+links = PackedStringArray("finisher", "berserker_24")
+bonus = {
+"blade_dance": 0.05
+}
+
+[sub_resource type="Resource" id="Resource_rumvl"]
+resource_name = "oathless_fury"
+script = ExtResource("2_s435f")
+id = "oathless_fury"
+display_name = "Oathless Fury"
+description = "Below 40 % health every blow hits half as hard again and gives 1 health back"
+icon = ExtResource("18_yu307")
+kind = 4
+calling = "warrior"
+path = "berserker"
+at = Vector2(-1172, 310)
+links = PackedStringArray("berserker_24", "red_mist")
+bonus = {
+"fury": 0.5,
+"life_on_hit": 1.0
+}
+
+[resource]
+script = ExtResource("1_54rxa")
+id = "berserker"
+display_name = "Berserker"
+motto = "Steel and fury"
+calling = "warrior"
+angle = -3.2550390549694246
+half_width = 0.41015237421866746
+talents = Array[ExtResource("2_s435f")]([SubResource("Resource_k6svc"), SubResource("Resource_aqw7a"), SubResource("Resource_q5cea"), SubResource("Resource_tw2np"), SubResource("Resource_eocgm"), SubResource("Resource_bdjrc"), SubResource("Resource_i3rk4"), SubResource("Resource_bfic8"), SubResource("Resource_vqsik"), SubResource("Resource_yuyth"), SubResource("Resource_nqw8q"), SubResource("Resource_6lqnl"), SubResource("Resource_h03sg"), SubResource("Resource_luck0"), SubResource("Resource_ja5n8"), SubResource("Resource_23uhj"), SubResource("Resource_x1egp"), SubResource("Resource_f7mh4"), SubResource("Resource_3oag7"), SubResource("Resource_nv6su"), SubResource("Resource_pr6yh"), SubResource("Resource_gva50"), SubResource("Resource_cqbia"), SubResource("Resource_b8uqh"), SubResource("Resource_hw8qj"), SubResource("Resource_qq800"), SubResource("Resource_rumvl")])

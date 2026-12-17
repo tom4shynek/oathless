@@ -49,9 +49,13 @@ signal hurt(hit: HitInfo)
 signal fell
 ## A blow that went past (the Slip Away talent).
 signal dodged
+## A blow the shield stopped (the Shield Arm talent).
+signal blocked
 signal ate(item: ItemDefinition, healed: int)
 ## Got up by itself instead of falling (the Second Wind talent).
 signal second_wind
+## The blow that should have killed him did not (the Unbroken talent).
+signal held_on
 signal rolled(direction: Vector2)
 ## A blow or a missile went past while he rolled.
 signal evaded
@@ -64,6 +68,10 @@ const AIM_HOLD: float = 0.45
 const MAX_TWIST: float = 1.15
 ## Second Wind comes back after this long (s).
 const SECOND_WIND_REST: float = 120.0
+## ... and Unbroken (s).
+const UNBROKEN_REST: float = 180.0
+## Thorns reach whoever strikes from this near (m).
+const THORNS_REACH: float = 4.5
 ## The quickened step after a kill lasts this long (s).
 const HUNT_TIME: float = 4.0
 const EAT_PAUSE: float = 0.6
@@ -105,6 +113,11 @@ var _regen_time: float = 0.0
 @onready var equipment: Equipment = $Equipment
 var _base_health: int = 20
 var _wind_rest: float = 0.0
+var _unbroken_rest: float = 0.0
+var prowess: Prowess
+var skills: SkillBelt
+var _dash_left: float = 0.0
+var _dash_speed: Vector2 = Vector2.ZERO
 var _hunt_left: float = 0.0
 var _eat_rest: float = 0.0
 var _warmth: float = 0.0  # health still to come from a slow meal
@@ -121,6 +134,15 @@ func _ready() -> void:
 	effects.name = "StepFx"
 	add_child(effects)
 	effects.setup(self)
+	prowess = Prowess.new()
+	prowess.name = "Prowess"
+	add_child(prowess)
+	prowess.setup(self)
+	prowess.hidden_changed.connect(_show_hidden)
+	skills = SkillBelt.new()
+	skills.name = "Skills"
+	add_child(skills)
+	skills.setup(self)
 	_base_health = health.max_health
 	stats.changed.connect(_on_stats_changed)
 	health.damaged.connect(_on_damaged)
@@ -134,8 +156,11 @@ func _physics_process(delta: float) -> void:
 	move = move.rotated(-deg_to_rad(view_yaw))
 	var before: Vector2 = _planar
 	_tick_roll(move, delta)
+	_dash_left = maxf(0.0, _dash_left - delta)
 	if is_rolling():
 		_planar = _roll_dir * _roll_speed() * status.speed_scale()
+	elif is_dashing():
+		_planar = _dash_speed
 	elif move.length() > 0.01:
 		_planar = _planar.move_toward(move * speed() * move_scale * status.speed_scale(), acceleration * delta)
 	else:
@@ -174,9 +199,10 @@ func stop_action() -> void:
 
 ## Throws himself where he is going (standing: where he looks). False = not now.
 func roll(direction: Vector2 = Vector2.ZERO) -> bool:
-	if _dead or is_rolling() or _roll_rest > 0.0:
+	if _dead or is_rolling() or is_dashing() or _roll_rest > 0.0:
 		return false
 	gatherer.cancel()
+	skills.caster.cancel()
 	(get_node("Forager") as Forager3D).cancel()
 	stop_action()
 	_roll_dir = direction.normalized() if direction.length() > 0.1 else facing()
@@ -196,7 +222,40 @@ func is_rolling() -> bool:
 
 ## The part of the roll on which nothing hits him.
 func is_untouchable() -> bool:
-	return _roll_time >= roll_safe_from and _roll_time <= roll_safe_to
+	return is_dashing() or (_roll_time >= roll_safe_from and _roll_time <= roll_safe_to)
+
+
+## Flies forward `distance` metres in `time` seconds (the Lunge); nothing hits him on the way.
+func dash(direction: Vector2, distance: float, time: float) -> void:
+	_dash_left = time
+	_dash_speed = direction.normalized() * distance / maxf(time, 0.05)
+	_evaded = true  # says nothing about it
+	_heading = atan2(direction.x, direction.y)
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## Stands somewhere else at once, looking in `direction`.
+func step_to(at: Vector2, direction: Vector2) -> void:
+	global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+	_planar = Vector2.ZERO
+	_push = Vector2.ZERO
+	_heading = atan2(direction.x, direction.y)
+	_visual.rotation.y = _heading
+	face(direction)
+	reset_physics_interpolation()
+
+
+## Would he fit there, no trunk or rock in the way?
+func is_room(at: Vector2) -> bool:
+	var q: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	var body: CollisionShape3D = $Shape
+	q.shape = body.shape
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(at.x, world.height_at(at.x, at.y) + 0.95, at.y))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 func _tick_roll(move: Vector2, delta: float) -> void:
@@ -242,21 +301,57 @@ func receive_hit(hit: HitInfo) -> bool:
 		return false
 	if _dead or _invulnerable_left > 0.0:
 		return false
-	if randf() < stats.total(Stats.DODGE):
+	if randf() < prowess.dodge_chance():
 		_invulnerable_left = hit_invulnerability * 0.5
 		dodged.emit()
 		return false
-	hit.damage = maxi(1, PlayerStats.whole(hit.damage * (1.0 - stats.damage_reduction())))
+	if prowess.blocks():
+		_invulnerable_left = hit_invulnerability * 0.5
+		blocked.emit()
+		return false
+	_return_blow(hit)
+	hit.damage = maxi(1, PlayerStats.whole(hit.damage * (1.0 - stats.damage_reduction(prowess.defense())) * stats.scale(Stats.DAMAGE_TAKEN) * (1.0 - prowess.shelter())))
 	if hit.damage >= health.current and stats.total(Stats.SECOND_WIND) > 0.0 and _wind_rest <= 0.0:
 		_wind_rest = SECOND_WIND_REST
 		_invulnerable_left = 1.5
 		health.heal(maxi(1, roundi(health.max_health * stats.total(Stats.SECOND_WIND)) - health.current))
 		second_wind.emit()
 		return false
+	if hit.damage >= health.current and stats.has(Stats.UNBROKEN) and _unbroken_rest <= 0.0:
+		_unbroken_rest = UNBROKEN_REST
+		_invulnerable_left = 2.0
+		held_on.emit()
+		return false
 	var taken: bool = health.apply_hit(hit)
 	if taken and not _dead:
 		status.take(hit)
 	return taken
+
+
+## Thorns: a part of the blow goes back to whoever struck it.
+func _return_blow(hit: HitInfo) -> void:
+	var foe: Enemy3D = hit.attacker as Enemy3D
+	if foe == null or not stats.has(Stats.THORNS) or foe.ground().distance_to(ground()) > THORNS_REACH:
+		return
+	var back: int = PlayerStats.whole(hit.damage * stats.total(Stats.THORNS))
+	if back > 0:
+		var thorn: HitInfo = HitInfo.new(back, ground(), 0.0, self)
+		thorn.lingering = true
+		foe.receive_hit(thorn)
+
+
+func ground() -> Vector2:
+	return Vector2(global_position.x, global_position.z)
+
+
+## Nobody sees him (the Unseen talent).
+func is_hidden() -> bool:
+	return prowess.is_hidden()
+
+
+func _show_hidden(hidden: bool) -> void:
+	for n: Node in _visual.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).transparency = 0.65 if hidden else 0.0
 
 
 ## Metres per second with the bonuses.
@@ -288,6 +383,7 @@ func eat(item: ItemDefinition) -> bool:
 func on_kill(_enemy: Enemy3D) -> void:
 	health.heal(roundi(stats.total(Stats.LIFE_ON_KILL)))
 	_hunt_left = HUNT_TIME
+	prowess.killed()
 
 
 func _on_stats_changed() -> void:
@@ -306,6 +402,8 @@ func revive(at: Vector3) -> void:
 	health.reset()
 	health.invulnerable = false
 	status.clear()
+	prowess.forget()
+	skills.forget_rest()
 	global_position = at
 	_planar = Vector2.ZERO
 	_push = Vector2.ZERO
@@ -320,6 +418,7 @@ func _tick_health(delta: float) -> void:
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
 	_since_hit += delta
 	_wind_rest = maxf(0.0, _wind_rest - delta)
+	_unbroken_rest = maxf(0.0, _unbroken_rest - delta)
 	_eat_rest = maxf(0.0, _eat_rest - delta)
 	if _warmth > 0.0 and not _dead:
 		_warmth -= _warmth_rate * delta
@@ -327,11 +426,11 @@ func _tick_health(delta: float) -> void:
 		if _warmth_part >= 1.0:
 			_warmth_part -= 1.0
 			health.heal(1)
-	if _dead or health.current >= health.max_health or _since_hit < regen_delay / stats.scale(Stats.REGEN):
+	if _dead or health.current >= health.max_health or _since_hit < regen_delay / prowess.regeneration():
 		_regen_time = 0.0
 		return
 	_regen_time += delta
-	if _regen_time >= regen_interval / stats.scale(Stats.REGEN):
+	if _regen_time >= regen_interval / prowess.regeneration():
 		_regen_time = 0.0
 		health.heal(1)
 
@@ -342,7 +441,7 @@ func _on_damaged(hit: HitInfo) -> void:
 		return
 	_invulnerable_left = hit_invulnerability
 	var away: Vector2 = Vector2(global_position.x, global_position.z) - hit.source_position
-	if away.length() > 0.01:
+	if away.length() > 0.01 and not prowess.stands_firm():
 		_push = away.normalized() * hit.knockback
 	if not health.is_dead() and not is_acting() and not is_rolling():
 		animator.play(&"hurt", 0.32)
@@ -352,6 +451,9 @@ func _on_damaged(hit: HitInfo) -> void:
 func _on_died() -> void:
 	_dead = true
 	status.clear()
+	gatherer.cancel()
+	skills.caster.cancel()
+	_dash_left = 0.0
 	move_scale = 0.0
 	_planar = Vector2.ZERO
 	stop_action()

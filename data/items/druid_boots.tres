@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="worn"]
 script = ExtResource("eqs")
 slot = "feet"
+material = "cloth"
 bonus = {
 "defense": 3.0,
 "forage_yield": 0.1

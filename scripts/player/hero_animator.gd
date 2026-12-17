@@ -35,6 +35,8 @@ var twist: float = 0.0
 var push: Vector2 = Vector2.ZERO
 ## Turning (radians per second).
 var turning: float = 0.0
+var _whirl: float = 0.0  # turns round himself still to come (radians)
+var _whirl_speed: float = 0.0
 
 var _skeleton: Skeleton3D
 var _model: Node3D
@@ -122,6 +124,12 @@ func play(clip: StringName, duration: float, part: Part = Part.UPPER, melt: floa
 	_action_length = maxf(duration, 0.05)
 	_stays = stays
 	_legs_in = 1.0 if part == Part.WHOLE or speed < 0.8 else 0.0
+
+
+## Spins round himself `turns` times (0 = stops).
+func whirl(turns: int, duration: float) -> void:
+	_whirl = TAU * turns
+	_whirl_speed = _whirl / maxf(duration, 0.05)
 
 
 ## Lets go of the action; the body goes back to what the legs do.
@@ -273,4 +281,5 @@ func _bend_over(delta: float) -> void:
 	if _action == &"" or _action_part == Part.UPPER:
 		want = Vector2(clampf(push.x * 0.006 + turning * speed * 0.011, -0.2, 0.2), clampf(push.y * 0.008, -0.16, 0.14))
 	_lean = _lean.lerp(want, 1.0 - exp(-9.0 * delta))
-	_model.rotation = Vector3(_lean.y, 0.0, -_lean.x)
+	_whirl = maxf(0.0, _whirl - _whirl_speed * delta)
+	_model.rotation = Vector3(_lean.y, _whirl, -_lean.x)

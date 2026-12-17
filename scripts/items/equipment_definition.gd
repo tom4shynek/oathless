@@ -4,6 +4,8 @@ extends Resource
 
 ## head | chest | legs | feet | shield | amulet | ring
 @export_enum("head", "chest", "legs", "feet", "shield", "amulet", "ring") var slot: String = "head"
+## Some talents ask what it is made of ("none" = nothing that matters).
+@export_enum("none", "cloth", "leather", "metal", "wood") var material: String = "none"
 ## Stats id -> amount.
 @export var bonus: Dictionary = {}
 @export var set_bonus: EquipmentSet
