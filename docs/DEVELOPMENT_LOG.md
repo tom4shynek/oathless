@@ -1,5 +1,35 @@
 # OATHLESS – Development Log
 
+## Gear in four tiers in the game: stations, recipes, bow (2026-12-17)
+
+- Three new stations by the homestead (11 in all): **Weapon Station** (weapons and shields, tiers 1-3), **Armor Station** (armour, tiers 1-3), **Arcane Station** (everything epic). Arrows are made at the workbench.
+- 12 sets of five pieces, 28 weapons, 4 shields, 3 arrows and their recipes come from one file, `tools/gear/build_gear.py`. Each tier is made from the piece before it; a worn piece counts and is upgraded on him.
+- Gloves have their own slot (Hands). He starts in the common Scout Armor; the old hunter, iron and druid sets are the rare tier under new ids (`ItemDefinition.RENAMED` keeps old saves working).
+- The bow shoots: arrows from the backpack (the best first), drawn string, `shoot` movement, arrow count on the action bar. Nine talents and two skills of the Ranger woke up (Split Shot, Rain of Arrows): 17 of 18 skills work. Five talents still sleep, they need the wolf companion.
+- Clubs can stun. Old recipes of the wooden, stone and iron swords, iron dagger, Forestblade and three old shields are gone; the things stay as finds. The anvil and the enchanting table have nothing to make until repairs and enchanting exist.
+- New materials Hardwood, Mooncap, Forest Bloom, Primal Essence have temporary sources (trees, existing plants, elites, boss chests).
+- Daggers and trousers are not in the bible: their recipes are our own.
+- Known: forest_cave sometimes has no room for its wooden chest (a warning in the saves test). Numbers are not balanced by play yet.
+- Tests: 289 passed.
+
+## Gear in four tiers: heavy, light and weapons (2026-12-17, models approved)
+
+- Heavy: Iron Armor, Reinforced Iron, Guardian Iron (today's Iron Guardian with gauntlets), Forest Guardian. Light: Scout Armor, Reinforced Scout, Shadow Scout (today's Forest Hunter with gloves), Forest Stalker.
+  Five pieces each. Epics have light in their shoulders, a heart on the breast and their own crown (antlers / the wolf with a mask of bark).
+- Twenty weapons: clubs, swords, daggers (not in the bible, our own names), bows, shields. Generators `war_sets.py`, `gear_arms.py`.
+- `copper_sword` and `copper_dagger` are now the plain common models, already visible in the game; the old ones live on as `forged_copper_sword` and `forged_copper_dagger`. Their icons wait for the wiring.
+- A bead thinner than its neighbours tears when a shield is made light: paint it (`lined()`), don't model it.
+- Not in the game yet: items, recipes, the gloves slot, stations.
+
+## Gear in four tiers, first line: the druid (2026-12-17, models approved)
+
+- Four druid sets of **five pieces** (gloves are new): Druid Armor, Wildwood Druid, Ancient Druid (the forest druid with gloves and a new wreath on the breast), Forestheart Druid.
+  Four staves and four wands in the same language: crook → ring with silk and runes → antlers and floating shards → ancient bark, a flower and the light of the forest.
+- Generators: `gear_magic.py` (staves, wands, shared parts: mooncaps, petals, the heart), `druid_sets.py` (sets). In `armor3d.py` a part tagged `on` is only baked into
+  another one: that is how light lies in the bark without costing triangles.
+- Not in the game yet: no items, recipes or gloves slot. Only `wooden_staff` already looks new in the game, the plain common one.
+- Pictures: `tools/render/gear_tiers.gd` → `docs/gear/`.
+
 ## Active skills (2026-12-17)
 
 - Three skills at a time on **Q, right mouse button and R** (gamepad: LB, Y, RB); E stays for picking and opening. Six looks were proposed

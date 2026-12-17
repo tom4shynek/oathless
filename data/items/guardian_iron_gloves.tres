@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/guardian_iron_gloves.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+[ext_resource type="Resource" path="res://data/sets/guardian_iron.tres" id="set"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "hands"
+material = "metal"
+bonus = {
+"defense": 5.0,
+"melee_damage": 0.05
+}
+set_bonus = ExtResource("set")
+
+[resource]
+script = ExtResource("1")
+id = "guardian_iron_gloves"
+display_name = "Guardian Iron Gauntlets"
+description = "Black iron of the old wardens."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/chests/wooden_chest.gltf"
+model_scale = 0.4
+rarity = 2
+equipment = SubResource("worn")

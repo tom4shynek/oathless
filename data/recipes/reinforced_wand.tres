@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/reinforced_wand.tres" id="reinforced_wand"]
+[ext_resource type="Resource" path="res://data/items/wooden_wand.tres" id="wooden_wand"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="spider_silk"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="mooncap"]
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_wand"
+order = 67
+stations = PackedStringArray("weapon_station")
+result = ExtResource("reinforced_wand")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wooden_wand"): 1,
+ExtResource("spider_silk"): 2,
+ExtResource("mooncap"): 2
+})
+experience = 5

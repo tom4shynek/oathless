@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/stone_arrow.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/arrow_definition.gd" id="ars"]
+
+[sub_resource type="Resource" id="arrow"]
+script = ExtResource("ars")
+damage = 1
+
+[resource]
+script = ExtResource("1")
+id = "stone_arrow"
+display_name = "Stone Arrow"
+description = "Flint bites deeper."
+icon = ExtResource("icon")
+max_stack = 99
+category = "ammo"
+model_3d = "res://assets/source_models/weapons/stone_arrow.gltf"
+model_scale = 1.0
+rarity = 1
+arrow = SubResource("arrow")

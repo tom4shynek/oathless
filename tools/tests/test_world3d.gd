@@ -10,6 +10,9 @@ var _failed: int = 0
 var _faced: Array[float] = [0.0]
 
 
+const LIGHT_RARE: Array[String] = ["shadow_scout_hood", "shadow_scout_tunic", "shadow_scout_pants", "shadow_scout_boots", "shadow_scout_gloves"]
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -35,6 +38,7 @@ func _run() -> void:
 	await _test_treasure(world)
 	await _test_backpack(world)
 	await _test_progress(world)
+	await _test_bow(world)
 	await _test_skills(world)
 	await _test_windows(world)
 	await _test_crafting(world)
@@ -796,10 +800,12 @@ func _test_backpack(world: ForestWorld) -> void:
 	_check("sorting joins stacks, weapons first", inv.get_slot(0).item.category == "weapon" and inv.get_slot(_slot_of(inv, "wood")).amount == 30)
 	var skeleton: Skeleton3D = player.find_child("Skeleton3D", true, false) as Skeleton3D
 	var speed: float = player.speed()
-	for id: String in ["hunter_hood", "hunter_tunic", "hunter_pants", "hunter_boots", "wooden_shield"]:
+	for id: String in LIGHT_RARE:
+		inv.add(_item(id))
+	for id: String in LIGHT_RARE + ["wooden_shield"]:
 		player.equipment.equip_from(_slot_of(inv, id))
-	_check("worn armour leaves the backpack and shows on the hero", not inv.has("hunter_hood") and skeleton.has_node("hunter_hood")
-		and skeleton.has_node("Shield") and not (skeleton.get_node("Boots") as MeshInstance3D).visible)
+	_check("worn armour leaves the backpack and shows on the hero", not inv.has("shadow_scout_hood") and skeleton.has_node("shadow_scout_hood")
+		and skeleton.has_node("Shield") and not (skeleton.get_node("Boots") as MeshInstance3D).visible and not (skeleton.get_node("Hands") as MeshInstance3D).visible)
 	_check("a full set gives its bonus", is_equal_approx(player.speed(), speed * 1.14) and player.stats.total(Stats.CRIT) > 0.12, "%.2f m/s" % player.speed())
 	_check("the tunic raises the maximum health", player.health.max_health == 21 and player.health.current == 21)
 	_check("a hood is no shield", not player.equipment.equip_from(_slot_of(inv, "hunters_pendant"), "head"))
@@ -812,10 +818,10 @@ func _test_backpack(world: ForestWorld) -> void:
 		lost += player.health.max_health - player.health.current
 	var want: float = 400.0 * (1.0 - player.stats.damage_reduction())
 	_check("armour softens blows", absf(lost - want) < 25.0, "%d of 400, expected %.0f" % [lost, want])
-	inv.add(_item("iron_helmet"))
-	var helmet: int = _slot_of(inv, "iron_helmet")
+	inv.add(_item("guardian_iron_helm"))
+	var helmet: int = _slot_of(inv, "guardian_iron_helm")
 	player.equipment.equip_from(helmet)
-	_check("another helmet swaps with the hood", inv.get_slot(helmet).item.id == "hunter_hood" and player.equipment.get_item("head").id == "iron_helmet")
+	_check("another helmet swaps with the hood", inv.get_slot(helmet).item.id == "shadow_scout_hood" and player.equipment.get_item("head").id == "guardian_iron_helm")
 	for slot: String in Equipment.SLOTS:
 		player.equipment.unequip(slot)
 	_check("undressed he is as before", is_equal_approx(player.speed(), speed) and player.health.max_health == 20 and not skeleton.has_node("Shield"))
@@ -877,7 +883,7 @@ func _test_progress(world: ForestWorld) -> void:
 	p.gain(p.needed() + 5)
 	_check("enough experience makes a level and two points", p.level == 2 and ups[0] == 1 and p.points == 4 and p.experience == 5 and player.health.max_health == 21)
 	_check("the way starts in the middle", not tree.learn("oathless_fury") and not tree.learn("heavy_hand") and tree.is_open(tree.get_talent("hardy")) and not tree.is_open(tree.get_talent("berserker_01")))
-	_check("a sleeping talent can't be learned, the way leads through it", not tree.can_learn(tree.get_talent("split_shot")) and not tree.way_to("the_wild_hunt").has("split_shot"))
+	_check("a sleeping talent can't be learned, the way leads through it", not tree.can_learn(tree.get_talent("call_the_wolf")) and not tree.way_to("split_shot").has("call_the_wolf"))
 	var way: PackedStringArray = tree.way_to("heavy_hand")
 	p.refund(20)
 	for id: String in way:
@@ -1040,6 +1046,54 @@ func _test_treasure(world: ForestWorld) -> void:
 	await process_frame
 
 
+## The bow: held in the left hand, shoots the best arrows he has, nothing without them; the clubs stun.
+func _test_bow(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var keys: ScriptedInputProvider = player.input_provider as ScriptedInputProvider
+	for k: int in 3:
+		await physics_frame
+	player.equipment.equip_from(_slot_of(player.inventory, "wooden_shield"))
+	player.inventory.add(_item("hunting_bow"))
+	player.tools.select(player.tools.slots.find(_item("hunting_bow")))
+	var skeleton: Skeleton3D = player.find_child("Skeleton3D", true, false) as Skeleton3D
+	_check("a bow is in the left hand, the shield makes room", player.held_tool() != null and player.holds_bow()
+		and (player.held_tool().get_parent() as BoneAttachment3D).bone_name == Player3D.BOW_BONE and not (skeleton.get_node("Shield") as Node3D).visible)
+	var said: Array[int] = [0]
+	player.gatherer.no_arrows.connect(func() -> void: said[0] += 1)
+	keys.press(InputProvider.ATTACK)
+	await _ticks(5)
+	_check("no arrows, no shot", said[0] == 1 and not player.gatherer.is_swinging(), str(said[0]))
+	player.inventory.add(_item("wooden_arrow"), 3)
+	player.inventory.add(_item("iron_arrow"), 1)
+	var deer: EnemyDefinition = (load("res://data/enemies/ancient_guardian.tres") as EnemyDefinition).duplicate()
+	deer.max_health_3d = 400
+	var foe: Enemy3D = _spawn_enemy(world, deer, player, player.global_position + Vector3(7, 0, 0))
+	await physics_frame
+	foe.set_physics_process(false)
+	keys.press(InputProvider.ATTACK)
+	await _ticks(90)
+	var lost: int = foe.health.max_health - foe.health.current
+	_check("an iron arrow goes first and hits", lost >= 9 and not player.inventory.has("iron_arrow") and player.inventory.get_amount("wooden_arrow") == 3, "%d lost" % lost)
+	foe.health.current = foe.health.max_health
+	player.stats.set_bonus(&"test", {Stats.FIRST_ARROW: 2.0, Stats.ARROW_BLEED: 2.0, Stats.CRIT: -5.0})
+	keys.press(InputProvider.ATTACK)
+	await _ticks(60)
+	lost = foe.health.max_health - foe.health.current
+	_check("one arrow, one life: three times as hard", lost >= 18, "%d lost" % lost)
+	player.stats.set_bonus(&"test", {})
+	var maul: WeaponDefinition = _item("guardian_maul").weapon
+	var stunned: int = 0
+	for k: int in 200:
+		player.prowess.begin(maul)
+		stunned += 1 if player.prowess.blow(maul, foe).stun > 0.0 else 0
+	_check("a maul stuns now and then", stunned > 50 and stunned < 110, "%d of 200" % stunned)
+	foe.queue_free()
+	player.tools.select(0)
+	_check("back to the sword, the shield is there again", not player.holds_bow() and (skeleton.get_node("Shield") as Node3D).visible)
+	player.queue_free()
+	await process_frame
+
+
 ## What the talents do in a fight, one after another (bonuses given directly).
 ## The active skills: keys, rest, places, and what each of them does.
 func _test_skills(world: ForestWorld) -> void:
@@ -1086,7 +1140,13 @@ func _test_skills(world: ForestWorld) -> void:
 		for i: int in player.inventory.size():
 			if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == "wooden_shield" and player.equipment.get_item("shield") == null:
 				player.equipment.equip_from(i)
-		player.tools.select(0)
+		if skill.needs == "bow":
+			if not player.inventory.has("hunting_bow"):
+				player.inventory.add(_item("hunting_bow"))
+				player.inventory.add(_item("stone_arrow"), 20)
+			player.tools.select(player.tools.slots.find(_item("hunting_bow")))
+		else:
+			player.tools.select(0)
 		var foes: Array[Enemy3D] = []
 		for at: Vector3 in [Vector3(1.6, 0, 0.4), Vector3(2.0, 0, -0.8), Vector3(1.8, 0, 1.4)]:
 			var e: Enemy3D = _spawn_enemy(world, wolf, player, player.global_position + at)
@@ -1106,7 +1166,7 @@ func _test_skills(world: ForestWorld) -> void:
 				most = maxi(most, 1 if e.status.speed_scale() < 0.1 else 0)
 		if belt.rest_left(t.id) <= 0.0:
 			results.append("%s: did not happen" % t.id)
-		for k: int in 70 if t.id in ["falling_star", "ball_lightning", "chain_lightning"] else 25:
+		for k: int in 70 if t.id in ["rain_of_arrows", "falling_star", "ball_lightning", "chain_lightning"] else 25:
 			await physics_frame
 		var hurt: int = foes.filter(func(e: Enemy3D) -> bool: return e.health.current < e.health.max_health).size()
 		var ok: bool = true
@@ -1122,7 +1182,7 @@ func _test_skills(world: ForestWorld) -> void:
 					await physics_frame
 				ok = player.health.current >= 7
 			"entangling_roots": ok = hurt == 3 and most == 1
-			"lunge", "fan_of_knives": ok = hurt >= 1
+			"lunge", "fan_of_knives", "split_shot": ok = hurt >= 1
 			_: ok = hurt == 3
 		if not ok:
 			results.append("%s: %d hurt, %s" % [t.id, hurt, player.global_position - before])
@@ -1132,7 +1192,8 @@ func _test_skills(world: ForestWorld) -> void:
 			if n is BallLightning3D or n is HealingSpring3D or n is EntanglingRoots3D:
 				n.queue_free()
 		await physics_frame
-	_check("each of the fifteen skills does its thing", results.is_empty(), "; ".join(results))
+	_check("each of the seventeen skills does its thing", results.is_empty(), "; ".join(results))
+	_check("the skills of the bow took their arrows", player.inventory.get_amount("stone_arrow") in range(12, 20), str(player.inventory.get_amount("stone_arrow")))
 	# rest
 	belt.put(0, "war_cry")
 	belt.forget_rest()
@@ -1333,19 +1394,19 @@ func _test_windows(world: ForestWorld) -> void:
 	_check("I opens the backpack, the game waits", bag.is_open and paused)
 	for i: int in 30:
 		await process_frame
-	var tunic: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "hunter_tunic"))
+	var tunic: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "scout_armor_tunic"))
 	var chest: ItemSlot = bag.worn_slot("chest")
 	await _drag(tunic, chest)
-	_check("the tunic dragged onto the chest is worn", player.equipment.get_item("chest") == _item("hunter_tunic") and chest.item == _item("hunter_tunic") and tunic.item == null)
-	await _drag(bag.bag_slot(_slot_of(player.inventory, "hunter_hood")), chest)
-	_check("a hood dragged onto the chest is not", player.equipment.get_item("chest") == _item("hunter_tunic") and player.inventory.has("hunter_hood"))
+	_check("the tunic dragged onto the chest is worn", player.equipment.get_item("chest") == _item("scout_armor_tunic") and chest.item == _item("scout_armor_tunic") and tunic.item == null)
+	await _drag(bag.bag_slot(_slot_of(player.inventory, "scout_armor_hood")), chest)
+	_check("a hood dragged onto the chest is not", player.equipment.get_item("chest") == _item("scout_armor_tunic") and player.inventory.has("scout_armor_hood"))
 	await _drag(bag.bar.slot_view(0), bag.bar.slot_view(7))
 	_check("the sword dragged to key 8 sits there", player.tools.slots[7] == _item("short_sword") and player.tools.slots[0] == null)
-	var hood: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "hunter_hood"))
+	var hood: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "scout_armor_hood"))
 	bag._on_hovered(hood, true)
-	_check("the card tells what the hood does", bag.tip.visible and bag.tip.text().contains("+5 Defense") and bag.tip.text().contains("Forest Hunter"))
+	_check("the card tells what the hood does", bag.tip.visible and bag.tip.text().contains("+4 Defense") and bag.tip.text().contains("Critical"))
 	bag._on_right_clicked(hood)
-	_check("a right click wears it", player.equipment.get_item("head") == _item("hunter_hood"))
+	_check("a right click wears it", player.equipment.get_item("head") == _item("scout_armor_hood"))
 	talents.set_open(true)
 	await process_frame
 	_check("one window closes the other, the game still waits", talents.is_open and not bag.is_open and paused)
@@ -1405,7 +1466,7 @@ func _test_crafting(world: ForestWorld) -> void:
 		var front: Vector3 = s.global_position + s.global_basis.z * (s.definition.half_size.y + 0.9)
 		if s.ground().distance_to(home) > 18.0 or not world.is_walkable(front.x, front.z) or CraftingStation3D.nearest(root.get_tree(), Vector2(front.x, front.z), 1.5) != s:
 			lost.append(s.definition.id)
-	_check("all 8 stations stand by the homestead, each used from its front", yard.stations.size() == 8 and kinds.size() == 8 and lost.is_empty(), ", ".join(lost))
+	_check("all 11 stations stand by the homestead, each used from its front", yard.stations.size() == 11 and kinds.size() == 11 and lost.is_empty(), ", ".join(lost))
 
 	var crafting: Crafting = Crafting.new()
 	root.add_child(crafting)
@@ -1434,9 +1495,9 @@ func _test_crafting(world: ForestWorld) -> void:
 			if not kinds.has(id):
 				bad.append("%s at %s" % [r.id, id])
 	for id: String in kinds:
-		if crafting.at_station(id).size() < 2:
+		if crafting.at_station(id).size() < 2 and not id in ["anvil", "enchanting_table"]:
 			bad.append(id + " knows too little")
-	_check("every recipe can be made from things the world gives", crafting.recipes.size() >= 40 and bad.is_empty(), ", ".join(bad))
+	_check("every recipe can be made from things the world gives", crafting.recipes.size() >= 110 and bad.is_empty(), ", ".join(bad))
 
 	var ingot: RecipeDefinition = crafting.recipe("copper_ingot")
 	_check("no materials, no ingot", not crafting.craft(ingot) and player.inventory.get_amount("copper_ingot") == 0)
@@ -1444,19 +1505,35 @@ func _test_crafting(world: ForestWorld) -> void:
 	player.inventory.add(_item("coal"), 5)
 	_check("7 ores and 5 coals make 3 ingots", crafting.times(ingot) == 3 and not crafting.craft(ingot, 4) and crafting.craft(ingot, 3)
 		and player.inventory.get_amount("copper_ingot") == 3 and player.inventory.get_amount("copper_ore") == 1 and player.inventory.get_amount("coal") == 2)
-	var sword: RecipeDefinition = crafting.recipe("forestblade")
-	player.inventory.add(_item("iron_sword"))
-	player.inventory.add(_item("ancient_fragment"), 3)
-	player.inventory.add(_item("spirit_essence"), 2)
-	player.tools.select(player.tools.slots.find(_item("iron_sword")))
-	_check("the sword in hand can become another", player.tools.selected_item() == _item("iron_sword") and crafting.craft(sword) and not player.tools.slots.has(_item("iron_sword"))
-		and player.tools.selected_item() != null and player.tools.slots.has(_item("forestblade")))
+	var sword: RecipeDefinition = crafting.recipe("forged_copper_sword")
+	player.inventory.add(_item("copper_sword"))
+	player.inventory.add(_item("leather"), 2)
+	player.tools.select(player.tools.slots.find(_item("copper_sword")))
+	_check("the sword in hand can become another", player.tools.selected_item() == _item("copper_sword") and crafting.craft(sword) and not player.tools.slots.has(_item("copper_sword"))
+		and player.tools.selected_item() != null and player.tools.slots.has(_item("forged_copper_sword")))
+	crafting.equipment = player.equipment
+	player.equipment.equip_from(_slot_of(player.inventory, "scout_armor_hood"))
+	player.inventory.add(_item("leather"), 2)
+	player.inventory.add(_item("spider_silk"), 2)
+	_check("what he wears becomes better on him", crafting.craft(crafting.recipe("reinforced_scout_hood")) and player.equipment.get_item("head") == _item("reinforced_scout_hood")
+		and not player.inventory.has("reinforced_scout_hood") and not player.inventory.has("leather") and crafting.have(_item("scout_armor_hood")) == 0)
+	var line: PackedStringArray = []
+	for id: String in HeroOutfit.SETS:
+		for piece: String in HeroOutfit.SETS[id]:
+			var r: RecipeDefinition = crafting.recipe("%s_%s" % [id, piece])
+			var made: ItemDefinition = r.result if r != null else null
+			if made == null or r.stations[0] != ("arcane_station" if made.rarity == 3 else "armor_station") or (made.rarity > 0) != r.ingredients.keys().any(func(i: ItemDefinition) -> bool: return i.equipment != null and i.rarity == made.rarity - 1):
+				line.append("%s_%s" % [id, piece])
+			elif (made.equipment.set_bonus != null) != (made.rarity > 0) or (made.rarity > 0 and made.equipment.set_bonus.pieces.size() != 5):
+				line.append("set of " + made.id)
+	_check("60 pieces of armour, each tier made from the one before, the epic at the altar", line.is_empty(), ", ".join(line))
 	while player.inventory.free_slots() > 0:
 		player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
 	var cape: RecipeDefinition = crafting.recipe("copper_dagger")
-	player.inventory.remove("pine_cone", 2)
-	player.inventory.add(_item("copper_ingot"), 47)  # a full stack of 50
+	player.inventory.remove("pine_cone", 3)
+	player.inventory.add(_item("copper_ingot"), 50 - player.inventory.get_amount("copper_ingot"))  # a full stack of 50
 	player.inventory.add(_item("leather"), 2)
+	player.inventory.add(_item("wood"), 5)
 	player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
 	_check("a full backpack makes nothing and loses nothing", crafting.times(cape) == 2 and not crafting.craft(cape) and player.inventory.get_amount("copper_ingot") == 50)
 	player.inventory.remove("leather", 1)
@@ -1489,6 +1566,7 @@ func _test_crafting(world: ForestWorld) -> void:
 	_check("the window keeps its size over all recipes", heights.size() == 1 and heights.keys()[0] < 900, str(heights.keys()))
 	window.station = kinds["workbench"]
 	window._opened()
+	player.inventory.remove("wood", player.inventory.get_amount("wood"))
 	player.inventory.add(_item("wood"), 10)
 	window.choose(crafting.recipe("wood_plank"))
 	window._step(999)
@@ -1755,7 +1833,7 @@ func _test_item_kit() -> void:
 
 ## The crafting stations: all there, standing on the ground, life-sized and light.
 func _test_stations() -> void:
-	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station"]
+	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station", "weapon_station", "armor_station", "arcane_station"]
 	var bad: PackedStringArray = []
 	for id: String in ids:
 		var scene: PackedScene = load("res://assets/source_models/stations/%s.gltf" % id) as PackedScene
@@ -1789,9 +1867,13 @@ func _test_chests() -> void:
 ## Weapons, arrows and shields: a model and an icon for each, true size, held at the origin.
 func _test_weapon_kit() -> void:
 	var lengths: Dictionary[String, Vector2] = {"sword": Vector2(0.8, 1.2), "forestblade": Vector2(0.9, 1.3), "dagger": Vector2(0.35, 0.65), "spear": Vector2(1.6, 2.3), "bow": Vector2(1.2, 1.7),
-		"staff": Vector2(1.5, 2.2), "wand": Vector2(0.4, 0.8), "arrow": Vector2(0.65, 0.85), "shield": Vector2(0.6, 1.1)}
+		"staff": Vector2(1.5, 2.3), "wand": Vector2(0.4, 0.8), "arrow": Vector2(0.65, 0.85), "shield": Vector2(0.6, 1.1),
+		"club": Vector2(0.7, 1.2), "bonecrusher": Vector2(0.8, 1.3), "maul": Vector2(0.9, 1.5), "blade": Vector2(0.9, 1.3), "fang": Vector2(0.4, 0.7)}
 	var ids: PackedStringArray = ["wooden_sword", "stone_sword", "copper_sword", "iron_sword", "forestblade", "copper_dagger", "iron_dagger", "bone_dagger", "bone_spear", "bear_claw_dagger",
-		"wooden_bow", "hunter_bow", "wooden_staff", "forest_staff", "shaman_wand", "wooden_arrow", "stone_arrow", "iron_arrow", "poison_arrow", "wooden_shield", "reinforced_shield", "iron_shield"]
+		"wooden_bow", "hunter_bow", "wooden_staff", "forest_staff", "shaman_wand", "wooden_arrow", "stone_arrow", "iron_arrow", "poison_arrow", "wooden_shield", "reinforced_shield", "iron_shield",
+		"wooden_club", "reinforced_club", "bonecrusher", "guardian_maul", "forged_copper_sword", "ironbark_sword", "guardian_blade", "forged_copper_dagger", "ironbark_dagger", "guardian_fang",
+		"hunting_bow", "reinforced_bow", "stalker_bow", "forestheart_bow", "wooden_wand", "reinforced_wand", "wildwood_wand", "forestheart_wand", "runed_staff", "ancient_staff", "forestheart_staff",
+		"bone_shield", "reinforced_bone_shield", "ironwood_shield", "guardian_shield"]
 	var bad: PackedStringArray = []
 	for id: String in ids:
 		var scene: PackedScene = load("res://assets/source_models/weapons/%s.gltf" % id) as PackedScene
@@ -1804,7 +1886,7 @@ func _test_weapon_kit() -> void:
 		var box: AABB = mesh.get_aabb()
 		var span: Vector2 = lengths[id.get_slice("_", id.get_slice_count("_") - 1)]
 		var size: float = box.get_longest_axis_size()
-		if size < span.x or size > span.y or not box.grow(0.08).has_point(Vector3.ZERO) or mesh.get_faces().size() > 3 * 7100:
+		if size < span.x or size > span.y or not box.grow(0.08).has_point(Vector3.ZERO) or mesh.get_faces().size() > 3 * 11100:
 			bad.append("%s %s" % [id, box])
 		model.free()
 	_check("weapon kit: %d weapons, arrows and shields with icons" % ids.size(), bad.is_empty(), ", ".join(bad))
@@ -1828,11 +1910,11 @@ func _test_armor() -> void:
 			if bone < 0 or not (skeleton.get_bone_global_rest(bone) * worn.skin.get_bind_pose(i)).is_equal_approx(Transform3D.IDENTITY):
 				bad.append("%s does not fit bone %s" % [id, worn.skin.get_bind_name(i)])
 				break
-		for covered: String in HeroOutfit.HIDES.get(id.get_slice("_", 1), PackedStringArray()):
+		for covered: String in HeroOutfit.covers(id):
 			if (skeleton.get_node(covered) as MeshInstance3D).visible:
 				bad.append("%s leaves %s visible" % [id, covered])
-	_check("12 armour pieces fit the hero", bad.is_empty() and HeroOutfit.PIECES.size() == 12, ", ".join(bad))
-	_check("armour pieces are light", triangles > 0 and triangles < 21000, "%d triangles at most" % triangles)
+	_check("60 armour pieces fit the hero", bad.is_empty() and HeroOutfit.PIECES.size() == 60, ", ".join(bad))
+	_check("armour pieces are light", triangles > 0 and triangles < 26000, "%d triangles at most" % triangles)
 	HeroOutfit.undress(hero)
 	var clothed: bool = true
 	for piece: String in ["Torso", "Belt", "Arms", "Cloak", "Legs", "Boots"]:
@@ -2021,9 +2103,9 @@ func _test_saves(world: ForestWorld) -> void:
 	player.progression.gain(400)
 	player.talents.learn(player.talents.talents.filter(func(t: TalentDefinition) -> bool: return player.talents.can_learn(t))[0].id)
 	player.inventory.add(ItemDefinition.by_id("coal"), 130)
-	player.inventory.add(ItemDefinition.by_id("hunter_tunic"), 1)
+	player.inventory.add(ItemDefinition.by_id("scout_armor_tunic"), 1)
 	for i: int in player.inventory.size():
-		if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == "hunter_tunic":
+		if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == "scout_armor_tunic":
 			player.equipment.equip_from(i)
 	player.tools.select(1)
 	var tree: Dictionary = {}
@@ -2085,7 +2167,7 @@ func _test_saves(world: ForestWorld) -> void:
 	var again: Player3D = b[1]
 	_check("load: level, points and talents", again.progression.level == int(was["progression"]["level"]) and again.progression.level > 3 and again.talents.spent() == 1
 		and again.progression.points == int(was["progression"]["points"]))
-	_check("load: backpack, clothes and the tool in hand", again.inventory.get_amount("coal") == 130 and again.equipment.get_item("chest").id == "hunter_tunic" and again.tools.selected == 1)
+	_check("load: backpack, clothes and the tool in hand", again.inventory.get_amount("coal") == 130 and again.equipment.get_item("chest").id == "scout_armor_tunic" and again.tools.selected == 1)
 	_check("load: place and health", again.global_position.distance_to(at) < 0.2 and again.health.current == again.health.max_health - 5)
 	_check("load: the broken rock is gone, the things on the ground lie there", not tree["alive"] and lying > 0 and ResourceDrop3D.save_all(self).size() == lying, str(lying))
 	_check("load: the emptied chest is empty", (b[2] as WorldChests3D).chests[0].is_emptied() and is_equal_approx((b[2] as WorldChests3D)._refill[(b[2] as WorldChests3D).chests[0]], 300.0))

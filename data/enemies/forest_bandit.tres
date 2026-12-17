@@ -5,8 +5,9 @@
 [ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
 [ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
 [ext_resource type="Resource" path="res://data/items/iron_dagger.tres" id="item_iron_dagger"]
-[ext_resource type="Resource" path="res://data/items/hunter_pants.tres" id="item_hunter_pants"]
-[ext_resource type="Resource" path="res://data/items/hunter_boots.tres" id="item_hunter_boots"]
+[ext_resource type="Resource" path="res://data/items/shadow_scout_pants.tres" id="item_hunter_pants"]
+[ext_resource type="Resource" path="res://data/items/shadow_scout_boots.tres" id="item_hunter_boots"]
+[ext_resource type="Resource" path="res://data/items/wooden_arrow.tres" id="x_wooden_arrow"]
 
 [sub_resource type="Resource" id="loot_leather"]
 script = ExtResource("2_loot")
@@ -35,6 +36,13 @@ chance = 0.08
 script = ExtResource("2_loot")
 item = ExtResource("item_hunter_boots")
 chance = 0.08
+
+[sub_resource type="Resource" id="more_wooden_arrow"]
+script = ExtResource("2_loot")
+item = ExtResource("x_wooden_arrow")
+min_amount = 2
+max_amount = 5
+chance = 0.35
 
 [resource]
 script = ExtResource("1_def")
@@ -65,4 +73,4 @@ special_time = 0.8
 special_cooldown = 3.5
 special_style = "knife"
 special_count = 1
-loot = Array[ExtResource("2_loot")]([SubResource("loot_leather"), SubResource("loot_coin"), SubResource("loot_iron_dagger"), SubResource("loot_hunter_pants"), SubResource("loot_hunter_boots")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_leather"), SubResource("loot_coin"), SubResource("loot_iron_dagger"), SubResource("loot_hunter_pants"), SubResource("loot_hunter_boots"), SubResource("more_wooden_arrow")])

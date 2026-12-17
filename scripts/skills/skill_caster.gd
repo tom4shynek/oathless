@@ -46,6 +46,8 @@ func cast(skill: SkillDefinition) -> String:
 		player.face(_foe.ground() - player.ground())
 	player.play_action(skill.anim, skill.time)
 	player.move_scale = skill.walk
+	if skill.needs == "bow":
+		BowDraw3D.draw(player, player.gatherer.best_arrow(), skill.lands, skill.time)
 	if skill.id == "whirlwind":
 		player.animator.whirl(skill.count, skill.time)
 		SwingArc3D.follow(player, skill.time)
@@ -64,6 +66,10 @@ func lacks(skill: SkillDefinition) -> String:
 		return "Needs a blade in hand"
 	if skill.needs == "shield" and player.equipment.get_item("shield") == null:
 		return "Needs a shield"
+	if skill.needs == "bow" and (_in_hand() == null or not _in_hand().is_bow()):
+		return "Needs a bow in hand"
+	if skill.arrows > player.gatherer.arrow_count():
+		return "Needs %d arrows" % skill.arrows
 	return ""
 
 
@@ -104,6 +110,9 @@ func _physics_process(delta: float) -> void:
 func _land() -> void:
 	var p: Prowess = player.prowess
 	var here: Vector3 = player.global_position
+	var quiver: Array[ItemDefinition] = []
+	for k: int in _skill.arrows:
+		quiver.append(player.gatherer.take_arrow())
 	if _weapon != null and _skill.power > 0.0 and _skill.id != "shadowstep":
 		p.begin(_weapon)
 	match _skill.id:
@@ -149,6 +158,18 @@ func _land() -> void:
 				knife.reach = _skill.reach
 				_world().add_child(knife)
 				knife.launch(here + Vector3(way.x * 0.4, 1.1, way.y * 0.4), way)
+		"split_shot":
+			var far: float = player.prowess.reach(_weapon)
+			var aim: Vector2 = (_foe.ground() - player.ground()).normalized() if is_instance_valid(_foe) else player.facing()
+			for k: int in quiver.size():
+				var turn: float = deg_to_rad(lerpf(-_skill.amount, _skill.amount, float(k) / maxi(quiver.size() - 1, 1)))
+				var way: Vector2 = aim.rotated(turn)
+				var meant: Enemy3D = _foe if absf(turn) < 0.01 else Enemy3D.worst(Enemy3D.find_in_arc(get_tree(), player.ground(), way, far, 16.0))
+				player.gatherer.loose_arrow(quiver[k], _weapon, meant, _blow(meant), way)
+		"rain_of_arrows":
+			var rain: RainOfArrows3D = RainOfArrows3D.new()
+			rain.setup(self, _skill, _weapon, quiver[0])
+			_put_down(rain, _spot())
 		"smoke":
 			SkillFx.smoke(_world(), here, _skill.radius, _skill.lasts, 90)
 			p.hide(_skill.lasts)
@@ -272,6 +293,8 @@ const FIST: WeaponDefinition = preload("res://data/skills/fist.tres")
 
 func _find_foe(skill: SkillDefinition) -> Enemy3D:
 	var reach: float = maxf(skill.reach, 3.0)
+	if skill.needs == "bow":
+		reach = player.prowess.reach(_in_hand())
 	var marked: Enemy3D = player.targeting.target if is_instance_valid(player.targeting.target) else null
 	if marked != null and not marked.is_dead() and marked.ground().distance_to(player.ground()) <= reach + 1.0:
 		return marked

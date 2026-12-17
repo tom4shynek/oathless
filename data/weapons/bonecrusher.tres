@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 120.0
+move_multiplier = 0.6
+stun_3d = 0.9
+id = "bonecrusher"
+display_name = "Bonecrusher"
+kind = "club"
+swing_time_3d = 0.76
+damage_3d = 13
+model_3d = "res://assets/source_models/weapons/bonecrusher.gltf"
+reach_m = 2.0
+knockback_3d = 7.2
+stun_chance_3d = 0.3

@@ -796,14 +796,14 @@ def druid_hood():
     s = Sdf()
     s.ops += list(o.ops)
     i = skull(0.015, MOSS)
-    i.ell(h + V(0, -0.05, 0.016), (0.094, 0.13, 0.1), k=0.04)
+    i.ell(h + V(0, -0.05, 0.016), (0.094, 0.13, 0.072), k=0.03)
     i.chain([tuple(h + V(0, 0.02, -0.07)), (0, 0.016, 1.52), (0, 0.018, 1.4)], [0.092, 0.12, 0.16], k=0.04)
     s.fn(i.eval, (-0.22, -0.25, 1.35), (0.22, 0.25, 1.9), mode="-", k=0.003)
 
     def face(P):  # a pointed arch
         q = P - h
         x, z = np.abs(q[..., 0]), q[..., 2]
-        wide = 0.079 * np.sqrt(np.clip(1 - np.clip((z - 0.0) / 0.1, 0, 1) ** 2.4, 0, 1)) - 0.03 * ss(-0.05, -0.2, z)
+        wide = 0.079 * np.sqrt(np.clip(1 - np.clip(z / 0.078, 0, 1) ** 2.4, 0, 1)) - 0.03 * ss(-0.05, -0.2, z) - 0.05 * ss(0.077, 0.095, z)
         return np.maximum(x - wide, q[..., 1] + 0.0)
     s.fn(face, h + V(-0.1, -0.25, -0.3), h + V(0.1, 0.0, 0.11), mode="-", k=0.004)
     s.disp(lambda P: np.sin((P[..., 1] - P[..., 2] * 0.6) * 85 + noise(P, 8, 2) * 7) * 0.003)
@@ -1083,10 +1083,12 @@ def bind(ob, parts):
 
 
 def game(name, made):
-    solid, owner, locks = [], [], []
+    solid, owner, locks, guests = [], [], [], []
     for piece, parts in made.items():
         for kind, p in parts:
-            if "stations" in p:
+            if "on" in p:  # only baked into the part it lies on
+                guests.append(p)
+            elif "stations" in p:
                 locks.append((piece, kind, p))
             else:
                 solid.append(p)
@@ -1101,8 +1103,8 @@ def game(name, made):
         if q is not p:
             bpy.data.objects.remove(q)
     lows = G.unwrap(lows, SIZE)
-    glows = any(p.data.materials[0].name == "glow" for p in solid)
-    im = G.bake(name, [(lo, [hi]) for lo, hi in zip(lows, solid)], SIZE, REACH)
+    glows = any(p.data.materials[0].name == "glow" for p in solid + guests)
+    im = G.bake(name, [(lo, [hi] + [g for g in guests if g["on"] == hi.name]) for lo, hi in zip(lows, solid)], SIZE, REACH)
     if not glows:
         im.pop("glow")
     m = G.baked_material(name, im)
@@ -1114,7 +1116,7 @@ def game(name, made):
         pieces.setdefault(piece, []).append((kind, lo))
     for piece, kind, p in locks:
         pieces[piece].append((kind, G.light_locks(p)))
-    for p in solid + [p for _, _, p in locks]:
+    for p in solid + guests + [p for _, _, p in locks]:
         bpy.data.objects.remove(p)
     arm = H.make_armature()
     total = 0

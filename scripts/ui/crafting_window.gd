@@ -5,11 +5,16 @@ extends GameWindow
 ## at a station with open_at(); E or Esc closes it. All rules are in Crafting.
 
 const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
-const HEIGHT: float = 712.0
+const HEIGHT: float = 736.0
 const LIST_WIDTH: float = 430.0
 const DETAIL_WIDTH: float = 470.0
 ## Item category -> filter (the rest are materials). Shown at stations that make several kinds.
 const GROUPS: Dictionary[String, String] = {"weapon": "Weapons", "tool": "Weapons", "equipment": "Armour", "food": "Food", "potion": "Potions"}
+## Kind of weapon, material of armour -> the line it belongs to.
+const LINES: Dictionary[String, String] = {
+	"club": "Clubs", "sword": "Blades", "dagger": "Blades", "spear": "Blades", "bow": "Bows", "wand": "Magic", "staff": "Magic",
+	"shield": "Shields", "metal": "Heavy", "leather": "Light", "cloth": "Magic",
+}
 
 var crafting: Crafting
 var player: Player3D
@@ -25,6 +30,8 @@ var _title: Label
 var _words: Label
 var _filters: HBoxContainer
 var _scroll: ScrollContainer
+var _quiet: Label
+var _detail: Control
 var _list: VBoxContainer
 var _stage: Control
 var _picture: TextureRect
@@ -84,7 +91,8 @@ func _build() -> Control:
 	left.add_child(_build_list())
 	row.add_child(left)
 	var right: WoodPanel = WoodPanel.make(28)
-	right.add_child(_build_detail())
+	_detail = _build_detail()
+	right.add_child(_detail)
 	row.add_child(right)
 	return row
 
@@ -111,6 +119,8 @@ func _build_list() -> Control:
 	_filters = HBoxContainer.new()
 	_filters.add_theme_constant_override("separation", 6)
 	col.add_child(_filters)
+	_quiet = UiStyle.text("", 20, UiStyle.TEXT_DIM, true)
+	col.add_child(_quiet)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -255,6 +265,10 @@ func _fill_filters() -> void:
 
 
 func _group_of(r: RecipeDefinition) -> String:
+	if r.result.weapon != null and station.fine_filters:
+		return LINES.get(r.result.weapon.kind, "Blades")
+	if r.result.equipment != null:
+		return LINES.get("shield" if r.result.equipment.slot == "shield" else r.result.equipment.material, "Gear")
 	return GROUPS.get(r.result.category, "Materials")
 
 
@@ -280,6 +294,14 @@ func _fill_list() -> void:
 		_list.add_child(row)
 		_rows.append(row)
 	_scroll.scroll_vertical = 0
+	_quiet.text = station.quiet if known.is_empty() else ""
+	_quiet.visible = known.is_empty()
+	(_detail.get_parent() as Control).visible = not known.is_empty()
+	if known.is_empty():
+		chosen = null
+		_make.disabled = true
+		_clear(_needs)
+		return
 	var first: RecipeDefinition = _rows[0].recipe
 	for row: RecipeRow in _rows:
 		if row.recipe.id == _remembered.get(station.id, ""):
@@ -331,7 +353,7 @@ func _refresh() -> void:
 
 ## Picture, name, and have / need.
 func _need_row(item: ItemDefinition, need: int) -> Control:
-	var have: int = player.inventory.get_amount(item.id)
+	var have: int = crafting.have(item)
 	var enough: bool = have >= need
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -368,12 +390,14 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 # ---------------------------------------------------------------- doing
 
 func _step(by: int) -> void:
+	if chosen == null:
+		return
 	count = clampi(count + by, 1, maxi(crafting.times(chosen), 1))
 	_refresh()
 
 
 func make() -> void:
-	if not crafting.craft(chosen, count):
+	if chosen == null or not crafting.craft(chosen, count):
 		return
 	count = 1
 	_refresh()

@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="item_raw_meat"]
 [ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="item_wolf_pelt"]
 [ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="item_animal_bone"]
-[ext_resource type="Resource" path="res://data/items/hunter_hood.tres" id="item_hunter_hood"]
+[ext_resource type="Resource" path="res://data/items/shadow_scout_hood.tres" id="item_hunter_hood"]
 
 [sub_resource type="Resource" id="loot_raw_meat"]
 script = ExtResource("2_loot")

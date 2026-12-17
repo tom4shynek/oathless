@@ -7,9 +7,10 @@
 [ext_resource type="Resource" path="res://data/items/forestblade.tres" id="item_forestblade"]
 [ext_resource type="Resource" path="res://data/items/guardians_heart.tres" id="item_guardians_heart"]
 [ext_resource type="Resource" path="res://data/items/iron_shield.tres" id="item_iron_shield"]
-[ext_resource type="Resource" path="res://data/items/iron_helmet.tres" id="item_iron_helmet"]
-[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_helm.tres" id="item_iron_helmet"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_chestplate.tres" id="item_iron_chestplate"]
 [ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="item_ancient_ring"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="x_primal_essence"]
 
 [sub_resource type="Resource" id="loot_ancient_fragment"]
 script = ExtResource("2_loot")
@@ -53,6 +54,13 @@ script = ExtResource("2_loot")
 item = ExtResource("item_ancient_ring")
 chance = 0.4
 
+[sub_resource type="Resource" id="more_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("x_primal_essence")
+min_amount = 2
+max_amount = 3
+chance = 1.0
+
 [resource]
 script = ExtResource("1_def")
 id = "ancient_guardian"
@@ -83,4 +91,4 @@ special_cooldown = 7.5
 special_radius = 3.8
 special_slow = 0.4
 special_slow_time = 1.6
-loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone"), SubResource("loot_forestblade"), SubResource("loot_guardians_heart"), SubResource("loot_iron_shield"), SubResource("loot_iron_helmet"), SubResource("loot_iron_chestplate"), SubResource("loot_ancient_ring")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone"), SubResource("loot_forestblade"), SubResource("loot_guardians_heart"), SubResource("loot_iron_shield"), SubResource("loot_iron_helmet"), SubResource("loot_iron_chestplate"), SubResource("loot_ancient_ring"), SubResource("more_primal_essence")])

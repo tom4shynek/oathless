@@ -6,8 +6,10 @@
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
 [ext_resource type="Resource" path="res://data/items/treant_core.tres" id="item_treant_core"]
 [ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="item_forest_amulet"]
-[ext_resource type="Resource" path="res://data/items/druid_pants.tres" id="item_druid_pants"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_pants.tres" id="item_druid_pants"]
 [ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="item_spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="x_hardwood"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="x_primal_essence"]
 
 [sub_resource type="Resource" id="loot_spirit_essence"]
 script = ExtResource("2_loot")
@@ -44,6 +46,20 @@ script = ExtResource("2_loot")
 item = ExtResource("item_druid_pants")
 chance = 0.12
 
+[sub_resource type="Resource" id="more_hardwood"]
+script = ExtResource("2_loot")
+item = ExtResource("x_hardwood")
+min_amount = 2
+max_amount = 4
+chance = 1.0
+
+[sub_resource type="Resource" id="more_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("x_primal_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.35
+
 [resource]
 script = ExtResource("1_def")
 id = "corrupted_treant"
@@ -73,4 +89,4 @@ special_cooldown = 5.5
 special_radius = 1.7
 special_slow = 0.0
 special_slow_time = 1.3
-loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core"), SubResource("loot_forest_amulet"), SubResource("loot_druid_pants"), SubResource("loot_spirit_essence")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core"), SubResource("loot_forest_amulet"), SubResource("loot_druid_pants"), SubResource("loot_spirit_essence"), SubResource("more_hardwood"), SubResource("more_primal_essence")])

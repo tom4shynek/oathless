@@ -57,6 +57,7 @@ const ITEMS: Dictionary = {
 const STATIONS: Dictionary = {
 	"workbench": ["Workbench", 24.0, 20.0], "campfire": ["Campfire", 20.0, 22.0], "furnace": ["Furnace", 22.0, 16.0], "tanning_rack": ["Tanning Rack", 22.0, 10.0],
 	"alchemy_table": ["Alchemy Table", 18.0, 18.0], "anvil": ["Anvil", 24.0, 22.0], "enchanting_table": ["Enchanting Table", 10.0, 24.0], "cooking_station": ["Cooking Station", 20.0, 18.0],
+	"weapon_station": ["Weapon Station", 22.0, 16.0], "armor_station": ["Armor Station", 20.0, 14.0], "arcane_station": ["Arcane Station", 16.0, 20.0],
 }
 ## The elite enemies (chapter 9.3), then each next to its common relative.
 const ELITES: Dictionary = {
@@ -73,6 +74,7 @@ const FINDS: Dictionary = {
 }
 const MATERIALS: Dictionary = {
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
+	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0],
 }
 ## Potions, meals and what else is made by hand.
 const PROVISIONS: Dictionary = {
@@ -89,18 +91,25 @@ const WEAPONS: Dictionary = {
 	"wooden_staff": ["Wooden Staff", 12.0, 6.0, -52.0], "forest_staff": ["Forest Staff", 12.0, 6.0, -52.0], "shaman_wand": ["Shaman Wand", 12.0, 6.0, -30.0],
 	"wooden_arrow": ["Wooden Arrow", 12.0, 6.0, -52.0], "stone_arrow": ["Stone Arrow", 12.0, 6.0, -52.0], "iron_arrow": ["Iron Arrow", 12.0, 6.0, -52.0],
 	"poison_arrow": ["Poison Arrow", 12.0, 6.0, -52.0], "wooden_shield": ["Wooden Shield", 14.0, 6.0], "reinforced_shield": ["Reinforced Shield", 14.0, 6.0], "iron_shield": ["Iron Shield", 14.0, 6.0],
+	"wooden_club": ["Wooden Club", 12.0, 6.0, -52.0], "reinforced_club": ["Reinforced Club", 12.0, 6.0, -52.0], "bonecrusher": ["Bonecrusher", 12.0, 6.0, -52.0], "guardian_maul": ["Guardian Maul", 12.0, 6.0, -52.0],
+	"forged_copper_sword": ["Forged Copper Sword", 12.0, 6.0, -52.0], "ironbark_sword": ["Ironbark Sword", 12.0, 6.0, -52.0], "guardian_blade": ["Guardian Blade", 12.0, 6.0, -52.0],
+	"forged_copper_dagger": ["Forged Copper Dagger", 12.0, 6.0, -52.0], "ironbark_dagger": ["Ironbark Dagger", 12.0, 6.0, -52.0], "guardian_fang": ["Guardian Fang", 12.0, 6.0, -52.0],
+	"hunting_bow": ["Hunting Bow", 12.0, 6.0, -42.0], "reinforced_bow": ["Reinforced Bow", 12.0, 6.0, -42.0], "stalker_bow": ["Stalker Bow", 12.0, 6.0, -42.0], "forestheart_bow": ["Forestheart Bow", 12.0, 6.0, -42.0],
+	"runed_staff": ["Runed Staff", 12.0, 6.0, -52.0], "ancient_staff": ["Ancient Staff", 12.0, 6.0, -52.0], "forestheart_staff": ["Forestheart Staff", 12.0, 6.0, -52.0],
+	"wooden_wand": ["Wooden Wand", 12.0, 6.0, -42.0], "reinforced_wand": ["Reinforced Wand", 12.0, 6.0, -42.0], "wildwood_wand": ["Wildwood Wand", 12.0, 6.0, -42.0], "forestheart_wand": ["Forestheart Wand", 12.0, 6.0, -42.0],
+	"bone_shield": ["Bone Shield", 14.0, 6.0], "reinforced_bone_shield": ["Reinforced Bone Shield", 14.0, 6.0], "ironwood_shield": ["Ironwood Shield", 14.0, 6.0], "guardian_shield": ["Guardian Shield", 14.0, 6.0],
+}
+## Last word of an armour piece -> yaw, pitch.
+const ARMOR_VIEW: Dictionary = {
+	"helm": [-28.0, 6.0], "hood": [-28.0, 4.0], "chestplate": [-22.0, 6.0], "tunic": [-22.0, 6.0], "robe": [-22.0, 6.0], "pants": [-22.0, 6.0], "boots": [-35.0, 12.0], "gloves": [62.0, 4.0],
 }
 ## id -> [label, yaw, pitch]
-const ARMOR: Dictionary = {
-	"iron_helmet": ["Iron Helmet", -28.0, 6.0], "iron_chestplate": ["Iron Chestplate", -22.0, 6.0], "iron_leggings": ["Iron Leggings", -22.0, 6.0], "iron_boots": ["Iron Boots", -35.0, 12.0],
-	"hunter_hood": ["Hunter Hood", -28.0, 4.0], "hunter_tunic": ["Hunter Tunic", -22.0, 6.0], "hunter_pants": ["Hunter Pants", -22.0, 6.0], "hunter_boots": ["Hunter Boots", -35.0, 12.0],
-	"druid_hood": ["Druid Hood", -28.0, 4.0], "druid_robe": ["Druid Robe", -22.0, 6.0], "druid_pants": ["Druid Pants", -22.0, 6.0], "druid_boots": ["Druid Boots", -35.0, 12.0],
-}
-## set -> [label, pieces, held in the group picture]
+static var ARMOR: Dictionary = _armor()
+## set -> [label, pieces, held in the group picture]: the rare ones; all tiers side by side: gear_tiers.gd
 const ARMOR_SETS: Dictionary = {
-	"iron_guardian": ["Iron Guardian", ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"], ["iron_sword", "iron_shield"]],
-	"forest_hunter": ["Forest Hunter", ["hunter_hood", "hunter_tunic", "hunter_pants", "hunter_boots"], ["hunter_bow"]],
-	"forest_druid": ["Forest Druid", ["druid_hood", "druid_robe", "druid_pants", "druid_boots"], ["forest_staff"]],
+	"guardian_iron": ["Guardian Iron", ["guardian_iron_helm", "guardian_iron_chestplate", "guardian_iron_pants", "guardian_iron_boots", "guardian_iron_gloves"], ["ironbark_sword", "ironwood_shield"]],
+	"shadow_scout": ["Shadow Scout", ["shadow_scout_hood", "shadow_scout_tunic", "shadow_scout_pants", "shadow_scout_boots", "shadow_scout_gloves"], ["stalker_bow"]],
+	"ancient_druid": ["Ancient Druid", ["ancient_druid_hood", "ancient_druid_robe", "ancient_druid_pants", "ancient_druid_boots", "ancient_druid_gloves"], ["ancient_staff"]],
 }
 const HERO: String = "res://assets/source_models/hero/wanderer.gltf"
 ## What already stands in the forest, for the group picture.
@@ -121,6 +130,7 @@ var columns: int = 4
 var sheet_name: String = "creatures"
 var models: Dictionary = CREATURES
 var out: String = "res://docs/creatures/godot_sheet.png"
+var only: PackedStringArray = []
 
 
 func _init() -> void:
@@ -129,9 +139,14 @@ func _init() -> void:
 			lod = a.substr(6).to_float()
 		if a.begins_with("--sheet="):
 			sheet_name = a.trim_prefix("--sheet=")
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=").split(",")
+		if a.begins_with("--out="):
+			out = a.trim_prefix("--out=")
+	var asked: String = out
 	if sheet_name != "creatures":
-		models = {"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name]
-		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name
+		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
+		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name if asked.begins_with("res://") else asked
 	if sheet_name == "items":
 		cell = Vector2i(480, 450)
 		columns = 6
@@ -151,8 +166,13 @@ func _init() -> void:
 
 
 func _run() -> void:
+	if not only.is_empty():
+		for id: String in models.keys():
+			if not only.has(id):
+				models.erase(id)
+		columns = mini(columns, models.size())
 	var rows: int = ceili(models.size() / float(columns))
-	var group: bool = NEIGHBOURS.has(sheet_name)
+	var group: bool = NEIGHBOURS.has(sheet_name) and only.is_empty()
 	var sheet: Image = Image.create(cell.x * columns, cell.y * rows + (GROUP_HEIGHT if group else 0), false, Image.FORMAT_RGB8)
 	sheet.fill(Color("#0c0f11"))
 	var i: int = 0
@@ -172,6 +192,13 @@ func _run() -> void:
 	sheet.save_png(ProjectSettings.globalize_path(out))
 	print("Sheet: ", out)
 	quit()
+
+
+static func _armor() -> Dictionary:
+	var out: Dictionary = {}
+	for id: String in HeroOutfit.PIECES:
+		out[id] = [id.capitalize()] + (ARMOR_VIEW[id.get_slice("_", id.get_slice_count("_") - 1)] as Array)
+	return out
 
 
 func _model(id: String) -> Node3D:
@@ -286,7 +313,8 @@ func _camp_shot(vp: SubViewport) -> Image:
 	var places: Dictionary = {
 		"tanning_rack": [Vector3(-4.6, 0, -1.6), 18.0], "workbench": [Vector3(-1.75, 0, -1.9), 6.0], "cooking_station": [Vector3(1.4, 0, -1.9), -4.0], "furnace": [Vector3(4.4, 0, -1.6), -14.0],
 		"alchemy_table": [Vector3(-3.6, 0, 1.1), 22.0], "enchanting_table": [Vector3(-1.2, 0, 1.0), 8.0], "campfire": [Vector3(1.5, 0, 1.2), 0.0], "anvil": [Vector3(3.7, 0, 1.3), -16.0],
-		"bush_03": [Vector3(-6.6, 0, -3.4), 0.0], "fern_01": [Vector3(-3.1, 0, -3.3), 0.0], "stump_01": [Vector3(-0.2, 0, -3.6), 0.0], "boulder_01": [Vector3(6.6, 0, -4.0), 0.0], "fern_04": [Vector3(2.9, 0, -3.4), 0.0],
+		"weapon_station": [Vector3(-7.4, 0, -0.6), 30.0], "arcane_station": [Vector3(6.6, 0, 0.9), -22.0], "armor_station": [Vector3(7.4, 0, -2.2), -24.0],
+		"bush_03": [Vector3(-8.6, 0, -3.8), 0.0], "fern_01": [Vector3(-3.1, 0, -3.3), 0.0], "stump_01": [Vector3(-0.2, 0, -3.6), 0.0], "boulder_01": [Vector3(9.4, 0, -5.0), 0.0], "fern_04": [Vector3(2.9, 0, -3.4), 0.0],
 	}
 	for id: String in places:
 		var m: Node3D = _model(id)
@@ -301,7 +329,7 @@ func _camp_shot(vp: SubViewport) -> Image:
 	cam.fov = 27.0
 	vp.add_child(cam)
 	cam.make_current()
-	cam.look_at_from_position(Vector3(0, 4.4, 10.8), Vector3(0, 0.55, -0.4))
+	cam.look_at_from_position(Vector3(0, 5.6, 14.2), Vector3(0, 0.55, -0.4))
 	for f: int in 8:
 		await process_frame
 	await RenderingServer.frame_post_draw
@@ -493,7 +521,7 @@ func _paste(vp: SubViewport, sheet: Image, at: Vector2i) -> void:
 
 ## Heroes holding some of the weapons and shields, at true size.
 func _armed_shot(vp: SubViewport) -> Image:
-	var hands: Array[PackedStringArray] = [["stone_sword", "wooden_shield"], ["hunter_bow", ""], ["iron_sword", "iron_shield"], ["forest_staff", ""], ["bone_spear", "reinforced_shield"], ["forestblade", ""]]
+	var hands: Array[PackedStringArray] = [["stone_sword", "wooden_shield"], ["stalker_bow", ""], ["iron_sword", "iron_shield"], ["forest_staff", ""], ["bone_spear", "reinforced_shield"], ["forestblade", ""]]
 	for i: int in hands.size():
 		var hero: Node3D = (load("res://assets/source_models/hero/wanderer.gltf") as PackedScene).instantiate()
 		vp.add_child(hero)

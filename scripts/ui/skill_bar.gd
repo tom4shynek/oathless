@@ -34,6 +34,7 @@ func setup(p_player: Player3D) -> void:
 	_lay_out()
 	player.skills.changed.connect(_refresh)
 	player.skills.refused.connect(_on_refused)
+	player.gatherer.no_arrows.connect(_say.bind("No arrows"))
 	_refresh()
 
 
@@ -62,9 +63,13 @@ func _on_input(event: InputEvent, slot: SkillSlot) -> void:
 func _on_refused(i: int, why: String) -> void:
 	slots[i].refusal = 1.0
 	if why != "":
-		_words = why
-		_words_left = SAYS
-		_lines.queue_redraw()
+		_say(why)
+
+
+func _say(words: String) -> void:
+	_words = words
+	_words_left = SAYS
+	_lines.queue_redraw()
 
 
 func _process(delta: float) -> void:

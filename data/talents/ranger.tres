@@ -76,7 +76,9 @@ path = "ranger"
 at = Vector2(328, -412)
 links = PackedStringArray("ranger_02", "ranger_07", "long_flight", "spellbow_01")
 max_rank = 3
-sleeps = true
+bonus = {
+"bow_damage": 0.08
+}
 
 [sub_resource type="Resource" id="Resource_g457r"]
 resource_name = "keen_eye"
@@ -152,21 +154,22 @@ path = "ranger"
 at = Vector2(460, -557)
 links = PackedStringArray("steady_draw", "ranger_07", "ranger_12", "fletcher")
 max_rank = 2
-sleeps = true
+bonus = {
+"arrow_range": 0.25
+}
 
 [sub_resource type="Resource" id="Resource_ot6uw"]
 resource_name = "split_shot"
 script = ExtResource("2_ky0uj")
 id = "split_shot"
 display_name = "Split Shot"
-description = "Three arrows from one string"
+description = "Three arrows from one string, each at whoever stands before it"
 icon = ExtResource("7_5yjhi")
 kind = 3
 calling = "hunter"
 path = "ranger"
 at = Vector2(288, -662)
 links = PackedStringArray("ranger_07", "ranger_08", "fletcher", "piercing_point")
-sleeps = true
 
 [sub_resource type="Resource" id="Resource_gjjyy"]
 resource_name = "barbed_heads"
@@ -180,7 +183,9 @@ path = "ranger"
 at = Vector2(94, -716)
 links = PackedStringArray("fleet_foot", "piercing_point", "ranger_15")
 max_rank = 2
-sleeps = true
+bonus = {
+"arrow_bleed": 2.0
+}
 
 [sub_resource type="Resource" id="Resource_adpjb"]
 resource_name = "ranger_12"
@@ -209,7 +214,9 @@ path = "ranger"
 at = Vector2(418, -705)
 links = PackedStringArray("long_flight", "split_shot", "rain_of_arrows", "ranger_17")
 max_rank = 2
-sleeps = true
+bonus = {
+"fletcher": 0.333
+}
 
 [sub_resource type="Resource" id="Resource_6qut6"]
 resource_name = "piercing_point"
@@ -222,7 +229,9 @@ calling = "hunter"
 path = "ranger"
 at = Vector2(231, -787)
 links = PackedStringArray("split_shot", "barbed_heads", "call_the_wolf")
-sleeps = true
+bonus = {
+"pierce": 1.0
+}
 
 [sub_resource type="Resource" id="Resource_1vsft"]
 resource_name = "ranger_15"
@@ -244,14 +253,13 @@ resource_name = "rain_of_arrows"
 script = ExtResource("2_ky0uj")
 id = "rain_of_arrows"
 display_name = "Rain of Arrows"
-description = "Arrows fall on a place of your choice for 4 s"
+description = "Arrows fall round your target for 4 s"
 icon = ExtResource("11_afygg")
 kind = 3
 calling = "hunter"
 path = "ranger"
 at = Vector2(548, -736)
 links = PackedStringArray("ranger_12", "fletcher", "wolfs_run", "ranger_20")
-sleeps = true
 
 [sub_resource type="Resource" id="Resource_kkm87"]
 resource_name = "ranger_17"
@@ -401,7 +409,9 @@ calling = "hunter"
 path = "ranger"
 at = Vector2(639, -1030)
 links = PackedStringArray("cruel_aim", "ranger_24")
-sleeps = true
+bonus = {
+"first_arrow": 2.0
+}
 
 [sub_resource type="Resource" id="Resource_r5qno"]
 resource_name = "alpha"

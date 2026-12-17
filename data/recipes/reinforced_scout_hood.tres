@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/reinforced_scout_hood.tres" id="reinforced_scout_hood"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_hood.tres" id="scout_armor_hood"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="spider_silk"]
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_scout_hood"
+order = 125
+stations = PackedStringArray("armor_station")
+result = ExtResource("reinforced_scout_hood")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("scout_armor_hood"): 1,
+ExtResource("leather"): 2,
+ExtResource("spider_silk"): 2
+})
+experience = 5

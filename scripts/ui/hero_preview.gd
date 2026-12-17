@@ -71,12 +71,14 @@ func refresh() -> void:
 		_held.queue_free()
 		_held = null
 	var item: ItemDefinition = _player.tools.selected_item()
+	var bow: bool = item != null and item.weapon != null and item.weapon.is_bow()
+	HeroOutfit.take_bow(hero, bow)
 	if not _portrait and item != null and item.weapon != null and ResourceLoader.exists(item.weapon.model_3d):
 		_held = BoneAttachment3D.new()
 		hero.find_child("Skeleton3D", true, false).add_child(_held)
-		_held.bone_name = Player3D.HAND_BONE
+		_held.bone_name = Player3D.BOW_BONE if bow else Player3D.HAND_BONE
 		var model: Node3D = (load(item.weapon.model_3d) as PackedScene).instantiate()
-		model.transform = _player.grip
+		model.transform = HeroOutfit.bow_grip(hero) if bow else _player.grip
 		_held.add_child(model)
 	if _portrait:  # new clothes need a few frames before they show
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS

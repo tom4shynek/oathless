@@ -4,17 +4,19 @@
 [ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/wooden_staff.tres" id="wooden_staff"]
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
-[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="crystal_shard"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="mooncap"]
 
 [resource]
 script = ExtResource("1")
 id = "wooden_staff"
-order = 14
-stations = PackedStringArray("workbench")
+order = 70
+stations = PackedStringArray("weapon_station")
 result = ExtResource("wooden_staff")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({
-ExtResource("wood"): 5,
-ExtResource("crystal_shard"): 1
+ExtResource("wood"): 6,
+ExtResource("plant_fiber"): 2,
+ExtResource("mooncap"): 2
 })
-experience = 5
+experience = 2

@@ -76,6 +76,8 @@ const THORNS_REACH: float = 4.5
 const HUNT_TIME: float = 4.0
 const EAT_PAUSE: float = 0.6
 const HAND_BONE: String = "hand.R"
+## Bows are held in the other one.
+const BOW_BONE: String = "hand.L"
 
 ## Movement speed multiplier (lowered while swinging).
 var move_scale: float = 1.0
@@ -85,6 +87,7 @@ var _aim_left: float = 0.0
 var _heading: float = 0.0  # where the body points
 var _hand: BoneAttachment3D
 var _held: Node3D
+var _holds_bow: bool = false
 var _held_length: float = 0.0
 
 @onready var _visual: Node3D = $Visual
@@ -478,25 +481,27 @@ func facing() -> Vector2:
 	return Vector2(sin(_heading), cos(_heading))
 
 
-## Puts a tool model (glTF / glb path) in the right hand; "" = empty hand.
-func hold(model_path: String) -> void:
+## Puts a tool model (glTF / glb path) in the right hand, a bow in the left one; "" = empty hand.
+func hold(model_path: String, bow: bool = false) -> void:
+	HeroOutfit.take_bow(_visual, bow)
+	_holds_bow = bow
 	if _held != null:
 		_held.queue_free()
 		_held = null
 	if model_path == "" or not ResourceLoader.exists(model_path):
 		return
+	var skel: Skeleton3D = _visual.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null or skel.find_bone(HAND_BONE) < 0:
+		return
 	if _hand == null:
-		var skel: Skeleton3D = _visual.find_child("Skeleton3D", true, false) as Skeleton3D
-		if skel == null or skel.find_bone(HAND_BONE) < 0:
-			return
 		_hand = BoneAttachment3D.new()
-		_hand.name = "HandR"
-		_hand.bone_name = HAND_BONE
+		_hand.name = "HandHeld"
 		skel.add_child(_hand)
+	_hand.bone_name = BOW_BONE if bow else HAND_BONE
 	var scene: PackedScene = load(model_path)
 	_held = Node3D.new()
 	_held.name = "Held"
-	_held.transform = grip
+	_held.transform = HeroOutfit.bow_grip(_visual) if bow else grip
 	_held.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # the hand moves every frame, not every tick
 	var model: Node3D = scene.instantiate()
 	_held.add_child(model)
@@ -510,6 +515,18 @@ func held_tool() -> Node3D:
 	return _held
 
 
+func holds_bow() -> bool:
+	return _holds_bow
+
+
+## Where a hand is in the world, at this drawn frame.
+func hand_point(bone: String) -> Vector3:
+	var skeleton: Skeleton3D = _hand.get_parent() as Skeleton3D if _hand != null else null
+	if skeleton == null:
+		return global_position + Vector3.UP * 1.3
+	return skeleton.get_global_transform_interpolated() * skeleton.get_bone_global_pose(skeleton.find_bone(bone)) * Vector3(0.0, 0.09, 0.0)
+
+
 ## The far end of what he holds, in the world (the chest when the hand is empty).
 func tool_tip() -> Vector3:
 	return tool_point(1.0)
@@ -519,6 +536,8 @@ func tool_tip() -> Vector3:
 func tool_point(along: float) -> Vector3:
 	if _held == null or not _held.is_inside_tree():
 		return global_position + Vector3.UP * 1.3
+	if _holds_bow:
+		return hand_point(BOW_BONE)
 	# From the pose itself: the attachment follows it only at the end of the frame.
 	var skeleton: Skeleton3D = _hand.get_parent() as Skeleton3D
 	return skeleton.get_global_transform_interpolated() * skeleton.get_bone_global_pose(skeleton.find_bone(HAND_BONE)) * grip * Vector3(0.0, _held_length * along, 0.0)

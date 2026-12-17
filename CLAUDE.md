@@ -9,13 +9,13 @@ iOS later.
   the 672 × 672 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment and ten
   places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 16 kinds of animals and enemies with
-  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eight crafting stations by the homestead (E).
+  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 109 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eleven crafting stations by the homestead (E).
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
   *what* to build; working title in it is WILDEROOT; written for the earlier 2D plan, the
-  design still holds), `docs/Forest_Biome_Content_Bible_v1.pdf` (the content of this biome: items, recipes,
+  design still holds), `docs/Forest_Biome_Content_Bible_v2.pdf` (the content of this biome: items, recipes,
   creatures and drops, chests, places, prices – look here first for any content; private, never commit it: local only, ignored by git; text with
   macOS PDFKit if no PDF tool is installed), `docs/TECHNICAL_SPEC.md` (architecture as built) and
   `docs/DEVELOPMENT_LOG.md` (what was done, known issues) before changing anything.
@@ -48,7 +48,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -56,7 +56,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd
 # The small locations put together from their sets → docs/locations/ (needs a window; --only=forest_cave)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/location_sheet.gd
-# Portraits with triangle counts → docs/ (needs a window; -- --sheet=creatures|minerals|plants|items|stations|weapons|armor|treasure|elites)
+# Portraits with triangle counts → docs/ (needs a window; -- --sheet=creatures|minerals|plants|items|stations|weapons|armor|treasure|elites; --only=, --out=)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/model_sheet.gd
 # Item icons from the models → assets/icons, docs/wildwood/item_icons.png (needs a window; then re-import)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/item_icons.gd
@@ -111,12 +111,25 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/items3d.py
 # crafting stations → assets/source_models/stations (only=anvil,furnace for some; textures = repaint timber and suede)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/stations3d.py
+# weapon, armor and arcane station → stations; hardwood, mooncap, forest bloom, primal essence → items
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/stations_gear.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/items_gear.py
+# all gear in four tiers (items, weapons, sets, arrows, recipes) → data/; then re-import
+python3 tools/gear/build_gear.py
 # chests (Body + hinged Lid) → assets/source_models/chests; unique finds, processed materials, the menu buttons' backpack and book → items
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/treasure3d.py
 # potions, meals, bandage, water, spirit essence, bear claw → items (then item_icons.gd)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/provisions3d.py
 # weapons, arrows, shields → assets/source_models/weapons (only=iron_sword,hunter_bow for some)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/arms3d.py
+# staves and wands in four tiers → weapons; druid sets in four tiers → armor (only=<id>; look=/dir = check pictures only)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/gear_magic.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/druid_sets.py
+# ... clubs, swords, daggers, bows, shields in four tiers → weapons; iron and scout sets in four tiers → armor (same options)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/gear_arms.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/war_sets.py
+# ... one line of gear in its tiers, side by side → docs/gear (needs a window; --lines=staves,wands,clubs,swords,daggers,bows,shields,magic,heavy,light --views=front,back,close,moves)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/gear_tiers.gd -- --out=/abs/dir
 # armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
@@ -164,9 +177,11 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 - New tool or weapon = `WeaponDefinition` in `data/weapons/` (`harvest_damage` per harvestable
   `kind`, model, swing) + `ItemDefinition` with `weapon` set and `max_stack = 1`; add it to the
   player's `Tools.slots` / `Inventory.starting_items` in `scenes/player/player_3d.tscn`.
-- New thing to wear = `ItemDefinition` with `equipment` (slot, bonus, set); armour also needs its mesh in `HeroOutfit.PIECES`.
+- The tiered gear (12 sets × 5 pieces, 28 weapons, 4 shields, arrows) and its recipes are written by `tools/gear/build_gear.py`: change it there, never in the .tres. Rare = the old three sets. Renamed ids go to `ItemDefinition.RENAMED`.
+- A bow (`WeaponDefinition.is_bow`) is held in the left hand and takes `ArrowDefinition` items from the backpack (`Gatherer3D.best_arrow()`).
+- New thing to wear = `ItemDefinition` with `equipment` (slot, bonus, set); armour also needs its mesh in `HeroOutfit.SETS`.
 - The skill tree is one web of 202 nodes written by `tools/talents/build_talents.gd`: change a talent in `talent_plan.gd` (line = kind, name, ranks, text, picture, `stat=amount`), never in `data/talents/`.
-  `sleeps` instead of a bonus = the game can't do it yet (14 of them: the bow, its skills, allies); give it its stat when it can.
+  `sleeps` instead of a bonus = the game can't do it yet (5 of them, all need the wolf companion); give it its stat when it can.
   Bonuses are `{stat: amount}` with the names in `Stats`; gameplay asks `player.stats.total()` / `scale()`, never the items or talents.
   What depends on the moment of a fight (backstab, third cut, hidden ...) lives in `Prowess` (`player.prowess`), effects of a blow travel in `HitInfo`.
   A weapon's `kind` says which attribute it goes by; armour has a `material`.

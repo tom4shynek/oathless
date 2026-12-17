@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/reinforced_bow.png" id="icon"]
+[ext_resource type="Resource" path="res://data/weapons/reinforced_bow.tres" id="weapon"]
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_bow"
+display_name = "Reinforced Bow"
+description = "Silk in the string, bone in the back. Needs arrows."
+icon = ExtResource("icon")
+max_stack = 1
+category = "weapon"
+model_3d = "res://assets/source_models/weapons/reinforced_bow.gltf"
+model_scale = 1.0
+rarity = 1
+weapon = ExtResource("weapon")

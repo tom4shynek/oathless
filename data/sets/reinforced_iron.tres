@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/equipment_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_iron"
+display_name = "Reinforced Iron"
+pieces = PackedStringArray("reinforced_iron_helm", "reinforced_iron_chestplate", "reinforced_iron_pants", "reinforced_iron_boots", "reinforced_iron_gloves")
+bonus = {
+"defense": 4.0,
+"block": 0.05
+}

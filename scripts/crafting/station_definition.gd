@@ -12,6 +12,10 @@ const DIR: String = "res://data/stations/"
 ## What one does here ("Forge"): the button of the crafting window.
 @export var verb: String = "Craft"
 @export var icon: Texture2D
+## Said when no recipe is made here (yet).
+@export var quiet: String = "There is nothing to make here."
+## Sorts weapons by their kind in the crafting window.
+@export var fine_filters: bool = false
 ## Front = +Z, feet at y = 0.
 @export_file("*.gltf") var model_3d: String = ""
 ## Half width and half depth of what blocks the way (m).

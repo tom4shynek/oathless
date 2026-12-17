@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_chestplate.tres" id="guardian_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/reinforced_iron_chestplate.tres" id="reinforced_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="hardwood"]
+
+[resource]
+script = ExtResource("1")
+id = "guardian_iron_chestplate"
+order = 111
+stations = PackedStringArray("armor_station")
+result = ExtResource("guardian_iron_chestplate")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("reinforced_iron_chestplate"): 1,
+ExtResource("iron_ingot"): 4,
+ExtResource("hardwood"): 3
+})
+experience = 8

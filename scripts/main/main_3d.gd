@@ -151,7 +151,7 @@ func _add_windows() -> void:
 	crafting = Crafting.new()
 	crafting.name = "Crafting"
 	add_child(crafting)
-	crafting.setup(player.inventory)
+	crafting.setup(player.inventory, player.equipment)
 	crafting.crafted.connect(rewards.on_crafted)
 	crafting.crafted.connect(func(r: RecipeDefinition, times: int) -> void: loot_feed.add(r.result, r.amount * times))
 	crafting_window = CraftingWindow.new()

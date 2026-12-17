@@ -4,17 +4,17 @@
 
 [resource]
 script = ExtResource("1")
-id = "copper_dagger"
-display_name = "Copper Dagger"
-kind = "dagger"
 harvest_damage = {
 "rock": 1,
 "tree": 1
 }
-reach_m = 1.65
-arc_degrees_3d = 100.0
-swing_time_3d = 0.35
-model_3d = "res://assets/source_models/weapons/copper_dagger.gltf"
-damage_3d = 4
-knockback_3d = 2.0
 anim_3d = &"slash"
+arc_degrees_3d = 100.0
+id = "copper_dagger"
+display_name = "Copper Dagger"
+kind = "dagger"
+swing_time_3d = 0.35
+damage_3d = 4
+model_3d = "res://assets/source_models/weapons/copper_dagger.gltf"
+reach_m = 1.65
+knockback_3d = 2.0

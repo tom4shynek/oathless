@@ -9,8 +9,8 @@
 [resource]
 script = ExtResource("1")
 id = "bear_claw_dagger"
-order = 13
-stations = PackedStringArray("workbench")
+order = 92
+stations = PackedStringArray("weapon_station")
 result = ExtResource("bear_claw_dagger")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({

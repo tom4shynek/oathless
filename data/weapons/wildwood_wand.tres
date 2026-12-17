@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 0,
+"tree": 0
+}
+reach_m = 1.0
+arc_degrees_3d = 60.0
+hit_at_3d = 0.45
+anim_3d = &"zap"
+ranged_3d = true
+knockback_3d = 1.5
+move_multiplier = 0.8
+id = "wildwood_wand"
+display_name = "Wildwood Wand"
+kind = "wand"
+swing_time_3d = 0.48
+damage_3d = 7
+model_3d = "res://assets/source_models/weapons/wildwood_wand.gltf"
+range_3d = 16.0
+projectile_speed_3d = 30.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/druid_armor_robe.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "chest"
+material = "cloth"
+bonus = {
+"defense": 5.0,
+"ranged_damage": 0.04
+}
+
+[resource]
+script = ExtResource("1")
+id = "druid_armor_robe"
+display_name = "Druid Robe"
+description = "Wool, dew and a few good words."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/chests/wooden_chest.gltf"
+model_scale = 0.4
+rarity = 0
+equipment = SubResource("worn")

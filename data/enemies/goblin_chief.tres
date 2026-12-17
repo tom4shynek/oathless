@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
 [ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
 [ext_resource type="Resource" path="res://data/items/copper_sword.tres" id="item_copper_sword"]
-[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_chestplate.tres" id="item_iron_chestplate"]
 [ext_resource type="Resource" path="res://data/items/goblins_lucky_coin.tres" id="item_goblins_lucky_coin"]
 
 [sub_resource type="Resource" id="loot_coin"]

@@ -12,9 +12,10 @@
 [ext_resource type="Resource" path="res://data/items/reinforced_shield.tres" id="item_reinforced_shield"]
 [ext_resource type="Resource" path="res://data/items/goblins_lucky_coin.tres" id="item_goblins_lucky_coin"]
 [ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="item_hunters_pendant"]
-[ext_resource type="Resource" path="res://data/items/iron_boots.tres" id="item_iron_boots"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_boots.tres" id="item_iron_boots"]
 [ext_resource type="Resource" path="res://data/items/iron_sword.tres" id="item_iron_sword"]
 [ext_resource type="Resource" path="res://data/items/ring_of_vitality.tres" id="item_ring_of_vitality"]
+[ext_resource type="Resource" path="res://data/items/stone_arrow.tres" id="x_stone_arrow"]
 
 [sub_resource type="Resource" id="loot_coin"]
 script = ExtResource("2_loot")
@@ -84,6 +85,13 @@ script = ExtResource("2_loot")
 item = ExtResource("item_ring_of_vitality")
 chance = 0.25
 
+[sub_resource type="Resource" id="more_stone_arrow"]
+script = ExtResource("2_loot")
+item = ExtResource("x_stone_arrow")
+min_amount = 5
+max_amount = 10
+chance = 0.6
+
 [resource]
 script = ExtResource("1_def")
 id = "bandit_chest"
@@ -95,7 +103,7 @@ glow = Color(1, 0.72, 0.36, 1)
 guard_radius = 7.0
 experience = 20
 refill_time = 1200.0
-loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather"), SubResource("loot_raw_meat"), SubResource("loot_copper_ore")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather"), SubResource("loot_raw_meat"), SubResource("loot_copper_ore"), SubResource("more_stone_arrow")])
 treasures = Array[ExtResource("2_loot")]([SubResource("treasure_iron_dagger"), SubResource("treasure_copper_sword"), SubResource("treasure_reinforced_shield"), SubResource("treasure_goblins_lucky_coin"), SubResource("treasure_hunters_pendant"), SubResource("treasure_iron_boots"), SubResource("treasure_iron_sword"), SubResource("treasure_ring_of_vitality")])
 treasure_count = 1
 treasure_chance = 1.0

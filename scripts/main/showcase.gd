@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds, craft, skills; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft, skills, bow; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow"]
 
 var main: Node3D
 var dir: String = ""
@@ -192,23 +192,23 @@ func _ui() -> void:
 	window.set_open(true)
 	await _frames(40)
 	await _save("backpack")
-	for id: String in ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots", "iron_shield", "iron_sword", "guardians_heart", "ring_of_vitality", "ancient_ring", "shaman_wand",
-			"druid_robe", "druid_hood", "copper_sword", "raw_meat", "wood", "stone", "spirit_bloom", "crystal_shard", "wolf_pelt", "iron_ore", "glowcap", "spider_silk"]:
+	for id: String in ["forest_guardian_helm", "forest_guardian_chestplate", "forest_guardian_pants", "forest_guardian_boots", "forest_guardian_gloves", "guardian_shield", "guardian_blade", "shadow_scout_hood", "guardians_heart", "ring_of_vitality", "ancient_ring", "shaman_wand",
+			"ancient_druid_robe", "ancient_druid_hood", "copper_sword", "raw_meat", "wood", "stone", "spirit_bloom", "crystal_shard", "wolf_pelt", "iron_ore", "glowcap", "spider_silk"]:
 		var item: ItemDefinition = load("res://data/items/%s.tres" % id)
 		player.inventory.add(item, 1 if item.max_stack == 1 else 7)
 	player.inventory.sort()
-	for set_id: String in ["hunter", "iron"]:
+	for set_id: String in ["scout_armor", "forest_guardian"]:
 		for i: int in player.inventory.size():
 			var stack: ItemStack = player.inventory.get_slot(i)
-			if stack != null and stack.item.equipment != null and (stack.item.id.begins_with(set_id) or not stack.item.equipment.slot in ["head", "chest", "legs", "feet", "shield"]):
+			if stack != null and stack.item.equipment != null and (stack.item.id.begins_with(set_id) or not stack.item.equipment.slot in ["head", "chest", "legs", "feet", "hands", "shield"]):
 				player.equipment.equip_from(i)
-		if set_id == "iron":
-			window._hold(load("res://data/items/iron_sword.tres"))
+		if set_id == "forest_guardian":
+			window._hold(load("res://data/items/guardian_blade.tres"))
 		await _frames(30)
 		await _save("wearing_%s" % set_id)
 	for i: int in player.inventory.size():
 		var stack: ItemStack = player.inventory.get_slot(i)
-		if stack != null and stack.item.id == "hunter_hood":
+		if stack != null and stack.item.id == "shadow_scout_hood":
 			window._on_hovered(window.bag_slot(i), true)
 	await _frames(20)
 	await _save("tooltip")
@@ -358,14 +358,76 @@ func _craft() -> void:
 	var home: Vector2 = world.scatter.sites["homestead"]
 	await _go(home + StationYard.MIDDLE, 20.0)
 	await _save("yard")
-	for id: String in ["wood", "stone", "plant_fiber", "animal_bone", "leather", "copper_ore", "coal", "greenleaf", "raw_meat", "water", "iron_ingot", "spirit_essence"]:
+	for id: String in ["wood", "stone", "plant_fiber", "animal_bone", "leather", "copper_ore", "coal", "greenleaf", "raw_meat", "water", "iron_ingot", "spirit_essence", "hardwood", "spider_silk", "ancient_bark", "forest_bloom", "primal_essence", "mooncap"]:
 		player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, 12)
+	for id: String in ["ironbark_sword", "ancient_druid_robe", "shadow_scout_hood"]:
+		player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, 1)
 	for station: CraftingStation3D in main.stations.stations:
 		main.crafting_window.open_at(station.definition)
 		await _frames(25)
 		await _save("craft_%s" % station.definition.id)
 	main.crafting_window.set_open(false)
 	await _frames(15)
+
+
+## Each epic set with its weapons against a band: the bow and its two skills, the maul, the staff.
+func _bow() -> void:
+	player.progression.refund(400)
+	for pass_: int in 24:
+		for t: TalentDefinition in player.talents.talents:
+			while player.talents.learn(t.id):
+				pass
+	var give: Callable = func(id: String, n: int) -> void: player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, n)
+	for i: int in range(player.inventory.size() - 1, 12, -1):
+		player.inventory.put(i, null)
+	give.call("iron_arrow", 99)
+	var meadow: Vector3 = world.spawn_point()
+	var at: Vector2 = _open_side(Vector2(meadow.x + 1.0, meadow.z - 12.0), 5.0)
+	#             set, weapon, skill ("" = a plain blow), frames
+	for act: Array in [["forest_stalker", "forestheart_bow", "", [18, 25, 31]], ["forest_stalker", "forestheart_bow", "split_shot", [24, 31]], ["forest_stalker", "forestheart_bow", "rain_of_arrows", [70, 120]],
+			["forest_guardian", "guardian_maul", "", [16, 24]], ["forestheart_druid", "forestheart_staff", "", [20, 30]]]:
+		for id: String in HeroOutfit.SETS[act[0]]:
+			give.call("%s_%s" % [act[0], id], 1)
+		give.call(act[1], 1)
+		for i: int in player.inventory.size():
+			var stack: ItemStack = player.inventory.get_slot(i)
+			if stack != null and stack.item.id.begins_with(act[0]) and stack.item.equipment != null:
+				player.equipment.equip_from(i)
+		player.tools.bind(0, load("res://data/items/%s.tres" % act[1]) as ItemDefinition)
+		player.tools.select(0)
+		await _go(at, 8.5)
+		player.prowess.forget()
+		player.health.heal(200)
+		var band: Array[Enemy3D] = []
+		for k: int in 4:
+			var e: Enemy3D = (load("res://scenes/enemies/enemy_3d.tscn") as PackedScene).instantiate() as Enemy3D
+			e.definition = load("res://data/enemies/%s.tres" % ["forest_goblin", "forest_bandit", "wolf", "forest_skeleton"][k])
+			e.world = world
+			e.target = player
+			main.add_child(e)
+			var p: Vector2 = at + Vector2.from_angle(-0.1 + k * 0.5) * (2.0 if act[1] == "guardian_maul" else 4.8)
+			e.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+			e.home = e.global_position
+			e.health.max_health = 90
+			e.health.current = 90
+			band.append(e)
+		await _physics(14)
+		if act[2] == "":
+			scripted.press(InputProvider.ATTACK)
+		else:
+			player.skills.forget_rest()
+			player.skills.put(1, act[2])
+			scripted.press(InputProvider.skill_action(1))
+		var frame: int = 0
+		for f: int in act[3]:
+			await _physics(f - frame)
+			frame = f
+			await _save("%s_%s_%d" % [act[1], act[2], f])
+		await _physics(40)
+		for e: Enemy3D in band:
+			if is_instance_valid(e):
+				e.queue_free()
+		await _physics(30)
 
 
 ## Every active skill on a band that comes for him in the meadow by the spawn, then the tree with the three places.
@@ -379,7 +441,7 @@ func _skills() -> void:
 		for t: TalentDefinition in player.talents.talents:
 			while player.talents.learn(t.id):
 				pass
-	for id: String in ["iron_shield", "iron_chestplate", "iron_leggings", "iron_boots"]:
+	for id: String in ["iron_shield", "guardian_iron_chestplate", "guardian_iron_pants", "guardian_iron_boots"]:
 		player.inventory.add(load("res://data/items/%s.tres" % id) as ItemDefinition, 1)
 		for i: int in player.inventory.size():
 			if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.id == id:

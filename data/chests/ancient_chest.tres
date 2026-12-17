@@ -8,19 +8,20 @@
 [ext_resource type="Resource" path="res://data/items/ancient_stone.tres" id="item_ancient_stone"]
 [ext_resource type="Resource" path="res://data/items/coin.tres" id="item_coin"]
 [ext_resource type="Resource" path="res://data/items/spirit_bloom.tres" id="item_spirit_bloom"]
-[ext_resource type="Resource" path="res://data/items/druid_hood.tres" id="item_druid_hood"]
-[ext_resource type="Resource" path="res://data/items/druid_robe.tres" id="item_druid_robe"]
-[ext_resource type="Resource" path="res://data/items/druid_pants.tres" id="item_druid_pants"]
-[ext_resource type="Resource" path="res://data/items/druid_boots.tres" id="item_druid_boots"]
-[ext_resource type="Resource" path="res://data/items/iron_helmet.tres" id="item_iron_helmet"]
-[ext_resource type="Resource" path="res://data/items/iron_leggings.tres" id="item_iron_leggings"]
-[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_hood.tres" id="item_druid_hood"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_robe.tres" id="item_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_pants.tres" id="item_druid_pants"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_boots.tres" id="item_druid_boots"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_helm.tres" id="item_iron_helmet"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_pants.tres" id="item_iron_leggings"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_chestplate.tres" id="item_iron_chestplate"]
 [ext_resource type="Resource" path="res://data/items/iron_shield.tres" id="item_iron_shield"]
 [ext_resource type="Resource" path="res://data/items/iron_sword.tres" id="item_iron_sword"]
 [ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="item_forest_amulet"]
 [ext_resource type="Resource" path="res://data/items/ring_of_vitality.tres" id="item_ring_of_vitality"]
 [ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="item_ancient_ring"]
 [ext_resource type="Resource" path="res://data/items/forestblade.tres" id="item_forestblade"]
+[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="x_forest_bloom"]
 
 [sub_resource type="Resource" id="loot_crystal_shard"]
 script = ExtResource("2_loot")
@@ -122,6 +123,13 @@ script = ExtResource("2_loot")
 item = ExtResource("item_forestblade")
 chance = 0.15
 
+[sub_resource type="Resource" id="more_forest_bloom"]
+script = ExtResource("2_loot")
+item = ExtResource("x_forest_bloom")
+min_amount = 1
+max_amount = 2
+chance = 0.5
+
 [resource]
 script = ExtResource("1_def")
 id = "ancient_chest"
@@ -133,7 +141,7 @@ glow = Color(0.35, 0.95, 0.8, 1)
 guard_radius = 8.0
 experience = 35
 refill_time = 1800.0
-loot = Array[ExtResource("2_loot")]([SubResource("loot_crystal_shard"), SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone"), SubResource("loot_coin"), SubResource("loot_spirit_bloom")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_crystal_shard"), SubResource("loot_ancient_fragment"), SubResource("loot_ancient_stone"), SubResource("loot_coin"), SubResource("loot_spirit_bloom"), SubResource("more_forest_bloom")])
 treasures = Array[ExtResource("2_loot")]([SubResource("treasure_druid_hood"), SubResource("treasure_druid_robe"), SubResource("treasure_druid_pants"), SubResource("treasure_druid_boots"), SubResource("treasure_iron_helmet"), SubResource("treasure_iron_leggings"), SubResource("treasure_iron_chestplate"), SubResource("treasure_iron_shield"), SubResource("treasure_iron_sword"), SubResource("treasure_forest_amulet"), SubResource("treasure_ring_of_vitality"), SubResource("treasure_ancient_ring"), SubResource("treasure_forestblade")])
 treasure_count = 1
 treasure_chance = 1.0

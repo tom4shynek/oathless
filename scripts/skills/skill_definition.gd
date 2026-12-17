@@ -5,13 +5,15 @@ extends Resource
 ## written in SkillCaster under the same id; the numbers are here.
 
 const FOLDER: String = "res://data/skills"
-const NEEDS: Dictionary[String, String] = {"none": "", "blade": "needs a blade in hand", "shield": "needs a shield"}
+const NEEDS: Dictionary[String, String] = {"none": "", "blade": "needs a blade in hand", "shield": "needs a shield", "bow": "needs a bow in hand"}
 
 @export var id: String = ""
 ## Seconds before it can be used again.
 @export var rest: float = 10.0
-## What he must have: "blade" = something to strike with in hand, "shield" = one worn.
-@export_enum("none", "blade", "shield") var needs: String = "none"
+## What he must have: "blade" = something to strike with in hand, "shield" = one worn, "bow" = in hand.
+@export_enum("none", "blade", "shield", "bow") var needs: String = "none"
+## Arrows it takes.
+@export var arrows: int = 0
 ## The hero's movement, how long it takes (s) and when in it the thing happens (s).
 @export var anim: StringName = &"zap"
 @export var time: float = 0.5

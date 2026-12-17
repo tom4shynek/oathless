@@ -62,7 +62,7 @@ func weapon_power(w: WeaponDefinition) -> float:
 	if w.is_magic():
 		return maxf(0.1, 1.0 + magic + (total(Stats.STAFF) if w.kind == "staff" else 0.0))
 	if w.kind == "bow":
-		return maxf(0.1, 1.0 + dexterity)
+		return maxf(0.1, 1.0 + dexterity + total(Stats.BOW) + total(Stats.CHARGED_ARROWS))
 	var own: float = dexterity if w.kind == "dagger" else strength
 	if has(Stats.STORM_OF_STEEL):
 		own = strength + dexterity

@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="item_spider_silk"]
 [ext_resource type="Resource" path="res://data/items/venom_sac.tres" id="item_venom_sac"]
 [ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
-[ext_resource type="Resource" path="res://data/items/druid_boots.tres" id="item_druid_boots"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_boots.tres" id="item_druid_boots"]
 
 [sub_resource type="Resource" id="loot_spider_silk"]
 script = ExtResource("2_loot")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/stalker_bow.tres" id="stalker_bow"]
+[ext_resource type="Resource" path="res://data/items/reinforced_bow.tres" id="reinforced_bow"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="spider_silk"]
+[ext_resource type="Resource" path="res://data/items/feather.tres" id="feather"]
+
+[resource]
+script = ExtResource("1")
+id = "stalker_bow"
+order = 64
+stations = PackedStringArray("weapon_station")
+result = ExtResource("stalker_bow")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("reinforced_bow"): 1,
+ExtResource("iron_ingot"): 2,
+ExtResource("spider_silk"): 2,
+ExtResource("feather"): 2
+})
+experience = 8

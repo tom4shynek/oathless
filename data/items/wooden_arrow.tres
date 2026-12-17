@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wooden_arrow.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/arrow_definition.gd" id="ars"]
+
+[sub_resource type="Resource" id="arrow"]
+script = ExtResource("ars")
+damage = 0
+
+[resource]
+script = ExtResource("1")
+id = "wooden_arrow"
+display_name = "Wooden Arrow"
+description = "Sharpened, straight enough."
+icon = ExtResource("icon")
+max_stack = 99
+category = "ammo"
+model_3d = "res://assets/source_models/weapons/wooden_arrow.gltf"
+model_scale = 1.0
+rarity = 0
+arrow = SubResource("arrow")

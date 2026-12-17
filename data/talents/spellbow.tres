@@ -41,14 +41,16 @@ resource_name = "charged_arrows"
 script = ExtResource("2_mmycm")
 id = "charged_arrows"
 display_name = "Charged Arrows"
-description = "Arrows carry a spark of lightning"
+description = "Arrows carry a spark of lightning: a tenth more damage, and whoever they hit counts as struck by magic"
 icon = ExtResource("3_dwbhw")
 calling = "hunter"
 path = "spellbow"
 at = Vector2(591, -341)
 links = PackedStringArray("spellbow_01", "spellbow_02", "spellbow_04", "spellbow_05")
 max_rank = 2
-sleeps = true
+bonus = {
+"charged_arrows": 0.1
+}
 
 [sub_resource type="Resource" id="Resource_vltbe"]
 resource_name = "spellbow_04"

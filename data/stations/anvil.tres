@@ -7,8 +7,9 @@
 script = ExtResource("1")
 id = "anvil"
 display_name = "Anvil"
-description = "Copper and iron take the shape you give them."
+description = "Dull edges and bent plates come right here."
 verb = "Forge"
+quiet = "Nothing of yours needs mending."
 icon = ExtResource("icon")
 model_3d = "res://assets/source_models/stations/anvil.gltf"
 half_size = Vector2(0.8, 0.6)

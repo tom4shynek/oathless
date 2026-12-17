@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 100.0
+id = "guardian_fang"
+display_name = "Guardian Fang"
+kind = "dagger"
+swing_time_3d = 0.32
+damage_3d = 8
+model_3d = "res://assets/source_models/weapons/guardian_fang.gltf"
+reach_m = 1.75
+knockback_3d = 2.4

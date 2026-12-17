@@ -62,6 +62,18 @@ func _on_slot_clicked(slot: ItemSlot) -> void:
 func _refresh() -> void:
 	for i: int in _slots.size():
 		var item: ItemDefinition = _tools.slots[i]
-		_slots[i].show_item(item, _inventory.get_amount(item.id) if item != null and item.max_stack > 1 and _inventory != null else 1)
+		var many: int = 1
+		if item != null and _inventory != null:
+			many = _inventory.get_amount(item.id) if item.max_stack > 1 else _arrows() if item.weapon != null and item.weapon.is_bow() else 1
+		_slots[i].show_item(item, many)
 		_slots[i].set_selected(i == _tools.selected and item != null)
 		_slots[i].set_available(_tools.is_available(i))
+
+
+## A bow shows how many arrows there are for it.
+func _arrows() -> int:
+	var n: int = 0
+	for i: int in _inventory.size():
+		var stack: ItemStack = _inventory.get_slot(i)
+		n += stack.amount if stack != null and stack.item.arrow != null else 0
+	return n

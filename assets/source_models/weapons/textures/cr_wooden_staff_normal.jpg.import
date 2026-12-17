@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2x6m0g56uwr6"
-path="res://.godot/imported/cr_wooden_staff_normal.jpg-a1d21b390ef5ed8d354582a92e26c4e7.ctex"
+path.s3tc="res://.godot/imported/cr_wooden_staff_normal.jpg-a1d21b390ef5ed8d354582a92e26c4e7.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/source_models/weapons/textures/cr_wooden_staff_normal.jpg"
-dest_files=["res://.godot/imported/cr_wooden_staff_normal.jpg-a1d21b390ef5ed8d354582a92e26c4e7.ctex"]
+dest_files=["res://.godot/imported/cr_wooden_staff_normal.jpg-a1d21b390ef5ed8d354582a92e26c4e7.s3tc.ctex"]
 
 [params]
 

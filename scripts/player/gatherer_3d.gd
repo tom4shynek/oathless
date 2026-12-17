@@ -15,6 +15,9 @@ signal swung(item: ItemDefinition)
 signal blow_landed(target: Dictionary, damage: int)
 signal enemies_hit(enemies: Array[Enemy3D], damage: int)
 signal bolt_fired(bolt: LightningBolt3D)
+signal arrow_shot(arrow: Arrow3D)
+## A bow in hand and no arrow for it.
+signal no_arrows
 
 ## A press waits this long for its turn (s) – over a roll, say.
 const PATIENCE: float = 0.45
@@ -36,6 +39,7 @@ var _forehand: bool = false  # the last cut was one
 var _since_swing: float = 10.0
 var _arc: SwingArc3D  # the streak of the current cut
 var _charge: WandCharge3D
+var _draw: BowDraw3D  # the bow being drawn
 var _weapon: WeaponDefinition
 var _duration: float = 0.5  # of the current swing
 var _second: float = 0.0  # until the Twin Storm's second bolt (s)
@@ -65,7 +69,7 @@ func _physics_process(delta: float) -> void:
 			_wish = maxf(_wish, delta)
 	if _second > 0.0:
 		_second -= delta
-		if _second <= 0.0 and not player.is_dead() and _weapon.ranged_3d:
+		if _second <= 0.0 and not player.is_dead() and _weapon.is_magic():
 			_fire_bolt(stats.total(Stats.TWIN_STORM))
 	if _time >= 0.0:
 		_time += delta
@@ -91,6 +95,9 @@ func cancel() -> void:
 	if _arc != null and is_instance_valid(_arc):
 		_arc.let_go()
 	_charge = null
+	if _draw != null and is_instance_valid(_draw):
+		_draw.let_go()
+	_draw = null
 	if _time >= 0.0:
 		_time = -1.0
 		player.move_scale = 1.0
@@ -102,6 +109,11 @@ func swing() -> bool:
 		return false
 	var item: ItemDefinition = tools.selected_item()
 	if item == null or item.weapon == null:
+		return false
+	if item.weapon.is_bow() and best_arrow() == null:
+		if _wish >= PATIENCE - 0.05:
+			no_arrows.emit()
+		_wish = 0.0
 		return false
 	_weapon = item.weapon
 	_foe = null
@@ -131,7 +143,9 @@ func swing() -> bool:
 	player.move_scale = player.prowess.swing_walk(_weapon)
 	if _foe != null and not _weapon.ranged_3d and me.distance_to(_foe.ground()) > _foe.definition.body_radius_3d + 1.1:
 		player.lunge(_foe.ground() - me, 3.2)
-	if _weapon.ranged_3d:
+	if _weapon.is_bow():
+		_draw = BowDraw3D.draw(player, best_arrow(), _duration * _weapon.hit_at_3d, _duration)
+	elif _weapon.ranged_3d:
 		_charge = WandCharge3D.new()
 		_charge.setup(player, _duration * _weapon.hit_at_3d)
 		player.get_parent().add_child(_charge)
@@ -162,6 +176,9 @@ func is_swinging() -> bool:
 
 func _land_blow() -> void:
 	var me: Vector2 = _ground_pos()
+	if _weapon.is_bow():
+		_shoot()
+		return
 	player.prowess.begin(_weapon)
 	if _weapon.ranged_3d:
 		_fire_bolt()
@@ -182,6 +199,59 @@ func _land_blow() -> void:
 	var dmg: int = harvest.hit(t, _weapon, me, stats.scale(Stats.HARVEST))
 	blow_landed.emit(t, dmg)
 
+
+# ---------------------------------------------------------------- arrows
+
+## The best kind of arrow he carries, null = none.
+func best_arrow() -> ItemDefinition:
+	var best: ItemDefinition = null
+	for i: int in tools.inventory.size():
+		var stack: ItemStack = tools.inventory.get_slot(i)
+		if stack != null and stack.item.arrow != null and (best == null or stack.item.arrow.damage > best.arrow.damage):
+			best = stack.item
+	return best
+
+
+func arrow_count() -> int:
+	var n: int = 0
+	for i: int in tools.inventory.size():
+		var stack: ItemStack = tools.inventory.get_slot(i)
+		n += stack.amount if stack != null and stack.item.arrow != null else 0
+	return n
+
+
+## Takes one out of the quiver and onto the string.
+func take_arrow() -> ItemDefinition:
+	var item: ItemDefinition = best_arrow()
+	if item != null:
+		tools.inventory.remove(item.id, 1)
+		player.prowess.arrow = item.arrow
+	return item
+
+
+func _shoot() -> void:
+	var item: ItemDefinition = take_arrow()
+	if item == null:
+		return
+	player.prowess.begin(_weapon)
+	var t: Enemy3D = _ranged_target()
+	loose_arrow(item, _weapon, t, player.prowess.blow(_weapon, t), player.facing())
+
+
+## An arrow from the bow at `t`, or straight along `way`.
+func loose_arrow(item: ItemDefinition, w: WeaponDefinition, t: Enemy3D, hit: HitInfo, way: Vector2) -> Arrow3D:
+	var from: Vector3 = player.global_position + Vector3(way.x * 0.7, 1.38, way.y * 0.7)
+	var far: float = player.prowess.reach(w)
+	var at: Vector3 = t.global_position + Vector3.UP * minf(t.definition.height_3d * 0.6, 1.3) if t != null else from + Vector3(way.x, -0.03, way.y) * far
+	var arrow: Arrow3D = Arrow3D.new()
+	arrow.setup(player, item, hit, t, far + 4.0)
+	player.get_parent().add_child(arrow)
+	arrow.launch(from, at, w.projectile_speed_3d)
+	arrow_shot.emit(arrow)
+	return arrow
+
+
+# ---------------------------------------------------------------- bolts
 
 ## Wand or staff: a bolt from its tip at the auto-target (or straight ahead). `share` = of its strength.
 func _fire_bolt(share: float = 1.0) -> void:
@@ -255,4 +325,5 @@ func _ground_pos() -> Vector2:
 func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
 	if player == null:
 		return
-	player.hold(item.weapon.model_3d if item != null and item.weapon != null else "")
+	var w: WeaponDefinition = item.weapon if item != null else null
+	player.hold(w.model_3d if w != null else "", w != null and w.is_bow())

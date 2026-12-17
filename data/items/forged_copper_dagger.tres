@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/forged_copper_dagger.png" id="icon"]
+[ext_resource type="Resource" path="res://data/weapons/forged_copper_dagger.tres" id="weapon"]
+
+[resource]
+script = ExtResource("1")
+id = "forged_copper_dagger"
+display_name = "Forged Copper Dagger"
+description = "Keener than it looks."
+icon = ExtResource("icon")
+max_stack = 1
+category = "weapon"
+model_3d = "res://assets/source_models/weapons/forged_copper_dagger.gltf"
+model_scale = 1.0
+rarity = 1
+weapon = ExtResource("weapon")

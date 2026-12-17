@@ -43,7 +43,7 @@ func _run() -> void:
 	(main.hint as Control).visible = false
 	await _wait(60)
 	var player: Player3D = main.player
-	for id: String in ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots", "iron_shield"]:
+	for id: String in ["guardian_iron_helm", "guardian_iron_chestplate", "guardian_iron_pants", "guardian_iron_boots", "iron_shield"]:
 		player.inventory.add(load("res://data/items/%s.tres" % id), 1)
 	for i: int in player.inventory.size():
 		if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item.equipment != null:

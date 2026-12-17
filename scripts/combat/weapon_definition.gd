@@ -5,8 +5,8 @@ extends Resource
 
 @export var id: String = ""
 @export var display_name: String = ""
-## Which attribute and talents it goes by: strength for swords, spears and tools, dexterity for daggers and bows, intelligence for wands and staves.
-@export_enum("sword", "dagger", "spear", "tool", "wand", "staff", "bow") var kind: String = "tool"
+## Which attribute and talents it goes by: strength for swords, clubs, spears and tools, dexterity for daggers and bows, intelligence for wands and staves.
+@export_enum("sword", "dagger", "spear", "tool", "wand", "staff", "bow", "club") var kind: String = "tool"
 ## Damage per hit against harvestables not in harvest_damage.
 @export var damage: int = 1
 ## Movement speed multiplier while swinging.
@@ -30,9 +30,12 @@ extends Resource
 ## Damage to enemies (Enemy3D) per blow, and how hard it shoves them (m/s).
 @export var damage_3d: int = 1
 @export var knockback_3d: float = 2.5
-## Hero animation of the swing ("chop" for tools, "slash" for blades (every other cut is a "slash_back"), "zap" for the wand).
+## Clubs: how often a blow stuns (0..1) and for how long (s).
+@export_range(0.0, 1.0, 0.01) var stun_chance_3d: float = 0.0
+@export var stun_3d: float = 0.0
+## Hero animation of the swing ("chop" for tools, "slash" for blades (every other cut is a "slash_back"), "zap" for the wand, "shoot" for bows).
 @export var anim_3d: StringName = &"chop"
-## Ranged (the wand): at hit_at_3d a LightningBolt3D flies at the auto-target
+## Ranged: at hit_at_3d a LightningBolt3D (wands, staves) or an Arrow3D (bows, from the backpack) flies at the auto-target
 ## (the nearest enemy within range_3d) instead of a blow in reach.
 @export var ranged_3d: bool = false
 @export var range_3d: float = 15.0
@@ -47,3 +50,7 @@ func damage_against(kind: String) -> int:
 
 func is_magic() -> bool:
 	return kind in ["wand", "staff"]
+
+
+func is_bow() -> bool:
+	return kind == "bow"

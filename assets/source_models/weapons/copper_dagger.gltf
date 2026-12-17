@@ -87,87 +87,87 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2915,
+			"count":1663,
 			"max":[
-				0.017221853137016296,
-				0.36932286620140076,
-				0.058325909078121185
+				0.01936611346900463,
+				0.33997100591659546,
+				0.046689361333847046
 			],
 			"min":[
-				-0.017456885427236557,
-				-0.11324500292539597,
-				-0.05866317078471184
+				-0.019784560427069664,
+				-0.11041576415300369,
+				-0.046216368675231934
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2915,
+			"count":1663,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2915,
+			"count":1663,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5121,
-			"count":2915,
+			"count":1663,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":2915,
+			"count":1663,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":9588,
+			"count":5994,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":34980,
+			"byteLength":19956,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":34980,
-			"byteOffset":34980,
+			"byteLength":19956,
+			"byteOffset":19956,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":23320,
-			"byteOffset":69960,
+			"byteLength":13304,
+			"byteOffset":39912,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11660,
-			"byteOffset":93280,
+			"byteLength":6652,
+			"byteOffset":53216,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":23320,
-			"byteOffset":104940,
+			"byteLength":13304,
+			"byteOffset":59868,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":19176,
-			"byteOffset":128260,
+			"byteLength":11988,
+			"byteOffset":73172,
 			"target":34963
 		}
 	],
@@ -179,7 +179,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":147436,
+			"byteLength":85160,
 			"uri":"copper_dagger.bin"
 		}
 	]

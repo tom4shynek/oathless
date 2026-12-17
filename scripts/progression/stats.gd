@@ -94,11 +94,18 @@ const FEY_STEP: StringName = &"fey_step"
 const RUNED_BLADE: StringName = &"runed_blade"
 const WARD: StringName = &"ward"
 const LIVING_RUNE: StringName = &"living_rune"
+const BOW: StringName = &"bow_damage"
+const ARROW_RANGE: StringName = &"arrow_range"
+const ARROW_BLEED: StringName = &"arrow_bleed"
+const FLETCHER: StringName = &"fletcher"
+const PIERCE: StringName = &"pierce"
+const FIRST_ARROW: StringName = &"first_arrow"
+const CHARGED_ARROWS: StringName = &"charged_arrows"
 
 ## stat -> [name, unit]: "%" = a share, "" = points, anything else is written after the number; "!" = there or not, told in words only.
 const LINES: Dictionary = {
 	HEALTH: ["Health", ""], DEFENSE: ["Defense", ""], MELEE: ["Melee damage", "%"], RANGED: ["Magic damage", "%"],
-	CRIT: ["Critical chance", "%"], CRIT_POWER: ["Critical damage", "%"], MELEE_SPEED: ["Swing speed", "%"],
+	CRIT: ["Critical chance", "%"], CRIT_POWER: ["Critical damage", "%"], MELEE_SPEED: ["Attack speed", "%"],
 	RANGED_SPEED: ["Casting speed", "%"], ARC: ["Swing width", "°"], RANGE: ["Range of magic", " m"], KNOCKBACK: ["Knockback", "%"],
 	MOVE: ["Movement speed", "%"], DODGE: ["Chance to slip a blow", "%"], LIFE_ON_KILL: ["Health per kill", ""],
 	EXECUTE: ["Damage to the badly hurt", "%"], FURY: ["Damage when badly hurt", "%"], HUNT: ["Speed after a kill", "%"],
@@ -167,6 +174,13 @@ const LINES: Dictionary = {
 	RUNED_BLADE: ["Magic damage that counts for blades", "%"],
 	WARD: ["Defense after a spell", ""],
 	LIVING_RUNE: ["", "!"],
+	BOW: ["Bow damage", "%"],
+	ARROW_RANGE: ["Flight of arrows", "%"],
+	ARROW_BLEED: ["Bleeding from arrows", ""],
+	FLETCHER: ["Arrows found again", "%"],
+	PIERCE: ["", "!"],
+	FIRST_ARROW: ["", "!"],
+	CHARGED_ARROWS: ["Lightning in arrows", "%"],
 }
 
 

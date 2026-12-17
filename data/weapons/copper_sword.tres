@@ -4,17 +4,17 @@
 
 [resource]
 script = ExtResource("1")
-id = "copper_sword"
-display_name = "Copper Sword"
-kind = "sword"
 harvest_damage = {
 "rock": 1,
 "tree": 1
 }
-reach_m = 2.0
-arc_degrees_3d = 140.0
-swing_time_3d = 0.5
-model_3d = "res://assets/source_models/weapons/copper_sword.gltf"
-damage_3d = 6
-knockback_3d = 4.0
 anim_3d = &"slash"
+arc_degrees_3d = 135.0
+id = "copper_sword"
+display_name = "Copper Sword"
+kind = "sword"
+swing_time_3d = 0.5
+damage_3d = 6
+model_3d = "res://assets/source_models/weapons/copper_sword.gltf"
+reach_m = 2.0
+knockback_3d = 3.5

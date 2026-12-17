@@ -3,18 +3,20 @@
 [ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/copper_dagger.tres" id="copper_dagger"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
 [ext_resource type="Resource" path="res://data/items/copper_ingot.tres" id="copper_ingot"]
 [ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
 
 [resource]
 script = ExtResource("1")
 id = "copper_dagger"
-order = 18
-stations = PackedStringArray("anvil")
+order = 58
+stations = PackedStringArray("weapon_station")
 result = ExtResource("copper_dagger")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({
-ExtResource("copper_ingot"): 4,
+ExtResource("wood"): 2,
+ExtResource("copper_ingot"): 3,
 ExtResource("leather"): 1
 })
-experience = 5
+experience = 2

@@ -20,24 +20,16 @@
 	],
 	"materials":[
 		{
-			"emissiveFactor":[
-				0.800000011920929,
-				0.800000011920929,
-				0.800000011920929
-			],
-			"emissiveTexture":{
-				"index":0
-			},
 			"name":"cr_wooden_staff",
 			"normalTexture":{
-				"index":1
+				"index":0
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":2
+					"index":1
 				},
 				"metallicRoughnessTexture":{
-					"index":3
+					"index":2
 				}
 			}
 		}
@@ -72,18 +64,9 @@
 		{
 			"sampler":0,
 			"source":2
-		},
-		{
-			"sampler":0,
-			"source":3
 		}
 	],
 	"images":[
-		{
-			"mimeType":"image/jpeg",
-			"name":"cr_wooden_staff_glow",
-			"uri":"textures/cr_wooden_staff_glow.jpg"
-		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"cr_wooden_staff_normal",
@@ -104,87 +87,87 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":3813,
+			"count":3446,
 			"max":[
-				0.0627678707242012,
-				0.8618948459625244,
-				0.07401255518198013
+				0.05603615939617157,
+				0.8670307397842407,
+				0.10034455358982086
 			],
 			"min":[
-				-0.07070568948984146,
-				-0.9127192497253418,
-				-0.060608409345149994
+				-0.042534273117780685,
+				-0.8723053336143494,
+				-0.09328527748584747
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":3813,
+			"count":3446,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":3813,
+			"count":3446,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5121,
-			"count":3813,
+			"count":3446,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":3813,
+			"count":3446,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":11994,
+			"count":10794,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":45756,
+			"byteLength":41352,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":45756,
-			"byteOffset":45756,
+			"byteLength":41352,
+			"byteOffset":41352,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":30504,
-			"byteOffset":91512,
+			"byteLength":27568,
+			"byteOffset":82704,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":15252,
-			"byteOffset":122016,
+			"byteLength":13784,
+			"byteOffset":110272,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":30504,
-			"byteOffset":137268,
+			"byteLength":27568,
+			"byteOffset":124056,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":23988,
-			"byteOffset":167772,
+			"byteLength":21588,
+			"byteOffset":151624,
 			"target":34963
 		}
 	],
@@ -196,7 +179,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":191760,
+			"byteLength":173212,
 			"uri":"wooden_staff.bin"
 		}
 	]

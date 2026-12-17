@@ -3,18 +3,36 @@ class_name HeroOutfit
 ## Looks only – which item is equipped and what it does is up to the caller.
 
 const MODELS: String = "res://assets/source_models/armor/%s.gltf"
-## Item id -> the set file that holds its mesh.
-const PIECES: Dictionary[String, String] = {
-	"iron_helmet": "iron_guardian", "iron_chestplate": "iron_guardian", "iron_leggings": "iron_guardian", "iron_boots": "iron_guardian",
-	"hunter_hood": "forest_hunter", "hunter_tunic": "forest_hunter", "hunter_pants": "forest_hunter", "hunter_boots": "forest_hunter",
-	"druid_hood": "forest_druid", "druid_robe": "forest_druid", "druid_pants": "forest_druid", "druid_boots": "forest_druid",
+const HEAVY: PackedStringArray = ["helm", "chestplate", "pants", "boots", "gloves"]
+const LIGHT: PackedStringArray = ["hood", "tunic", "pants", "boots", "gloves"]
+const MAGIC: PackedStringArray = ["hood", "robe", "pants", "boots", "gloves"]
+## Set file -> its pieces; the item's id and its mesh are "<set>_<piece>".
+const SETS: Dictionary[String, PackedStringArray] = {
+	"iron_armor": HEAVY, "reinforced_iron": HEAVY, "guardian_iron": HEAVY, "forest_guardian": HEAVY,
+	"scout_armor": LIGHT, "reinforced_scout": LIGHT, "shadow_scout": LIGHT, "forest_stalker": LIGHT,
+	"druid_armor": MAGIC, "wildwood_druid": MAGIC, "ancient_druid": MAGIC, "forestheart_druid": MAGIC,
 }
+## Item id -> the set file that holds its mesh.
+static var PIECES: Dictionary[String, String] = _pieces()
 const CHEST: PackedStringArray = ["Torso", "Belt", "Arms", "Cloak"]
 ## Last word of the item id -> meshes of the hero that it covers (headgear covers none: hair and beard stay).
 const HIDES: Dictionary[String, PackedStringArray] = {
 	"chestplate": CHEST, "tunic": CHEST, "robe": CHEST,
-	"leggings": ["Legs"], "pants": ["Legs"], "boots": ["Boots"],
+	"pants": ["Legs"], "boots": ["Boots"], "gloves": ["Hands"],
 }
+
+
+static func _pieces() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	for set_id: String in SETS:
+		for piece: String in SETS[set_id]:
+			out["%s_%s" % [set_id, piece]] = set_id
+	return out
+
+
+## Meshes of the hero that this piece covers.
+static func covers(id: String) -> PackedStringArray:
+	return HIDES.get(id.get_slice("_", id.get_slice_count("_") - 1), PackedStringArray())
 
 
 ## Puts the pieces on, replacing whatever armour the hero wore. Unknown ids are skipped with a warning.
@@ -32,7 +50,7 @@ static func dress(hero: Node3D, ids: PackedStringArray) -> void:
 		skeleton.add_child(mesh)
 		mesh.skeleton = NodePath("..")
 		source.free()
-		for covered: String in HIDES.get(id.get_slice("_", 1), PackedStringArray()):
+		for covered: String in covers(id):
 			_show(skeleton, covered, false)
 
 
@@ -74,11 +92,33 @@ static func hold_shield(hero: Node3D, item: ItemDefinition) -> void:
 	bone.name = SHIELD_NODE
 	skeleton.add_child(bone)
 	bone.bone_name = SHIELD_BONE
+	bone.visible = not skeleton.get_meta(BOW, false)
 	var model: Node3D = (load(item.model_3d) as PackedScene).instantiate()
 	bone.add_child(model)
 	var pose: Transform3D = _standing_pose(hero, skeleton, SHIELD_BONE)
 	var up: Basis = Basis(Vector3.UP, deg_to_rad(38.0))
 	model.transform = Transform3D(pose.basis.orthonormalized().inverse() * up, Vector3(-0.016, 0.09, 0.0))
+
+
+const BOW: StringName = &"holds_bow"
+
+
+## The left hand is for the bow now: the shield is out of sight meanwhile.
+static func take_bow(hero: Node3D, on: bool) -> void:
+	var skeleton: Skeleton3D = hero.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null:
+		return
+	skeleton.set_meta(BOW, on)
+	var shield: Node3D = skeleton.get_node_or_null(SHIELD_NODE) as Node3D
+	if shield != null:
+		shield.visible = not on
+
+
+## How a bow lies in the left hand: upright, its string to him, when he stands.
+static func bow_grip(hero: Node3D) -> Transform3D:
+	var skeleton: Skeleton3D = hero.find_child("Skeleton3D", true, false) as Skeleton3D
+	var pose: Transform3D = _standing_pose(hero, skeleton, SHIELD_BONE)
+	return Transform3D(pose.basis.orthonormalized().inverse() * Basis(Vector3.UP, deg_to_rad(-75.0)), Vector3(-0.016, 0.09, 0.0))
 
 
 ## Where a bone is in hero space at the start of "idle", whatever he is doing now.

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/ironwood_shield.tres" id="ironwood_shield"]
+[ext_resource type="Resource" path="res://data/items/reinforced_bone_shield.tres" id="reinforced_bone_shield"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="hardwood"]
+
+[resource]
+script = ExtResource("1")
+id = "ironwood_shield"
+order = 76
+stations = PackedStringArray("weapon_station")
+result = ExtResource("ironwood_shield")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("reinforced_bone_shield"): 1,
+ExtResource("iron_ingot"): 3,
+ExtResource("hardwood"): 2
+})
+experience = 8

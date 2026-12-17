@@ -13,4 +13,4 @@ export_credentials.cfg
 __pycache__/
 
 # Private: kept on this machine only
-docs/Forest_Biome_Content_Bible_v1.pdf
+docs/Forest_Biome_Content_Bible_*.pdf

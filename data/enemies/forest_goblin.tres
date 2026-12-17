@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/wood.tres" id="item_wood"]
 [ext_resource type="Resource" path="res://data/items/wooden_shield.tres" id="item_wooden_shield"]
 [ext_resource type="Resource" path="res://data/items/stone_sword.tres" id="item_stone_sword"]
+[ext_resource type="Resource" path="res://data/items/wooden_arrow.tres" id="x_wooden_arrow"]
 
 [sub_resource type="Resource" id="loot_coin"]
 script = ExtResource("2_loot")
@@ -30,6 +31,13 @@ script = ExtResource("2_loot")
 item = ExtResource("item_stone_sword")
 chance = 0.04
 
+[sub_resource type="Resource" id="more_wooden_arrow"]
+script = ExtResource("2_loot")
+item = ExtResource("x_wooden_arrow")
+min_amount = 1
+max_amount = 3
+chance = 0.2
+
 [resource]
 script = ExtResource("1_def")
 id = "forest_goblin"
@@ -48,4 +56,4 @@ attack_range_3d = 1.5
 attack_damage_3d = 3
 attack_time_3d = 0.85
 attack_cooldown_3d = 1.1
-loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_wood"), SubResource("loot_wooden_shield"), SubResource("loot_stone_sword")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_wood"), SubResource("loot_wooden_shield"), SubResource("loot_stone_sword"), SubResource("more_wooden_arrow")])

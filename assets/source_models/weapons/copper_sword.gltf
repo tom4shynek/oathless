@@ -87,87 +87,87 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":3646,
+			"count":2104,
 			"max":[
-				0.01973283663392067,
-				0.7789239883422852,
-				0.06936836242675781
+				0.019589561969041824,
+				0.7394455075263977,
+				0.08380310982465744
 			],
 			"min":[
-				-0.01986393705010414,
-				-0.13443277776241302,
-				-0.06963397562503815
+				-0.019557718187570572,
+				-0.1105244904756546,
+				-0.08384765684604645
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":3646,
+			"count":2104,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":3646,
+			"count":2104,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5121,
-			"count":3646,
+			"count":2104,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":3646,
+			"count":2104,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":12588,
+			"count":7794,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":43752,
+			"byteLength":25248,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":43752,
-			"byteOffset":43752,
+			"byteLength":25248,
+			"byteOffset":25248,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":29168,
-			"byteOffset":87504,
+			"byteLength":16832,
+			"byteOffset":50496,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":14584,
-			"byteOffset":116672,
+			"byteLength":8416,
+			"byteOffset":67328,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":29168,
-			"byteOffset":131256,
+			"byteLength":16832,
+			"byteOffset":75744,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":25176,
-			"byteOffset":160424,
+			"byteLength":15588,
+			"byteOffset":92576,
 			"target":34963
 		}
 	],
@@ -179,7 +179,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":185600,
+			"byteLength":108164,
 			"uri":"copper_sword.bin"
 		}
 	]

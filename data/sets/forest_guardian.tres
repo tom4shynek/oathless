@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipmentSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/equipment_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_guardian"
+display_name = "Forest Guardian"
+pieces = PackedStringArray("forest_guardian_helm", "forest_guardian_chestplate", "forest_guardian_pants", "forest_guardian_boots", "forest_guardian_gloves")
+bonus = {
+"defense": 18.0,
+"block": 0.15,
+"melee_damage": 0.16,
+"move_speed": -0.05
+}

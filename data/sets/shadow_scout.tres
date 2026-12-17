@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/equipment_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "shadow_scout"
+display_name = "Shadow Scout"
+pieces = PackedStringArray("shadow_scout_hood", "shadow_scout_tunic", "shadow_scout_pants", "shadow_scout_boots", "shadow_scout_gloves")
+bonus = {
+"move_speed": 0.1,
+"crit_chance": 0.1
+}

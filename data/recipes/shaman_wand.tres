@@ -10,8 +10,8 @@
 [resource]
 script = ExtResource("1")
 id = "shaman_wand"
-order = 35
-stations = PackedStringArray("enchanting_table")
+order = 94
+stations = PackedStringArray("weapon_station")
 result = ExtResource("shaman_wand")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({

@@ -9,6 +9,7 @@ id = "enchanting_table"
 display_name = "Enchanting Table"
 description = "What the forest grants to those who know how to ask."
 verb = "Enchant"
+quiet = "The runes keep silent for now."
 icon = ExtResource("icon")
 model_3d = "res://assets/source_models/stations/enchanting_table.gltf"
 half_size = Vector2(0.85, 0.8)

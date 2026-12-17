@@ -12,7 +12,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var clips: PackedStringArray = ["walk", "run", "run_back", "roll", "slash", "slash_back", "zap", "pick"]
+	var clips: PackedStringArray = ["walk", "run", "run_back", "roll", "slash", "slash_back", "zap", "shoot", "pick"]
 	var yaw: float = 68.0
 	var out: String = ProjectSettings.globalize_path("res://docs/hero/hero_moves.png")
 	for a: String in OS.get_cmdline_user_args():

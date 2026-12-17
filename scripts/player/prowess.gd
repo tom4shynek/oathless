@@ -22,6 +22,8 @@ const STORM_DAMAGE: float = 4.0
 const POISON_MOST: int = 40
 
 var player: Player3D
+## The arrow on the string (null = none): the bow's damage counts it in.
+var arrow: ArrowDefinition
 var _left: Dictionary[StringName, float] = {}  # what still lasts -> seconds
 var _whole: Dictionary[StringName, float] = {}  # ... of how much at first
 var _amount: Dictionary[StringName, float] = {}  # ... and how strong (skills)
@@ -148,10 +150,11 @@ func begin(w: WeaponDefinition) -> void:
 			_times *= 2.0
 		if s.has(Stats.WARD):
 			_start(&"ward", AFTER)
-	else:
+	elif not w.is_bow():
 		_cuts += 1
 		if s.has(Stats.THIRD_CUT) and _cuts % 3 == 0:
 			_times *= 2.0
+	if not w.is_magic():
 		if lasts(&"dodged"):
 			_sure = randf() < s.total(Stats.RIPOSTE)
 	if lasts(&"shadowstep"):
@@ -189,7 +192,10 @@ func blow(w: WeaponDefinition, foe: Enemy3D) -> HitInfo:
 	hit.critical = _sure or randf() < chance
 	if hit.critical:
 		power *= PlayerStats.CRIT_BASE + s.total(Stats.CRIT_POWER) + (s.total(Stats.DAGGER_CRIT_POWER) if w.kind == "dagger" else 0.0)
-	hit.damage = maxi(1, PlayerStats.whole(w.damage_3d * power * _times))
+	var base: float = w.damage_3d + (arrow.damage if arrow != null and w.is_bow() else 0)
+	hit.damage = maxi(1, PlayerStats.whole(base * power * _times))
+	if w.stun_chance_3d > 0.0 and randf() < w.stun_chance_3d:
+		hit.stun = w.stun_3d
 	if magic:
 		hit.charged = true
 		if s.has(Stats.MAGIC_SLOW):
@@ -197,6 +203,12 @@ func blow(w: WeaponDefinition, foe: Enemy3D) -> HitInfo:
 			hit.slow_scale = maxf(0.2, 1.0 - s.total(Stats.MAGIC_SLOW))
 		if hit.critical:
 			hit.stun = s.total(Stats.CRIT_STUN)
+	elif w.is_bow():
+		hit.bleed = roundi(s.total(Stats.ARROW_BLEED))
+		hit.poison = arrow.poison if arrow != null else 0
+		hit.charged = s.has(Stats.CHARGED_ARROWS)
+		if foe != null and foe.health.current >= foe.health.max_health and s.has(Stats.FIRST_ARROW):
+			hit.damage *= 1 + roundi(s.total(Stats.FIRST_ARROW))
 	else:
 		hit.bleed = roundi(s.total(Stats.BLEED))
 		if w.kind == "dagger":
@@ -264,14 +276,16 @@ func _strike_near() -> void:
 ## How fast he swings or casts with `w` (1 = as it is).
 func pace(w: WeaponDefinition) -> float:
 	var s: PlayerStats = player.stats
-	if w.ranged_3d:
+	if w.is_magic():
 		return s.scale(Stats.RANGED_SPEED) + (s.total(Stats.HURT_HASTE) if lasts(&"hurt") else 0.0)
 	return s.scale(Stats.MELEE_SPEED) + (s.total(Stats.DAGGER_SPEED) if w.kind == "dagger" else 0.0) \
-		+ (s.total(Stats.KILL_HASTE) if lasts(&"killed") else 0.0) + minf(_hits * s.total(Stats.BLADE_DANCE), DANCE_MOST)
+		+ (s.total(Stats.KILL_HASTE) if lasts(&"killed") else 0.0) + (0.0 if w.is_bow() else minf(_hits * s.total(Stats.BLADE_DANCE), DANCE_MOST))
 
 
 ## How far `w` reaches when it shoots (m).
 func reach(w: WeaponDefinition) -> float:
+	if w.is_bow():
+		return w.range_3d * player.stats.scale(Stats.ARROW_RANGE)
 	return w.range_3d + player.stats.total(Stats.RANGE) + (player.stats.total(Stats.STAFF_RANGE) if w.kind == "staff" else 0.0)
 
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/hunting_bow.tres" id="hunting_bow"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+[ext_resource type="Resource" path="res://data/items/animal_hide.tres" id="animal_hide"]
+
+[resource]
+script = ExtResource("1")
+id = "hunting_bow"
+order = 62
+stations = PackedStringArray("weapon_station")
+result = ExtResource("hunting_bow")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 8,
+ExtResource("plant_fiber"): 2,
+ExtResource("animal_hide"): 2
+})
+experience = 2

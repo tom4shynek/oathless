@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/forged_copper_sword.tres" id="forged_copper_sword"]
+[ext_resource type="Resource" path="res://data/items/copper_sword.tres" id="copper_sword"]
+[ext_resource type="Resource" path="res://data/items/copper_ingot.tres" id="copper_ingot"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+
+[resource]
+script = ExtResource("1")
+id = "forged_copper_sword"
+order = 55
+stations = PackedStringArray("weapon_station")
+result = ExtResource("forged_copper_sword")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("copper_sword"): 1,
+ExtResource("copper_ingot"): 2,
+ExtResource("leather"): 2
+})
+experience = 5

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 100.0
+id = "forged_copper_dagger"
+display_name = "Forged Copper Dagger"
+kind = "dagger"
+swing_time_3d = 0.35
+damage_3d = 5
+model_3d = "res://assets/source_models/weapons/forged_copper_dagger.gltf"
+reach_m = 1.65
+knockback_3d = 2.0

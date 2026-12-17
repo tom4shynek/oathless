@@ -4,23 +4,23 @@
 
 [resource]
 script = ExtResource("1")
-id = "wooden_staff"
-display_name = "Wooden Staff"
-kind = "staff"
-splash_3d = 2.0
 harvest_damage = {
 "rock": 0,
 "tree": 0
 }
 reach_m = 1.0
 arc_degrees_3d = 60.0
-swing_time_3d = 0.62
 hit_at_3d = 0.45
-model_3d = "res://assets/source_models/weapons/wooden_staff.gltf"
-damage_3d = 4
-knockback_3d = 2.0
 anim_3d = &"zap"
 ranged_3d = true
+knockback_3d = 2.0
 move_multiplier = 0.75
+id = "wooden_staff"
+display_name = "Wooden Staff"
+kind = "staff"
+swing_time_3d = 0.62
+damage_3d = 4
+model_3d = "res://assets/source_models/weapons/wooden_staff.gltf"
+splash_3d = 2.0
 range_3d = 15.0
 projectile_speed_3d = 27.0

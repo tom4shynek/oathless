@@ -5,7 +5,7 @@ extends RefCounted
 
 const KINDS: Dictionary[String, String] = {
 	"weapon": "Weapon", "tool": "Tool", "food": "Food", "potion": "Potion", "material": "Material", "plant": "Plant", "resource": "Resource",
-	"equipment": "Equipment", "quest": "Quest item", "furniture": "Furniture",
+	"equipment": "Equipment", "ammo": "Arrows", "quest": "Quest item", "furniture": "Furniture",
 }
 const RARITIES: PackedStringArray = ["Common", "Uncommon", "Rare", "Epic"]
 
@@ -24,6 +24,8 @@ static func of(item: ItemDefinition, held: ItemDefinition = null) -> Array[Array
 		out.append_array(weapon(item.weapon, held))
 	if item.equipment != null:
 		out.append_array(bonus(item.equipment.bonus))
+	if item.arrow != null:
+		out.append(["%+d damage of the bow" % item.arrow.damage if item.arrow.damage > 0 else "For any bow", UiStyle.GOOD if item.arrow.damage > 0 else UiStyle.TEXT])
 	if item.heals > 0:
 		out.append_array(healing(item))
 	return out
@@ -39,6 +41,8 @@ static func weapon(w: WeaponDefinition, held: ItemDefinition = null) -> Array[Ar
 		var diff: float = float(row[1]) - float(row[2])
 		var more: String = "" if now == null or absf(diff) < 0.05 else "   (%+.1f)" % diff
 		out.append(["%s %s%s" % [row[3] % row[1], row[0], more], UiStyle.TEXT if more == "" else (UiStyle.GOOD if diff > 0.0 else UiStyle.BAD)])
+	if w.stun_chance_3d > 0.0:
+		out.append(["%d%% chance to stun for %.1f s" % [roundi(w.stun_chance_3d * 100.0), w.stun_3d], UiStyle.GOOD])
 	for target: String in w.harvest_damage:
 		if int(w.harvest_damage[target]) > 1:
 			out.append(["%d against %s" % [w.harvest_damage[target], {"tree": "trees", "rock": "rocks"}.get(target, target)], UiStyle.TEXT])

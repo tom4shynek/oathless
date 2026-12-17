@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/reinforced_club.tres" id="reinforced_club"]
+[ext_resource type="Resource" path="res://data/items/wooden_club.tres" id="wooden_club"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="animal_bone"]
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_club"
+order = 51
+stations = PackedStringArray("weapon_station")
+result = ExtResource("reinforced_club")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wooden_club"): 1,
+ExtResource("wood"): 3,
+ExtResource("animal_bone"): 2
+})
+experience = 5

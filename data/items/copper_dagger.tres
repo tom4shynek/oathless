@@ -8,10 +8,11 @@
 script = ExtResource("1")
 id = "copper_dagger"
 display_name = "Copper Dagger"
-description = "A wavy blade, quick and warm to the hand."
+description = "Small enough to be forgotten until too late."
 icon = ExtResource("icon")
 max_stack = 1
 category = "weapon"
-weapon = ExtResource("weapon")
 model_3d = "res://assets/source_models/weapons/copper_dagger.gltf"
-rarity = 1
+model_scale = 1.0
+rarity = 0
+weapon = ExtResource("weapon")

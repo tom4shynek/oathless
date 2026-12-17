@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/forest_guardian_gloves.tres" id="forest_guardian_gloves"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_gloves.tres" id="guardian_iron_gloves"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/ancient_bark.tres" id="ancient_bark"]
+[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="forest_bloom"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_guardian_gloves"
+order = 119
+stations = PackedStringArray("arcane_station")
+result = ExtResource("forest_guardian_gloves")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("guardian_iron_gloves"): 1,
+ExtResource("iron_ingot"): 2,
+ExtResource("ancient_bark"): 1,
+ExtResource("forest_bloom"): 1
+})
+experience = 11

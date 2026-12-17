@@ -9,7 +9,7 @@ extends Resource
 @export var icon: Texture2D
 ## How many fit in one inventory slot. Tools and weapons: 1 (they don't stack).
 @export var max_stack: int = 99
-## resource (always in the HUD's list) | tool | weapon | food | potion | material | plant | furniture | equipment | quest
+## resource (always in the HUD's list) | tool | weapon | food | potion | material | plant | furniture | equipment | ammo | quest
 @export var category: String = "resource"
 ## Set for tools and weapons: what attacking with this item in hand does.
 @export var weapon: WeaponDefinition
@@ -18,6 +18,8 @@ extends Resource
 @export var model_scale: float = 1.0
 ## Set for armour, shields and jewellery: where it is worn and what it gives.
 @export var equipment: EquipmentDefinition
+## Set for arrows: what they add to the bow that shoots them.
+@export var arrow: ArrowDefinition
 ## Health it gives back when eaten or drunk (0 = neither).
 @export var heals: int = 0
 ## Over how long it does (s); 0 = at once.
@@ -26,7 +28,16 @@ extends Resource
 @export_enum("common", "uncommon", "rare", "epic") var rarity: int = 0
 
 
+## Ids that journeys from before the four tiers still know -> today's.
+const RENAMED: Dictionary[String, String] = {
+	"iron_helmet": "guardian_iron_helm", "iron_chestplate": "guardian_iron_chestplate", "iron_leggings": "guardian_iron_pants", "iron_boots": "guardian_iron_boots",
+	"hunter_hood": "shadow_scout_hood", "hunter_tunic": "shadow_scout_tunic", "hunter_pants": "shadow_scout_pants", "hunter_boots": "shadow_scout_boots",
+	"druid_hood": "ancient_druid_hood", "druid_robe": "ancient_druid_robe", "druid_pants": "ancient_druid_pants", "druid_boots": "ancient_druid_boots",
+}
+
+
 ## The item with this id from data/items, null = no such (any more).
 static func by_id(p_id: String) -> ItemDefinition:
+	p_id = RENAMED.get(p_id, p_id)
 	var path: String = "res://data/items/%s.tres" % p_id
 	return load(path) as ItemDefinition if p_id.is_valid_filename() and ResourceLoader.exists(path) else null

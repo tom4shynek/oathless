@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 135.0
+id = "ironbark_sword"
+display_name = "Ironbark Sword"
+kind = "sword"
+swing_time_3d = 0.5
+damage_3d = 9
+model_3d = "res://assets/source_models/weapons/ironbark_sword.gltf"
+reach_m = 2.1
+knockback_3d = 4.3

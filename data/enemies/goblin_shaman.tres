@@ -6,9 +6,10 @@
 [ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="item_crystal_shard"]
 [ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="item_monster_essence"]
 [ext_resource type="Resource" path="res://data/items/shaman_wand.tres" id="item_shaman_wand"]
-[ext_resource type="Resource" path="res://data/items/druid_hood.tres" id="item_druid_hood"]
-[ext_resource type="Resource" path="res://data/items/druid_robe.tres" id="item_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_hood.tres" id="item_druid_hood"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_robe.tres" id="item_druid_robe"]
 [ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="item_spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="x_primal_essence"]
 
 [sub_resource type="Resource" id="loot_spirit_essence"]
 script = ExtResource("2_loot")
@@ -49,6 +50,13 @@ script = ExtResource("2_loot")
 item = ExtResource("item_druid_robe")
 chance = 0.4
 
+[sub_resource type="Resource" id="more_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("x_primal_essence")
+min_amount = 1
+max_amount = 2
+chance = 1.0
+
 [resource]
 script = ExtResource("1_def")
 id = "goblin_shaman"
@@ -82,4 +90,4 @@ special_time = 1.2
 special_cooldown = 7.0
 special_style = "crystal"
 special_count = 5
-loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_crystal_shard"), SubResource("loot_monster_essence"), SubResource("loot_shaman_wand"), SubResource("loot_druid_hood"), SubResource("loot_druid_robe"), SubResource("loot_spirit_essence")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_crystal_shard"), SubResource("loot_monster_essence"), SubResource("loot_shaman_wand"), SubResource("loot_druid_hood"), SubResource("loot_druid_robe"), SubResource("loot_spirit_essence"), SubResource("more_primal_essence")])

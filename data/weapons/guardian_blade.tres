@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 135.0
+id = "guardian_blade"
+display_name = "Guardian Blade"
+kind = "sword"
+swing_time_3d = 0.48
+damage_3d = 12
+model_3d = "res://assets/source_models/weapons/guardian_blade.gltf"
+reach_m = 2.2
+knockback_3d = 4.8

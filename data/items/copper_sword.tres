@@ -8,10 +8,11 @@
 script = ExtResource("1")
 id = "copper_sword"
 display_name = "Copper Sword"
-description = "A goblin smith's pride, with curling guards."
+description = "The first honest blade."
 icon = ExtResource("icon")
 max_stack = 1
 category = "weapon"
-weapon = ExtResource("weapon")
 model_3d = "res://assets/source_models/weapons/copper_sword.gltf"
-rarity = 1
+model_scale = 1.0
+rarity = 0
+weapon = ExtResource("weapon")

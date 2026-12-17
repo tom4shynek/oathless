@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rain_of_arrows"
+rest = 16.0
+needs = "bow"
+arrows = 5
+anim = &"shoot"
+time = 0.85
+lands = 0.5
+walk = 0.3
+power = 0.45
+radius = 3.4
+lasts = 4.0
+count = 8

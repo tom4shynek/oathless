@@ -238,6 +238,23 @@ def zap(p, t):
     p.R["hand.R"] = rot(x=v["wrist"])
 
 
+def shoot(p, t):
+    """Side on to the target: the left arm goes out with the bow, the right hand draws to the cheek and lets go (0.6)."""
+    v = keyed(t, [(0, dict(twist=-6, al=-26, zl=8, el=-30, ax=-30, ay=6, elbow=-60)),
+                  (0.2, dict(twist=-24, bend=2, step=0.25, al=-80, zl=26, el=-10, ax=-76, ay=-30, elbow=-58)),
+                  (0.5, dict(twist=-40, bend=-3, step=0.35, al=-92, zl=46, el=-3, ax=-80, ay=36, elbow=-136, wrist=-8)),
+                  (0.6, dict(twist=-42, bend=-4, step=0.35, al=-92, zl=48, el=-2, ax=-80, ay=40, elbow=-140, wrist=-8)),
+                  (0.66, dict(twist=-44, bend=-5, step=0.3, al=-89, zl=48, el=-4, ax=-84, ay=58, elbow=-120, wrist=14)),
+                  (0.8, dict(twist=-36, bend=-2, step=0.2, al=-74, zl=38, el=-14, ax=-66, ay=40, elbow=-96, wrist=10)),
+                  (1, dict(twist=-6, al=-26, zl=8, el=-30, ax=-30, ay=6, elbow=-60))], ("twist", "bend", "step", "al", "zl", "el", "ax", "ay", "elbow", "wrist"))
+    blow(p, t, dict(v, arm_l=0, out_l=0, elbow_l=0))
+    p.R["upper_arm.L"] = rot(z=v["zl"]) @ rot(x=v["al"])
+    p.R["forearm.L"] = rot(x=v["el"])
+    p.R["upper_arm.R"] = rot(x=v["ax"]) @ rot(y=v["ay"])
+    p.R["forearm.R"] = rot(x=v["elbow"])
+    p.R["hand.R"] = rot(x=v["wrist"])
+
+
 def pick(p, t):
     """Down on one knee almost, the left hand to the ground and back."""
     d = float(key(t, (0, 0), (0.42, 1), (0.58, 1), (1, 0)))
@@ -254,7 +271,7 @@ def pick(p, t):
     feet(p, {"L": ((0.02, -0.16 * d - 0.03, None), 0.0), "R": ((-0.03, 0.22 * d + 0.03, None), 44 * d)})
 
 
-CLIPS = {"walk": (1.0, walk), "run": (0.66, run), "run_back": (0.6, run_back), "roll": (0.64, roll), "slash": (0.5, slash), "slash_back": (0.5, slash_back), "zap": (0.6, zap), "pick": (0.55, pick)}
+CLIPS = {"walk": (1.0, walk), "run": (0.66, run), "run_back": (0.6, run_back), "roll": (0.64, roll), "slash": (0.5, slash), "slash_back": (0.5, slash_back), "zap": (0.6, zap), "shoot": (0.8, shoot), "pick": (0.55, pick)}
 
 
 # ---------------------------------------------------------------- into the file
@@ -305,7 +322,7 @@ def main():
         blob.extend(a.tobytes())
         return len(g["accessors"]) - 1
     for name, (length, fn) in CLIPS.items():
-        count = round(length * FPS * (2 if name in ("roll", "slash", "slash_back", "zap") else 1.5)) + 1
+        count = round(length * FPS * (2 if name in ("roll", "slash", "slash_back", "zap", "shoot") else 1.5)) + 1
         Q, T = {n: [] for n in r.names[1:]}, []
         for f in range(count):
             p = Pose(r)

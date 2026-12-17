@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_robe.tres" id="ancient_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/wildwood_druid_robe.tres" id="wildwood_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="hardwood"]
+[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="forest_bloom"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="spider_silk"]
+
+[resource]
+script = ExtResource("1")
+id = "ancient_druid_robe"
+order = 151
+stations = PackedStringArray("armor_station")
+result = ExtResource("ancient_druid_robe")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wildwood_druid_robe"): 1,
+ExtResource("hardwood"): 3,
+ExtResource("forest_bloom"): 2,
+ExtResource("spider_silk"): 2
+})
+experience = 8

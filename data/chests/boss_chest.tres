@@ -13,9 +13,11 @@
 [ext_resource type="Resource" path="res://data/items/guardians_heart.tres" id="item_guardians_heart"]
 [ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="item_ancient_ring"]
 [ext_resource type="Resource" path="res://data/items/shaman_wand.tres" id="item_shaman_wand"]
-[ext_resource type="Resource" path="res://data/items/druid_robe.tres" id="item_druid_robe"]
-[ext_resource type="Resource" path="res://data/items/iron_chestplate.tres" id="item_iron_chestplate"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_robe.tres" id="item_druid_robe"]
+[ext_resource type="Resource" path="res://data/items/guardian_iron_chestplate.tres" id="item_iron_chestplate"]
 [ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="item_forest_amulet"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="x_primal_essence"]
+[ext_resource type="Resource" path="res://data/items/iron_arrow.tres" id="x_iron_arrow"]
 
 [sub_resource type="Resource" id="loot_ancient_bark"]
 script = ExtResource("2_loot")
@@ -94,6 +96,20 @@ script = ExtResource("2_loot")
 item = ExtResource("item_forest_amulet")
 chance = 0.6
 
+[sub_resource type="Resource" id="more_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("x_primal_essence")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="more_iron_arrow"]
+script = ExtResource("2_loot")
+item = ExtResource("x_iron_arrow")
+min_amount = 6
+max_amount = 12
+chance = 0.7
+
 [resource]
 script = ExtResource("1_def")
 id = "boss_chest"
@@ -105,7 +121,7 @@ glow = Color(1, 0.3, 0.28, 1)
 guard_radius = 10.0
 experience = 80
 refill_time = 2700.0
-loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_ancient_fragment"), SubResource("loot_treant_core"), SubResource("loot_monster_essence"), SubResource("loot_crystal_shard"), SubResource("loot_coin")])
+loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_ancient_fragment"), SubResource("loot_treant_core"), SubResource("loot_monster_essence"), SubResource("loot_crystal_shard"), SubResource("loot_coin"), SubResource("more_primal_essence"), SubResource("more_iron_arrow")])
 treasures = Array[ExtResource("2_loot")]([SubResource("treasure_forestblade"), SubResource("treasure_guardians_heart"), SubResource("treasure_ancient_ring"), SubResource("treasure_shaman_wand"), SubResource("treasure_druid_robe"), SubResource("treasure_iron_chestplate"), SubResource("treasure_forest_amulet")])
 treasure_count = 2
 treasure_chance = 1.0

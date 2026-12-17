@@ -19,10 +19,11 @@
 [ext_resource type="Script" path="res://scripts/progression/progression.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/progression/talent_tree.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/player/equipment.gd" id="23"]
-[ext_resource type="Resource" path="res://data/items/hunter_hood.tres" id="s_hunter_hood"]
-[ext_resource type="Resource" path="res://data/items/hunter_tunic.tres" id="s_hunter_tunic"]
-[ext_resource type="Resource" path="res://data/items/hunter_pants.tres" id="s_hunter_pants"]
-[ext_resource type="Resource" path="res://data/items/hunter_boots.tres" id="s_hunter_boots"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_hood.tres" id="s_scout_hood"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_tunic.tres" id="s_scout_tunic"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_pants.tres" id="s_scout_pants"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_boots.tres" id="s_scout_boots"]
+[ext_resource type="Resource" path="res://data/items/scout_armor_gloves.tres" id="s_scout_gloves"]
 [ext_resource type="Resource" path="res://data/items/wooden_shield.tres" id="s_wooden_shield"]
 [ext_resource type="Resource" path="res://data/items/hunters_pendant.tres" id="s_hunters_pendant"]
 [ext_resource type="Resource" path="res://data/items/wild_berry.tres" id="s_wild_berry"]
@@ -56,7 +57,7 @@ omni_attenuation = 0.9
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("3_inv")
 slot_count = 60
-starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_hunter_hood"), ExtResource("s_hunter_tunic"), ExtResource("s_hunter_pants"), ExtResource("s_hunter_boots"), ExtResource("s_wooden_shield"), ExtResource("s_hunters_pendant"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry")])
+starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_scout_hood"), ExtResource("s_scout_tunic"), ExtResource("s_scout_pants"), ExtResource("s_scout_boots"), ExtResource("s_scout_gloves"), ExtResource("s_wooden_shield"), ExtResource("s_hunters_pendant"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry")])
 
 [node name="Tools" type="Node" parent="." node_paths=PackedStringArray("inventory")]
 script = ExtResource("4_tools")

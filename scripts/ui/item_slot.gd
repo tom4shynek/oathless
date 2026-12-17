@@ -189,4 +189,5 @@ func _draw() -> void:
 		rim.border_color = UiStyle.SELECTED_BORDER if _selected else UiStyle.GOOD
 		rim.shadow_color = Color(rim.border_color, 0.22)
 		rim.shadow_size = 5
+		rim.draw_center = false  # else its light lies over the picture
 	draw_style_box(rim, r.grow(-1.0))

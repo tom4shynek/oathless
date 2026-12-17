@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/reinforced_bone_shield.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/equipment_definition.gd" id="eqs"]
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("eqs")
+slot = "shield"
+material = "wood"
+bonus = {
+"defense": 11.0,
+"block": 0.03
+}
+
+[resource]
+script = ExtResource("1")
+id = "reinforced_bone_shield"
+display_name = "Reinforced Bone Shield"
+description = "More bone than wood by now."
+icon = ExtResource("icon")
+max_stack = 1
+category = "equipment"
+model_3d = "res://assets/source_models/weapons/reinforced_bone_shield.gltf"
+model_scale = 0.7
+rarity = 1
+equipment = SubResource("worn")

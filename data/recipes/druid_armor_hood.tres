@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/druid_armor_hood.tres" id="druid_armor_hood"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="mooncap"]
+
+[resource]
+script = ExtResource("1")
+id = "druid_armor_hood"
+order = 140
+stations = PackedStringArray("armor_station")
+result = ExtResource("druid_armor_hood")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("leather"): 2,
+ExtResource("plant_fiber"): 2,
+ExtResource("mooncap"): 1
+})
+experience = 2

@@ -8,10 +8,11 @@
 script = ExtResource("1")
 id = "wooden_staff"
 display_name = "Wooden Staff"
-description = "A crystal set in a gnarled branch. The storm listens to it."
+description = "Good for walking, better for thunder."
 icon = ExtResource("icon")
 max_stack = 1
 category = "weapon"
-weapon = ExtResource("weapon")
 model_3d = "res://assets/source_models/weapons/wooden_staff.gltf"
-rarity = 1
+model_scale = 1.0
+rarity = 0
+weapon = ExtResource("weapon")

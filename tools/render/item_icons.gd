@@ -11,11 +11,14 @@ const HAND: Dictionary = {
 }
 ## Pictures of the menu buttons; the third one is the explorer's map: name -> [label, yaw, pitch, roll].
 const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0]}
+## Long thin things are drawn stouter than they are: in a small slot the head must read, not the shaft.
+const BUILD: Dictionary[String, Vector3] = {
+	"arrow": Vector3(2.5, 0.7, 2.5), "bow": Vector3(2.4, 0.72, 1.7), "staff": Vector3(1.65, 0.75, 1.65), "wand": Vector3(1.5, 0.8, 1.5),
+	"spear": Vector3(2.2, 0.6, 2.2), "dagger": Vector3(1.2, 0.9, 1.2), "fang": Vector3(1.1, 0.9, 1.1), "maul": Vector3(1.35, 0.8, 1.35),
+}
 const SIZE: int = 128
 const SUPER: int = 4
 const SLOT: int = 148
-
-var only: PackedStringArray = []
 
 
 func _run() -> void:
@@ -53,6 +56,9 @@ func _model(id: String) -> Node3D:
 func turned(id: String) -> Basis:
 	if MENU.has(id):
 		return Basis(Vector3.BACK, deg_to_rad(MENU[id][3]))
+	if WEAPONS.has(id) and (WEAPONS[id] as Array).size() > 3:
+		var last: String = id.get_slice("_", id.get_slice_count("_") - 1)
+		return super(id) * Basis.from_scale(BUILD.get(last, Vector3(1.4, 0.8, 1.4)))
 	if id == "coin" or not HAND.has(id):
 		return super(id)
 	# Broader and shorter than they are: in a small slot the head must read, not the haft.
@@ -74,6 +80,8 @@ func _icon(id: String, size: int = SIZE) -> Image:
 	var points: PackedVector3Array = []
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D
+		if id.ends_with("_gloves"):  # one of the pair: both are an arm's span apart
+			mi.mesh = _one_side(mi.mesh)
 		for s: int in mi.mesh.get_surface_count():
 			points.append_array(mi.global_transform * (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 			if mi.mesh.surface_get_material(s) is ShaderMaterial:  # jelly bends the picture behind it: there is none here
@@ -118,3 +126,31 @@ func _icon(id: String, size: int = SIZE) -> Image:
 		square.adjust_bcs(1.35, 1.1, 1.1)
 	square.resize(size, size, Image.INTERPOLATE_LANCZOS)
 	return square
+
+
+## The half of a mesh at x > 0.
+func _one_side(mesh: Mesh) -> Mesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	for s: int in mesh.get_surface_count():
+		var a: Array = mesh.surface_get_arrays(s)
+		a[Mesh.ARRAY_BONES] = null
+		a[Mesh.ARRAY_WEIGHTS] = null
+		var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var all: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var kept: PackedInt32Array = []
+		for i: int in range(0, all.size(), 3):
+			if at[all[i]].x > 0.0:
+				kept.append_array([all[i], all[i + 1], all[i + 2]])
+		if kept.is_empty():
+			continue
+		var used: Dictionary = {}  # the box of the icon is measured over the points: only those that are left
+		for i: int in kept:
+			used[i] = true
+		for i: int in at.size():
+			if not used.has(i):
+				at[i] = at[kept[0]]
+		a[Mesh.ARRAY_VERTEX] = at
+		a[Mesh.ARRAY_INDEX] = kept
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+	return out

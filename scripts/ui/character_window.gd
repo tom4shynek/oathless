@@ -9,17 +9,17 @@ const ACTION: StringName = &"toggle_backpack"
 const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
 const COLUMNS: int = 10
 const LEFT_SLOTS: PackedStringArray = ["head", "chest", "legs", "feet"]
-const RIGHT_SLOTS: PackedStringArray = ["amulet", "ring_1", "ring_2", "shield"]
+const RIGHT_SLOTS: PackedStringArray = ["hands", "amulet", "ring_1", "ring_2"]
 const GHOSTS: Dictionary[String, String] = {
-	"head": "iron_helmet", "chest": "iron_chestplate", "legs": "iron_leggings", "feet": "iron_boots",
-	"amulet": "forest_amulet", "ring_1": "ancient_ring", "ring_2": "ancient_ring", "shield": "wooden_shield",
+	"head": "guardian_iron_helm", "chest": "guardian_iron_chestplate", "legs": "guardian_iron_pants", "feet": "guardian_iron_boots",
+	"hands": "guardian_iron_gloves", "amulet": "forest_amulet", "ring_1": "ancient_ring", "ring_2": "ancient_ring", "shield": "wooden_shield",
 }
 const PLACES: Dictionary[String, String] = {
-	"head": "Head", "chest": "Chest", "legs": "Legs", "feet": "Feet", "amulet": "Amulet", "ring_1": "Ring", "ring_2": "Ring", "shield": "Shield",
+	"head": "Head", "chest": "Chest", "legs": "Legs", "feet": "Feet", "hands": "Hands", "amulet": "Amulet", "ring_1": "Ring", "ring_2": "Ring", "shield": "Shield",
 }
 ## Filter -> categories ([] = everything).
 const FILTERS: Dictionary[String, PackedStringArray] = {
-	"All": [], "Gear": ["weapon", "tool", "equipment"], "Food": ["food", "potion"], "Materials": ["resource", "material", "plant", "quest"],
+	"All": [], "Gear": ["weapon", "tool", "equipment", "ammo"], "Food": ["food", "potion"], "Materials": ["resource", "material", "plant", "quest"],
 }
 
 var player: Player3D
@@ -116,6 +116,9 @@ func _character() -> Control:
 	_hand = _slot("hand", 88)
 	_hand.accepts = func(item: ItemDefinition) -> bool: return item.weapon != null
 	below.add_child(_labelled(_hand, "In hand"))
+	var shield: Control = _worn_column(["shield"])
+	below.add_theme_constant_override("separation", 26)
+	below.add_child(shield)
 	col.add_child(UiStyle.rule())
 	_stats = GridContainer.new()
 	_stats.columns = 2

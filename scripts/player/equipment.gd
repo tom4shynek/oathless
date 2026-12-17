@@ -8,7 +8,7 @@ signal changed
 
 ## Slot id -> the kind of EquipmentDefinition.slot it takes.
 const SLOTS: Dictionary[String, String] = {
-	"head": "head", "chest": "chest", "legs": "legs", "feet": "feet",
+	"head": "head", "chest": "chest", "legs": "legs", "feet": "feet", "hands": "hands",
 	"amulet": "amulet", "ring_1": "ring", "ring_2": "ring", "shield": "shield",
 }
 
@@ -70,6 +70,20 @@ func unequip(slot: String, index: int = -1) -> bool:
 	_worn.erase(slot)
 	_apply()
 	return true
+
+
+## The slot where a thing with this id is worn ("" = it is not).
+func slot_of(item_id: String) -> String:
+	for slot: String in _worn:
+		if _worn[slot].id == item_id:
+			return slot
+	return ""
+
+
+## What was worn there has become something else (a better tier of it).
+func remake(slot: String, item: ItemDefinition) -> void:
+	_worn[slot] = item
+	_apply()
 
 
 ## Does he wear something of `material` (in this slot)?

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/shadow_scout_tunic.tres" id="shadow_scout_tunic"]
+[ext_resource type="Resource" path="res://data/items/reinforced_scout_tunic.tres" id="reinforced_scout_tunic"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="hardwood"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="spider_silk"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="mooncap"]
+
+[resource]
+script = ExtResource("1")
+id = "shadow_scout_tunic"
+order = 131
+stations = PackedStringArray("armor_station")
+result = ExtResource("shadow_scout_tunic")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("reinforced_scout_tunic"): 1,
+ExtResource("hardwood"): 3,
+ExtResource("spider_silk"): 2,
+ExtResource("mooncap"): 1
+})
+experience = 8

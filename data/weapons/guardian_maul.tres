@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+harvest_damage = {
+"rock": 1,
+"tree": 1
+}
+anim_3d = &"slash"
+arc_degrees_3d = 120.0
+move_multiplier = 0.6
+stun_3d = 0.9
+id = "guardian_maul"
+display_name = "Guardian Maul"
+kind = "club"
+swing_time_3d = 0.74
+damage_3d = 16
+model_3d = "res://assets/source_models/weapons/guardian_maul.gltf"
+reach_m = 2.1
+knockback_3d = 8.0
+stun_chance_3d = 0.4

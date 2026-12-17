@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/wooden_arrow.tres" id="wooden_arrow"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/feather.tres" id="feather"]
+
+[resource]
+script = ExtResource("1")
+id = "wooden_arrow"
+order = 44
+stations = PackedStringArray("workbench")
+result = ExtResource("wooden_arrow")
+amount = 10
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 2,
+ExtResource("feather"): 2
+})
+experience = 2
