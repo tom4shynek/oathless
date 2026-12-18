@@ -36,6 +36,7 @@ const COVERS: Dictionary = {"rune_dial": 1.9, "camp_bedroll": 1.0, "old_walk": 1
 var s: ForestScatter
 var t: ForestTerrain
 var _footprints: Dictionary = {}
+var _chests: Array[Vector2] = []
 
 
 func _init(scatter: ForestScatter) -> void:
@@ -58,17 +59,111 @@ func _build_side(north: bool) -> void:
 	for id: String in WorldPlaces.PLACES:
 		if (WorldPlaces.centre(id).y < -t.HALF) != north:
 			continue
-		_place(id, WorldPlaces.centre(id), WorldPlaces.PLACES[id]["radius"], LocationLayouts.LAYOUTS[id])
+		_place(id, WorldPlaces.centre(id), WorldPlaces.PLACES[id]["radius"])
 
 
-func _place(id: String, c: Vector2, radius: float, layout: Dictionary) -> void:
+func _place(id: String, c: Vector2, radius: float) -> void:
+	var original: String = WorldPlaces.original(id)
+	var layout: Dictionary = LocationLayouts.LAYOUTS[original]
+	var flip: bool = WorldPlaces.PLACES[id].get("flip", false)
 	s.sites[id] = c
-	for g: Array in GROUND[id]:
-		t.paint(c, radius * float(g[1]) + 3.0, g[0], g[2], 0.45)
+	var outskirts: Dictionary = PlaceOutskirts.OUTSKIRTS.get(original, {})
+	var worn: float = float(outskirts["heart"]) + 4.0 if not outskirts.is_empty() else radius
+	for g: Array in GROUND[original]:
+		t.paint(c, worn * float(g[1]) + 3.0, g[0], g[2], 0.45)
 	for o: Array in layout["objects"]:
-		_set_up(o, c)
+		_set_up(o, c, 0.0, flip)
 	for l: Array in layout["lamps"]:
-		_lamp(l, c)
+		_lamp(l, c, 0.0, flip)
+	if not outskirts.is_empty():
+		_outskirts(id, c, radius, outskirts, GROUND[original])
+
+
+## The clearing round the old heart: clusters (where more of the place's folk will stand) and loose things, never on
+## the paths in, the cliffs, the water or each other. Its own random stream for each place.
+func _outskirts(id: String, c: Vector2, radius: float, spec: Dictionary, ground: Array) -> void:
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = hash(id) + s.srng.seed
+	var heart: float = spec["heart"]
+	var spots: Array[Vector2] = []
+	for chest: Array in WorldChests3D.all_spots():  # the place's own chests keep their ground
+		if chest[1] == id:
+			_chests.append(c + (chest[2] as Vector2))
+	var clusters: Array = spec["clusters"]
+	var start: float = r.randf() * TAU
+	for k: int in PlaceOutskirts.BANDS:
+		var cluster: Array = clusters[k % clusters.size()]
+		for attempt: int in 24:
+			var a: float = start + TAU * k / PlaceOutskirts.BANDS + r.randf_range(-0.5, 0.5)
+			var at: Vector2 = c + Vector2.from_angle(a) * r.randf_range(heart + 4.0, maxf(heart + 5.0, radius - 4.5))
+			if not _room_for(at, 4.2, c) or spots.any(func(q: Vector2) -> bool: return q.distance_to(at) < 9.0):
+				continue
+			var d: Vector2 = (c - at).normalized()
+			var turn: float = -atan2(-d.x, d.y)  # +Z of the cluster towards the middle
+			for o: Array in cluster:
+				var one: Array = _resolved(o, r)
+				var p: Vector2 = at + turned(Vector2(one[1], one[2]), turn, false)
+				if _room_for(p, _reach(one[0], one[4] if one.size() > 4 else 1.0), c, 0.4):
+					_set_up(one, at, turn)
+			spots.append(at)
+			t.keep_clear(at, 4.6)
+			for g: Array in ground:
+				t.paint(at, 5.5 * float(g[1]) + 1.0, g[0], g[2] * 0.85, 0.4)
+			break
+	s.outskirts[id] = spots
+	var pool: Array = spec["pool"]
+	var weight: float = 0.0
+	for e: Array in pool:
+		weight += float(e[1])
+	var made: int = 0
+	var wanted: int = roundi(float(spec["count"]) * 1.4)
+	for attempt: int in wanted * 12:
+		if made >= wanted:
+			break
+		var roll: float = r.randf() * weight
+		var e: Array = pool[0]
+		for q: Array in pool:
+			roll -= float(q[1])
+			if roll <= 0.0:
+				e = q
+				break
+		var p: Vector2 = c + Vector2.from_angle(r.randf() * TAU) * sqrt(r.randf_range(pow(heart / radius, 2.0), 1.0)) * (radius + 2.0)
+		var scale: float = r.randf_range(e[2], e[3])
+		var one: Array = _resolved([e[0], 0.0, 0.0, r.randf_range(0.0, 360.0), scale], r)
+		if not _room_for(p, _reach(one[0], scale), c, 0.6) or spots.any(func(q: Vector2) -> bool: return q.distance_to(p) < 4.6):
+			continue
+		_set_up(one, p)
+		made += 1
+
+
+## A family name of the pool or a cluster turned into one of its models.
+func _resolved(o: Array, r: RandomNumberGenerator) -> Array:
+	var one: Array = o.duplicate()
+	var name: String = one[0]
+	if not name.substr(name.rfind("_") + 1).is_valid_int():
+		var names: Array = s.families.get(name, [])
+		one[0] = names[r.randi() % names.size()] if not names.is_empty() else name
+	return one
+
+
+## How far a model reaches from its middle (by its footprint), at a scale.
+func _reach(model: String, scale: float) -> float:
+	var reach: float = 0.7
+	for q: Array in _footprints.get(model, []):
+		reach = maxf(reach, Vector2(q[0], q[1]).length() + float(q[2]))
+	return reach * scale
+
+
+## Level, dry, off the paths and cliffs and free of what stands there already.
+func _room_for(p: Vector2, reach: float, middle: Vector2, gap: float = 1.0) -> bool:
+	if not s._inside(p.x, p.y, reach + 2.0) or t.slope(p.x, p.y) > 0.16 or t.pond_dist(p) < 1.3 or t.crag_mask(p) > 0.05 \
+			or t.plateau_mask(p) > 0.05 and t.plateau_mask(middle) < 0.5:
+		return false
+	if t.path_dist(p) < reach + 1.6 and p.distance_to(middle) > 6.0:
+		return false
+	if _chests.any(func(q: Vector2) -> bool: return q.distance_to(p) < reach + 1.6):
+		return false
+	return s._free(p.x, p.y, reach + gap, ["solid", "tree"])
 
 
 ## A layout's offset in a place that is turned by `turn` and maybe mirrored.

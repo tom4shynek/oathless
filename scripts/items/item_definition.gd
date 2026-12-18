@@ -26,6 +26,24 @@ extends Resource
 @export var heal_time: float = 0.0
 ## Colours its slot and name: common, uncommon, rare, epic.
 @export_enum("common", "uncommon", "rare", "epic") var rarity: int = 0
+## Shines by itself where it lies (a bright light of this colour, a halo round its icon); alpha 0 = it does not.
+@export var glow: Color = Color(0, 0, 0, 0)
+## Dropped on a weapon in the backpack, it raises the weapon's enchantment by this much (the White Stag's stone: 1); 0 = it can't.
+@export var enchant_power: int = 0
+
+
+## The highest enchantment a weapon can take.
+const MAX_ENCHANT: int = 9
+
+
+## Can a weapon of this kind be enchanted? (Not tools: an axe or a pickaxe stays plain.)
+func enchantable() -> bool:
+	return weapon != null and weapon.kind != "tool"
+
+
+## Its name with the enchantment: "Iron Sword +3".
+func named(enchant: int = 0) -> String:
+	return display_name + (" +%d" % enchant if enchant > 0 else "")
 
 
 ## Ids that journeys from before the four tiers still know -> today's.

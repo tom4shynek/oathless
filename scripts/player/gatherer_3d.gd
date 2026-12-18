@@ -48,6 +48,10 @@ var _second: float = 0.0  # until the Twin Storm's second bolt (s)
 func _ready() -> void:
 	if tools:
 		tools.tool_changed.connect(_on_tool_changed)
+		if tools.inventory != null:  # a stone put into the weapon in hand: it shines at once
+			tools.inventory.enchanted.connect(func(_i: int, item: ItemDefinition, _level: int) -> void:
+				if item == tools.selected_item():
+					_on_tool_changed(tools.selected, item))
 		# The player's model is ready only after this node: hold the tool a frame later.
 		_on_tool_changed.call_deferred(tools.selected, tools.selected_item())
 
@@ -327,3 +331,6 @@ func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
 		return
 	var w: WeaponDefinition = item.weapon if item != null else null
 	player.hold(w.model_3d if w != null else "", w != null and w.is_bow())
+	var level: int = tools.inventory.enchant_of(item.id) if item != null and tools.inventory != null else 0
+	if level > 0 and item.enchantable() and player.held_tool() != null:
+		EnchantGlow3D.on(player.held_tool(), level, w.kind)

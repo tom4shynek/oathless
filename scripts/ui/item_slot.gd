@@ -19,6 +19,8 @@ var item: ItemDefinition
 var draggable: bool = false
 ## func(item: ItemDefinition) -> bool: would this slot take it?
 var accepts: Callable
+## func(from: ItemSlot, to: ItemSlot) -> bool: lights the slot while something is dragged that would act on what it holds (a stone over a weapon).
+var welcomes: Callable
 ## How dark the hollow is; the HUD's slots let the world through.
 var ground_alpha: float = 0.92
 
@@ -27,6 +29,7 @@ var _selected: bool = false
 var _hover: bool = false
 var _welcome: bool = false  # a thing that fits here is being dragged
 var _key_text: String = ""
+var _enchant: int = 0
 
 var _icon: TextureRect
 var _count: Label
@@ -42,7 +45,14 @@ func _ready() -> void:
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.draw.connect(func() -> void:
 		if _key_text != "":
-			UiStyle.draw_key(badge, Vector2(13, 12), _key_text, 9.5))
+			UiStyle.draw_key(badge, Vector2(13, 12), _key_text, 9.5)
+		if _enchant > 0:  # "+3" in the top right corner
+			var font: Font = MapView.map_font()
+			var words: String = "+%d" % _enchant
+			var fs: int = roundi(size.x * 0.25)
+			var at: Vector2 = Vector2(size.x - 7.0 - font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, fs + 3.0)
+			badge.draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.85))
+			badge.draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiStyle.TEXT))
 	add_child(badge)
 	mouse_entered.connect(_set_hover.bind(true))
 	mouse_exited.connect(_set_hover.bind(false))
@@ -61,9 +71,13 @@ func set_ghost(picture: Texture2D) -> void:
 	ghost.visible = item == null
 
 
-## Draw `what` × `amount`; null = empty slot. Count shown only above 1.
-func show_item(what: ItemDefinition, amount: int = 1) -> void:
+## Draw `what` × `amount` (+`enchant` for an enchanted weapon); null = empty slot. Count shown only above 1.
+func show_item(what: ItemDefinition, amount: int = 1, enchant: int = 0) -> void:
 	item = what
+	_enchant = enchant if what != null else 0
+	var badge: Control = get_node_or_null("Badge")
+	if badge != null:
+		badge.queue_redraw()
 	_icon.texture = what.icon if what != null else null
 	_count.text = str(amount) if what != null and amount > 1 else ""
 	var ghost: CanvasItem = get_node_or_null("Ghost")
@@ -80,7 +94,7 @@ func show_picture(picture: Texture2D) -> void:
 
 
 func show_stack(stack: ItemStack) -> void:
-	show_item(stack.item if stack != null else null, stack.amount if stack != null else 0)
+	show_item(stack.item if stack != null else null, stack.amount if stack != null else 0, stack.enchant if stack != null else 0)
 
 
 func set_key_hint(text: String) -> void:
@@ -156,7 +170,8 @@ func _notification(what: int) -> void:
 		_key = $Key
 	elif what == NOTIFICATION_DRAG_BEGIN:
 		var from: ItemSlot = get_viewport().gui_get_drag_data() as ItemSlot
-		_welcome = from != null and from != self and group != "bag" and accepts.is_valid() and accepts.call(from.item)
+		_welcome = from != null and from != self and (group != "bag" and accepts.is_valid() and accepts.call(from.item) \
+			or welcomes.is_valid() and welcomes.call(from, self))
 		queue_redraw()
 	elif what == NOTIFICATION_DRAG_END and _icon != null:
 		_welcome = false
@@ -178,9 +193,9 @@ func _draw() -> void:
 	var filled: bool = item != null or _picture
 	var special: bool = item != null and item.rarity > 0
 	if filled:
-		var glow: Color = rare if special else Color(0.62, 0.48, 0.3)
+		var glow: Color = UiStyle.ENCHANT if _enchant > 0 else rare if special else Color(0.62, 0.48, 0.3)
 		for k: int in 5:
-			draw_circle(size * 0.5, size.x * (0.46 - k * 0.075), Color(glow, 0.05 if special else 0.042), true, -1.0, true)
+			draw_circle(size * 0.5, size.x * (0.46 - k * 0.075), Color(glow, 0.035 + 0.006 * _enchant if _enchant > 0 else 0.05 if special else 0.042), true, -1.0, true)
 	var edge: Color = Color(rare, 0.75 if special else 0.32 if filled else 0.14)
 	if _hover:
 		edge = Color(UiStyle.SELECTED_BORDER, 0.75)

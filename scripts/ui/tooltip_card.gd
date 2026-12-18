@@ -81,8 +81,10 @@ func _place() -> void:
 
 
 ## An item: numbers first, compared with what it would replace.
-func show_item(item: ItemDefinition, beside: Rect2, equipment: Equipment = null, tools: ToolBelt = null, worn: bool = false, hint: String = "") -> void:
-	begin(item.display_name, UiStyle.RARITY[item.rarity], ItemFacts.kind(item), beside)
+func show_item(item: ItemDefinition, beside: Rect2, equipment: Equipment = null, tools: ToolBelt = null, worn: bool = false, hint: String = "", enchant: int = 0) -> void:
+	begin(item.named(enchant), UiStyle.RARITY[item.rarity], ItemFacts.kind(item), beside)
+	if enchant > 0:
+		add_line("Enchanted  +%d / %d" % [enchant, ItemDefinition.MAX_ENCHANT], UiStyle.ENCHANT, 17)
 	if item.weapon != null:
 		add_rule()
 		_facts(ItemFacts.weapon(item.weapon, tools.selected_item() if tools != null and not worn else null))

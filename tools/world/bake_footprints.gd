@@ -25,6 +25,11 @@ func _initialize() -> void:
 			models.append(o[0])
 	for id: String in WildSiteLayouts.SITES:
 		models.append_array(WildSiteLayouts.models(id))
+	for id: String in PlaceOutskirts.OUTSKIRTS:
+		for cluster: Array in PlaceOutskirts.OUTSKIRTS[id]["clusters"]:
+			for o: Array in cluster:
+				if (o[0] as String).get_slice("_", (o[0] as String).get_slice_count("_") - 1).is_valid_int():  # a model, not a family
+					models.append(o[0])
 	for model: String in models:
 		if not out.has(model) and not FLAT.has(model.substr(0, model.rfind("_"))):
 			out[model] = _circles(model)

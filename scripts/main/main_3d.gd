@@ -23,6 +23,7 @@ const BOSS_VIEW: float = 9.0
 
 var world: ForestWorld
 var hollow: GuardianHollow3D
+var stag: SpiritStag3D
 var chests: WorldChests3D
 var stations: WorldStations3D
 var crafting: Crafting
@@ -83,6 +84,10 @@ func _ready() -> void:
 	hollow.name = "Hollow"
 	add_child(hollow)
 	hollow.setup(world, player)
+	stag = SpiritStag3D.new()
+	stag.name = "WhiteStag"
+	add_child(stag)
+	stag.setup(world, player)
 	_add_maps()
 	_add_progress()
 	_add_windows()
@@ -107,6 +112,21 @@ func _ready() -> void:
 	hint.visible = true
 	_loading.fade_out()
 	for a: String in args:
+		if a.begins_with("--give="):  # things for trying out: --give=forestheart_wand,iron_sword+9,enchanting_stone*20
+			for entry: String in a.substr(7).split(",", false):
+				var id: String = entry.get_slice("+", 0).get_slice("*", 0)
+				var item: ItemDefinition = ItemDefinition.by_id(id)
+				var level: int = entry.get_slice("+", 1).to_int() if entry.contains("+") else 0
+				var many: int = entry.get_slice("*", 1).to_int() if entry.contains("*") else 1
+				if item == null or (level == 0 and many == 1 and player.inventory.has(id)):
+					continue
+				player.inventory.add(item, many)
+				if level > 0:  # the weapon just added is the last plain one of its kind
+					for i: int in range(player.inventory.size() - 1, -1, -1):
+						var stack: ItemStack = player.inventory.get_slot(i)
+						if stack != null and stack.item == item and stack.enchant == 0:
+							player.inventory.set_enchant(i, level)
+							break
 		if a.begins_with("--shots="):
 			var tour: Showcase = Showcase.new()
 			tour.setup(self, a.substr(8))
@@ -129,15 +149,19 @@ func _add_maps() -> void:
 	minimap.offset_top = 18.0
 	minimap.offset_bottom = 18.0 + minimap.size.y
 	minimap.setup(world, player, enemies, explored)
+	minimap.view.wild = wild
+	minimap.view.stag = stag
 	world_map = WorldMap.new()
 	world_map.name = "WorldMap"
 	add_child(world_map)
 	world_map.setup(world, player, enemies, explored)
+	world_map.view.wild = wild
+	world_map.view.stag = stag
 
 
 ## Experience for what happens in the world; kills and talents that reach into it.
 func _add_progress() -> void:
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
 	rewards = ExperienceRewards.new()
 	rewards.name = "Rewards"
 	add_child(rewards)
@@ -181,7 +205,7 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "explored": explored, "player": player}
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "player": player}
 	saver.setup(world, player, parts)
 	saver.restore(SaveGames.header, SaveGames.state)
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
@@ -195,7 +219,7 @@ func _add_saver() -> void:
 	rewards.discovered.connect(want)
 	chests.chest_opened.connect(want)
 	crafting.crafted.connect(want.unbind(1))
-	for b: EnemyBands3D in [enemies, wild, hollow]:
+	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
 
 
@@ -221,7 +245,7 @@ func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
 	$HUD.move_child(numbers, 0)
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
 	numbers.setup(player, bands)
 	var bar: HBoxContainer = HBoxContainer.new()  # no panel: the skills, the slots and the experience over them
 	bar.name = "Bar"
@@ -254,6 +278,9 @@ func _add_hud() -> void:
 	announcer = Announcer.new()
 	_place(announcer, Control.PRESET_CENTER_TOP, Rect2(-500, 150, 1000, 110))
 	announcer.setup(player, rewards)
+	player.inventory.enchanted.connect(func(_i: int, item: ItemDefinition, level: int) -> void:
+		announcer.announce(item.named(level), "The stone's light went into it" if level < ItemDefinition.MAX_ENCHANT else "It can hold no more light"))
+	stag.appeared.connect(func(_s: Enemy3D) -> void: announcer.announce("A White Stag walks the wood", "Pale light between the trees, not far from here"))
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)

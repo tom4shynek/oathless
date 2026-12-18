@@ -4,11 +4,14 @@ extends RefCounted
 
 var item: ItemDefinition
 var amount: int = 0
+## How far the White Stag's stones raised this weapon (0 = not at all, up to ItemDefinition.MAX_ENCHANT). Only weapons, which never stack, have it.
+var enchant: int = 0
 
 
-func _init(p_item: ItemDefinition = null, p_amount: int = 0) -> void:
+func _init(p_item: ItemDefinition = null, p_amount: int = 0, p_enchant: int = 0) -> void:
 	item = p_item
 	amount = p_amount
+	enchant = p_enchant
 
 
 func space_left() -> int:

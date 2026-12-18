@@ -114,7 +114,8 @@ func _character() -> Control:
 	below.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(below)
 	_hand = _slot("hand", 88)
-	_hand.accepts = func(item: ItemDefinition) -> bool: return item.weapon != null
+	_hand.accepts = func(item: ItemDefinition) -> bool: return item.weapon != null or _enchants_held(item, _hand)
+	_hand.welcomes = _enchants
 	below.add_child(_labelled(_hand, "In hand"))
 	var shield: Control = _worn_column(["shield"])
 	below.add_theme_constant_override("separation", 26)
@@ -163,6 +164,7 @@ func _backpack() -> Control:
 		var slot: ItemSlot = _slot("bag", 78)
 		slot.index = i
 		slot.accepts = func(_item: ItemDefinition) -> bool: return true
+		slot.welcomes = _enchants
 		grid.add_child(slot)
 		_bag.append(slot)
 		slot.show_stack(player.inventory.get_slot(i))
@@ -175,6 +177,8 @@ func _backpack() -> Control:
 	bar.setup(player.tools, player.inventory)
 	bar.slot_hovered.connect(_on_hovered)
 	for s: ItemSlot in bar.slot_views():
+		s.accepts = func(item: ItemDefinition) -> bool: return ToolBelt.accepts(item) or _enchants_held(item, s)
+		s.welcomes = _enchants
 		s.dropped.connect(_on_dropped)
 		s.right_clicked.connect(_on_right_clicked)
 	var keys_line: Label = UiStyle.text("Drag to move      Right click – wear, hold, eat      Shift + right click – split      I / Esc – close", 15, UiStyle.TEXT_DIM)
@@ -255,7 +259,8 @@ func _draw_stage(stage: Control) -> void:
 func _refresh_worn() -> void:
 	for place: String in _worn:
 		_worn[place].show_item(player.equipment.get_item(place))
-	_hand.show_item(player.tools.selected_item())
+	var held: ItemDefinition = player.tools.selected_item()
+	_hand.show_item(held, 1, player.inventory.enchant_of(held.id) if held != null else 0)
 	_refresh_stats()
 
 
@@ -329,11 +334,17 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 				hint = "Right click – take in hand"
 			elif slot.item.heals > 0:
 				hint = "Right click – use" if slot.item.category == "potion" else "Right click – eat"
-	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint)
+			elif slot.item.enchant_power > 0:
+				hint = "Drag onto a weapon – enchant it"
+	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint, _enchant_in(slot))
 
 
 func _on_dropped(from: ItemSlot, to: ItemSlot) -> void:
 	tip.hide_card()
+	if _enchants(from, to):
+		player.inventory.enchant(from.index, _bag_index(to))
+		to.pop()
+		return
 	match [from.group, to.group]:
 		["bag", "bag"]:
 			player.inventory.move(from.index, to.index)
@@ -376,6 +387,34 @@ func _on_right_clicked(slot: ItemSlot) -> void:
 			elif item.heals > 0:
 				player.eat(item)
 	_on_hovered(slot, true)
+
+
+# ---------------------------------------------------------------- enchanting
+
+## Would letting `from` go on `to` enchant a weapon? (A stone from the backpack on a weapon in the backpack, in hand or on the bar.)
+func _enchants(from: ItemSlot, to: ItemSlot) -> bool:
+	if from.group != "bag" or from.item == null or from.item.enchant_power <= 0 or to.item == null or to.group == "worn":
+		return false
+	return player.inventory.can_enchant(from.index, _bag_index(to))
+
+
+## The same for a slot that only knows the item it shows (the hand, the bar).
+func _enchants_held(item: ItemDefinition, to: ItemSlot) -> bool:
+	return item.enchant_power > 0 and to.item != null and to.item.enchantable() \
+		and player.inventory.enchant_of(to.item.id) < ItemDefinition.MAX_ENCHANT
+
+
+## Where in the backpack the weapon of a slot lies.
+func _bag_index(slot: ItemSlot) -> int:
+	return slot.index if slot.group == "bag" else player.inventory.slot_of(slot.item.id) if slot.item != null else -1
+
+
+## How far the weapon in a slot is enchanted.
+func _enchant_in(slot: ItemSlot) -> int:
+	if slot.item == null or slot.group == "worn":
+		return 0
+	var at: int = _bag_index(slot)
+	return player.inventory.get_slot(at).enchant if at >= 0 and player.inventory.get_slot(at) != null else 0
 
 
 ## Takes a weapon in hand: on its own key, or instead of the one held now.

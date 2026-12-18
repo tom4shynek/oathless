@@ -64,18 +64,20 @@ func _at_sites() -> void:
 		var band: Array = site["band"]
 		if band.is_empty() or band == WildSiteLayouts.GOBLINS:
 			continue
-		if world.terrain.taint(site["at"]) > 0.3:
+		if world.terrain.taint(site["at"]) > 0.05:
 			band = ["blighted_treant"]  # nobody else stays in the Corrupted Forest
 		var members: Array[EnemyDefinition] = []
 		for id: String in band:
 			members.append(load("res://data/enemies/%s.tres" % id) as EnemyDefinition)
-		_add_band(site["at"], members, maxf(3.0, float(site["radius"]) * 0.85), SITE_RESPAWN)
+		if site.get("grown", false):
+			members.append_array(members.duplicate())  # a camp grown twice as big holds twice as many
+		site["band_index"] = _add_band(site["at"], members, maxf(3.0, float(site["radius"]) * 0.85), SITE_RESPAWN)
 		band_group.append(site["id"])
 
 
 func _at_place(g: SpawnGroup) -> void:
 	var c: Vector2 = WorldPlaces.centre(g.place)
-	var free: Array = (LocationLayouts.LAYOUTS[g.place]["beings"] as Array).duplicate()
+	var free: Array = (LocationLayouts.LAYOUTS[WorldPlaces.original(g.place)]["beings"] as Array).duplicate()
 	var ordered: Array[EnemyDefinition] = []
 	var later: Array[EnemyDefinition] = []
 	var spots: Array = []
@@ -84,7 +86,8 @@ func _at_place(g: SpawnGroup) -> void:
 		for b: Array in free:
 			if b[0] == def.id:
 				ordered.append(def)
-				spots.append(Vector3(c.x + float(b[1]), c.y + float(b[2]), deg_to_rad(b[3])))
+				var off: Vector2 = WorldPlaces.offset(g.place, Vector2(b[1], b[2]))
+				spots.append(Vector3(c.x + off.x, c.y + off.y, deg_to_rad(-b[3] if off.x != float(b[1]) else b[3])))
 				free.erase(b)
 				found = true
 				break
@@ -93,6 +96,16 @@ func _at_place(g: SpawnGroup) -> void:
 	ordered.append_array(later)
 	_add_band(c, ordered, g.spread, g.respawn_time, spots)
 	band_group.append(g.id)
+	# Round the old heart, by every cluster of its outskirts: as many again, without its leaders.
+	var common: Array[EnemyDefinition] = []
+	for def: EnemyDefinition in g.members:
+		if not def.elite:
+			common.append(def)
+	if common.is_empty():
+		common = g.members
+	for at: Vector2 in world.scatter.outskirts.get(g.place, []):
+		_add_band(at, common, 4.5, g.respawn_time)
+		band_group.append(g.id)
 
 
 func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vector2:
@@ -104,7 +117,7 @@ func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vec
 	for t: int in 900:
 		var p: Vector2 = _candidate(g.habitats[_rng.randi() % g.habitats.size()])
 		var d: float = p.distance_to(spawn)
-		if d < g.min_from_spawn or d > g.max_from_spawn or WorldPlaces.at(p, PLACE_MARGIN) != "" \
+		if d < g.min_from_spawn or d > g.max_from_spawn or WorldPlaces.at(p, PLACE_MARGIN) != "" or (g.habitats[0] != "blightwood" and world.terrain.taint(p) > 0.02) \
 				or p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + PLACE_MARGIN:
 			continue
 		var relax: float = 1.0 - t / 1400.0
@@ -115,11 +128,10 @@ func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vec
 
 
 func _candidate(habitat: String) -> Vector2:
-	var edge: float = ForestTerrain.HALF - 14.0
 	if habitat == "blightwood":
-		var far: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(14.0 - ForestTerrain.TOP, -ForestTerrain.HALF))
+		var far: Vector2 = Vector2(_rng.randf_range(14.0 - ForestTerrain.WIDE, ForestTerrain.WIDE - 14.0), _rng.randf_range(14.0 - ForestTerrain.TOP, -ForestTerrain.HALF))
 		return far if world.terrain.path_dist(far) > 3.5 and world.terrain.taint(far) > 0.8 else Vector2.ZERO
-	var any: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(-edge, edge))
+	var any: Vector2 = ForestTerrain.any_spot(_rng, 14.0)
 	if world.terrain.taint(any) > 0.3:
 		return Vector2.ZERO
 	match habitat:

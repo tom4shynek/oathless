@@ -14,6 +14,8 @@ signal item_added(item: ItemDefinition, amount: int, total: int)
 signal item_removed(item_id: String, amount: int, total: int)
 ## The total count of one item changed.
 signal changed(item_id: String, total: int)
+## A weapon in a slot was enchanted to `level`.
+signal enchanted(index: int, item: ItemDefinition, level: int)
 
 @export var slot_count: int = 24
 ## Put into the inventory when it starts (one of each; repeat for more).
@@ -147,6 +149,71 @@ func move(from: int, to: int) -> void:
 	slot_changed.emit(to)
 
 
+## The enchantment of an item the player has: the best of his stacks of it (the hand and the action bar know items, not slots).
+func enchant_of(item_id: String) -> int:
+	var best: int = 0
+	for stack: ItemStack in _slots:
+		if stack != null and stack.item.id == item_id:
+			best = maxi(best, stack.enchant)
+	return best
+
+
+## The slot of an item the player has, the best enchanted one first (-1 = none).
+func slot_of(item_id: String) -> int:
+	var found: int = -1
+	for i: int in _slots.size():
+		if _slots[i] != null and _slots[i].item.id == item_id and (found < 0 or _slots[i].enchant > _slots[found].enchant):
+			found = i
+	return found
+
+
+## Would the stone in slot `stone` enchant the weapon in slot `target`?
+func can_enchant(stone: int, target: int) -> bool:
+	var s: ItemStack = get_slot(stone)
+	var w: ItemStack = get_slot(target)
+	return s != null and w != null and stone != target and s.item.enchant_power > 0 and w.item.enchantable() \
+		and w.enchant < ItemDefinition.MAX_ENCHANT
+
+
+## Uses one stone from slot `stone` on the weapon in slot `target`: its enchantment rises (to at most +9).
+## False (and nothing happens) when the two don't go together or the weapon is already at +9.
+func enchant(stone: int, target: int) -> bool:
+	if not can_enchant(stone, target):
+		return false
+	var w: ItemStack = _slots[target]
+	var power: int = _slots[stone].item.enchant_power
+	w.enchant = mini(w.enchant + power, ItemDefinition.MAX_ENCHANT)
+	slot_changed.emit(target)
+	remove_at(stone)
+	enchanted.emit(target, w.item, w.enchant)
+	return true
+
+
+## Sets a weapon's enchantment straight away (tools for trying things out; the game goes through enchant()).
+func set_enchant(index: int, level: int) -> void:
+	var stack: ItemStack = get_slot(index)
+	if stack == null or not stack.item.enchantable():
+		return
+	stack.enchant = clampi(level, 0, ItemDefinition.MAX_ENCHANT)
+	slot_changed.emit(index)
+	changed.emit(stack.item.id, get_amount(stack.item.id))
+
+
+## Takes `amount` from one slot.
+func remove_at(index: int, amount: int = 1) -> bool:
+	var stack: ItemStack = get_slot(index)
+	if stack == null or amount <= 0 or stack.amount < amount:
+		return false
+	stack.amount -= amount
+	if stack.amount == 0:
+		_slots[index] = null
+	slot_changed.emit(index)
+	var total: int = get_amount(stack.item.id)
+	item_removed.emit(stack.item.id, amount, total)
+	changed.emit(stack.item.id, total)
+	return true
+
+
 ## Puts half of a stack into the first empty slot.
 func split(index: int) -> bool:
 	var stack: ItemStack = get_slot(index)
@@ -166,8 +233,12 @@ func sort() -> void:
 	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "potion", "quest", "resource", "material", "plant"]
 	var totals: Dictionary[String, int] = {}
 	var items: Array[ItemDefinition] = []
+	var levels: Dictionary[String, Array] = {}  # enchanted weapons keep their level, the best first
 	for s: ItemStack in _slots:
 		if s != null:
+			if s.enchant > 0:
+				var l: Array = levels.get_or_add(s.item.id, [])
+				l.append(s.enchant)
 			if not totals.has(s.item.id):
 				items.append(s.item)
 			totals[s.item.id] = totals.get(s.item.id, 0) + s.amount
@@ -182,7 +253,9 @@ func sort() -> void:
 	for item: ItemDefinition in items:
 		var left: int = totals[item.id]
 		while left > 0:
-			_slots[at] = ItemStack.new(item, mini(left, item.max_stack))
+			var l: Array = levels.get(item.id, [])
+			l.sort()
+			_slots[at] = ItemStack.new(item, mini(left, item.max_stack), int(l.pop_back()) if not l.is_empty() else 0)
 			left -= _slots[at].amount
 			at += 1
 	for i: int in _slots.size():
@@ -202,7 +275,8 @@ func get_item(item_id: String) -> ItemDefinition:
 
 
 func save_state() -> Dictionary:
-	return {"slots": _slots.map(func(s: ItemStack) -> Array: return [s.item.id, s.amount] if s != null else [])}
+	return {"slots": _slots.map(func(s: ItemStack) -> Array:
+		return [] if s == null else [s.item.id, s.amount, s.enchant] if s.enchant > 0 else [s.item.id, s.amount])}
 
 
 func load_state(state: Dictionary) -> void:
@@ -213,9 +287,11 @@ func load_state(state: Dictionary) -> void:
 	_slots.fill(null)
 	var saved: Array = state.get("slots", [])
 	for i: int in mini(saved.size(), _slots.size()):
-		var item: ItemDefinition = ItemDefinition.by_id(str(saved[i][0])) if (saved[i] as Array).size() == 2 else null
-		if item != null and int(saved[i][1]) > 0:
-			_slots[i] = ItemStack.new(item, mini(int(saved[i][1]), item.max_stack))
+		var entry: Array = saved[i] as Array
+		var item: ItemDefinition = ItemDefinition.by_id(str(entry[0])) if entry.size() >= 2 else null
+		if item != null and int(entry[1]) > 0:
+			var level: int = clampi(int(entry[2]), 0, ItemDefinition.MAX_ENCHANT) if entry.size() > 2 and item.enchantable() else 0
+			_slots[i] = ItemStack.new(item, mini(int(entry[1]), item.max_stack), level)
 			ids[item.id] = true
 	for i: int in _slots.size():
 		slot_changed.emit(i)

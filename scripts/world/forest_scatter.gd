@@ -15,7 +15,8 @@ const ITEM_PREFIX: String = "item:"
 const COVER_STEP: float = 2.0
 const CHUNK: float = 32.0
 ## The world in units of the first one (240 × 240 m), which the amounts below were tuned for.
-const AREA: float = (ForestTerrain.SIZE / 240.0) * (ForestTerrain.SIZE / 240.0)
+## Land the shared passes cover (all but the Corrupted Forest's north), in 240 m squares.
+const AREA: float = ForestTerrain.SIZE * (ForestTerrain.HALF + ForestTerrain.BOTTOM) / 57600.0
 const FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world/foliage.gdshader")
 const FOLIAGE_STATIC_SHADER: Shader = preload("res://assets/shaders/world/foliage_static.gdshader")
 ## Set false to give low plants wind too (performance probe).
@@ -66,6 +67,8 @@ var stations: Array[Dictionary] = []
 var wells: Array[Vector2] = []
 ## The finds in the woods (ForestWildSites): id, name, at, radius, band, chest, chest_at, found.
 var wild_sites: Array[Dictionary] = []
+## Where the clusters round each great place stand (ForestLocations._outskirts): place id -> Array[Vector2].
+var outskirts: Dictionary = {}
 ## Built things for the map: x, z, footprint radius.
 var built: Array[Vector3] = []
 ## Solid things the player walks round: x, z, radius (trunks, rocks, stumps, the campfire).
@@ -140,7 +143,7 @@ var _top: float = ForestTerrain.HALF
 
 
 func _inside(x: float, z: float, margin: float = 1.0) -> bool:
-	return absf(x) < terrain.HALF - margin and z < terrain.HALF - margin and z > margin - _top
+	return absf(x) < terrain.WIDE - margin and z < terrain.BOTTOM - margin and z > margin - _top
 
 
 ## Adds one instance. tilt: 0 = upright, 1 = follow the ground normal.
@@ -429,8 +432,8 @@ func _rocks() -> void:
 	# Cliff: big boulders along the plateau rim and scree below it.
 	var placed: int = 0
 	for i: int in int(20000 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
-		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 2.0, terrain.WIDE - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.BOTTOM - 2.0)
 		var s: float = terrain.slope(x, z)
 		if s < 0.22 or not _inside(x, z, 2.0) or terrain.place_mask(Vector2(x, z)) > 0.5:
 			continue
@@ -446,8 +449,8 @@ func _rocks() -> void:
 			break
 	# Scattered groups across the forest and on the plateau.
 	for i: int in int(160 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
-		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 4.0, terrain.WIDE - 4.0)
+		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.BOTTOM - 4.0)
 		var p: Vector2 = Vector2(x, z)
 		if terrain.path_dist(p) < 4.0 or terrain.pond_dist(p) < 1.4 or p.distance_to(terrain.CLEARING_C) < 9.0 \
 				or terrain.place_mask(p) > 0.0:
@@ -461,8 +464,8 @@ func _rocks() -> void:
 			if _free(q.x, q.y, 1.0) and _inside(q.x, q.y):
 				_rock("boulder", q.x, q.y, rng.randf_range(0.6, 1.0))
 	for i: int in int(360 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
-		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 2.0, terrain.WIDE - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.BOTTOM - 2.0)
 		if terrain.pond_dist(Vector2(x, z)) < 1.2 or terrain.path_dist(Vector2(x, z)) < 2.0 \
 				or terrain.place_mask(Vector2(x, z)) > 0.3 or not _free(x, z, 0.8):
 			continue
@@ -477,9 +480,9 @@ func _rocks() -> void:
 func _forest() -> void:
 	var step: float = 1.5
 	var z: float = -terrain.HALF + 2.0
-	while z < terrain.HALF - 2.0:
-		var x: float = -terrain.HALF + 2.0
-		while x < terrain.HALF - 2.0:
+	while z < terrain.BOTTOM - 2.0:
+		var x: float = -terrain.WIDE + 2.0
+		while x < terrain.WIDE - 2.0:
 			var px: float = x + rng.randf_range(-1.0, 1.0)
 			var pz: float = z + rng.randf_range(-1.0, 1.0)
 			x += step
@@ -511,11 +514,11 @@ func _old_trees() -> void:
 	for def: HarvestableDefinition in HarvestableDefinition.load_all():
 		if def.kind != "tree" or def.patches_per_hectare <= 0.0:
 			continue
-		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * terrain.SIZE / 10000.0)
+		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * (terrain.HALF + terrain.BOTTOM) / 10000.0)
 		for i: int in wanted * 30:
 			if wanted <= 0:
 				break
-			var p: Vector2 = Vector2(own.randf_range(-terrain.HALF + 8.0, terrain.HALF - 8.0), own.randf_range(-terrain.HALF + 8.0, terrain.HALF - 8.0))
+			var p: Vector2 = Vector2(own.randf_range(-terrain.WIDE + 8.0, terrain.WIDE - 8.0), own.randf_range(-terrain.HALF + 8.0, terrain.BOTTOM - 8.0))
 			if not _gather_spot(def, p, true) or density(p.x, p.y) < 0.4 or terrain.path_dist(p) < 5.0 or terrain.slope(p.x, p.y) > 0.14 \
 					or not _free(p.x, p.y, 7.0, ["tree"]) or not _free(p.x, p.y, 2.0):
 				continue
@@ -623,8 +626,8 @@ func _undergrowth() -> void:
 			_reserve(q.x, q.y, 1.0, "under")
 	# Thickets at the forest edge round the clearing and along the path.
 	for i: int in int(5600 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
-		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 2.0, terrain.WIDE - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.BOTTOM - 2.0)
 		var p: Vector2 = Vector2(x, z)
 		var cd: float = p.distance_to(terrain.CLEARING_C) / terrain.CLEARING_R
 		var pd: float = terrain.path_dist(p)
@@ -640,8 +643,8 @@ func _undergrowth() -> void:
 
 func _deadwood() -> void:
 	for i: int in int(160 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
-		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.HALF - 4.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 4.0, terrain.WIDE - 4.0)
+		var z: float = rng.randf_range(-terrain.HALF + 4.0, terrain.BOTTOM - 4.0)
 		if density(x, z) < 0.3 or not _free(x, z, 2.5, ["solid", "under"]):
 			continue
 		var is_log: bool = rng.randf() < 0.6
@@ -661,8 +664,8 @@ func _deadwood() -> void:
 			place(_pick(["fern", "grass_tall", "clover"][rng.randi() % 3]), x + rng.randf_range(-2, 2),
 				z + rng.randf_range(-2, 2), rng.randf_range(0.7, 1.1), 0.7)
 	for i: int in int(260 * AREA):
-		var x: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
-		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.HALF - 2.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 2.0, terrain.WIDE - 2.0)
+		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.BOTTOM - 2.0)
 		if density(x, z) < 0.2 or not _free(x, z, 0.3):
 			continue
 		place(_pick("branch"), x, z, rng.randf_range(0.8, 1.2), 1.0, 0.02)
@@ -670,8 +673,8 @@ func _deadwood() -> void:
 	for i: int in int(400 * AREA):
 		if glow_spots.size() >= 16 * AREA:
 			break
-		var x: float = rng.randf_range(-terrain.HALF + 10.0, terrain.HALF - 10.0)
-		var z: float = rng.randf_range(-terrain.HALF + 10.0, terrain.HALF - 10.0)
+		var x: float = rng.randf_range(-terrain.WIDE + 10.0, terrain.WIDE - 10.0)
+		var z: float = rng.randf_range(-terrain.HALF + 10.0, terrain.BOTTOM - 10.0)
 		if density(x, z) < 0.6 or not _free(x, z, 0.5):
 			continue
 		place("mushrooms_04", x, z, rng.randf_range(1.2, 1.6), 0.8)
@@ -734,14 +737,14 @@ func _bake_cover_grid() -> void:
 
 func _cover_row(z: int) -> void:
 	for x: int in _cover_res:
-		var wx: float = -terrain.HALF + x * COVER_STEP
+		var wx: float = -terrain.WIDE + x * COVER_STEP
 		var wz: float = -terrain.TOP + z * COVER_STEP
 		_cover_density[z * _cover_res + x] = density(wx, wz)
 		_cover_region[z * _cover_res + x] = region(wx, wz)
 
 
 func _cover_at(x: float, z: float) -> float:
-	var fx: float = clampf((x + terrain.HALF) / COVER_STEP, 0.0, _cover_res - 1.001)
+	var fx: float = clampf((x + terrain.WIDE) / COVER_STEP, 0.0, _cover_res - 1.001)
 	var fz: float = clampf((z + terrain.TOP) / COVER_STEP, 0.0, _cover_rows - 1.001)
 	var ix: int = int(fx)
 	var iz: int = int(fz)
@@ -751,7 +754,7 @@ func _cover_at(x: float, z: float) -> float:
 
 
 func _region_at(x: float, z: float) -> String:
-	var ix: int = clampi(int(round((x + terrain.HALF) / COVER_STEP)), 0, _cover_res - 1)
+	var ix: int = clampi(int(round((x + terrain.WIDE) / COVER_STEP)), 0, _cover_res - 1)
 	var iz: int = clampi(int(round((z + terrain.TOP) / COVER_STEP)), 0, _cover_rows - 1)
 	return _cover_region[iz * _cover_res + ix]
 
@@ -759,7 +762,7 @@ func _region_at(x: float, z: float) -> String:
 ## Grass thick where the sun reaches, forest floor plants under the trees. Strips one
 ## chunk deep are sown on all cores, each from its own random stream, then put together.
 func _ground_cover() -> void:
-	var strips: int = ceili(terrain.HALF / CHUNK) - floori(-terrain.TOP / CHUNK)
+	var strips: int = ceili(terrain.BOTTOM / CHUNK) - floori(-terrain.TOP / CHUNK)
 	_strips.resize(strips)
 	await _on_all_cores(_sow_strip, strips, 0.48, 0.82)
 	for strip: Dictionary in _strips:
@@ -792,10 +795,10 @@ func _sow_strip(k: int) -> void:
 	var out: Dictionary = {}
 	var step: float = 0.55
 	var z: float = maxf(first * CHUNK, -terrain.TOP + 1.0) + 0.05
-	var z_end: float = minf((first + 1) * CHUNK, terrain.HALF - 1.0)
+	var z_end: float = minf((first + 1) * CHUNK, terrain.BOTTOM - 1.0)
 	while z < z_end:
-		var x: float = -terrain.HALF + 1.0
-		while x < terrain.HALF - 1.0:
+		var x: float = -terrain.WIDE + 1.0
+		while x < terrain.WIDE - 1.0:
 			var px: float = x + r.randf_range(-0.3, 0.3)
 			var pz: float = clampf(z + r.randf_range(-0.3, 0.3), first * CHUNK, (first + 1) * CHUNK - 0.001)
 			x += step
@@ -865,7 +868,7 @@ func _flower_drifts() -> void:
 					place(kind, q.x, q.y, rng.randf_range(1.0, 1.4), 0.8)
 	# Flower patches of one kind each, in the clearing and on the hill.
 	for i: int in int(100 * AREA):
-		var p: Vector2 = Vector2(rng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0), rng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0))
+		var p: Vector2 = Vector2(rng.randf_range(-terrain.WIDE + 5.0, terrain.WIDE - 5.0), rng.randf_range(-terrain.HALF + 5.0, terrain.BOTTOM - 5.0))
 		if density(p.x, p.y) > 0.35 or terrain.place_mask(p) > 0.3 or region(p.x, p.y) == "blight" or terrain.pond_dist(p) < 1.3 or terrain.path_dist(p) < 2.0:
 			continue
 		var kind: String = _pick("flowers")
@@ -891,12 +894,12 @@ func _gatherables() -> void:
 				var p: Vector2 = c + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(rad * 0.45, rad + 9.0)
 				if _gather_spot(def, p, false) and _patch(def, p) > 0:
 					made += 1
-		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * terrain.SIZE / 10000.0)
+		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * (terrain.HALF + terrain.BOTTOM) / 10000.0)
 		for i: int in wanted * 40:
 			if wanted <= 0:
 				break
-			var p: Vector2 = Vector2(grng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0),
-				grng.randf_range(-terrain.HALF + 5.0, terrain.HALF - 5.0))
+			var p: Vector2 = Vector2(grng.randf_range(-terrain.WIDE + 5.0, terrain.WIDE - 5.0),
+				grng.randf_range(-terrain.HALF + 5.0, terrain.BOTTOM - 5.0))
 			if _gather_spot(def, p, true) and _patch(def, p) > 0:
 				wanted -= 1
 

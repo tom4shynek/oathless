@@ -124,8 +124,38 @@ func _icon(id: String, size: int = SIZE) -> Image:
 	square.fix_alpha_edges()
 	if HAND.has(id):
 		square.adjust_bcs(1.35, 1.1, 1.1)
+	var path: String = "res://data/items/%s.tres" % id
+	if ResourceLoader.exists(path) and (load(path) as ItemDefinition).glow.a > 0.0:
+		square = _halo(square, (load(path) as ItemDefinition).glow)
 	square.resize(size, size, Image.INTERPOLATE_LANCZOS)
 	return square
+
+
+## A thing that shines by itself: small in the middle of its own light.
+func _halo(thing: Image, glow: Color) -> Image:
+	var side: int = thing.get_width() * 2
+	var out: Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var c: Vector2 = Vector2.ONE * side * 0.5
+	for y: int in side:
+		for x: int in side:
+			var d: float = Vector2(x, y).distance_to(c) / (side * 0.5)
+			var a: float = clampf(1.0 - d, 0.0, 1.0)
+			a = 0.95 * pow(a, 1.5) + 0.3 * pow(clampf(1.0 - d * 2.0, 0.0, 1.0), 1.2)
+			var tint: Color = glow.lerp(Color.WHITE, clampf(1.0 - d * 3.0, 0.0, 1.0) * 0.4)
+			out.set_pixel(x, y, Color(tint, clampf(a, 0.0, 1.0)))
+	var w: int = thing.get_width()
+	out.blend_rect(thing, Rect2i(0, 0, w, w), Vector2i(side / 4, side / 4))
+	for ray: int in 4:  # four soft rays, the sparkle of a star
+		var dir: Vector2 = Vector2.from_angle(ray * PI / 2.0)
+		for t: int in int(side * 0.48):
+			var p: Vector2 = c + dir * t
+			var fade: float = 1.0 - float(t) / (side * 0.48)
+			for k: int in range(-2, 3):
+				var q: Vector2i = Vector2i(p + dir.orthogonal() * k)
+				var was: Color = out.get_pixelv(q)
+				var add: float = fade * fade * (1.0 - absf(k) / 3.0) * 0.8
+				out.set_pixelv(q, Color(was.lerp(Color.WHITE, add), maxf(was.a, add)))
+	return out
 
 
 ## The half of a mesh at x > 0.

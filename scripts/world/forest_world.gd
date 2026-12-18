@@ -1,6 +1,6 @@
 class_name ForestWorld
 extends Node3D
-## The 3D forest (the game's main world): a 672 × 912 m piece of forest built
+## The 3D forest (the game's main world): a 1056 × 1152 m piece of forest built
 ## at start from the Wildwood 3D kit – terrain with a granite plateau and cliff,
 ## hills, ponds, a clearing with a campfire, meadows and glades, the goblin
 ## encampment and the places of WorldPlaces (wolves, ruins, cave, shrine …);
@@ -132,7 +132,7 @@ func height_at(x: float, z: float) -> float:
 
 ## Can a walker stand here? Not on cliffs, in a pond or outside the map.
 func is_walkable(x: float, z: float) -> bool:
-	if absf(x) > ForestTerrain.HALF - 2.0 or z > ForestTerrain.HALF - 2.0 or z < 2.0 - ForestTerrain.TOP:
+	if absf(x) > ForestTerrain.WIDE - 2.0 or z > ForestTerrain.BOTTOM - 2.0 or z < 2.0 - ForestTerrain.TOP:
 		return false
 	if terrain.pond_dist(Vector2(x, z)) < 1.0:
 		return false
@@ -215,7 +215,7 @@ func _add_terrain() -> void:
 	splat_textures = splats
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
-	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP))
 	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
 	mat.set_shader_parameter("blight_tex", terrain.taint_texture())
 	for mesh: ArrayMesh in terrain.build_meshes():

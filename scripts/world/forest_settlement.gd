@@ -189,7 +189,7 @@ func _pond_ruin() -> void:
 
 
 func _lone_ruin() -> void:
-	var c: Vector2 = Vector2(rng.randf_range(-t.HALF + 14.0, t.HALF - 14.0), rng.randf_range(-t.HALF + 14.0, t.HALF - 14.0))
+	var c: Vector2 = Vector2(rng.randf_range(-t.WIDE + 14.0, t.WIDE - 14.0), rng.randf_range(-t.HALF + 14.0, t.BOTTOM - 14.0))
 	var p: Vector2 = _site(c, 0.0, 10.0, 3.0, 0.15)
 	if p == Vector2.INF:
 		return

@@ -6,10 +6,10 @@ look: every model and texture is generated in Blender by our own scripts. PC fir
 iOS later.
 
 - Engine: **Godot 4.8**, typed GDScript, **Forward+**. The game starts in `scenes/title/title.tscn` (menu over a living bear); New Game, Continue and Load Game open `scenes/main/main_3d.tscn`:
-  the 672 × 912 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment, the Corrupted Forest in the north with
-  seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones), walking, gathering (axe / pickaxe, plants by
-  hand with E), combat (sword, lightning wand with auto-target), 19 kinds of animals and enemies with
-  their own tempers, attacks and loot, about 280 small finds in the woods (camps, ruined cottages, rune stones...), 110 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eleven crafting stations by the homestead (E).
+  the 1056 × 1152 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment, the Corrupted Forest in the north with
+  seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones – each twice, the second mirrored under its own name, with outskirts round it), walking, gathering (axe / pickaxe, plants by
+  hand with E), combat (sword, lightning wand with auto-target), 19 kinds of animals and enemies (and the rare White Stag that leaves the Enchanting Stone: dropped on a weapon in the backpack it enchants it, +1 to +9) with
+  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eleven crafting stations by the homestead (E).
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -40,6 +40,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path .
 # ... straight on with the last saved journey (or a new one), without the title screen; --saves=/abs/dir = another folder of saves, for trying things out
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --play
+# ... with things in the backpack for trying out (item ids; +N = enchanted, *N = how many): add --give=forestheart_staff,iron_sword+9,enchanting_stone*20
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
@@ -48,11 +49,11 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
-# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine,rune,old,camp,giant,lore,folk,war,hex,dell,boss,grove,rare,blight)
+# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine,rune,old,camp,giant,lore,folk,war,hex,dell,lost,boss,grove,rare,blight)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd
 # The small locations put together from their sets → docs/locations/ (needs a window; --only=forest_cave)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/location_sheet.gd
@@ -84,6 +85,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds.py
 # the second set (lore_, folk_, war_, hex_, dell_), same folder and options
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds2.py
+# the third set for the bigger world (lost_: tower, stone knight, aqueduct, burnt cottage, lookout, lean-to, cistern, tomb, shrine, walls)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds3.py
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
@@ -168,8 +171,10 @@ python3 tools/gear/build_gear.py
 - The world is built in steps behind `LoadingScreen`: a slow new pass in `ForestScatter.run()` / `ForestWorld._ready()` gets its own `await _tell(part, words)`; without `progress` (tests) nothing waits.
 - The world is seeded: `ForestSettlement` uses its own random stream so the shared layout
   keeps its places; don't add random draws to the shared passes without a reason.
-- The world is a rectangle: x ±`HALF`, z from `-TOP` (north) to `HALF`; it is made larger by `ForestTerrain.NORTH`. What is added later gets its own random stream (`ForestBlight`, `SpawnGroup.own_stream`), so nothing older moves.
-  In the Corrupted Forest (`terrain.taint(p) > 0`) live only treants; nothing lives or grows to be gathered in the Ancient Grove.
+- The world is a rectangle: x ±`WIDE`, z from `-TOP` (north) to `BOTTOM`; the first square (±`HALF`) still holds the first great places, the encampment and the homestead; their copies stand in the new land round it. The shared scatter passes cover all of it.
+  Since the world doubled (2026-12-18) the forest is not kept tree for tree: what is added later should still get its own random stream (`ForestBlight`, `SpawnGroup.own_stream`, `PlaceOutskirts` per place) so that the rest does not move without a reason.
+  A great place = `WorldPlaces` + `LocationLayouts` (its heart) + `PlaceOutskirts` (the ring round it); a copy names its original in `"copy"` and is mirrored with `"flip"`.
+  In the Corrupted Forest (`terrain.taint(p) > 0`) live only treants (and the White Stag passing through, `SpiritStag3D`); nothing lives or grows to be gathered in the Ancient Grove.
 - Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`.
 - Saving: whoever holds something a journey must keep has `save_state() -> Dictionary` and `load_state(Dictionary)` (plain JSON values, items by id, things in the
   world by `SaveGames.spot()`, never by index) and is listed in `main_3d.gd` `_add_saver()`; something that matters calls `saver.want()`. Never let a missing or unknown entry break loading.

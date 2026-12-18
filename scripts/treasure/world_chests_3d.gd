@@ -24,7 +24,10 @@ const SPOTS: Array[Array] = [
 	["wardens_chest", "ancient_grove", Vector2(0.0, -3.6)],
 ]
 ## More wooden ones, each in its own corner of the woods.
-const IN_THE_WOODS: int = 29
+const IN_THE_WOODS: int = 60
+## What the clusters round a great place keep (PlaceOutskirts), by its map icon; two of its clusters have one.
+const OUTSKIRT_CHESTS: Dictionary = {"bandit": "bandit_chest", "hamlet": "bandit_chest", "ruin": "ancient_chest", "serpent": "ancient_chest",
+	"shrine": "ancient_chest", "battle": "ancient_chest", "witch": "ancient_chest"}
 const APART: float = 34.0
 const FOUND_AT: float = 16.0
 const CHECK: float = 0.5
@@ -47,12 +50,15 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 	_rng.seed = seed_value
 	var t0: int = Time.get_ticks_msec()
 	var kinds: Dictionary[String, ChestDefinition] = ChestDefinition.load_all()
-	for spot: Array in SPOTS:
+	for spot: Array in all_spots():
 		if not world.scatter.sites.has(spot[1]):
 			push_warning("No %s for its chest" % spot[1])
 			continue
 		var wanted: Vector2 = (world.scatter.sites[spot[1]] as Vector2) + spot[2]
 		var p: Vector2 = wanted if kinds[spot[0]].grand else _free_near(wanted, kinds[spot[0]])
+		for turn: float in [PI * 0.5, PI, PI * 1.5]:  # crowded there: the same way out from the middle, turned
+			if p == Vector2.INF:
+				p = _free_near((world.scatter.sites[spot[1]] as Vector2) + (spot[2] as Vector2).rotated(turn), kinds[spot[0]])
 		if p == Vector2.INF:
 			push_warning("No room for the %s of %s" % [spot[0], spot[1]])
 			continue
@@ -65,11 +71,32 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 			push_warning("No room for the chest of a %s" % site["id"])
 			continue
 		_add(kinds[site["chest"]], p)
+	for id: String in world.scatter.outskirts:
+		var spots: Array = world.scatter.outskirts[id]
+		for k: int in range(0, spots.size(), 2):
+			var at: Vector2 = spots[k]
+			var def: ChestDefinition = kinds[OUTSKIRT_CHESTS.get(WorldPlaces.PLACES[id]["icon"], "wooden_chest")]
+			var p: Vector2 = _free_near(at + at.direction_to(WorldPlaces.centre(id)) * 3.0, def)
+			if p != Vector2.INF:
+				_add(def, p)
 	for k: int in IN_THE_WOODS:
 		var p: Vector2 = _in_the_woods(kinds["wooden_chest"])
 		if p != Vector2.INF:
 			_add(kinds["wooden_chest"], p)
 	print("Treasure chests: %d, placed in %d ms" % [chests.size(), Time.get_ticks_msec() - t0])
+
+
+## SPOTS, and the same again in every copy of a great place (mirrored with it; no second boss chest).
+static func all_spots() -> Array[Array]:
+	var out: Array[Array] = SPOTS.duplicate()
+	for id: String in WorldPlaces.PLACES:
+		var original: String = WorldPlaces.original(id)
+		if original == id:
+			continue
+		for spot: Array in SPOTS:
+			if spot[1] == original:
+				out.append(["ancient_chest" if spot[0] == "boss_chest" else spot[0], id, WorldPlaces.offset(id, spot[2])])
+	return out
 
 
 func _physics_process(delta: float) -> void:
@@ -149,9 +176,8 @@ func _free_near(p: Vector2, def: ChestDefinition) -> Vector2:
 
 
 func _in_the_woods(def: ChestDefinition) -> Vector2:
-	var edge: float = ForestTerrain.HALF - 16.0
 	for k: int in 4000:
-		var p: Vector2 = Vector2(_rng.randf_range(-edge, edge), _rng.randf_range(-edge, edge))
+		var p: Vector2 = ForestTerrain.any_spot(_rng, 16.0)
 		var path: float = _world.terrain.path_dist(p)
 		if path < 7.0 or path > 45.0 or _world.terrain.opening_mask(p) > 0.4 or WorldPlaces.at(p, 12.0) != "":
 			continue

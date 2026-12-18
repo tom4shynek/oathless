@@ -10,7 +10,7 @@ signal grown
 const CELL: float = 4.0
 const CELLS: int = int(ForestTerrain.SIZE / CELL)
 const ROWS: int = int(ForestTerrain.DEEP / CELL)
-const CORNER: Vector2 = Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP)
+const CORNER: Vector2 = Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP)
 ## He knows the land this far round him (m); marks and names appear a little nearer.
 const SEES: float = 48.0
 const MARKS: float = 36.0

@@ -59,6 +59,9 @@ func _ready() -> void:
 	_glint.light_color = Color(1.0, 0.86, 0.6)
 	_glint.light_energy = 0.0
 	_glint.omni_range = 1.8
+	if item and item.glow.a > 0.0:
+		_glint.light_color = Color(item.glow, 1.0)
+		_glint.omni_range = 4.5
 	_glint.shadow_enabled = false
 	_glint.position = Vector3(0.0, 0.3, 0.0)
 	add_child(_glint)
@@ -97,7 +100,7 @@ func _physics_process(delta: float) -> void:
 		_collector = null
 		if _landed:
 			global_position.y = _rest_y + HOVER + sin(_age * 2.6 + _phase) * 0.07
-			_glint.light_energy = 0.9 + 0.3 * sin(_age * 3.0 + _phase)
+			_glint.light_energy = (0.9 + 0.3 * sin(_age * 3.0 + _phase)) * (3.0 if item and item.glow.a > 0.0 else 1.0)
 		return
 	var target: Vector3 = _collector.global_position + Vector3(0.0, 1.0, 0.0)
 	var to_target: Vector3 = target - global_position

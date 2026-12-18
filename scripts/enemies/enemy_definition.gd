@@ -15,6 +15,8 @@ extends Resource
 ## Its own scene if it needs more than Enemy3D (a boss); empty = the common one.
 @export_file("*.tscn") var scene_3d: String = ""
 @export var model_scale_3d: float = 1.0
+## A spirit: pale and lit from within, sparks about it, a light of its own (SpiritGlow3D); it fades away when it falls.
+@export var spirit: bool = false
 @export var max_health_3d: int = 10
 @export var body_radius_3d: float = 0.32
 ## Health bar height above the feet.

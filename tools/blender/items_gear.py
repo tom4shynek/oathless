@@ -1,5 +1,5 @@
 """The four materials the better gear asks for (Content Bible v2, chapter 6): hardwood, mooncap, forest bloom and primal
-essence, as they lie on the ground. Same parts and folder as items3d.py. Run headless:
+essence, as they lie on the ground; and the enchanting stone of the White Stag. Same parts and folder as items3d.py. Run headless:
   Blender -b --factory-startup --python tools/blender/items_gear.py -- [only=mooncap]"""
 import math
 import os
@@ -17,6 +17,9 @@ R.OWN.update({
     "glow_primal": ("detail", False, 0.0, 0.35, "#5cae1c", 0.5),
     "glow_heart": ("detail", False, 0.0, 0.4, "#f0a030", 1.0),
     "glow_petal": ("herbs", True, 0.0, 0.6, "#d88a20", 0.22),
+    "glow_stag": ("detail", False, 0.0, 0.3, "#9cf8e8", 1.2),
+    "glow_stone": ("detail", False, 0.0, 0.35, "#20e8c8", 0.35),
+    "glow_crystal": ("detail", False, 0.0, 0.1, "#e8fffb", 3.0),
 })
 
 
@@ -85,6 +88,29 @@ def primal_essence(m, rng):
         ball(m, c + around(rng, 1, rng.uniform(-0.2, 2.0)) * rng.uniform(0.1, 0.16), rng.uniform(0.004, 0.009), C("#f0ffa8"), "glow_heart", sub=1)
 
 
+def enchanting_stone(m, rng):
+    """What the White Stag leaves: a little river pebble that shines all through, a few flakes of dark crust left on it
+    and three small crystals breaking out of its top."""
+    r = 0.032
+    prof = [(0, 0.0), (r * 0.7, r * 0.04), (r * 1.0, r * 0.3), (r * 1.02, r * 0.55), (r * 0.82, r * 0.86), (r * 0.42, r * 1.02), (0, r * 1.06)]
+    lathe(m, Vector((0, 0, 0)), prof, lambda co, n: mixc(C("#3c8a82"), C("#12302e"), smooth01(0.45 + 0.8 * noise.noise(co * 45) - (co.z / r - 0.5) * 0.6)), "glow_stone", n=18, bump=0.06, seed=7)
+    def surf(a, z):
+        rr = next((r0 + (r1 - r0) * (z - z0) / max(1e-6, z1 - z0)) for (r0, z0), (r1, z1) in zip(prof, prof[1:]) if z0 <= z <= z1)
+        return Vector((math.cos(a) * (rr + 0.0006), math.sin(a) * (rr + 0.0006), z))
+    for k in range(5):  # cracks with the light coming through
+        a = k * math.tau / 5 + rng.uniform(-0.25, 0.25)
+        pts = []
+        for i in range(6):
+            z = r * (0.1 + 0.16 * i)
+            a += rng.uniform(-0.22, 0.22)
+            pts.append(surf(a, min(z, r * 0.98)))
+        tube(m, pts, [0.0016, 0.003, 0.0036, 0.0034, 0.0026, 0.0012], "glow_crystal", sides=4, colfn=lambda f, th, co: C("#f0fffc"))
+    top = Vector((0, 0, r * 0.96))
+    for k, (tilt, ln, w) in enumerate(((0.12, 0.034, 0.008), (0.6, 0.022, 0.006), (-0.65, 0.019, 0.005))):
+        a = k * 2.2
+        ax = (UP + Vector((math.cos(a), math.sin(a), 0)) * tilt).normalized()
+        lathe(m, top + Vector((math.cos(a), math.sin(a), 0)) * (0.006 if k else 0.0), [(0.0, 0.0), (w, ln * 0.1), (w * 0.95, ln * 0.7), (0.0, ln)], lambda co, n: C("#ffffff"), "glow_crystal", n=6, axis=ax)
+
 if __name__ == "__main__":
-    I.ITEMS = [(f.__name__, R.drop(f)) for f in (hardwood, mooncap, forest_bloom, primal_essence)]
+    I.ITEMS = [(f.__name__, R.drop(f)) for f in (hardwood, mooncap, forest_bloom, primal_essence, enchanting_stone)]
     I.main()

@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting"]
 
 var main: Node3D
 var dir: String = ""
@@ -129,6 +129,218 @@ func _places() -> void:
 	await _go(ForestTerrain.ENCAMP_C + Vector2(0, 5), 34.0)
 	await _physics(30)
 	await _save("encampment")
+
+
+## The White Stag: it comes and is told of, its mark on the minimap, up close, running, and what it leaves.
+func _stag() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
+		(n as Node3D).visible = false
+	var meadow: Vector2 = Vector2(-150, 190)
+	for k: int in 4000:  # an open meadow, for the pictures
+		var q: Vector2 = Vector2(randf_range(-400, 400), randf_range(-250, 450))
+		if world.terrain.opening_mask(q) > 0.85 and world.terrain.opening_mask(q + Vector2(0, 12)) > 0.85 and world.is_walkable(q.x, q.y) and WorldPlaces.at(q, 20.0) == "":
+			meadow = q
+			break
+	var white: SpiritStag3D = main.stag
+	await _go(meadow + Vector2(0, 40.0), 30.0)
+	white.rest = 0.0
+	white.appear_now()
+	var stag: Enemy3D = white.stag()
+	stag.global_position = Vector3(meadow.x, world.height_at(meadow.x, meadow.y), meadow.y)
+	stag.home = stag.global_position
+	await _physics(40)
+	await _save("stag_told")
+	await _go(meadow + Vector2(-1.0, 10.0), 28.0)
+	await _physics(10)
+	await _save("stag_near")
+	await _low("stag_low", meadow + Vector2(-2.0, 7.5), 1.5, meadow + Vector2(0, 0.2), 1.2)
+	player.global_position = Vector3(meadow.x - 0.5, world.height_at(meadow.x, meadow.y + 5.0), meadow.y + 5.0)
+	camera.distance = 18.0
+	camera.snap()
+	for i: int in 40:
+		await get_tree().physics_frame
+	await _save("stag_runs")
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = 999
+	hit.source_position = player_ground()
+	stag.receive_hit(hit)
+	var by: Vector2 = stag.ground()
+	player.global_position = Vector3(by.x, world.height_at(by.x, by.y + 14.0), by.y + 14.0)
+	await _physics(220)
+	var stone: Node3D = null
+	for n: Node in get_tree().get_nodes_in_group(ResourceDrop3D.GROUP):
+		if (n as ResourceDrop3D).item.id == "enchanting_stone":
+			stone = n as Node3D
+	if stone:
+		var sg: Vector2 = Vector2(stone.global_position.x, stone.global_position.z)
+		await _low("stag_stone_ground", sg + Vector2(0.5, 1.2), 2.4, sg, 0.1)
+	await _go(by + Vector2(0, 2.8), 10.0)
+	await _physics(30)
+	await _save("stag_fallen")
+	await _physics(160)
+	await _save("stag_stone")
+
+
+## Enchanting as the player does it: stones dropped on weapons in the backpack, the "+N" on them, the card, the sword in hand.
+func _enchanting() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	main.stag.process_mode = Node.PROCESS_MODE_DISABLED
+	await _go(Vector2(40, -250), 9.0)
+	var inv: Inventory = player.inventory
+	for id: String in ["enchanting_stone", "iron_sword", "forestheart_wand", "bear_claw_dagger", "hunting_bow"]:
+		var item: ItemDefinition = ItemDefinition.by_id(id)
+		inv.add(item, 14 if id == "enchanting_stone" else 1)
+	var window: CharacterWindow = main.character_window
+	window.set_open(true)
+	await _frames(30)
+	await _save("enchanting_1_backpack")
+	var drops: Dictionary[String, int] = {"iron_sword": 5, "forestheart_wand": 3, "bear_claw_dagger": 1}
+	for id: String in drops:
+		for k: int in drops[id]:
+			window._on_dropped(window.bag_slot(inv.slot_of("enchanting_stone")), window.bag_slot(inv.slot_of(id)))
+	await _frames(40)
+	await _save("enchanting_2_enchanted")
+	window._on_hovered(window.bag_slot(inv.slot_of("iron_sword")), true)
+	await _frames(20)
+	await _save("enchanting_3_card")
+	window._on_hovered(window.bag_slot(inv.slot_of("enchanting_stone")), true)
+	await _frames(20)
+	await _save("enchanting_4_stone_card")
+	window._hold(ItemDefinition.by_id("iron_sword"))
+	window.tip.hide_card()
+	window.set_open(false)
+	await _frames(10)
+	window._on_dropped.call_deferred(window.bag_slot(inv.slot_of("enchanting_stone")), window.bag_slot(inv.slot_of("iron_sword")))
+	await _frames(30)
+	await _save("enchanting_5_in_hand")
+
+
+## PROPOSAL: an enchanted sword (EnchantGlow3D) in the hero's hand, by day and in the dark wood, still and swinging.
+func _enchant() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	main.stag.process_mode = Node.PROCESS_MODE_DISABLED
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
+		(n as Node3D).visible = false
+	await _go(Vector2(40, -250), 9.0)
+	var sign: CanvasLayer = CanvasLayer.new()
+	var words: Label = Label.new()
+	words.add_theme_font_size_override("font_size", 64)
+	words.add_theme_color_override("font_outline_color", Color.BLACK)
+	words.add_theme_constant_override("outline_size", 12)
+	words.position = Vector2(40, 30)
+	sign.add_child(words)
+	add_child(sign)
+	for level: int in range(0, 10):
+		player.hold("res://assets/source_models/weapons/iron_sword.gltf")
+		if level > 0:
+			EnchantGlow3D.on(player.held_tool(), level, "sword")
+		words.text = "+%d" % level if level > 0 else "no enchantment"
+		await _physics(40)
+		var me: Vector2 = player_ground()
+		var f: Vector2 = player.facing()
+		var side: Vector2 = Vector2(-f.y, f.x)
+		var tip: Vector3 = player.tool_point(0.6)
+		var low: Camera3D = Camera3D.new()
+		low.fov = 46.0
+		add_child(low)
+		low.look_at_from_position(tip + Vector3(f.x, 0.0, f.y) * 0.75 + Vector3(side.x, 0.35, side.y) * 0.4, tip)
+		low.make_current()
+		main.get_node("HUD").visible = false
+		await _frames(20)
+		await _save("enchant_%d" % level)
+		main.get_node("HUD").visible = true
+		camera.make_current()
+		low.queue_free()
+	sign.queue_free()
+
+
+## Every weapon at no enchantment, +3, +6 and +9, up close in the dark wood (shots named <kind>_<id>_<level>).
+func _enchant_all() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	main.stag.process_mode = Node.PROCESS_MODE_DISABLED
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
+		(n as Node3D).visible = false
+	await _go(Vector2(40, -250), 9.0)
+	var sign: CanvasLayer = CanvasLayer.new()
+	var words: Label = Label.new()
+	words.add_theme_font_size_override("font_size", 52)
+	words.add_theme_color_override("font_outline_color", Color.BLACK)
+	words.add_theme_constant_override("outline_size", 12)
+	words.position = Vector2(40, 30)
+	sign.add_child(words)
+	add_child(sign)
+	var ids: Array[String] = []
+	for file: String in DirAccess.get_files_at("res://data/weapons"):
+		if file.ends_with(".tres"):
+			ids.append(file.get_basename())
+	ids.sort()
+	for id: String in ids:
+		var w: WeaponDefinition = load("res://data/weapons/%s.tres" % id)
+		if w.kind == "tool" or not ResourceLoader.exists(w.model_3d):
+			continue
+		var name: String = id.capitalize()
+		var item_path: String = "res://data/items/%s.tres" % id
+		if ResourceLoader.exists(item_path):
+			name = (load(item_path) as ItemDefinition).display_name
+		for level: int in [0, 3, 6, 9]:
+			player.hold(w.model_3d, w.is_bow())
+			if level > 0:
+				EnchantGlow3D.on(player.held_tool(), level, w.kind)
+			words.text = "%s  %s" % [name, "+%d" % level if level > 0 else ""]
+			await _physics(12)
+			var held: Node3D = player.held_tool()
+			var box: AABB = AABB()
+			var first: bool = true
+			for m: MeshInstance3D in held.find_children("*", "MeshInstance3D", true, false):
+				if m.name == "Veil":
+					continue
+				var b: AABB = m.global_transform * m.mesh.get_aabb()
+				box = b if first else box.merge(b)
+				first = false
+			var mid: Vector3 = box.get_center()
+			var f: Vector2 = player.facing()
+			var side: Vector2 = Vector2(-f.y, f.x)
+			var away: float = box.size.length() * (1.25 if w.is_bow() else 0.85) + 0.35
+			var low: Camera3D = Camera3D.new()
+			low.fov = 46.0
+			add_child(low)
+			low.look_at_from_position(mid + (Vector3(f.x, 0.0, f.y) * 0.85 + Vector3(side.x, 0.45, side.y) * 0.5).normalized() * away, mid)
+			low.make_current()
+			main.get_node("HUD").visible = false
+			await _frames(14)
+			await _save("%s_%s_%d" % [w.kind, id, level])
+			main.get_node("HUD").visible = true
+			camera.make_current()
+			low.queue_free()
+	sign.queue_free()
+
+
+## The new lands: every great place from high above (its outskirts, its folk), then camps grown bigger.
+func _lands() -> void:
+	for id: String in WorldPlaces.PLACES:
+		if not PlaceOutskirts.OUTSKIRTS.has(WorldPlaces.original(id)):
+			continue
+		var c: Vector2 = WorldPlaces.centre(id)
+		player.health.heal(1000)
+		camera.distance_max = 80.0
+		await _go(_open_side(c, 4.0), 52.0)
+		await _physics(10)
+		await _save("land_%s" % id)
+	var shown: int = 0
+	for site: Dictionary in world.scatter.wild_sites:
+		if not site.get("grown", false) or shown >= 8:
+			continue
+		shown += 1
+		player.health.heal(1000)
+		await _go(_open_side(site["at"], float(site["radius"]) + 2.0), 34.0)
+		await _physics(10)
+		await _save("camp_%s_%d" % [site["id"], shown])
+	camera.distance_max = 42.0
 
 
 ## One band of each wild spawn group.

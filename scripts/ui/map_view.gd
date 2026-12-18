@@ -7,6 +7,8 @@ extends Control
 ## square (the full map). What the player has not seen (ExploredMap) lies in mist,
 ## without marks. Reads the world; changes nothing.
 
+## The White Stag is shown on the maps while this near the player.
+const STAG_SENSED: float = 90.0
 const SHADER: Shader = preload("res://assets/shaders/ui/world_map.gdshader")
 const MIST: Shader = preload("res://assets/shaders/ui/map_mist.gdshader")
 const INK: Color = Color(0.2, 0.14, 0.09)
@@ -40,6 +42,10 @@ var icon_scale: float = 1.0
 var world: ForestWorld
 var player: Player3D
 var camps: EnemyCamps3D
+## The wild bands: who keeps the camps and ruins in the woods (their badges, grey once cleared).
+var wild: WildSpawns3D
+## The White Stag: shown while it is near (STAG_SENSED), even in the mist.
+var stag: SpiritStag3D
 ## Null = everything is known.
 var explored: ExploredMap
 
@@ -78,7 +84,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D, p_ex
 		_mist = ShaderMaterial.new()
 		_mist.shader = MIST
 		_mist.set_shader_parameter("near_tex", explored.texture)
-		_mist.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+		_mist.set_shader_parameter("world_from", Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP))
 		_mist.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
 		_mist.set_shader_parameter("sees", ExploredMap.SEES)
 		_mist.set_shader_parameter("circle", circle)
@@ -169,8 +175,18 @@ func _draw_marks() -> void:
 			var dir: Vector2 = (p - size * 0.5).normalized()
 			var rim: Vector2 = size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0)
 			_pointer(rim, dir, BLOOD if alive > 0 else Color(0.4, 0.38, 0.34))
-	for site: Dictionary in world.scatter.wild_sites:  # finds in the woods, once the player was there
-		if not site["found"] or site["name"] == "" or site["band"] == WildSiteLayouts.GOBLINS:
+	for site: Dictionary in world.scatter.wild_sites:  # held camps and ruins: a badge of who keeps them, once that land is known
+		var kind: String = keeper(site) if site.get("grown", false) else ""
+		if kind == "":
+			continue
+		var p: Vector2 = world_to_local(site["at"])
+		if _visible(p, 8.0):
+			var alive: bool = wild == null or wild.alive_in(site.get("band_index", -1)) > 0
+			keep_icon(_marks, p, kind, alive, k * 0.9)
+			if show_labels and view_size < CLOSE_UP and site["name"] != "":
+				_label(p + Vector2(0, 15 * k), site["name"], 13, Color(0.36, 0.1, 0.05, 0.9))
+	for site: Dictionary in world.scatter.wild_sites:  # other finds in the woods, once the player was there
+		if not site["found"] or site["name"] == "" or site["band"] == WildSiteLayouts.GOBLINS or site.get("grown", false) and keeper(site) != "":
 			continue
 		var p: Vector2 = world_to_local(site["at"])
 		if _visible(p, 6.0):
@@ -190,6 +206,11 @@ func _draw_marks() -> void:
 			for o: Vector3 in ForestTerrain.MEADOWS:
 				if _known(Vector2(o.x, o.y)):
 					_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
+	var white: Enemy3D = stag.stag() if stag != null else null
+	if white != null and player != null and is_instance_valid(player) and white.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) < STAG_SENSED:
+		var sp: Vector2 = world_to_local(white.ground())
+		if Rect2(Vector2.ZERO, size).grow(-6.0).has_point(sp) and (not circle or sp.distance_to(size * 0.5) < size.x * 0.5 - 6.0):
+			stag_icon(_marks, sp, k * 1.4)
 	if player != null and is_instance_valid(player):
 		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
 			player.facing(), k)
@@ -347,6 +368,85 @@ static func chest_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
 	ci.draw_rect(Rect2(box.position, Vector2(14.0, 4.0) * k), Color(0.76, 0.52, 0.28))
 	ci.draw_line(p + Vector2(-7.0, -0.6) * k, p + Vector2(7.0, -0.6) * k, INK, 1.3 * k)
 	ci.draw_rect(Rect2(p + Vector2(-1.7, -2.0) * k, Vector2(3.4, 4.2) * k), GOLD)
+
+
+## The White Stag, felt rather than seen: a pale light with antlers.
+static func stag_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
+	ci.draw_circle(p, 11.0 * k, Color(0.7, 1.0, 0.92, 0.22))
+	ci.draw_circle(p, 5.0 * k, Color(0.94, 1.0, 0.97))
+	ci.draw_arc(p, 5.0 * k, 0, TAU, 16, Color(0.3, 0.55, 0.5), 1.2, true)
+	for sx: float in [-1.0, 1.0]:
+		ci.draw_polyline(PackedVector2Array([p + Vector2(sx * 2.0, -4.0) * k, p + Vector2(sx * 4.5, -9.0) * k, p + Vector2(sx * 7.5, -11.0) * k]), Color(0.94, 1.0, 0.97), 1.4 * k, true)
+		ci.draw_line(p + Vector2(sx * 4.0, -8.0) * k, p + Vector2(sx * 2.0, -11.5) * k, Color(0.94, 1.0, 0.97), 1.2 * k, true)
+
+
+## Who keeps a find in the woods, for its badge: "" = nobody hostile (or goblins, whose camps have their own badge).
+static func keeper(site: Dictionary) -> String:
+	var band: Array = site["band"]
+	if band.is_empty() or band == WildSiteLayouts.GOBLINS:
+		return ""
+	for id: String in band:
+		match id:
+			"forest_bandit":
+				return "bandit"
+			"forest_skeleton":
+				return "dead"
+			"giant_spider":
+				return "spider"
+			"forest_slime":
+				return "slime"
+			"corrupted_treant", "blighted_treant":
+				return "treant"
+			"forest_goblin", "goblin_mage":
+				return "goblin"
+			"wolf", "bear", "wild_boar":
+				return "beast"
+	return ""
+
+
+## A red badge with a sign of who holds the place (grey once they are all dead).
+static func keep_icon(ci: CanvasItem, p: Vector2, kind: String, alive: bool, k: float = 1.0) -> void:
+	if kind == "goblin":
+		camp_icon(ci, p, alive, k)
+		return
+	var r: float = 8.0 * k
+	var fill: Color = {"bandit": Color(0.58, 0.2, 0.08), "dead": Color(0.42, 0.18, 0.2), "spider": Color(0.36, 0.14, 0.24), "slime": Color(0.22, 0.4, 0.22),
+		"treant": Color(0.2, 0.36, 0.14), "beast": Color(0.55, 0.3, 0.1)}.get(kind, BLOOD)
+	if alive:
+		ci.draw_circle(p, r + 3.0 * k, Color(fill.r, fill.g, fill.b, 0.25))
+	ci.draw_circle(p, r, fill if alive else Color(0.48, 0.46, 0.42))
+	ci.draw_arc(p, r, 0, TAU, 20, INK, 1.6, true)
+	var c: Color = BONE if alive else Color(0.78, 0.76, 0.7)
+	var at: Callable = func(x: float, y: float) -> Vector2: return p + Vector2(x, y) * k
+	match kind:
+		"bandit":  # a dagger
+			ci.draw_colored_polygon(PackedVector2Array([at.call(0, -6), at.call(1.6, 1), at.call(-1.6, 1)]), c)
+			ci.draw_line(at.call(-3.6, 1.4), at.call(3.6, 1.4), c, 1.6 * k, true)
+			ci.draw_line(at.call(0, 1.4), at.call(0, 5.5), c, 1.8 * k, true)
+		"dead":  # a skull
+			ci.draw_circle(at.call(0, -1.2), 4.2 * k, c)
+			ci.draw_rect(Rect2(at.call(-2.4, 1.6), Vector2(4.8, 3.0) * k), c)
+			for x: float in [-1.7, 1.7]:
+				ci.draw_circle(at.call(x, -1.2), 1.15 * k, INK)
+			ci.draw_line(at.call(0, 2.0), at.call(0, 4.4), INK, 0.9 * k)
+		"spider":
+			ci.draw_circle(at.call(0, 0.8), 2.6 * k, c)
+			ci.draw_circle(at.call(0, -2.6), 1.7 * k, c)
+			for s: float in [-1.0, 1.0]:
+				for i: int in 4:
+					var y: float = -1.6 + i * 1.6
+					ci.draw_polyline(PackedVector2Array([at.call(s * 1.5, y * 0.6 + 0.6), at.call(s * 4.6, y - 1.6), at.call(s * 6.0, y + 1.2)]), c, 1.0 * k, true)
+		"slime":  # a drop
+			ci.draw_circle(at.call(0, 1.6), 3.8 * k, c)
+			ci.draw_colored_polygon(PackedVector2Array([at.call(0, -6), at.call(3.3, 0), at.call(-3.3, 0)]), c)
+		"treant":  # a forked branch
+			ci.draw_line(at.call(0, 6), at.call(0, -1), c, 2.0 * k, true)
+			ci.draw_polyline(PackedVector2Array([at.call(0, -1), at.call(-4, -4), at.call(-4.6, -7)]), c, 1.6 * k, true)
+			ci.draw_polyline(PackedVector2Array([at.call(0, 1), at.call(4, -3), at.call(4.4, -6.5)]), c, 1.6 * k, true)
+		_:  # a paw
+			ci.draw_circle(at.call(0, 2.2), 3.0 * k, c)
+			for q: Vector2 in [Vector2(-3.6, -1.6), Vector2(-1.2, -4.0), Vector2(1.2, -4.0), Vector2(3.6, -1.6)]:
+				ci.draw_circle(at.call(q.x, q.y), 1.35 * k, c)
 
 
 ## A small inked diamond: something found in the woods.

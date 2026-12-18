@@ -11,9 +11,9 @@ extends EnemyBands3D
 
 @export var members: Array[EnemyDefinition] = []
 @export var sites: PackedStringArray = ["ruins", "stone_ring"]
-@export var extra_camps: int = 24
+@export var extra_camps: int = 36
 ## Farthest a picked woodland camp lies from the spawn.
-@export var extra_radius: float = 231.0
+@export var extra_radius: float = 560.0
 ## A camp on the pond's far shore, opposite the homestead (the starting hut).
 @export var across_pond: bool = true
 @export var min_spawn_distance: float = 22.0
@@ -42,9 +42,10 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 			if c.distance_to(sp) >= min_spawn_distance:
 				picked.append(c)
 	var wild: int = 0
+	var grown: Array[Vector2] = []
 	for site: Dictionary in world.scatter.wild_sites:  # real camps in the woods, instead of some of the extra ones
 		if site["band"] == WildSiteLayouts.GOBLINS:
-			picked.append(site["at"])
+			(grown if site.get("grown", false) else picked).append(site["at"])
 			wild += 1
 	if across_pond:
 		var c: Vector2 = _across_pond()
@@ -52,6 +53,8 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 			picked.append(c)
 	for c: Vector2 in picked:
 		_add_band(c, members, 3.5)
+	for c: Vector2 in grown:  # a camp grown twice as big holds twice as many
+		_add_band(c, members + members, 6.0)
 	var keep_off: Array[Vector2] = camps.duplicate()
 	var finds: Array[Vector2] = _site_centres()
 	var hold: Vector2 = world.scatter.sites.get(stronghold_site, Vector2.INF) if stronghold_site != "" else Vector2.INF
@@ -59,7 +62,7 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 		_add_stronghold(hold)
 	var tries: int = 0
 	var wanted: int = camps.size() + maxi(0, extra_camps - wild)
-	while camps.size() < wanted and tries < 1200:
+	while camps.size() < wanted and tries < 3000:
 		tries += 1
 		var c: Vector2 = sp + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(min_spawn_distance + 4.0, extra_radius)
 		if not _open_ground(c, 2.2) or WorldPlaces.at(c, 22.0) != "":

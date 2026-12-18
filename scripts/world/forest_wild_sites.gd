@@ -17,6 +17,12 @@ const GAP: float = 9.0
 const FROM_SPAWN: float = 27.0
 ## Nobody hostile lives closer than this to the Clearing.
 const SAFE: float = 62.0
+## Camps and the like from this radius on stand twice as big as their layout (its pieces once more round it), with twice the folk.
+const GROWN_FROM: float = 6.0
+const GROWTH: float = 1.4
+## The world is twice as big as when the counts were written; small finds come yet a little more often.
+const MORE: float = 2.0
+const MORE_SMALL: float = 2.5
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -30,7 +36,12 @@ func build() -> void:
 		return ra > rb if ra != rb else a < b)
 	for id: String in ids:
 		var def: Dictionary = WildSiteLayouts.SITES[id]
-		for n: int in def["count"]:
+		var grown: bool = float(def["radius"]) >= GROWN_FROM
+		if grown:
+			def = def.duplicate()
+			def["heart"] = def["radius"]
+			def["radius"] = float(def["radius"]) * GROWTH
+		for n: int in roundi(float(def["count"]) * (MORE if grown else MORE_SMALL)):
 			var p: Vector2 = _find(id, def)
 			if p == Vector2.INF:
 				push_warning("No room for %s %d" % [id, n])
@@ -59,13 +70,42 @@ func _raise(id: String, def: Dictionary, n: int, p: Vector2) -> void:
 	for f: Array in def.get("fires", []):
 		var at: Vector2 = p + turned(Vector2(f[0], f[1]), turn, flip)
 		s.small_fires.append(Vector3(at.x, f[2] if f.size() > 2 else 0.0, at.y))
+	if def.has("heart"):
+		_grow(def, n, p, turn, flip)
 	var bands: Array = def["bands"]
 	var chests: Array = def["chests"]
 	var band: Array = bands[n % bands.size()]
 	if p.distance_to(ForestTerrain.CLEARING_C) < SAFE:
 		band = []
 	s.wild_sites.append({"id": id, "name": def["name"], "at": p, "radius": radius, "band": band, "chest": chests[n % chests.size()],
-		"chest_at": p + turned(def.get("chest_at", Vector2.ZERO), turn, flip), "found": false})
+		"chest_at": p + turned(def.get("chest_at", Vector2.ZERO), turn, flip), "found": false, "grown": def.has("heart")})
+
+
+## Round a camp grown bigger: its own pieces once more (not its fire or what stands in its middle), in the ring outside.
+func _grow(def: Dictionary, n: int, p: Vector2, turn: float, flip: bool) -> void:
+	var heart: float = def["heart"]
+	var radius: float = def["radius"]
+	var pieces: Array = []
+	for o: Array in def["objects"]:
+		if Vector2(o[1], o[2]).length() > 2.2 and not String(o[0] if o[0] is String else o[0][0]).begins_with("gob_firepit"):
+			pieces.append(o)
+	if pieces.is_empty():
+		return
+	var made: int = 0
+	for attempt: int in pieces.size() * 10:
+		if made >= pieces.size():
+			break
+		var o: Array = pieces[(made + attempt) % pieces.size()].duplicate()
+		if o[0] is Array:
+			o[0] = (o[0] as Array)[(n + made + 1) % (o[0] as Array).size()]
+		var at: Vector2 = p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(heart * 0.95, radius)
+		o[1] = 0.0
+		o[2] = 0.0
+		o[3] = float(o[3]) + rng.randf_range(-40.0, 40.0) + (180.0 if (at - p).dot(Vector2(0, 1).rotated(-turn)) > 0.0 else 0.0)
+		if not _room_for(at, _reach(o[0], o[4] if o.size() > 4 else 1.0), p, 0.5):
+			continue
+		_set_up(o, at, turn, flip, def.get("tilt", 0.0))
+		made += 1
 
 
 ## The fitting spot farthest from everything found so far.
@@ -102,8 +142,7 @@ func _room(id: String, p: Vector2, radius: float) -> float:
 
 
 func _candidate(habitat: String, radius: float) -> Vector2:
-	var edge: float = ForestTerrain.HALF - radius - 9.0
-	var any: Vector2 = Vector2(rng.randf_range(-edge, edge), rng.randf_range(-edge, edge))
+	var any: Vector2 = ForestTerrain.any_spot(rng, radius + 9.0)
 	var path: float = t.path_dist(any)
 	match habitat:
 		"wood":
@@ -121,7 +160,8 @@ func _candidate(habitat: String, radius: float) -> Vector2:
 			return Vector2(hill.x, hill.y) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * hill.z * 0.8
 		"shore":
 			var pond: Dictionary = WorldPlaces.PONDS[rng.randi() % WorldPlaces.PONDS.size()]
-			return (pond["at"] as Vector2) + Vector2.from_angle(rng.randf() * TAU) * ((pond["size"] as Vector2) + Vector2.ONE * (radius + 1.9))
+			var by: Vector2 = (pond["at"] as Vector2) + Vector2.from_angle(rng.randf() * TAU) * ((pond["size"] as Vector2) + Vector2.ONE * (radius + 1.9))
+			return by if t.path_dist(by) > radius + 1.5 else Vector2.INF
 	var woods: Array[Dictionary] = WorldPlaces.WOODS.filter(func(w: Dictionary) -> bool: return w["kind"] == habitat)
 	var wood: Dictionary = woods[rng.randi() % woods.size()]
 	var q: Vector2 = (wood["at"] as Vector2) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * float(wood["radius"])

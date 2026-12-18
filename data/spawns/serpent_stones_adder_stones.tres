@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/forest_skeleton.tres" id="forest_skeleton"]
+[ext_resource type="Resource" path="res://data/enemies/forest_slime.tres" id="forest_slime"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "serpent_stones_adder_stones"
+members = Array[ExtResource("2_def")]([ExtResource("forest_skeleton"), ExtResource("forest_skeleton"), ExtResource("forest_skeleton"), ExtResource("forest_slime"), ExtResource("forest_slime"), ExtResource("forest_slime")])
+place = "adder_stones"
+spread = 9.0
+respawn_time = 300.0

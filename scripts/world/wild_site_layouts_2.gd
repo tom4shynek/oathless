@@ -2,7 +2,8 @@ class_name WildSiteLayouts2
 extends RefCounted
 ## The second set of small finds, in the format of WildSiteLayouts (which joins both): monuments of the
 ## old people, buildings left behind, traces of a war, witches' things and the wonders of the forest.
-## Their models come from tools/blender/forest_finds2.py (lore_, folk_, war_, hex_, dell_).
+## Their models come from tools/blender/forest_finds2.py (lore_, folk_, war_, hex_, dell_) and, for the bigger
+## world, forest_finds3.py (lost_).
 
 const GOBLINS: Array = ["goblins"]
 const TEAL: Color = Color("#40e0c0")
@@ -138,4 +139,34 @@ const SITES: Dictionary = {
 		"objects": [["dell_shell_01", 0, -0.5, 0, 1.15]], "bands": [[]], "chests": [""]},
 	"twin_trunks": {"name": "The Dancers", "count": 2, "radius": 3.2, "where": ["wood", "blight", "wolfwood"], "ground": [[FLOOR, 1.1, 0.8], [MOSS, 0.8, 0.6]],
 		"objects": [["dell_twins_01", 0, -0.4, 0, 1.1]], "bands": [[]], "chests": [""]},
+	# ---------------------------------------------------------------- the bigger world (lost_)
+	"old_tower": {"name": "Old Tower", "count": 3, "radius": 6.5, "where": ["wood", "hill", "road", "oldwood"], "ground": [[GRAVEL, 0.6, 0.6], [MOSS, 1.1, 0.7]],
+		"objects": [["lost_tower_01", 0, -0.6, 0], ["lost_wall_01", 4.6, 2.4, -60, 0.7]], "lamps": [[0, 0.8, -0.6, WARM, 1.0, 4.0]],
+		"bands": [["forest_bandit", "forest_bandit", "forest_bandit"], ["forest_skeleton", "forest_skeleton", "forest_skeleton"], ["giant_spider", "giant_spider"]],
+		"chests": ["bandit_chest", "ancient_chest", "wooden_chest"], "chest_at": Vector2(-3.6, 2.6)},
+	"stone_knight": {"name": "The Stone Knight", "count": 2, "radius": 8.0, "where": ["wood", "oldwood", "wolfwood", "autumn"], "ground": [[MOSS, 1.1, 0.8], [GRAVEL, 0.5, 0.4]],
+		"objects": [["lost_knight_01", 0, -3.0, 0]], "lamps": [[0, 1.0, -1.0, TEAL, 0.9, 4.0]],
+		"bands": [["forest_skeleton", "forest_skeleton", "forest_skeleton", "forest_skeleton"], ["corrupted_treant", "corrupted_treant"]],
+		"chests": ["ancient_chest", ""], "chest_at": Vector2(3.6, 3.2)},
+	"aqueduct": {"name": "Old Aqueduct", "count": 2, "radius": 8.5, "where": ["wood", "birchwood", "road", "autumn"], "ground": [[GRAVEL, 0.7, 0.6], [MOSS, 1.1, 0.7]],
+		"objects": [["lost_aqueduct_01", 0, -0.8, 0]], "bands": [["forest_slime", "forest_slime", "forest_slime"], [], ["giant_spider", "giant_spider"]],
+		"chests": ["wooden_chest", ""], "chest_at": Vector2(-3.4, 2.4)},
+	"burnt_farm": {"name": "Burnt Farmstead", "count": 3, "radius": 6.5, "where": ["wood", "road", "birchwood", "autumn"], "ground": [[DIRT, 0.7, 0.7], [FLOOR, 1.1, 0.6]],
+		"objects": [["lost_burnt_01", 0, -0.8, 0], ["old_cart_01", 4.0, 2.4, -30, 0.9], ["fence_03", -4.2, 2.6, 20]],
+		"bands": [["forest_bandit", "forest_bandit", "forest_bandit"], ["forest_skeleton", "forest_skeleton"], []], "chests": ["bandit_chest", "wooden_chest", ""], "chest_at": Vector2(-1.6, 3.4)},
+	"hunters_lookout": {"name": "Hunters' Lookout", "count": 4, "radius": 4.2, "where": ["wood", "birchwood", "wolfwood", "hill"], "ground": [[FLOOR, 1.1, 0.7]],
+		"objects": [["lost_lookout_01", 0, 0, 0]], "bands": [["deer", "deer"], ["wolf", "wolf"], []], "chests": ["wooden_chest", ""], "chest_at": Vector2(2.6, 1.8)},
+	"lean_to": {"name": "Woodcutter's Lean-to", "count": 4, "radius": 4.6, "where": ["wood", "birchwood", "road", "autumn"], "ground": [[FLOOR, 1.1, 0.8], [DIRT, 0.6, 0.6]],
+		"objects": [["lost_leanto_01", 0, -0.4, 0]], "lamps": [[0.6, 0.9, -1.2, WARM, 0.7, 3.0]], "bands": [[], ["forest_bandit", "forest_bandit"], ["wild_boar", "wild_boar"]],
+		"chests": ["wooden_chest", ""], "chest_at": Vector2(-2.8, 1.8)},
+	"cistern": {"name": "Sunken Cistern", "count": 2, "radius": 4.6, "where": ["wood", "oldwood", "hill"], "ground": [[GRAVEL, 0.8, 0.6], [MOSS, 1.1, 0.7]],
+		"objects": [["lost_cistern_01", 0, 0, 0]], "lamps": [[0, 0.2, 0, TEAL, 0.8, 3.5]], "bands": [["forest_slime", "forest_slime", "forest_slime"], []],
+		"chests": ["ancient_chest", ""], "chest_at": Vector2(3.4, 1.0)},
+	"hill_tomb": {"name": "Hill Tomb", "count": 3, "radius": 6.0, "where": ["wood", "hill", "oldwood", "wolfwood"], "ground": [[MOSS, 1.1, 0.8], [GRAVEL, 0.5, 0.5]],
+		"objects": [["lost_tomb_01", 0, -1.6, 0]], "lamps": [[0, 0.4, -1.4, WARM, 1.2, 4.0]],
+		"bands": [["forest_skeleton", "forest_skeleton", "forest_skeleton"], ["forest_skeleton", "forest_skeleton"]], "chests": ["ancient_chest", "ancient_chest", ""], "chest_at": Vector2(-3.4, 1.8)},
+	"roadside_shrine": {"name": "Roadside Shrine", "count": 5, "radius": 2.6, "where": ["road", "wood", "birchwood"], "ground": [[GRAVEL, 0.8, 0.5]],
+		"objects": [["lost_wayside_01", 0, 0, 0]], "lamps": [[0, 1.9, 0.1, WARM, 0.6, 2.5]], "bands": [[]], "chests": [""]},
+	"field_walls": {"name": "", "count": 6, "radius": 5.6, "where": ["wood", "birchwood", "autumn", "road"], "ground": [[MOSS, 1.0, 0.5]],
+		"objects": [[["lost_wall_01", "lost_wall_02"], 0, 0, 0]], "bands": [[]], "chests": [""]},
 }

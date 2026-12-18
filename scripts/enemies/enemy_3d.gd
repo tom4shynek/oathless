@@ -34,6 +34,8 @@ const CHARGE_TIME: float = 4.0
 const RAGE_TIME: float = 8.0
 
 @export var definition: EnemyDefinition
+## Its pale light, for a spirit (EnemyDefinition.spirit).
+var spirit_glow: SpiritGlow3D
 ## Who it hunts (the player); set by whoever spawns it.
 var target: Player3D
 var world: ForestWorld
@@ -105,6 +107,11 @@ func _ready() -> void:
 					_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 			_anim.play("idle")
 			_anim.seek(_rng.randf() * 2.0, true)
+		if definition.spirit:
+			spirit_glow = SpiritGlow3D.new()
+			spirit_glow.name = "SpiritGlow"
+			_visual.add_child(spirit_glow)
+			spirit_glow.dress(_model, definition.height_3d)
 	_flash = StandardMaterial3D.new()
 	_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -472,8 +479,14 @@ func _on_died() -> void:
 	_sink()
 
 
-## Lies a while, then the ground takes it.
+## Lies a while, then the ground takes it (a spirit melts away instead).
 func _sink() -> void:
+	if spirit_glow:
+		spirit_glow.fade(2.5)
+		var gone: Tween = create_tween()
+		gone.tween_interval(3.0)
+		gone.tween_callback(queue_free)
+		return
 	var tw: Tween = create_tween()
 	tw.tween_interval(5.0)
 	tw.tween_property(_visual, "position:y", -0.9 - definition.body_radius_3d, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)

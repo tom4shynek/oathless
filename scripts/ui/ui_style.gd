@@ -40,6 +40,8 @@ static func label(node: Label, size: int, color: Color = TEXT) -> void:
 
 
 const GOOD: Color = Color(0.6, 0.92, 0.55)
+## An enchanted weapon's "+3": the light of the White Stag's stone.
+const ENCHANT: Color = Color(0.5, 1.0, 0.88)
 const BAD: Color = Color(1.0, 0.5, 0.42)
 
 

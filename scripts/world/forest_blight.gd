@@ -8,8 +8,10 @@ extends RefCounted
 const STEP: float = 1.5
 ## The farther from the Guardian than this, the less of it.
 const WORST: float = 300.0
-const ELDERS: int = 13
-const BLOOMS: int = 26
+const ELDERS: int = 18
+## The forest is this much wider than the first square was.
+const WIDTH: float = ForestTerrain.WIDE / ForestTerrain.HALF
+const BLOOMS: int = 36
 const GREEN: Color = GuardianLayouts.GREEN
 
 var s: ForestScatter
@@ -44,7 +46,7 @@ func _ill(p: Vector2) -> float:
 
 
 func _any() -> Vector2:
-	return Vector2(rng.randf_range(-t.HALF + 4.0, t.HALF - 4.0), rng.randf_range(-t.TOP + 4.0, t.BLIGHT_FROM))
+	return Vector2(rng.randf_range(-t.WIDE + 4.0, t.WIDE - 4.0), rng.randf_range(-t.TOP + 4.0, t.BLIGHT_FROM))
 
 
 func _pick(fam: String) -> String:
@@ -60,7 +62,7 @@ func _clear_of_ways(p: Vector2, room: float) -> bool:
 func _old_ones() -> void:
 	var def: HarvestableDefinition = load("res://data/harvestables/elder_tree.tres") as HarvestableDefinition
 	var made: Array[Vector2] = []
-	for i: int in 3000:
+	for i: int in 4500:
 		if made.size() >= ELDERS:
 			break
 		var p: Vector2 = _any()
@@ -74,8 +76,8 @@ func _old_ones() -> void:
 func _trees() -> void:
 	var z: float = -t.TOP + 3.0
 	while z < t.BLIGHT_FROM:
-		var x: float = -t.HALF + 3.0
-		while x < t.HALF - 3.0:
+		var x: float = -t.WIDE + 3.0
+		while x < t.WIDE - 3.0:
 			var p: Vector2 = Vector2(x + rng.randf_range(-1.0, 1.0), z + rng.randf_range(-1.0, 1.0))
 			x += STEP
 			var taint: float = t.taint(p)
@@ -107,7 +109,7 @@ func _trees() -> void:
 
 ## Brambles in thickets, great roots and ribs of thorn, more of them towards the Guardian.
 func _thorns() -> void:
-	for i: int in 1500:
+	for i: int in int(1500 * WIDTH):
 		var p: Vector2 = _any()
 		if rng.randf() > 0.14 + 0.5 * _ill(p) or t.taint(p) < 0.4 or not _clear_of_ways(p, 1.6) or not s._free(p.x, p.y, 2.0, ["solid", "under"]):
 			continue
@@ -120,7 +122,7 @@ func _thorns() -> void:
 			s._reserve(q.x, q.y, 1.2 * scale)
 			s._reserve(q.x, q.y, 1.9 * scale, "under")
 			s.obstacles.append(Vector3(q.x, q.y, 1.05 * scale))
-	for i: int in 620:
+	for i: int in int(620 * WIDTH):
 		var p: Vector2 = _any()
 		var ill: float = _ill(p)
 		if rng.randf() > 0.1 + ill or t.taint(p) < 0.6 or not _clear_of_ways(p, 4.0) or not s._free(p.x, p.y, 3.2, ["solid"]):
@@ -132,7 +134,7 @@ func _thorns() -> void:
 
 ## Boils of sap, their light, caps, rocks and dead bushes.
 func _floor() -> void:
-	for i: int in 900:
+	for i: int in int(900 * WIDTH):
 		var p: Vector2 = _any()
 		if rng.randf() > 0.1 + 0.25 * _ill(p) or t.taint(p) < 0.5 or not _clear_of_ways(p, 1.0) or not s._free(p.x, p.y, 1.6, ["solid", "under"]):
 			continue
@@ -155,7 +157,7 @@ func _floor() -> void:
 			else:
 				s.place(_pick(["log", "branch", "stump_broken"][rng.randi() % 3]), q.x, q.y, rng.randf_range(0.8, 1.1), 0.9, 0.06)
 			s._reserve(q.x, q.y, 0.9, "under")
-	for i: int in 210:
+	for i: int in int(210 * WIDTH):
 		var p: Vector2 = _any()
 		if t.taint(p) > 0.4 and _clear_of_ways(p, 2.5) and s._free(p.x, p.y, 2.4):
 			s._rock(["boulder", "boulder_large", "rock_tall", "rock_cluster"][rng.randi() % 4], p.x, p.y, rng.randf_range(0.8, 1.5))
@@ -215,7 +217,7 @@ func _roadside() -> void:
 func _gatherables() -> void:
 	var blooms: Array[Vector2] = []
 	var bloom: HarvestableDefinition = load("res://data/harvestables/forest_bloom.tres") as HarvestableDefinition
-	for i: int in 4000:
+	for i: int in 6000:
 		if blooms.size() >= BLOOMS:
 			break
 		var p: Vector2 = _any()

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/enchanting_stone.tres" id="item_enchanting_stone"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="item_spirit_essence"]
+
+[sub_resource type="Resource" id="loot_enchanting_stone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_enchanting_stone")
+min_amount = 1
+max_amount = 1
+
+[sub_resource type="Resource" id="loot_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_spirit_essence")
+min_amount = 1
+max_amount = 2
+
+[resource]
+script = ExtResource("1_def")
+id = "white_stag"
+display_name = "White Stag"
+elite = true
+model_3d = "res://assets/source_models/creatures/deer.gltf"
+spirit = true
+model_scale_3d = 1.25
+max_health_3d = 24
+body_radius_3d = 0.42
+height_3d = 2.2
+body_length_3d = 0.68
+temper = "timid"
+aggro_radius_3d = 9.0
+leash_radius_3d = 90.0
+wander_speed_3d = 0.75
+chase_speed_3d = 5.8
+walk_anim_speed_3d = 0.84
+run_anim_speed_3d = 6.5
+pastime = &"graze"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_enchanting_stone"), SubResource("loot_spirit_essence")])

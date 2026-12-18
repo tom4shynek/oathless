@@ -45,6 +45,8 @@ func _run() -> void:
 	_test_enemy_kit()
 	await _test_tempers(world)
 	await _test_wildlife(world)
+	await _test_white_stag(world)
+	await _test_enchanting(world)
 	_test_grove(world)
 	await _test_guardian(world)
 	_test_kit(world)
@@ -72,7 +74,7 @@ func _test_world(world: ForestWorld) -> void:
 	_check("spawn sits on the ground", is_equal_approx(sp.y, world.height_at(sp.x, sp.z)))
 	var pond: Vector2 = ForestTerrain.POND_C
 	_check("pond centre is not walkable", not world.is_walkable(pond.x, pond.y))
-	_check("map edge is not walkable", not world.is_walkable(ForestTerrain.HALF - 0.5, 0.0))
+	_check("map edge is not walkable", not world.is_walkable(ForestTerrain.WIDE - 0.5, 0.0) and not world.is_walkable(0.0, ForestTerrain.BOTTOM - 0.5))
 	var steep: int = 0
 	for x: int in range(-70, 70, 2):
 		for z: int in range(-70, 70, 2):
@@ -133,7 +135,9 @@ func _test_wild_sites(world: ForestWorld) -> void:
 ## The bigger world: meadows and glades, the goblin encampment and its path.
 func _test_expansion(world: ForestWorld) -> void:
 	var t: ForestTerrain = world.terrain
-	_check("the world is 672 x 912 m", is_equal_approx(ForestTerrain.SIZE, 672.0) and is_equal_approx(ForestTerrain.DEEP, 912.0) and t.heights.size() == ForestTerrain.RES * ForestTerrain.ROWS)
+	_check("the world is 1056 x 1152 m, twice the land it had", is_equal_approx(ForestTerrain.SIZE, 1056.0) and is_equal_approx(ForestTerrain.DEEP, 1152.0)
+		and ForestTerrain.RES == int(ForestTerrain.SIZE / ForestTerrain.STEP) + 1 and ForestTerrain.ROWS == int(ForestTerrain.DEEP / ForestTerrain.STEP) + 1
+		and t.heights.size() == ForestTerrain.RES * ForestTerrain.ROWS and ForestTerrain.SIZE * ForestTerrain.DEEP > 672.0 * 912.0 * 1.95)
 	var outer: int = 0
 	for tr: Vector3 in world.scatter.trees:
 		if maxf(absf(tr.x), absf(tr.y)) > 85.0:
@@ -525,8 +529,9 @@ func _test_combat(world: ForestWorld) -> void:
 	for c: Vector2 in camps.camps:
 		across = across or (world.terrain.pond_dist(c) < 2.2 and (c - ForestTerrain.POND_C).dot(ForestTerrain.POND_C - home) > 0.0)
 	_check("a goblin camp across the pond from the homestead", across)
-	_check("goblin camps: 6+ camps away from the spawn, 3 goblins each", camps.camps.size() >= 6 and far
-		and camps.enemies().size() == camps.camps.size() * 3, "%d camps, %d goblins" % [camps.camps.size(), camps.enemies().size()])
+	var big: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["band"] == WildSiteLayouts.GOBLINS and s.get("grown", false)).size()
+	_check("goblin camps: 40+ camps away from the spawn, 3 goblins each, 6 in the grown ones", camps.camps.size() >= 40 and far and big >= 8
+		and camps.enemies().size() == (camps.camps.size() + big) * 3, "%d camps (%d grown), %d goblins" % [camps.camps.size(), big, camps.enemies().size()])
 	await physics_frame
 	var calm: bool = true
 	for e: Enemy3D in camps.enemies():
@@ -988,7 +993,11 @@ func _test_treasure(world: ForestWorld) -> void:
 			if t["alive"] and (t["pos"] as Vector2).distance_to(c.ground()) < c.definition.half_size.x + float(t["radius"]) * 0.8:
 				bad.append("%s stands in a %s" % [c.name, t["name"]])
 	var at_sites: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["chest"] != "").size()
-	_check("100+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.SPOTS.size() + WorldChests3D.IN_THE_WOODS + at_sites and at_sites >= 40
+	var round_places: int = 0
+	for id: String in world.scatter.outskirts:
+		round_places += ceili((world.scatter.outskirts[id] as Array).size() / 2.0)
+	_check("250+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.all_spots().size() + WorldChests3D.IN_THE_WOODS + at_sites + round_places and at_sites >= 80
+		and chests.chests.size() >= 250
 		and count.get("boss_chest", 0) == 1 and count.get("ancient_chest", 0) >= 3 and count.get("bandit_chest", 0) >= 5, "%s, %d at finds" % [count, at_sites])
 	_check("all stand free and can be reached", bad.is_empty(), ", ".join(bad))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1691,7 +1700,7 @@ func _test_enemy_kit() -> void:
 		if def.id + ".tres" != f or def.loot.is_empty() or def.loot.any(func(l: LootEntry) -> bool: return l.item == null):
 			bad.append("%s: id or loot" % f)
 		model.free()
-	_check("20 enemies with animated models and loot", n == 20 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
+	_check("21 enemies with animated models and loot", n == 21 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
 
 
 func _test_tempers(world: ForestWorld) -> void:
@@ -1743,6 +1752,99 @@ func _test_tempers(world: ForestWorld) -> void:
 	await physics_frame
 
 
+## The White Stag: one at a time, now and then near the player, runs, leaves the Enchanting Stone, melts away.
+func _test_enchanting(world: ForestWorld) -> void:
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.world = world
+	root.add_child(player)
+	player.global_position = Vector3(0, world.height_at(0, 0), 0)
+	await physics_frame
+	await process_frame
+	var inv: Inventory = player.inventory
+	var stone: ItemDefinition = ItemDefinition.by_id("enchanting_stone")
+	var sword: ItemDefinition = ItemDefinition.by_id("iron_sword")
+	for i: int in inv.size():
+		inv.put(i, null)
+	inv.put(0, ItemStack.new(stone, 12))
+	inv.put(5, ItemStack.new(sword, 1))
+	inv.put(6, ItemStack.new(ItemDefinition.by_id("wood"), 3))
+	var axe: ItemDefinition = null
+	for item: ItemDefinition in player.tools.slots:
+		if item != null and item.weapon != null and item.weapon.kind == "tool":
+			axe = item
+	inv.put(7, ItemStack.new(axe, 1) if axe != null else null)
+	_check("the stone goes into a weapon", inv.enchant(0, 5) and inv.get_slot(5).enchant == 1 and inv.get_amount("enchanting_stone") == 11)
+	_check("not into wood, a tool or another stone", not inv.can_enchant(0, 6) and (axe == null or not inv.can_enchant(0, 7)) and not inv.can_enchant(0, 0))
+	for k: int in 12:
+		inv.enchant(0, 5)
+	_check("up to +9 and no further (the rest of the stones stay)", inv.get_slot(5).enchant == 9 and inv.get_amount("enchanting_stone") == 3,
+		"+%d, %d stones" % [inv.get_slot(5).enchant, inv.get_amount("enchanting_stone")])
+	inv.sort()
+	var after: int = inv.slot_of("iron_sword")
+	_check("sorting keeps the level", after >= 0 and inv.get_slot(after).enchant == 9)
+	var later: Inventory = Inventory.new()
+	root.add_child(later)
+	later.load_state(JSON.parse_string(JSON.stringify(inv.save_state())))
+	_check("the level is saved", later.enchant_of("iron_sword") == 9 and later.enchant_of("wood") == 0)
+	later.queue_free()
+	player.tools.bind(0, sword)
+	player.tools.select(0)
+	await process_frame
+	await process_frame
+	var lit: bool = false
+	for n: Node in player.held_tool().find_children("*", "", true, false) if player.held_tool() != null else []:
+		lit = lit or n is EnchantGlow3D and (n as EnchantGlow3D).level == 9
+	_check("the weapon in hand shines with its level", lit)
+	_check("its name shows it", sword.named(9) == "Iron Sword +9" and sword.named(0) == "Iron Sword", sword.named(9))
+	player.queue_free()
+	await process_frame
+
+
+func _test_white_stag(world: ForestWorld) -> void:
+	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
+	player.world = world
+	root.add_child(player)
+	var at: Vector2 = Vector2(260, 330)  # somewhere in the new land
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+	var s: SpiritStag3D = SpiritStag3D.new()
+	root.add_child(s)
+	s.setup(world, player)
+	await physics_frame
+	_check("the White Stag does not come at once", s.stag() == null and s.rest > 0.0)
+	var meetings: float = SpiritStag3D.REST + SpiritStag3D.CHECK / SpiritStag3D.CHANCE
+	_check("it comes now and then (for testing about every 5 minutes)", meetings > 200.0 and meetings < 1200.0, "%.0f s" % meetings)
+	_check("it comes near the player", s.appear_now())
+	var w: Enemy3D = s.stag()
+	var d: float = w.ground().distance_to(at) if w else -1.0
+	_check("... some way off, alone, pale and lit", w != null and d >= SpiritStag3D.APPEAR_NEAR - 1.0 and d <= SpiritStag3D.APPEAR_FAR + 1.0
+		and not s.appear_now() and w.spirit_glow != null and w.definition.elite, "%.1f m" % d)
+	var stone: LootEntry = w.definition.loot_for("enchanting_stone")
+	_check("it runs from people and always leaves an Enchanting Stone", w.definition.temper == "timid" and stone != null and stone.chance >= 1.0)
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = 999
+	hit.source_position = at
+	w.receive_hit(hit)
+	await physics_frame
+	var dropped: bool = s.get_children().any(func(n: Node) -> bool: return n is ResourceDrop3D and (n as ResourceDrop3D).item.id == "enchanting_stone")
+	_check("felled, it leaves the stone and stays away a while", dropped and s.stag() == null and s.rest >= SpiritStag3D.REST - 1.0)
+	s.rest = 0.0
+	s.appear_now()
+	var second: Enemy3D = s.stag()
+	s._here = 0.0
+	for i: int in 3:
+		await physics_frame
+	_check("if nobody comes it melts away", second != null and s.stag() == null and s.rest >= SpiritStag3D.REST - 1.0)
+	var later: SpiritStag3D = SpiritStag3D.new()
+	root.add_child(later)
+	later.setup(world, player)
+	later.load_state(JSON.parse_string(JSON.stringify(s.save_state())))
+	_check("a saved journey keeps how long it stays away", absf(later.rest - s.rest) < 1.0)
+	later.queue_free()
+	s.queue_free()
+	player.queue_free()
+	await physics_frame
+
+
 ## Animals and monsters live where they should, those far away sleep.
 func _test_wildlife(world: ForestWorld) -> void:
 	var player: Player3D = PLAYER_SCENE.instantiate() as Player3D
@@ -1756,7 +1858,7 @@ func _test_wildlife(world: ForestWorld) -> void:
 	var elites: Dictionary = {}
 	var kinds: Dictionary = {}
 	for g: SpawnGroup in wild.groups:
-		wanted += 1 if g.place != "" else g.bands
+		wanted += 1 + (world.scatter.outskirts.get(g.place, []) as Array).size() if g.place != "" else g.bands
 	for site: Dictionary in world.scatter.wild_sites:
 		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
 	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
@@ -1774,7 +1876,7 @@ func _test_wildlife(world: ForestWorld) -> void:
 			in_rock.append("%s at %s" % [e.definition.id, e.ground()])
 		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
 	_check("17 kinds of creatures live in the wild", kinds.size() == 17, str(kinds.size()))
-	_check("elites rule their places", elites == {"alpha_wolf": ["wolf_territory"], "giant_bear": ["bear_territory"], "ancient_guardian": ["ancient_ruins"],
+	_check("elites rule their places", elites == {"alpha_wolf": ["wolf_territory", "moonfang_den"], "giant_bear": ["bear_territory", "grizzly_dell"], "ancient_guardian": ["ancient_ruins", "fallen_spires"],
 		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"]}, str(elites))
 	var strangers: PackedStringArray = []
 	var treants: int = 0
@@ -1938,7 +2040,7 @@ func _test_guardian(world: ForestWorld) -> void:
 
 func _test_kit(wild: ForestWorld) -> void:
 	var wc: Dictionary = wild.scatter.counts
-	_check("homesteads and ruins built", wc.get("hut", 0) == 6 and wc.get("ruin_wall", 0) >= 4
+	_check("homesteads and ruins built", wc.get("hut", 0) >= 6 and wc.get("ruin_wall", 0) >= 4
 		and wc.get("standing_stone", 0) >= 6, "%d huts, %d walls" % [wc.get("hut", 0), wc.get("ruin_wall", 0)])
 	var wild_ok: bool = true
 	for fam: String in wc:

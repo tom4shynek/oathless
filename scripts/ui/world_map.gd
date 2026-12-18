@@ -128,7 +128,7 @@ func _centre_on_player() -> void:
 func _clamp_center(c: Vector2) -> Vector2:
 	var seen: Vector2 = view.size / minf(view.size.x, view.size.y) * view.view_size
 	var lim: Vector2 = ((Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP) - seen) * 0.5).max(Vector2.ZERO)
-	var middle: Vector2 = Vector2(0.0, ForestTerrain.HALF - ForestTerrain.DEEP * 0.5)
+	var middle: Vector2 = Vector2(0.0, ForestTerrain.BOTTOM - ForestTerrain.DEEP * 0.5)
 	return c.clamp(middle - lim, middle + lim)
 
 
@@ -171,7 +171,7 @@ func _legend() -> Control:
 	var legend: VBoxContainer = VBoxContainer.new()
 	legend.add_theme_constant_override("separation", 1)
 	col.add_child(legend)
-	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"],
+	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"], ["keep_bandit", "Lair: bandits, the dead, beasts..."],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
 			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
@@ -213,6 +213,9 @@ func _legend_icon(ci: Control, kind: String) -> void:
 	var c: Vector2 = ci.size * 0.5
 	var paper: Color = Color(0.82, 0.77, 0.63)
 	match kind:
+		"keep_bandit":
+			MapView.keep_icon(ci, c + Vector2(-7, 0), "bandit", true, 0.8)
+			MapView.keep_icon(ci, c + Vector2(9, 0), "dead", true, 0.8)
 		"you":
 			MapView.player_icon(ci, c, Vector2(0, -1), 0.9)
 		"camp":

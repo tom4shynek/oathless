@@ -76,7 +76,7 @@ const FINDS: Dictionary = {
 }
 const MATERIALS: Dictionary = {
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
-	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0],
+	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0], "enchanting_stone": ["Enchanting Stone", 12.0, 30.0],
 	"forest_heart": ["Forest Heart", 10.0, 12.0], "guardian_seed": ["Guardian Seed", 8.0, 8.0], "forest_guardian_trophy": ["Forest Guardian Trophy", 12.0, 4.0],
 }
 ## Potions, meals and what else is made by hand.

@@ -65,7 +65,7 @@ func _refresh() -> void:
 		var many: int = 1
 		if item != null and _inventory != null:
 			many = _inventory.get_amount(item.id) if item.max_stack > 1 else _arrows() if item.weapon != null and item.weapon.is_bow() else 1
-		_slots[i].show_item(item, many)
+		_slots[i].show_item(item, many, _inventory.enchant_of(item.id) if item != null and _inventory != null else 0)
 		_slots[i].set_selected(i == _tools.selected and item != null)
 		_slots[i].set_available(_tools.is_available(i))
 

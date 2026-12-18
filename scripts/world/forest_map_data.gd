@@ -46,7 +46,7 @@ static func _bake_canopy(s: ForestScatter) -> Image:
 
 ## Max-blends a soft disc (radius r, soft edge in metres) into one channel.
 static func _disc(data: PackedByteArray, n: int, ch: int, c: Vector2, r: float, soft: float) -> void:
-	var half: float = ForestTerrain.HALF
+	var half: float = ForestTerrain.WIDE
 	var cx: float = c.x + half
 	var cz: float = c.y + ForestTerrain.TOP
 	var reach: float = r + soft
@@ -65,7 +65,7 @@ func apply(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("splat_a", splat_a)
 	mat.set_shader_parameter("splat_b", splat_b)
 	mat.set_shader_parameter("canopy_tex", canopy)
-	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.HALF, -ForestTerrain.TOP))
+	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP))
 	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
 	mat.set_shader_parameter("blight_tex", taint)
 	var ponds: PackedVector4Array = []
