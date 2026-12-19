@@ -29,6 +29,10 @@ var events: WorldEvents
 var chests: WorldChests3D
 var stations: WorldStations3D
 var crafting: Crafting
+## What the player has built, and building with the hammer.
+var base: BaseBuilder
+var build_mode: BuildMode
+var build_menu: BuildMenu
 var player: Player3D
 var camera: FollowCamera3D
 var explored: ExploredMap
@@ -90,6 +94,10 @@ func _ready() -> void:
 	stag.name = "WhiteStag"
 	add_child(stag)
 	stag.setup(world, player)
+	base = BaseBuilder.new()
+	base.name = "Base"
+	add_child(base)
+	base.setup(world, player)
 	_add_maps()
 	_add_progress()
 	_add_windows()
@@ -105,6 +113,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.snap()
+	_add_building()
 	hollow.fight_began.connect(func() -> void:
 		camera.extra = BOSS_VIEW
 		camera.also = hollow.guardian)
@@ -222,7 +231,7 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "player": player}
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player}
 	saver.setup(world, player, parts)
 	saver.restore(SaveGames.header, SaveGames.state)
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
@@ -235,9 +244,27 @@ func _add_saver() -> void:
 	player.equipment.changed.connect(saver.want)
 	rewards.discovered.connect(want)
 	chests.chest_opened.connect(want)
+	base.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
+
+
+## Building with the hammer: added last, so its clicks and keys come before the player's and the windows'.
+## A journey from before the hammer gets one.
+func _add_building() -> void:
+	var hammer: ItemDefinition = ItemDefinition.by_id(BuildMode.HAMMER)
+	if hammer != null and not player.inventory.has(hammer.id):
+		player.inventory.add(hammer, 1)
+	build_mode = BuildMode.new()
+	build_mode.name = "BuildMode"
+	add_child(build_mode)
+	build_mode.setup(base, player, camera)
+	build_menu = BuildMenu.new()
+	build_menu.name = "BuildMenu"
+	_place(build_menu, Control.PRESET_FULL_RECT, Rect2())
+	build_menu.setup(build_mode, player)
+	build_mode.toggled.connect(func(on: bool) -> void: hint.modulate.a = 0.0 if on else 1.0)
 
 
 ## A journey from before there was mist on the map: he knows the land round all he has found.

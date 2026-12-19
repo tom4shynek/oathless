@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wall_log_low.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_log_low"
+display_name = "Low Log Wall"
+description = "Waist-high, for a porch or a pen."
+icon = ExtResource("icon")
+max_stack = 50
+category = "build"

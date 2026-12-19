@@ -53,6 +53,10 @@ func _physics_process(delta: float) -> void:
 	var found: Dictionary = {} if player.is_dead() else _find_chest(me)
 	if found.is_empty() and not player.is_dead():
 		found = _find_fixture(me)
+	if found.is_empty() and not player.is_dead() and player.world.base != null:
+		var door: Dictionary = player.world.base.nearest_door(me, reach + 0.6)
+		if not door.is_empty():
+			found = {"name": "door|" + str(door["key"]) + ("|open" if door["open"] else ""), "door": door, "pos": player.world.base.door_middle(door)}
 	if found.is_empty() and not player.is_dead():
 		found = harvest.find_gatherable(me, reach)
 	if player.is_rolling():
@@ -65,6 +69,9 @@ func _physics_process(delta: float) -> void:
 		if offer.has("station"):
 			player.face((offer["pos"] as Vector2) - me)
 			station_used.emit(offer["station"])
+		elif offer.has("door"):
+			player.world.base.toggle(offer["door"])
+			offer = {}  # asks again next frame: Open becomes Close
 		else:
 			_pick(me)
 

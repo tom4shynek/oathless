@@ -9,7 +9,8 @@ const HEIGHT: float = 736.0
 const LIST_WIDTH: float = 430.0
 const DETAIL_WIDTH: float = 470.0
 ## Item category -> filter (the rest are materials). Shown at stations that make several kinds.
-const GROUPS: Dictionary[String, String] = {"weapon": "Weapons", "tool": "Weapons", "equipment": "Armour", "food": "Food", "potion": "Potions"}
+const GROUPS: Dictionary[String, String] = {"weapon": "Weapons", "tool": "Weapons", "equipment": "Armour", "food": "Food", "potion": "Potions",
+	"build": "Building", "furniture": "Furniture", "light": "Lights", "decoration": "Decor"}
 ## Kind of weapon, material of armour -> the line it belongs to.
 const LINES: Dictionary[String, String] = {
 	"club": "Clubs", "sword": "Blades", "dagger": "Blades", "spear": "Blades", "bow": "Bows", "wand": "Magic", "staff": "Magic",

@@ -1,7 +1,7 @@
 # OATHLESS – notes for Claude / AI collaborators
 
 Survival RPG in a 3D forest, **Wildwood** (open world, gathering, action combat;
-equipment, levels, talents and crafting; base building to come). Realistic, moody, procedural
+equipment, levels, talents, crafting and building). Realistic, moody, procedural
 look: every model and texture is generated in Blender by our own scripts. PC first,
 iOS later.
 
@@ -9,7 +9,7 @@ iOS later.
   the 1056 × 1152 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment, the Corrupted Forest in the north with
   seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones – each twice, the second mirrored under its own name, with outskirts round it), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 19 kinds of animals and enemies (and the rare White Stag that leaves the Enchanting Stone: dropped on a weapon in the backpack it enchants it, +1 to +9) with
-  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, eleven crafting stations by the homestead (E).
+  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M, character and backpack on I, talents on K, three active skills on Q / right mouse / R, the pause menu on Esc, twelve crafting stations by the homestead (E), building with the hammer (key 6) from pieces made at the Builder's Bench.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -143,6 +143,11 @@ python3 tools/gear/build_gear.py
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/war_sets.py
 # ... one line of gear in its tiers, side by side → docs/gear (needs a window; --lines=staves,wands,clubs,swords,daggers,bows,shields,magic,heavy,light --views=front,back,close,moves)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/gear_tiers.gd -- --out=/abs/dir
+# building pieces: structure kit + Builder's Bench (building_kit.py) and furniture, lights, decor (building_kit_furnish.py, imported by it) → wildwood kit + stations
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/building_kit.py
+# ... their items, recipes (Builder's Bench) and data/build pieces; then icons (needs a window), then build_pieces.py again and re-import
+python3 tools/build/build_pieces.py
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/build_icons.gd
 # armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
@@ -178,7 +183,7 @@ python3 tools/gear/build_gear.py
   Since the world doubled (2026-12-18) the forest is not kept tree for tree: what is added later should still get its own random stream (`ForestBlight`, `SpawnGroup.own_stream`, `PlaceOutskirts` per place) so that the rest does not move without a reason.
   A great place = `WorldPlaces` + `LocationLayouts` (its heart) + `PlaceOutskirts` (the ring round it); a copy names its original in `"copy"` and is mirrored with `"flip"`.
   In the Corrupted Forest (`terrain.taint(p) > 0`) live only treants (and the White Stag passing through, `SpiritStag3D`); nothing lives or grows to be gathered in the Ancient Grove.
-- Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`.
+- Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`, 4 `built` (what the hammer picks).
 - Saving: whoever holds something a journey must keep has `save_state() -> Dictionary` and `load_state(Dictionary)` (plain JSON values, items by id, things in the
   world by `SaveGames.spot()`, never by index) and is listed in `main_3d.gd` `_add_saver()`; something that matters calls `saver.want()`. Never let a missing or unknown entry break loading.
   The player's saves are in `user://saves`; tests and tools use their own folder (`SaveGames.folder`).
@@ -210,6 +215,7 @@ python3 tools/gear/build_gear.py
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene. A boss has its own scene (`scene_3d`) and its own band script (`GuardianHollow3D`).
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site). `refill_time = 0` = opens once in a journey; `grand` = stands exactly there.
 - The maps know only what the player has seen: `ExploredMap` (`main.explored`). A new mark on the map must ask `MapView._visible()` / `_known()`; tools that need the whole map call `explored.reveal_all()`.
+- New building piece = a model in `building_kit.py` / `building_kit_furnish.py` (front −Y, base at z 0, walls 3 m wide on the edge line) + a line in `tools/build/build_pieces.py` (snap kind, tab, recipe); never edit `data/build/`. Snap rules live in `BuildSnap`, what a placed piece is in `BaseBuilder`. Physics layer 4 (value 8) = built pieces.
 - New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in
   `data/stations/` + its spot in `StationYard.SPOTS`.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule

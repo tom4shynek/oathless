@@ -3,10 +3,10 @@ extends Node
 ## Screenshots of a scripted visit to the whole world (`-- --shots=/abs/dir`):
 ## walking, felling, picking, a fight, every place with its creatures and the
 ## maps; then quits. `--only=places,maps` takes some parts only (walk, gather,
-## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag; perf = no pictures, prints frame costs with the
+## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build"]
 
 var main: Node3D
 var dir: String = ""
@@ -849,7 +849,7 @@ func _low(shot: String, from: Vector2, height: float, to: Vector2, aim: float) -
 
 ## In the best iron, with the Guardian Blade.
 func _dress() -> void:
-	for piece: Array in [["head", "helm"], ["chest", "chestplate"], ["legs", "pants"], ["feet", "boots"], ["hands", "gloves"]]:
+	for piece: Array in [["head", "helm"], ["storage_chest", "chestplate"], ["legs", "pants"], ["feet", "boots"], ["hands", "gloves"]]:
 		player.equipment.remake(piece[0], ItemDefinition.by_id("guardian_iron_" + piece[1]))
 	if not player.tools.slots.has(ItemDefinition.by_id("guardian_blade")):
 		player.inventory.add(ItemDefinition.by_id("guardian_blade"))
@@ -1049,3 +1049,148 @@ func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 	player.visible = true
 	camera.make_current()
 	low.queue_free()
+
+
+## Building with the hammer: the menu and the ghost, then a cottage put up piece by piece through BuildMode
+## (floors, walls, door, furniture, roof, gables), seen from outside, from inside (the roof goes) and at night.
+func _build() -> void:
+	var mode: BuildMode = main.build_mode
+	var base: BaseBuilder = main.base
+	for id: String in ["floor_boards", "floor_flagstone", "floor_cobble", "stone_steps"]:
+		player.inventory.add(BuildPieceDefinition.by_id(id).item, 8)
+	var bench: Vector2 = world.scatter.sites["homestead"] + Vector2(-3.0, 12.6)
+	await _go(bench + Vector2(0, 3.0), 14.0)
+	await _save("build_bench")
+	var corner: Vector2i = _build_spot(mode)
+	var mid: Vector2 = BaseBuilder.to_world((Vector2(corner) + Vector2(1.5, 1.0)) * BuildPieceDefinition.CELL)
+	await _go(mid + Vector2(0, 4.0), 20.0)
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
+	await _frames(10)
+	main.build_menu.show_tab("Foundations")
+	mode.choose(BuildPieceDefinition.by_id("floor_boards"))
+	mode.aim = _ground3(BaseBuilder.cell_middle(corner), 0.0)
+	await _frames(8)
+	await _save("build_menu")
+	var c: Vector2i = corner
+	for i: int in 3:
+		for j: int in 2:
+			await _put(mode, "floor_boards", BaseBuilder.cell_middle(c + Vector2i(i, j)))
+	await _save("build_floors")
+	mode.choose(BuildPieceDefinition.by_id("floor_boards"))
+	mode.aim = _ground3(BaseBuilder.cell_middle(c + Vector2i(1, 1)), 0.0)
+	await _frames(8)
+	await _save("build_ghost_red")
+	# Walls round it: the door in the middle of the front, windows beside it, logs at the back and the ends.
+	for i: int in 3:
+		await _put(mode, "wall_timber_door" if i == 1 else "wall_timber_window", _gw(c, Vector2(i * 3.0 + 1.5, 6.0 - 0.2)))
+		await _put(mode, "wall_log_window" if i == 1 else "wall_log", _gw(c, Vector2(i * 3.0 + 1.5, 0.2)))
+	for j: int in 2:
+		await _put(mode, "wall_log", _gw(c, Vector2(0.2, j * 3.0 + 1.5)))
+		await _put(mode, "wall_log_window" if j == 1 else "wall_log", _gw(c, Vector2(9.0 - 0.2, j * 3.0 + 1.5)))
+	await _put(mode, "door_plank", _gw(c, Vector2(4.5, 6.0)))
+	await _save("build_walls")
+	# Inside.
+	for thing: Array in [["fireplace", Vector2(1.6, 1.25), 0], ["long_table", Vector2(4.6, 2.6), 0], ["bench", Vector2(4.6, 3.6), 0], ["chair", Vector2(3.0, 2.6), 6],
+			["bed", Vector2(7.6, 1.6), 0], ["storage_chest", Vector2(7.7, 4.8), 18], ["rug_woven", Vector2(4.6, 4.6), 0], ["candles", Vector2(1.2, 5.1), 0],
+			["barrels", Vector2(10.4, 4.6), 0], ["woodpile", Vector2(-0.9, 1.6), 6], ["lantern_post", Vector2(3.0, 7.2), 0], ["flower_box", Vector2(6.6, 7.0), 0]]:
+		await _put(mode, thing[0], _gw(c, thing[1]), thing[2])
+	await _put(mode, "wall_torch", _gw(c, Vector2(3.2, 6.0)))
+	# The roof: two slopes over each row, gables at the ends.
+	for i: int in 3:
+		await _put(mode, "roof_thatch", BaseBuilder.cell_middle(c + Vector2i(i, 1)), 0)
+		await _put(mode, "roof_thatch", BaseBuilder.cell_middle(c + Vector2i(i, 0)), 2)
+	for end: float in [0.2, 9.0 - 0.2]:
+		await _put(mode, "gable_log", _gw(c, Vector2(end, 4.5)), 0, PI / 2.0 + BaseBuilder.GRID_YAW)
+		await _put(mode, "gable_log", _gw(c, Vector2(end, 1.5)), 0, -PI / 2.0 + BaseBuilder.GRID_YAW)
+	mode.choose(null)
+	mode.aim = null
+	player.tools.select(0)
+	await _frames(10)
+	print("built %d pieces" % base.pieces.size())
+	var house: Vector3 = _ground3(mid, 1.6)
+	await _view("build_house", mid + Vector2(2.0, 15.0), 5.0, house)
+	await _view("build_house_side", mid + Vector2(-12.0, 10.0), 3.0, house)
+	await _go(mid + Vector2(0, 5.0), 22.0)
+	await _save("build_house_top")
+	player.global_position = Vector3(mid.x, world.stand_height(mid.x, mid.y + 1.0), mid.y + 1.0)
+	await _physics(10)
+	await _frames(10)
+	await _save("build_inside")
+	# Taking down: the glow over the piece, then it is gone and back in the backpack.
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
+	await _frames(5)
+	mode.set_dismantling(true)
+	mode.aim = _ground3(_gw(c, Vector2(7.6, 4.6)), 0.0)
+	await _go(mid + Vector2(0, 4.0), 20.0)
+	await _frames(8)
+	await _save("build_take_down")
+	mode.aim = null
+	mode.set_dismantling(false)
+	player.tools.select(0)
+
+
+## A flat free place for a cottage of 3 × 2 cells near the start.
+func _build_spot(mode: BuildMode) -> Vector2i:
+	var snap: BuildSnap = BuildSnap.new(main.base)
+	var floor_def: BuildPieceDefinition = BuildPieceDefinition.by_id("floor_boards")
+	var start: Vector3 = world.spawn_point()
+	for n: int in 3000:
+		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (12.0 + n * 0.1)
+		var c: Vector2i = BaseBuilder.cell_of(q)
+		var good: bool = true
+		for i: int in range(-1, 4):
+			for j: int in range(0, 3):
+				var p: Vector2 = BaseBuilder.cell_middle(c + Vector2i(i, j))
+				var f: Dictionary = snap.fit(floor_def, _ground3(p, 0.0), [], {}, 0, _ground3(p, 0.0))
+				if not f["ok"] or absf((f["pos"] as Vector3).y - world.height_at(p.x, p.y)) > 0.45:
+					good = false
+					break
+			if not good:
+				break
+		if good:  # and no crown over the roof: no trunk within a few metres of the walls
+			var lo: Vector2 = Vector2(c) * BuildPieceDefinition.CELL - Vector2.ONE * 2.5
+			var hi: Vector2 = lo + Vector2(9.0, 6.0) + Vector2.ONE * 5.0
+			for o: Vector3 in world.scatter.obstacles:
+				var og: Vector2 = BaseBuilder.to_grid(Vector2(o.x, o.y))
+				if og.x > lo.x and og.x < hi.x and og.y > lo.y and og.y < hi.y and o.z > 0.25:
+					good = false
+					break
+		if good:
+			return c
+	return BaseBuilder.cell_of(Vector2(start.x, start.z))
+
+
+func _nearest_obstacle(p: Vector2) -> Vector2:
+	var best: Vector2 = p
+	var bd: float = INF
+	for o: Vector3 in world.scatter.obstacles:
+		var d: float = Vector2(o.x, o.y).distance_to(p)
+		if d < bd and d > 3.0 and d < 8.0 and o.z > 0.3 and absf(o.x - p.x) < 7.0 and o.y < p.y:
+			bd = d
+			best = Vector2(o.x, o.y)
+	return best
+
+
+## One piece through the hammer: chosen, aimed, turned (until it has `yaw`, if given) and placed.
+func _put(mode: BuildMode, id: String, at: Vector2, turn: int = 0, yaw: Variant = null) -> void:
+	var def: BuildPieceDefinition = BuildPieceDefinition.by_id(id)
+	if def == null:
+		push_warning("no piece " + id)
+		return
+	if mode.owned(def) == 0:
+		player.inventory.add(def.item, 1)
+	mode.choose(def)
+	mode.aim = _ground3(at, 0.0)
+	for t: int in 4:
+		mode.turn = turn + t
+		mode._refresh()
+		if yaw == null or absf(angle_difference(float(mode.fit["yaw"]), float(yaw))) < 0.05:
+			break
+	if not mode.place():
+		push_warning("could not place %s at %s: %s" % [id, at, mode.fit.get("why", "")])
+	await _physics(2)
+
+
+## A point given in metres from the corner of cell `c`, in the grid's frame, as a point of the world.
+func _gw(c: Vector2i, v: Vector2) -> Vector2:
+	return BaseBuilder.to_world(Vector2(c) * BuildPieceDefinition.CELL + v)

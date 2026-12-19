@@ -7,6 +7,7 @@ extends "res://tools/render/model_sheet.gd"
 const HAND: Dictionary = {
 	"sword": ["Short Sword", 12.0, 6.0, -52.0, "gear/sword.glb"], "wand": ["Storm Wand", 12.0, 6.0, -42.0, "gear/wand.glb"],
 	"axe": ["Stone Axe", 12.0, 6.0, -38.0, "tools/stone_axe.gltf"], "pickaxe": ["Stone Pickaxe", 12.0, 6.0, -38.0, "tools/stone_pickaxe.gltf"],
+	"building_hammer": ["Building Hammer", 12.0, 6.0, -38.0, "tools/building_hammer.gltf"],
 	"coin": ["Coins", 20.0, 38.0, 0.0, "gear/coins.glb"],
 }
 ## Pictures of the menu buttons; the third one is the explorer's map: name -> [label, yaw, pitch, roll].

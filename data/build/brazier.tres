@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/brazier.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "brazier"
+item = ExtResource("item")
+model = "lamp_brazier_01"
+tab = "Lights"
+snap = "free"
+light_at = Vector3(0.00, 1.00, 0.00)
+light_energy = 2.60
+light_range = 9.0

@@ -35,6 +35,8 @@ var environment: Environment
 var instances: int = 0
 ## Felling and mining (trees and rocks with health, drops).
 var harvest: ForestHarvest
+## What the player has built (set by BaseBuilder.setup; null = nothing can be built).
+var base: BaseBuilder
 ## One collision cylinder per scatter.obstacles entry (same order).
 var obstacle_shapes: Array[CollisionShape3D] = []
 ## The terrain's splat maps (ground kinds), also read by the map.
@@ -131,6 +133,12 @@ func _process(delta: float) -> void:
 
 func height_at(x: float, z: float) -> float:
 	return terrain.height(x, z)
+
+
+## Where the player stands: the ground, or a floor he built over it.
+func stand_height(x: float, z: float) -> float:
+	var h: float = terrain.height(x, z)
+	return h if base == null else maxf(h, base.floor_at(x, z))
 
 
 ## Can a walker stand here? Not on cliffs, in a pond or outside the map.

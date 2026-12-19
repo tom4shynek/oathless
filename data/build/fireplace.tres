@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/fireplace.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "fireplace"
+item = ExtResource("item")
+model = "lamp_fireplace_01"
+tab = "Lights"
+snap = "free"
+light_at = Vector3(0.00, 0.50, 0.25)
+light_energy = 3.20
+light_range = 10.0

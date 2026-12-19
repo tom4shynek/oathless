@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StationDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/builder_bench.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "builder_bench"
+display_name = "Builder's Bench"
+description = "Plans, saws and pegs: every piece of a house is made here."
+verb = "Craft"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/stations/builder_bench.gltf"
+half_size = Vector2(1.9, 0.8)

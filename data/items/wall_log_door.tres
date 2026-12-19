@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wall_log_door.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_log_door"
+display_name = "Log Wall, Doorway"
+description = "Logs round a doorway. A door can hang in it."
+icon = ExtResource("icon")
+max_stack = 50
+category = "build"

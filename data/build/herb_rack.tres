@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/herb_rack.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "herb_rack"
+item = ExtResource("item")
+model = "deco_herb_rack_01"
+tab = "Decor"
+snap = "free"

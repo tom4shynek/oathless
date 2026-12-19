@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/candle_wheel.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "candle_wheel"
+item = ExtResource("item")
+model = "lamp_chandelier_01"
+tab = "Lights"
+snap = "free"
+solid = false
+light_at = Vector3(0.00, 2.40, 0.00)
+light_energy = 2.40
+light_range = 9.0

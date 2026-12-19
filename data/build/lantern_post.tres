@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/lantern_post.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "lantern_post"
+item = ExtResource("item")
+model = "lamp_post_01"
+tab = "Lights"
+snap = "free"
+light_at = Vector3(0.00, 1.93, 0.62)
+light_energy = 2.00
+light_range = 9.0

@@ -58,6 +58,7 @@ const STATIONS: Dictionary = {
 	"workbench": ["Workbench", 24.0, 20.0], "campfire": ["Campfire", 20.0, 22.0], "furnace": ["Furnace", 22.0, 16.0], "tanning_rack": ["Tanning Rack", 22.0, 10.0],
 	"alchemy_table": ["Alchemy Table", 18.0, 18.0], "anvil": ["Anvil", 24.0, 22.0], "enchanting_table": ["Enchanting Table", 10.0, 24.0], "cooking_station": ["Cooking Station", 20.0, 18.0],
 	"weapon_station": ["Weapon Station", 22.0, 16.0], "armor_station": ["Armor Station", 20.0, 14.0], "arcane_station": ["Arcane Station", 16.0, 20.0],
+	"builder_bench": ["Builder's Bench", 24.0, 18.0],
 }
 ## The elite enemies (chapter 9.3), then each next to its common relative.
 const ELITES: Dictionary = {

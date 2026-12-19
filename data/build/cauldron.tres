@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/cauldron.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "cauldron"
+item = ExtResource("item")
+model = "deco_cauldron_01"
+tab = "Decor"
+snap = "free"
+light_at = Vector3(0.00, 0.25, 0.00)
+light_energy = 1.20
+light_range = 5.0
+light_color = Color(0.659, 1.000, 0.486, 1)

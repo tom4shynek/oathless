@@ -32,6 +32,9 @@ const GROUPS: Dictionary = {
 	"grove": [["ironwood", "elder"], 420, "Old trees"], "rare": [["mooncap", "forest"], 300, "Mooncap and Forest Bloom"],
 	"dell": [["dell"], 360, "More finds: wonders of the forest"],
 	"lost": [["lost"], 420, "More finds: the bigger world"],
+	"build": [["build_structure"], 300, "Building: floors, walls, gables, roofs, doors, steps, fences"],
+	"furnish": [["build_furniture", "build_light"], 260, "Building: furniture and lights"],
+	"decor": [["build_decor"], 260, "Building: decorations"],
 }
 ## Families of built things: their own sheet.
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",

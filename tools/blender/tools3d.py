@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wildwood as W  # noqa: E402
 from wildwood import M, C, UP, tube, box_uv  # noqa: E402
+import resources3d  # noqa: E402,F401  (its metals: the hammer's iron)
+from wildwood_build import _bm_box, place  # noqa: E402  (before W.OUT: importing it points W.OUT at the kit)
 
 W.MODE3D = True
 W.TEX_DIR = os.path.join(W.PROJECT, "assets", "source_models", "wildwood", "textures")
@@ -99,7 +101,23 @@ def gen_drop_stone(rng):
     return m
 
 
-TOOLS = [("stone_axe", gen_axe), ("stone_pickaxe", gen_pickaxe)]  # dropped wood and stone: items3d.py
+def gen_building_hammer(rng):
+    """The builder's hammer: an oak haft, a forged iron head – a square face forward, a split claw behind – and a leather grip."""
+    m = M()
+    top = haft(m, rng, 0.7)
+    hz = top.z - 0.06
+    iron = lambda co, n: C("#5a5856") if n.z > 0.5 else C("#46444a")  # noqa: E731
+    place(m, _bm_box((0.03, 0.05, 0.032), 0.008, 1), "metal_iron", Vector((0, -0.02, hz)), col=iron)
+    place(m, _bm_box((0.036, 0.03, 0.038), 0.008, 1), "metal_iron", Vector((0, -0.085, hz)), col=iron)  # the face
+    for sx in (-1, 1):  # the claw, curving down behind
+        pts = [Vector((sx * 0.012, 0.03, hz + 0.01)), Vector((sx * 0.016, 0.075, hz)), Vector((sx * 0.02, 0.11, hz - 0.035))]
+        tube(m, pts, [0.016, 0.012, 0.004], "metal_iron", sides=6, colfn=lambda f, th, co: C("#4c4a4e"), cap0="flat")
+    lashing(m, Vector((0, 0, hz - 0.05)), 0.024, 3, 0.03, "#3a3a3e")  # an iron collar under the head
+    lashing(m, Vector((0, 0, 0.03)), 0.023, 9, 0.16, "#5a3a26")  # leather grip
+    return m
+
+
+TOOLS = [("stone_axe", gen_axe), ("stone_pickaxe", gen_pickaxe), ("building_hammer", gen_building_hammer)]  # dropped wood and stone: items3d.py
 
 
 def main():

@@ -182,7 +182,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_planar = Vector2(velocity.x, velocity.z) - push  # the shove is not walking
 	if world:
-		global_position.y = world.height_at(global_position.x, global_position.z)
+		global_position.y = world.stand_height(global_position.x, global_position.z)
 	_update_visual(before, delta)
 	RenderingServer.global_shader_parameter_set(&"player_world", global_position)
 
@@ -242,7 +242,7 @@ func is_dashing() -> bool:
 
 ## Stands somewhere else at once, looking in `direction`.
 func step_to(at: Vector2, direction: Vector2) -> void:
-	global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+	global_position = Vector3(at.x, world.stand_height(at.x, at.y), at.y)
 	_planar = Vector2.ZERO
 	_push = Vector2.ZERO
 	_heading = atan2(direction.x, direction.y)
@@ -257,7 +257,7 @@ func is_room(at: Vector2) -> bool:
 	var body: CollisionShape3D = $Shape
 	q.shape = body.shape
 	q.collision_mask = 1
-	q.transform = Transform3D(Basis.IDENTITY, Vector3(at.x, world.height_at(at.x, at.y) + 0.95, at.y))
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(at.x, world.stand_height(at.x, at.y) + 0.95, at.y))
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
@@ -597,7 +597,7 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	var at: Vector2 = Vector2(float(state.get("x", 0.0)), float(state.get("z", 0.0)))
 	if world.is_walkable(at.x, at.y):
-		global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y)
+		global_position = Vector3(at.x, world.stand_height(at.x, at.y), at.y)
 		reset_physics_interpolation()
 	_heading = float(state.get("heading", 0.0))
 	_visual.rotation.y = _heading

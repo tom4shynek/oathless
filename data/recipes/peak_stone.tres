@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/peak_stone.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="stone"]
+
+[resource]
+script = ExtResource("1")
+id = "peak_stone"
+order = 628
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("stone"): 6
+})
+experience = 1

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/fence_rail.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "fence_rail"
+item = ExtResource("item")
+model = "build_fence_01"
+tab = "Fences"
+snap = "fence"

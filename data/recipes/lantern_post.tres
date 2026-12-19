@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/lantern_post.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/resin.tres" id="resin"]
+
+[resource]
+script = ExtResource("1")
+id = "lantern_post"
+order = 653
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 2,
+ExtResource("iron_ingot"): 1,
+ExtResource("resin"): 1
+})
+experience = 1

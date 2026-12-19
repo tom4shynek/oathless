@@ -56,6 +56,12 @@ func _show(target: Dictionary) -> void:
 		_label.text = station.display_name
 		reset_size()
 		return
+	if target.has("door"):
+		var door: Dictionary = target["door"]
+		_icon.texture = (door["def"] as BuildPieceDefinition).item.icon
+		_label.text = ("Close " if door["open"] else "Open ") + ("the Gate" if (door["def"] as BuildPieceDefinition).snap == "gate" else "the Door")
+		reset_size()
+		return
 	if target.has("well"):
 		_icon.texture = Forager3D.WATER.icon
 		_label.text = "Draw Water"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/banner_red.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+[ext_resource type="Resource" path="res://data/items/wild_berry.tres" id="wild_berry"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+
+[resource]
+script = ExtResource("1")
+id = "banner_red"
+order = 661
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 1
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("plant_fiber"): 4,
+ExtResource("wild_berry"): 3,
+ExtResource("wood"): 1
+})
+experience = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/candles.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "candles"
+item = ExtResource("item")
+model = "lamp_candles_01"
+tab = "Lights"
+snap = "free"
+solid = false
+light_at = Vector3(0.00, 0.35, 0.00)
+light_energy = 1.00
+light_range = 4.5

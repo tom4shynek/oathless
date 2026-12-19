@@ -64,6 +64,7 @@ func _run() -> void:
 	await _test_saves(world)
 	_test_pause()
 	await _test_explored(world)
+	await _test_building(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -845,9 +846,9 @@ func _test_backpack(world: ForestWorld) -> void:
 	var belt: ToolBelt = player.tools
 	_check("the action bar has ten keys", belt.slots.size() == 10 and InputProvider.HOTBAR_SLOTS == 10)
 	inv.add(_item("iron_sword"))
-	_check("a new weapon takes a free key", belt.slots[5] == _item("iron_sword"))
+	_check("a new weapon takes a free key", belt.slots[6] == _item("iron_sword"))
 	belt.bind(0, _item("iron_sword"))
-	_check("things trade keys, the hand keeps its weapon", belt.slots[0].id == "iron_sword" and belt.slots[5].id == "short_sword" and belt.selected_item().id == "short_sword")
+	_check("things trade keys, the hand keeps its weapon", belt.slots[0].id == "iron_sword" and belt.slots[6].id == "short_sword" and belt.selected_item().id == "short_sword")
 	player.gatherer.use_slot(0)
 	_check("a key takes the new weapon in hand", belt.selected_item().id == "iron_sword" and player.held_tool() != null)
 	belt.bind(0, null)
@@ -1505,7 +1506,7 @@ func _test_crafting(world: ForestWorld) -> void:
 		var front: Vector3 = s.global_position + s.global_basis.z * (s.definition.half_size.y + 0.9)
 		if s.ground().distance_to(home) > 18.0 or not world.is_walkable(front.x, front.z) or CraftingStation3D.nearest(root.get_tree(), Vector2(front.x, front.z), 1.5) != s:
 			lost.append(s.definition.id)
-	_check("all 11 stations stand by the homestead, each used from its front", yard.stations.size() == 11 and kinds.size() == 11 and lost.is_empty(), ", ".join(lost))
+	_check("all 12 stations stand by the homestead, each used from its front", yard.stations.size() == 12 and kinds.size() == 12 and lost.is_empty(), ", ".join(lost))
 
 	var crafting: Crafting = Crafting.new()
 	root.add_child(crafting)
@@ -2106,7 +2107,7 @@ func _test_item_kit() -> void:
 
 ## The crafting stations: all there, standing on the ground, life-sized and light.
 func _test_stations() -> void:
-	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station", "weapon_station", "armor_station", "arcane_station"]
+	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station", "weapon_station", "armor_station", "arcane_station", "builder_bench"]
 	var bad: PackedStringArray = []
 	for id: String in ids:
 		var scene: PackedScene = load("res://assets/source_models/stations/%s.gltf" % id) as PackedScene
@@ -2116,7 +2117,7 @@ func _test_stations() -> void:
 		var model: Node = scene.instantiate()
 		var mesh: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		var box: AABB = mesh.get_aabb()
-		if box.position.y < -0.2 or box.position.y > 0.01 or box.end.y < 0.8 or box.end.y > 2.3 or box.get_longest_axis_size() > 3.0 or mesh.get_faces().size() > 3 * 11000:
+		if box.position.y < -0.2 or box.position.y > 0.01 or box.end.y < 0.8 or box.end.y > 2.3 or box.get_longest_axis_size() > (4.0 if id == "builder_bench" else 3.0) or mesh.get_faces().size() > 3 * 11000:
 			bad.append("%s %s" % [id, box])
 		model.free()
 	_check("%d crafting stations" % ids.size(), bad.is_empty(), ", ".join(bad))
@@ -2550,3 +2551,114 @@ func _test_explored(world: ForestWorld) -> void:
 	_check("mist: a damaged record changes nothing", other._near == seen._near)
 	for n: Node in [view, other, seen, player]:
 		n.free()
+
+
+## Building: the pieces and their recipes, the grid (floors level, walls on edges and on each other, roofs on walls,
+## doors in doorways), standing on a floor, placing and taking down with the hammer, saving.
+func _test_building(world: ForestWorld) -> void:
+	var defs: Dictionary[String, BuildPieceDefinition] = BuildPieceDefinition.load_all()
+	var bad: PackedStringArray = []
+	for id: String in defs:
+		var d: BuildPieceDefinition = defs[id]
+		if d.item == null or d.item.icon == null or not ResourceLoader.exists("res://data/recipes/%s.tres" % id) \
+				or not "builder_bench" in (load("res://data/recipes/%s.tres" % id) as RecipeDefinition).stations or not d.tab in BuildPieceDefinition.TABS \
+				or not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model):
+			bad.append(id)
+	_check("80 building pieces, each an item with an icon, a model and a recipe at the Builder's Bench", defs.size() >= 80 and bad.is_empty(), ", ".join(bad))
+	var player: Player3D = _add_player(world)
+	await physics_frame
+	_check("the hammer is in the starting kit, on the bar", player.tools.slots.has(ItemDefinition.by_id(BuildMode.HAMMER)) and player.inventory.has(BuildMode.HAMMER))
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
+	var cam: Camera3D = Camera3D.new()
+	root.add_child(cam)
+	var mode: BuildMode = BuildMode.new()
+	root.add_child(mode)
+	mode.setup(base, player, cam)
+	var snap: BuildSnap = BuildSnap.new(base)
+	var floor_def: BuildPieceDefinition = defs["floor_boards"]
+	# A free flat cell near the start, with room round it.
+	var c: Vector2i = Vector2i.ZERO
+	var start: Vector3 = world.spawn_point()
+	for n: int in 1500:
+		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (10.0 + n * 0.2)
+		c = BaseBuilder.cell_of(q)
+		var good: bool = true
+		for k: Vector2i in [Vector2i.ZERO, Vector2i(1, 0)]:
+			var m: Vector2 = BaseBuilder.cell_middle(c + k)
+			good = good and snap.fit(floor_def, Vector3(m.x, world.height_at(m.x, m.y), m.y), [], {}, 0, Vector3(m.x, 0, m.y))["ok"]
+		if good:
+			break
+	var mid: Vector2 = BaseBuilder.cell_middle(c)
+	player.global_position = Vector3(mid.x, world.height_at(mid.x, mid.y), mid.y + 5.0)
+	var tile: ItemDefinition = floor_def.item
+	var got: int = player.inventory.get_amount(tile.id)
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
+	_check("the hammer in hand opens building", mode.active)
+	mode.choose(floor_def)
+	mode.aim = Vector3(mid.x, 0, mid.y)
+	mode._refresh()
+	_check("without the piece in the backpack it can't be placed", not mode.place() and base.pieces.is_empty())
+	player.inventory.add(tile, 3)
+	mode._refresh()
+	var placed: bool = mode.place()
+	_check("placing a floor spends one from the backpack", placed and base.floors.has(c) and player.inventory.get_amount(tile.id) == got + 2)
+	var fy: float = (base.floors[c]["pos"] as Vector3).y
+	_check("the player stands on the floor, not in it", is_equal_approx(world.stand_height(mid.x, mid.y), maxf(fy, world.height_at(mid.x, mid.y))) and fy >= world.height_at(mid.x, mid.y) - 0.01)
+	var m2: Vector2 = BaseBuilder.cell_middle(c + Vector2i(1, 0))
+	mode.aim = Vector3(m2.x, 0, m2.y)
+	mode._refresh()
+	_check("the next floor joins it, level where it can", mode.place() and base.floors.has(c + Vector2i(1, 0)))
+	# Walls round the first cell, one on another, a roof on top.
+	var me: Vector3 = player.global_position
+	var wall: BuildPieceDefinition = defs["wall_log"]
+	var edge_points: Array[Vector2] = []  # the four sides of the cell, in the turned grid
+	for side: Vector2 in [Vector2(0, -1.4), Vector2(0, 1.4), Vector2(-1.4, 0), Vector2(1.4, 0)]:
+		edge_points.append(mid + BaseBuilder.to_world(side))
+	var walls_ok: bool = true
+	for p: Vector2 in edge_points:
+		var f: Dictionary = snap.fit(wall if p != edge_points[1] else defs["wall_log_door"], Vector3(p.x, 0, p.y), [], {}, 0, me)
+		walls_ok = walls_ok and f["ok"] and is_equal_approx((f["pos"] as Vector3).y, maxf(fy, (base.floors.get(c + Vector2i(1, 0), {"pos": Vector3(0, fy, 0)})["pos"] as Vector3).y) if p == edge_points[3] else fy)
+		if f["ok"]:
+			base.add(wall if p != edge_points[1] else defs["wall_log_door"], f["pos"], f["yaw"], f["key"])
+	_check("walls stand on the edges of the floor", walls_ok and base.edges.size() == 4)
+	var upper: Dictionary = snap.fit(wall, Vector3(edge_points[0].x, 0, edge_points[0].y), [], {}, 0, me)
+	_check("a wall on a wall goes one storey up", upper["ok"] and is_equal_approx((upper["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
+	var roof: Dictionary = snap.fit(defs["roof_thatch"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
+	_check("a roof sits on the tops of the walls", roof["ok"] and is_equal_approx((roof["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
+	var door: Dictionary = snap.fit(defs["door_plank"], Vector3(edge_points[1].x, 0, edge_points[1].y), [], {}, 0, me)
+	_check("a door hangs in the doorway", door["ok"] and door["on"] != "")
+	var leaf: Dictionary = base.add(defs["door_plank"], door["pos"], door["yaw"], door["key"])
+	leaf["on"] = door["on"]
+	var away: Dictionary = snap.fit(defs["door_plank"], Vector3(mid.x + 30.0, 0, mid.y), [], {}, 0, me)
+	_check("…and nowhere else", not away["ok"])
+	base.toggle(leaf)
+	_check("E opens the door", leaf["open"] and not base.nearest_door(base.door_middle(leaf), 2.0).is_empty())
+	var cut: int = base.pieces.size()
+	# Saved and put back.
+	var state: Dictionary = JSON.parse_string(JSON.stringify(base.save_state()))
+	base.load_state(state)
+	_check("what is built is saved and comes back", base.pieces.size() == cut and base.floors.has(c) and base.edges.size() == 4 and base.nearest_door(base.door_middle(leaf), 3.0).get("open", false))
+	# Taken down with the hammer: what leans on it comes with it, back into the backpack.
+	var door_wall: Dictionary = {}
+	for p: Dictionary in base.pieces:
+		if (p["def"] as BuildPieceDefinition).doorway:
+			door_wall = p
+	var had: int = player.inventory.get_amount("wall_log_door") + player.inventory.get_amount("door_plank")
+	mode.set_dismantling(true)
+	mode.hover = door_wall
+	_check("taking down a doorway takes its door too, both back to the backpack", mode.take_down() and base.pieces.size() == cut - 2
+			and player.inventory.get_amount("wall_log_door") + player.inventory.get_amount("door_plank") == had + 2)
+	mode.set_dismantling(false)
+	player.tools.select(0)
+	_check("another tool in hand leaves building", not mode.active)
+	var wall_yaw: float = 0.0
+	for p: Dictionary in base.pieces:
+		if (p["def"] as BuildPieceDefinition).snap == "wall":
+			wall_yaw = p["yaw"]
+	_check("the grid stands at 45° to the camera: a house shows its corner", is_equal_approx(fposmod(wall_yaw, PI / 2.0), PI / 4.0))
+	world.base = null
+	for n: Node in [mode, cam, base, player]:
+		n.queue_free()
+	await process_frame

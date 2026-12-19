@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "building_hammer"
+display_name = "Building Hammer"
+kind = "tool"
+move_multiplier = 0.6
+harvest_damage = {}
+model_3d = "res://assets/source_models/tools/building_hammer.gltf"
+damage_3d = 1
