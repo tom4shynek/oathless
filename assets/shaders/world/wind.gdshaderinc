@@ -1,7 +1,12 @@
 // Shared wind for foliage and trunks. Offset in model space: a slow sway that
 // grows with height (trunk and crown move together) plus, for leaves, a fast
 // small flutter. `inst` = instance origin, so neighbours are out of phase.
-vec3 wind_offset(vec3 v, vec3 inst, float time, float strength, vec2 dir, bool leaves, mat4 model) {
+// How hard a storm blows (0 calm .. 1 gale), set by the weather (WorldEvents).
+global uniform float wind_storm;
+
+vec3 wind_offset(vec3 v, vec3 inst, float time, float calm_strength, vec2 dir, bool leaves, mat4 model) {
+	float strength = calm_strength * (1.0 + wind_storm * 2.2);
+	time *= 1.0 + wind_storm * 0.6;
 	float h = max(v.y, 0.0);
 	float phase = dot(inst.xz, vec2(0.13, 0.17));
 	float gust = 0.6 + 0.4 * sin(time * 0.35 + inst.x * 0.02 + inst.z * 0.015);

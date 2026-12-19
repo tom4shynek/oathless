@@ -116,6 +116,12 @@ func _physics_process(delta: float) -> void:
 	_since = 0.0
 
 
+## A chest that comes with something happening (WorldEvents): at `p`, or the nearest free spot.
+func add_chest(def: ChestDefinition, p: Vector2) -> TreasureChest3D:
+	_add(def, _free_near(p, def) if not _fits(p, def) else p)
+	return chests[chests.size() - 1]
+
+
 func _add(def: ChestDefinition, p: Vector2) -> void:
 	var chest: TreasureChest3D = TreasureChest3D.new()
 	chest.setup(def, _world)
@@ -151,7 +157,8 @@ func _fits(p: Vector2, def: ChestDefinition) -> bool:
 	if not scatter._free(p.x, p.y, def.half_size.length() + 0.15):
 		return false
 	var front: Vector2 = p + Vector2(0.0, def.half_size.y + 0.8)
-	return _world.is_walkable(p.x, p.y) and _world.is_walkable(front.x, front.y) and scatter._free(front.x, front.y, 0.45)
+	return _world.is_walkable(p.x, p.y) and _world.is_walkable(front.x, front.y) and scatter._free(front.x, front.y, 0.45) \
+		and _world.terrain.brook_dist(p) > 2.5
 
 
 ## Not under a crown and not behind a bush, seen from the camera's side.

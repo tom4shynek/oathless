@@ -498,6 +498,11 @@ environment/defaults/default_clear_color=Color(0.09, 0.13, 0.09, 1)
 
 [shader_globals]
 
+wind_storm={
+"type": "float",
+"value": 0.0
+}
+
 player_world={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)

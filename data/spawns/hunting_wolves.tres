@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/wolf.tres" id="wolf"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "hunting_wolves"
+members = Array[ExtResource("2_def")]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("wolf")])
+habitats = PackedStringArray("wood")
+bands = 9
+own_stream = true
+spread = 6.0
+apart = 120.0
+min_from_spawn = 160.0
+respawn_time = 300.0
+roam = 0.65

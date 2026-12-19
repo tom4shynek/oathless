@@ -12,6 +12,7 @@ extends Node3D
 
 const TERRAIN_SHADER: Shader = preload("res://assets/shaders/world/terrain.gdshader")
 const WATER_SHADER: Shader = preload("res://assets/shaders/world/water.gdshader")
+const STREAM_SHADER: Shader = preload("res://assets/shaders/world/stream.gdshader")
 const POST_SHADER: Shader = preload("res://assets/shaders/world/post.gdshader")
 ## The Wildwood kit: its models (glTF + catalog.json) and ground textures.
 const MODELS_DIR: String = "res://assets/source_models/wildwood/"
@@ -43,6 +44,8 @@ var _map_data: ForestMapData
 ## them (LoadingScreen.step). Not set = built in one go, ready as soon as it is in the tree.
 var progress: Callable
 var is_built: bool = false
+## The air over it all (the blight's fog, a storm's dark); null without an environment (tests).
+var air: BlightAir
 var _time: float = 0.0
 
 signal built
@@ -89,7 +92,7 @@ func _ready() -> void:
 	if not skip.contains("fx"):
 		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires, scatter.hearths)
 	if environment != null:
-		var air: BlightAir = BlightAir.new()
+		air = BlightAir.new()
 		air.name = "BlightAir"
 		add_child(air)
 		air.setup(self)
@@ -243,6 +246,43 @@ func _add_water() -> void:
 		mi.position = Vector3(pond["at"].x, terrain.pond_levels[i], pond["at"].y)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		water.add_child(mi)
+	var stream_mat: ShaderMaterial = ShaderMaterial.new()
+	stream_mat.shader = STREAM_SHADER
+	for i: int in terrain.streams.size():
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.name = "Brook%d" % i
+		mi.mesh = _stream_mesh(terrain.streams[i], terrain.stream_levels[i], stream_mat)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.add_child(mi)
+
+
+## A strip along the bed at its water level, UV.x across (0 .. 1), UV.y metres downstream.
+func _stream_mesh(bed: PackedVector2Array, levels: PackedFloat32Array, mat: Material) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var along: float = 0.0
+	for i: int in bed.size():
+		var a: Vector2 = bed[maxi(i - 1, 0)]
+		var b: Vector2 = bed[mini(i + 1, bed.size() - 1)]
+		var side: Vector2 = (b - a).normalized().orthogonal()
+		if i > 0:
+			along += bed[i].distance_to(bed[i - 1])
+		var w: float = ForestStreams.HALF_WIDTH * (1.0 + 0.25 * sin(along * 0.21)) * lerpf(0.7, 1.15, float(i) / bed.size())
+		for k: int in 2:
+			var p: Vector2 = bed[i] + side * w * (1.0 if k == 0 else -1.0)
+			st.set_uv(Vector2(float(k), along))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(p.x, levels[i], p.y))
+	for i: int in bed.size() - 1:
+		var o: int = i * 2
+		st.add_index(o)
+		st.add_index(o + 2)
+		st.add_index(o + 1)
+		st.add_index(o + 1)
+		st.add_index(o + 2)
+		st.add_index(o + 3)
+	st.set_material(mat)
+	return st.commit()
 
 
 ## A vertical cylinder per trunk, rock, ore and wall piece, one static body per 32 m square.

@@ -13,6 +13,19 @@ const SITE_RESPAWN: float = 420.0
 @export var groups: Array[SpawnGroup] = []
 ## Group id of each band.
 var band_group: PackedStringArray = []
+## Bands on the move: band -> metres a second; where each is heading.
+var roamers: Dictionary[int, float] = {}
+var _heading: Dictionary[int, Vector2] = {}
+var _roam_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _since_roam: float = 0.0
+## Bands that travel a given way (WorldEvents: raiders, a hunt): band -> its way, and how far along it is.
+var routes: Dictionary[int, PackedVector2Array] = {}
+var _route_at: Dictionary[int, int] = {}
+
+## A travelling band came to the end of its way (it stays there, a band like any other).
+signal arrived(band: int)
+## How often the moving bands are moved on.
+const ROAM_TICK: float = 0.5
 
 
 func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = null) -> void:
@@ -40,9 +53,12 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 				break
 			mine.append(p)
 			keep_off.append(p)
-			_add_band(p, g.members, g.spread, g.respawn_time)
+			var band: int = _add_band(p, g.members, g.spread, g.respawn_time)
 			band_group.append(g.id)
+			if g.roam > 0.0:
+				roamers[band] = g.roam
 	_rng = shared
+	_roam_rng.seed = seed_value + 77
 	_at_sites()
 	for i: int in camps.size():
 		spawn_camp(i)
@@ -161,3 +177,90 @@ func _too_near(p: Vector2, others: Array[Vector2], distance: float) -> bool:
 		if o.distance_to(p) < distance:
 			return true
 	return false
+
+
+# ---------------------------------------------------------------- bands on the move
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	_since_roam += delta
+	if _since_roam < ROAM_TICK or roamers.is_empty():
+		return
+	var dt: float = _since_roam
+	_since_roam = 0.0
+	var by_band: Dictionary[int, Array] = {}
+	for n: Node in get_children():
+		var e: Enemy3D = n as Enemy3D
+		if e != null and roamers.has(e.camp) and not e.is_dead():
+			if not by_band.has(e.camp):
+				by_band[e.camp] = []
+			by_band[e.camp].append(e)
+	for band: int in roamers:
+		var members: Array = by_band.get(band, [])
+		if members.is_empty():
+			continue
+		var busy: bool = false
+		for e: Enemy3D in members:
+			busy = busy or e.state in [Enemy3D.State.CHASE, Enemy3D.State.ATTACK, Enemy3D.State.FLEE, Enemy3D.State.HURT]
+		if not busy:
+			drift(band, members, roamers[band] * dt)
+
+
+## A band that comes for a while: spawned at the start of `route` and travelling along it at `speed`
+## (m/s; members `hurry` = run to keep up). It never comes back once gone. Returns the band.
+func add_travellers(members: Array[EnemyDefinition], route: PackedVector2Array, speed: float, hurry: bool = false, spread: float = 3.0) -> Array[Enemy3D]:
+	var band: int = _add_band(route[0], members, spread, 1e12)
+	band_group.append("travellers")
+	if route.size() > 1:
+		routes[band] = route
+		_route_at[band] = 1
+		roamers[band] = speed
+	var out: Array[Enemy3D] = spawn_camp(band)
+	for e: Enemy3D in out:
+		e.hurry = hurry
+	return out
+
+
+## Moves band `band` on by `step` metres towards where it is heading (a new heading when it gets there
+## or meets water or a place); those awake keep up with their home, the sleeping are carried along.
+func drift(band: int, members: Array, step: float) -> void:
+	var at: Vector2 = camps[band]
+	if routes.has(band):
+		var way: PackedVector2Array = routes[band]
+		if at.distance_to(way[_route_at[band]]) < maxf(3.0, step * 1.5):
+			_route_at[band] += 1
+			if _route_at[band] >= way.size():
+				routes.erase(band)
+				roamers.erase(band)
+				for e: Enemy3D in members:
+					e.hurry = false
+				arrived.emit(band)
+				return
+		_heading[band] = way[_route_at[band]]
+	elif not _heading.has(band) or at.distance_to(_heading[band]) < 4.0:
+		_heading[band] = _next_heading(at)
+	var next: Vector2 = at + at.direction_to(_heading[band]) * step
+	if not routes.has(band) and not _roamable(next):
+		_heading[band] = _next_heading(at)
+		return
+	camps[band] = next
+	var move: Vector2 = next - at
+	for e: Enemy3D in members:
+		e.home = Vector3(e.home.x + move.x, world.height_at(e.home.x + move.x, e.home.z + move.y), e.home.z + move.y)
+		if not e.is_in_group(Enemy3D.AWAKE):
+			e.position = Vector3(e.home.x, e.home.y, e.home.z)
+
+
+## Somewhere 50 – 140 m on, where a herd may go.
+func _next_heading(from: Vector2) -> Vector2:
+	for t: int in 40:
+		var q: Vector2 = from + Vector2.from_angle(_roam_rng.randf() * TAU) * _roam_rng.randf_range(50.0, 140.0)
+		if _roamable(q) and _roamable(from.lerp(q, 0.5)):
+			return q
+	return from
+
+
+func _roamable(p: Vector2) -> bool:
+	return absf(p.x) < ForestTerrain.WIDE - 20.0 and p.y < ForestTerrain.BOTTOM - 20.0 and p.y > -ForestTerrain.TOP + 20.0 \
+		and world.is_walkable(p.x, p.y) and world.terrain.pond_dist(p) > 1.5 and world.terrain.taint(p) < 0.02 \
+		and WorldPlaces.at(p, PLACE_MARGIN) == "" and p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R + PLACE_MARGIN

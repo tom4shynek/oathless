@@ -156,7 +156,7 @@ func _reach(model: String, scale: float) -> float:
 
 ## Level, dry, off the paths and cliffs and free of what stands there already.
 func _room_for(p: Vector2, reach: float, middle: Vector2, gap: float = 1.0) -> bool:
-	if not s._inside(p.x, p.y, reach + 2.0) or t.slope(p.x, p.y) > 0.16 or t.pond_dist(p) < 1.3 or t.crag_mask(p) > 0.05 \
+	if not s._inside(p.x, p.y, reach + 2.0) or t.slope(p.x, p.y) > 0.16 or t.pond_dist(p) < 1.3 or t.brook_dist(p) < reach + 2.0 or t.crag_mask(p) > 0.05 \
 			or t.plateau_mask(p) > 0.05 and t.plateau_mask(middle) < 0.5:
 		return false
 	if t.path_dist(p) < reach + 1.6 and p.distance_to(middle) > 6.0:

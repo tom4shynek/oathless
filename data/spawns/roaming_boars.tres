@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/wild_boar.tres" id="wild_boar"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "roaming_boars"
+members = Array[ExtResource("2_def")]([ExtResource("wild_boar"), ExtResource("wild_boar"), ExtResource("wild_boar")])
+habitats = PackedStringArray("wood")
+bands = 16
+own_stream = true
+spread = 6.0
+apart = 80.0
+min_from_spawn = 60.0
+respawn_time = 220.0
+roam = 0.35

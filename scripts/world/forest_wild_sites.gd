@@ -173,11 +173,13 @@ func _fits(p: Vector2, radius: float, steep: float) -> bool:
 	if not s._inside(p.x, p.y, radius + 7.0) or p.distance_to(ForestTerrain.CLEARING_C) < FROM_SPAWN \
 			or WorldPlaces.at(p, radius + 6.0) != "" or p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + radius + 9.0:
 		return false
+	if t.brook_dist(p) < minf(radius + 3.5, ForestTerrain.PATH_FIELD_MAX):
+		return false
 	var low: float = INF
 	var high: float = -INF
 	for k: int in 9:
 		var q: Vector2 = p if k == 8 else p + Vector2.from_angle(TAU * k / 8.0) * (radius + 1.0)
-		if t.slope(q.x, q.y) > steep or t.pond_dist(q) < 1.04 or t.opening_mask(q) > 0.45:
+		if t.slope(q.x, q.y) > steep or t.pond_dist(q) < 1.04 or t.brook_dist(q) < 3.5 or t.opening_mask(q) > 0.45:
 			return false
 		if not s._free(q.x, q.y, 1.2 if k < 8 else minf(radius, 7.0), ["solid", "under", "tree"]):
 			return false

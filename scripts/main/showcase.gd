@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life"]
 
 var main: Node3D
 var dir: String = ""
@@ -854,3 +854,198 @@ func _dress() -> void:
 	if not player.tools.slots.has(ItemDefinition.by_id("guardian_blade")):
 		player.inventory.add(ItemDefinition.by_id("guardian_blade"))
 	player.tools.select(player.tools.slots.find(ItemDefinition.by_id("guardian_blade")))
+
+
+## The living world: brooks and fords, the new woods, the landmarks from afar, herds on the move, birds and
+## butterflies, the storm, and the events (raiders, a hunt, a robbed wagon); the map with all of it.
+func _lively() -> void:
+	var t: ForestTerrain = world.terrain
+	player.health.heal(1000)
+	player.health.invulnerable = true
+	var life: AmbientLife = main.life
+	var events: WorldEvents = main.events
+	var wild: WildSpawns3D = main.wild
+	events.set_process(false)
+	# Brooks: from the bank, along the water; a ford with its stepping stones.
+	for i: int in [0, 1, 2, 4]:
+		var bed: PackedVector2Array = t.streams[i]
+		var k: int = bed.size() / 2
+		var along: Vector2 = (bed[k + 3] - bed[k - 3]).normalized()
+		var eye: Vector2 = _clear_eye(bed[k] - along * 6.0 + along.orthogonal() * 3.0, 3.0)
+		await _go(eye + Vector2(0, 30), 20.0)
+		await _view("brook_%s" % String(ForestStreams.STREAMS[i]["name"]).to_snake_case(), eye, 2.4, _ground3(bed[k + 5], 0.0))
+	if not t.fords.is_empty():
+		var f: Vector2 = t.fords[0]
+		await _go(f + Vector2(0, 4), 13.0)
+		await _save("ford")
+	# The new woods, from inside.
+	for kind: String in ["pinewood", "fernwood", "deadfall", "darkspruce"]:
+		var wood: Dictionary = WorldPlaces.WOODS.filter(func(w: Dictionary) -> bool: return w["kind"] == kind)[1 if kind in ["fernwood", "deadfall"] else 0]
+		var c: Vector2 = wood["at"]
+		var eye: Vector2 = _clear_eye(c, 3.0, kind)
+		var look: Vector2 = eye + (c - eye).normalized().rotated(0.6) * 22.0 if eye.distance_to(c) > 3.0 else eye + Vector2(16, -14)
+		await _go(eye + Vector2(0, 30), 18.0)
+		await _view("wood_%s" % kind, eye, 1.8, _ground3(look, 3.5))
+	# The landmarks, seen from a way off and near.
+	for mark: Dictionary in WorldPlaces.LANDMARKS:
+		var c: Vector2 = mark["at"]
+		var name: String = String(mark["name"]).to_snake_case()
+		var far: Vector2 = _clear_eye(c + Vector2(-20, 70), 3.0)
+		await _go(far, 24.0)
+		await _view("mark_%s" % name, far, 16.0, _ground3(c, 6.0))
+		var near: Vector2 = _clear_eye(c + Vector2(6, 22), 2.0)
+		await _view("mark_%s_near" % name, near, 1.8, _ground3(c, 6.0))
+	# A herd on the move.
+	var bands: Array = wild.roamers.keys().filter(func(b: int) -> bool: return wild.band_group[b] == "roaming_deer")
+	bands.sort_custom(func(a: int, b: int) -> bool: return t.opening_mask(wild.camps[a]) > t.opening_mask(wild.camps[b]))
+	for band: int in bands:
+		var c: Vector2 = wild.camps[band]
+		await _go(c + Vector2(0, 40), 30.0)
+		await _physics(150)
+		var herd: Vector3 = Vector3.ZERO
+		var n: int = 0
+		for e: Enemy3D in wild.enemies():
+			if e.camp == band:
+				herd += e.global_position
+				n += 1
+		if n > 0:
+			herd /= n
+			var eye: Vector2 = _clear_eye(Vector2(herd.x, herd.z) + Vector2(4, 16), 2.0)
+			await _view("herd_deer", eye, 1.7, herd + Vector3(0, 0.8, 0))
+		break
+	await _lively_life()
+
+
+## The small life and the events.
+func _lively_life() -> void:
+	var t: ForestTerrain = world.terrain
+	player.health.heal(1000)
+	player.health.invulnerable = true
+	var life: AmbientLife = main.life
+	var events: WorldEvents = main.events
+	var wild: WildSpawns3D = main.wild
+	events.set_process(false)
+	# Butterflies in a meadow, birds over it.
+	var meadow: Vector2 = Vector2.ZERO
+	for o: Vector3 in t.openings:
+		var q: Vector2 = Vector2(o.x, o.y)
+		if o.z > 14.0 and q.distance_to(ForestTerrain.CLEARING_C) > 80.0 and WorldPlaces.at(q, 15.0) == "" and t.taint(q) < 0.01:
+			meadow = q
+			break
+	await _go(meadow + Vector2(0, 6), 14.0)
+	await _frames(120)
+	for f: Dictionary in life.flocks:  # the birds the walk startled have flown
+		(f["node"] as Node3D).visible = false
+	var swarm: Vector3 = (life.get_node("Butterflies") as GPUParticles3D).global_position
+	await _view("butterflies", Vector2(swarm.x, swarm.z) + Vector2(0, 6), 1.6, swarm + Vector3(0, -0.3, 0))
+	life._crossing(_ground3(meadow, 1.6))
+	var flock: Dictionary = life.flocks[life.flocks.size() - 1]
+	flock["t"] = float(flock["dur"]) * 0.42
+	await _frames(3)
+	var node: MultiMeshInstance3D = flock["node"]
+	var over: Vector3 = node.global_position + node.multimesh.get_instance_transform(0).origin
+	await _view("flock", meadow, 1.6, over)
+	player.visible = true
+	life._startle(player.global_position, Vector3(0, 0, -1))
+	await _frames(20)
+	await _save("startled_birds")
+	# Crows over the Field of Crows.
+	var crows: Vector2 = WorldPlaces.centre("field_of_crows")
+	var ceye: Vector2 = _clear_eye(crows + Vector2(0, 34), 2.0)
+	await _go(ceye, 30.0)
+	await _frames(30)
+	await _view("crows", ceye, 1.8, _ground3(crows, 22.0))
+	# The storm, in the Fern Dell.
+	var dell: Vector2 = WorldPlaces.WOODS.filter(func(w: Dictionary) -> bool: return w["kind"] == "fernwood")[0]["at"]
+	var deye: Vector2 = _clear_eye(dell, 3.0, "fernwood")
+	await _go(deye, 18.0)
+	events.set_storm(1.0)
+	await _frames(240)
+	await _save("storm")
+	await _view("storm_low", deye, 1.8, _ground3(deye + Vector2(10, -16), 3.0))
+	events.lightning()
+	await _frames(3)
+	await _view("storm_lightning", deye, 1.8, _ground3(deye + Vector2(10, -16), 3.0))
+	events.set_storm(0.0)
+	await _frames(240)
+	# The events.
+	await _go(Vector2(28, 300), 22.0)
+	if events.start("raiders"):
+		var band: int = wild.camps.size() - 1
+		var way: PackedVector2Array = wild.routes[band]
+		await _go(way[mini(24, way.size() - 1)] + Vector2(6, 4), 22.0)  # wait by the road, ahead of them
+		for n: int in 3000:
+			await get_tree().physics_frame
+			if wild.camps[band].distance_to(player_ground()) < 22.0:
+				break
+		camera.distance = 17.0
+		await _frames(10)
+		await _save("raiders")
+	await _go(meadow + Vector2(0, 30), 30.0)
+	if events.start("hunt"):
+		var deer_band: int = wild.camps.size() - 2
+		for shot: String in ["hunt", "hunt_later"]:
+			for n: int in 3000:
+				await get_tree().physics_frame
+				if (shot == "hunt" and wild.camps[deer_band].distance_to(player_ground()) < 34.0) or (shot != "hunt" and n > 110):
+					break
+			var d: Vector2 = wild.camps[deer_band]
+			await _go(player_ground().lerp(d, 0.5), 20.0)
+			await _save(shot)
+	await _go(Vector2(-90, 478), 20.0)
+	if events.start("wagon"):
+		var w: Vector2 = events.wagons[events.wagons.size() - 1]
+		await _go(w + Vector2(0, 18), 22.0)
+		await _physics(40)
+		await _save("wagon")
+		await _view("wagon_low", _clear_eye(w + Vector2(-5, 12), 2.0), 1.8, _ground3(w, 1.0))
+	player.visible = true
+	# All of it on the map.
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	map.set_open(true)
+	await _frames(20)
+	await _save("lively_map")
+	map.view.view_size = 220.0
+	map.view.view_center = Vector2(320, 250)
+	await _frames(5)
+	await _save("lively_map_zoom")
+	map.set_open(false)
+
+
+func _ground3(p: Vector2, up: float) -> Vector3:
+	return Vector3(p.x, world.height_at(p.x, p.y) + up, p.y)
+
+
+## A walkable spot near `p` with nothing within `room` metres (trunks, rocks), in a wood of `kind` if given.
+func _clear_eye(p: Vector2, room: float, kind: String = "") -> Vector2:
+	for n: int in 400:
+		var q: Vector2 = p + Vector2.from_angle(n * 2.4) * (n * 0.12)
+		if not world.is_walkable(q.x, q.y) or (kind != "" and world.scatter.region(q.x, q.y) != kind):
+			continue
+		var free: bool = true
+		for o: Vector3 in world.scatter.obstacles:
+			if absf(o.x - q.x) < room + 3.0 and absf(o.y - q.y) < room + 3.0 and Vector2(o.x, o.y).distance_to(q) < o.z + room:
+				free = false
+				break
+		if free:
+			return q
+	return p
+
+
+## A picture from `eye` (metres above the ground) towards `at`, without the HUD and the hero.
+func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
+	var low: Camera3D = Camera3D.new()
+	low.fov = 55.0
+	low.far = 400.0
+	add_child(low)
+	low.look_at_from_position(_ground3(eye, height), at)
+	low.make_current()
+	main.get_node("HUD").visible = false
+	player.visible = false
+	await _frames(12)
+	await _save(shot)
+	main.get_node("HUD").visible = true
+	player.visible = true
+	camera.make_current()
+	low.queue_free()

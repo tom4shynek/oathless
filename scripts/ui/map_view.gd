@@ -137,6 +137,13 @@ func _draw_marks() -> void:
 		return
 	var k: float = icon_scale
 	var sites: Dictionary = world.scatter.sites
+	_draw_brooks()
+	for mark: Dictionary in WorldPlaces.LANDMARKS:  # seen from far: known as soon as it has been seen
+		var lp: Vector2 = world_to_local(mark["at"])
+		if _known(mark["at"]) and _visible(lp, 10.0):
+			landmark_icon(_marks, lp, k)
+			if show_labels:
+				_label(lp + Vector2(0, 17 * k), mark["name"], 15, Color(0.22, 0.16, 0.09))
 	for key: String in PLACES:
 		if sites.has(key):
 			var p: Vector2 = world_to_local(sites[key])
@@ -214,6 +221,32 @@ func _draw_marks() -> void:
 	if player != null and is_instance_valid(player):
 		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
 			player.facing(), k)
+
+
+## The brooks, where the player has been.
+func _draw_brooks() -> void:
+	var px: float = size.x / view_size
+	var w: float = maxf(1.6, ForestStreams.HALF_WIDTH * 2.0 * px)
+	var water: Color = Color(0.2, 0.34, 0.37, 0.95)
+	for bed: PackedVector2Array in world.terrain.streams:
+		var run: PackedVector2Array = []
+		for i: int in range(0, bed.size(), 2):
+			var known: bool = _known(bed[i])
+			if known:
+				run.append(world_to_local(bed[i]))
+			if (not known or i + 2 >= bed.size()) and run.size() > 1:
+				_marks.draw_polyline(run, water, w, true)
+				run = []
+			elif not known:
+				run = []
+
+
+static func landmark_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
+	var ink: Color = Color(0.2, 0.14, 0.08)
+	var pts: PackedVector2Array = [p + Vector2(0, -9) * k, p + Vector2(5, 4) * k, p + Vector2(-5, 4) * k]
+	ci.draw_colored_polygon(pts, Color(0.86, 0.76, 0.52))
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), ink, 1.6 * k, true)
+	ci.draw_circle(p + Vector2(0, -1) * k, 1.6 * k, ink)
 
 
 func _known(at: Vector2) -> bool:

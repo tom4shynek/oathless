@@ -311,6 +311,15 @@ func _mist(parent: Node3D, terrain: ForestTerrain) -> void:
 	# Low hollows in the woods.
 	for p: Vector2 in [Vector2(-40, -5), Vector2(-10, -40)]:
 		spots.append([p, Vector3(22, 2.5, 18)])
+	# Mist lying along the brooks and in the damp dark woods.
+	for bed: PackedVector2Array in terrain.streams:
+		for i: int in range(6, bed.size() - 4, 14):
+			spots.append([bed[i], Vector3(16, 1.8, 16)])
+	for wood: Dictionary in WorldPlaces.WOODS:
+		if wood["kind"] in ["mire", "darkspruce", "fernwood"]:
+			var c: Vector2 = wood["at"]
+			var r: float = wood["radius"]
+			spots.append([c, Vector3(r * 1.1, 3.0, r * 1.1)])
 	for s: Array in spots:
 		var v: FogVolume = FogVolume.new()
 		v.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID

@@ -19,3 +19,5 @@ extends Resource
 @export var max_from_spawn: float = 900.0
 @export var apart: float = 35.0
 @export var respawn_time: float = 180.0
+## Metres a second the band drifts through the land, grazing as it goes (0 = it keeps to its spot).
+@export var roam: float = 0.0

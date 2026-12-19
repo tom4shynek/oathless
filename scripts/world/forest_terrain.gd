@@ -79,6 +79,11 @@ var paths: Array[PackedVector2Array] = []
 var openings: Array[Vector3] = []
 ## Water level of each pond (WorldPlaces.PONDS).
 var pond_levels: PackedFloat32Array = []
+## The brooks (ForestStreams.lines()) and the water level at each of their points.
+var streams: Array[PackedVector2Array] = []
+var stream_levels: Array[PackedFloat32Array] = []
+## Where a brook crosses a path.
+var fords: Array[Vector2] = []
 var splat: Array[PackedFloat32Array] = []
 # WorldPlaces in packed form for the baking: (x, z, radius) and the level of each place, ponds as (x, z, a, b) and depths.
 var _places: PackedVector3Array = []
@@ -105,10 +110,13 @@ func _init(seed_value: int) -> void:
 	for pond: Dictionary in WorldPlaces.PONDS:
 		_ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
 		_depths.append(pond["depth"])
+	streams = ForestStreams.lines()
+	fords = ForestStreams.fords(streams, paths)
 	_bake_taint(seed_value)
 	_pick_openings(seed_value)
 	_bake_fields()
 	_bake_heights()
+	_carve_streams()
 	for i: int in WorldPlaces.PONDS.size():
 		pond_levels.append(_pond_level(i))
 	for c: int in 6:
@@ -162,6 +170,7 @@ var _path_field: PackedFloat32Array
 var _open_field: PackedFloat32Array
 var _pond_field: PackedFloat32Array
 var _place_field: PackedFloat32Array
+var _brook_field: PackedFloat32Array
 
 
 ## Path distance, meadow mask, pond distance and place mask on the height grid: only
@@ -204,6 +213,22 @@ func _bake_fields() -> void:
 			for x: int in range(_cell(q.x - q.z * POND_FAR), _cell(q.x + q.z * POND_FAR) + 1):
 				var d: float = Vector2((-WIDE + x * STEP - q.x) / q.z, (-TOP + z * STEP - q.y) / q.w).length()
 				_pond_field[z * RES + x] = minf(_pond_field[z * RES + x], d)
+	# A brook counts as a pond's shore all along (1 in its middle, so it can be waded): nothing grows in it.
+	var reach: float = (POND_FAR - 1.0) * 4.0
+	_brook_field.resize(ROWS * RES)
+	_brook_field.fill(PATH_FIELD_MAX)
+	for bed: PackedVector2Array in streams:
+		for i: int in bed.size() - 1:
+			var a: Vector2 = bed[i]
+			var b: Vector2 = bed[i + 1]
+			var lo: Vector2 = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2.ONE * reach
+			var hi: Vector2 = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2.ONE * reach
+			for z: int in range(_row(lo.y), _row(hi.y) + 1):
+				for x: int in range(_cell(lo.x), _cell(hi.x) + 1):
+					var p: Vector2 = Vector2(-WIDE + x * STEP, -TOP + z * STEP)
+					var d: float = p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+					_pond_field[z * RES + x] = minf(_pond_field[z * RES + x], 1.0 + d / 4.0)
+					_brook_field[z * RES + x] = minf(_brook_field[z * RES + x], d)
 	_place_field.resize(ROWS * RES)
 	_place_field.fill(0.0)
 	for i: int in _places.size():
@@ -381,6 +406,11 @@ func taint_texture() -> ImageTexture:
 
 
 ## Distance to the nearest pond in its own half axes: below 1 = in the water (POND_FAR = far away).
+## Metres to the middle of the nearest brook (exact within the bed's reach, else that or more).
+func brook_dist(p: Vector2) -> float:
+	return _field(_brook_field, p)
+
+
 func pond_dist(p: Vector2) -> float:
 	return _field(_pond_field, p)
 
@@ -442,6 +472,46 @@ func _between_row(i: int) -> void:
 	var far_down: int = mini(z + 3, ROWS - 1) * RES
 	for x: int in RES:
 		heights[row + x] = (heights[row + x - RES] + heights[row + x + RES]) * 0.5625 - (heights[far_up + x] + heights[far_down + x]) * 0.0625
+
+
+## Cuts each brook's bed: its water only ever runs down, the bed lies DEPTH under it and the banks
+## rise gently from it until they meet the ground.
+func _carve_streams() -> void:
+	stream_levels.clear()
+	for bed: PackedVector2Array in streams:
+		var levels: PackedFloat32Array = []
+		var low: float = 1e9
+		for p: Vector2 in bed:
+			low = minf(low, height(p.x, p.y) - 0.3)
+			levels.append(low)
+		stream_levels.append(levels)
+		var reach: float = ForestStreams.REACH
+		for i: int in bed.size() - 1:
+			var a: Vector2 = bed[i]
+			var b: Vector2 = bed[i + 1]
+			var lo: Vector2 = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2.ONE * reach
+			var hi: Vector2 = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2.ONE * reach
+			for z: int in range(_row(lo.y), _row(hi.y) + 1):
+				for x: int in range(_cell(lo.x), _cell(hi.x) + 1):
+					var p: Vector2 = Vector2(-WIDE + x * STEP, -TOP + z * STEP)
+					var c: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+					var d: float = p.distance_to(c)
+					if d > reach:
+						continue
+					var t: float = clampf(a.distance_to(c) / maxf(a.distance_to(b), 0.001), 0.0, 1.0)
+					var level: float = lerpf(levels[i], levels[i + 1], t)
+					var want: float = level - ForestStreams.DEPTH * (1.0 - smoothstep(0.0, 1.8, d)) + maxf(0.0, d - 1.5) * ForestStreams.BANK
+					var k: int = z * RES + x
+					heights[k] = minf(heights[k], want + n_detail.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.04)
+
+
+## Gravel in the beds, mud on their banks.
+func tread_streams() -> void:
+	for bed: PackedVector2Array in streams:
+		for i: int in bed.size():
+			var p: Vector2 = bed[i]
+			paint(p, 3.4, CH_MUD, 0.8, 0.4)
+			paint(p, 2.1, CH_GRAVEL, 1.0, 0.45)
 
 
 func _pond_level(i: int) -> float:

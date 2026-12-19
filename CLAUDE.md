@@ -40,6 +40,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path .
 # ... straight on with the last saved journey (or a new one), without the title screen; --saves=/abs/dir = another folder of saves, for trying things out
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --play
+# ... happenings (storm, raiders, hunt, robbed wagon) every 30 s instead of every 4-8 min: add --events=fast
 # ... with things in the backpack for trying out (item ids; +N = enchanted, *N = how many): add --give=forestheart_staff,iron_sword+9,enchanting_stone*20
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
@@ -49,7 +50,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -87,6 +88,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds2.py
 # the third set for the bigger world (lost_: tower, stone knight, aqueduct, burnt cottage, lookout, lean-to, cistern, tomb, shrine, walls)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds3.py
+# the sounds of the wood (birds, wind, brook, rain, thunder, wings, crows) → assets/audio, then re-import
+$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/audio/ambience.py
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
@@ -211,6 +214,8 @@ python3 tools/gear/build_gear.py
   `data/stations/` + its spot in `StationYard.SPOTS`.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
+- A brook = an entry in `ForestStreams.STREAMS` (from a hill or a pond, points downhill); everything that stands somewhere asks `terrain.brook_dist(p)` to keep out of them. A landmark = `WorldPlaces.LANDMARKS`. A kind of wood = `WorldPlaces.WOODS` + its rules in `ForestScatter` (density, `tree_for`, `_bush_for`).
+- Animals that wander = `SpawnGroup.roam` (m/s); a band that comes for a while (events) = `WildSpawns3D.add_travellers()`. A new happening = a branch in `WorldEvents.start()`; happenings are not saved.
 - New kind of small find = an entry in `WildSiteLayouts.FIRST` or `WildSiteLayouts2.SITES`, then `bake_footprints.gd` if its models are new; `ForestWildSites` finds it room.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
 - Keep `test_world3d.gd` green; extend it when adding systems it can check.

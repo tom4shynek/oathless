@@ -8,6 +8,10 @@ extends Node3D
 const EASE: float = 1.6
 
 var world: ForestWorld
+## A storm over the land (WorldEvents): 0 .. 1, and a lightning flash (fades by itself).
+var storm: float = 0.0
+var flash: float = 0.0
+var _storm_now: float = 0.0
 var _now: float = -1.0
 var _fair: Dictionary = {}
 var _spores: GPUParticles3D
@@ -31,11 +35,13 @@ func _process(delta: float) -> void:
 	var want: float = thickness(Vector2(at.x, at.z))
 	_spores.global_position = Vector3(at.x, world.height_at(at.x, at.z) + 2.5, at.z)
 	_spores.emitting = want > 0.25
+	flash = maxf(0.0, flash - delta * 6.0)
 	if _now < 0.0:
 		_now = want
-	elif absf(_now - want) < 0.001:
+	elif absf(_now - want) < 0.001 and absf(_storm_now - storm) < 0.001 and flash <= 0.0:
 		return
 	_now = lerpf(_now, want, 1.0 - exp(-EASE * delta))
+	_storm_now = lerpf(_storm_now, storm, 1.0 - exp(-EASE * delta))
 	_apply(_now)
 
 
@@ -56,3 +62,16 @@ func _apply(k: float) -> void:
 	env.volumetric_fog_albedo = (_fair["valbedo"] as Color).lerp(Color("#7fb488"), k)
 	env.volumetric_fog_emission = (_fair["vglow"] as Color).lerp(Color("#0a150d"), k)
 	env.adjustment_saturation = lerpf(_fair["saturation"], 0.9, k)
+	# A storm darkens it all, greys the air and thickens it; lightning lights it up for a blink.
+	var s: float = _storm_now
+	if s > 0.0 or flash > 0.0:
+		world.sun.light_energy *= 1.0 - 0.7 * s
+		env.ambient_light_energy *= 1.0 - 0.3 * s
+		env.background_energy_multiplier *= 1.0 - 0.55 * s
+		env.fog_light_color = env.fog_light_color.lerp(Color("#5b6468"), s * 0.75)
+		env.fog_density += 0.005 * s
+		env.volumetric_fog_density += 0.012 * s
+		env.adjustment_saturation *= 1.0 - 0.3 * s
+		env.ambient_light_energy += flash * 2.4
+		env.background_energy_multiplier += flash * 1.5
+		world.sun.light_energy += flash * 1.2

@@ -98,7 +98,31 @@ const WOODS: Array[Dictionary] = [
 	{"kind": "birchwood", "name": "Otter Birches", "at": Vector2(400.0, 0.0), "radius": 36.0},
 	{"kind": "oldwood", "name": "Southern Wood", "at": Vector2(-120.0, 530.0), "radius": 40.0},
 	{"kind": "wolfwood", "name": "Ridge Pines", "at": Vector2(-500.0, -130.0), "radius": 36.0},
+	# Woods of their own kind (2026-12-19): tall pine halls, fern dells, windfall, black spruce.
+	{"kind": "pinewood", "name": "The Tall Pines", "at": Vector2(-330.0, -60.0), "radius": 52.0},
+	{"kind": "pinewood", "name": "Resin Hall", "at": Vector2(340.0, -150.0), "radius": 46.0},
+	{"kind": "pinewood", "name": "Sun Pines", "at": Vector2(160.0, 380.0), "radius": 44.0},
+	{"kind": "fernwood", "name": "Fern Dell", "at": Vector2(-200.0, 330.0), "radius": 42.0},
+	{"kind": "fernwood", "name": "Green Hollow", "at": Vector2(380.0, 160.0), "radius": 40.0},
+	{"kind": "fernwood", "name": "Bracken Wood", "at": Vector2(-360.0, -170.0), "radius": 40.0},
+	{"kind": "deadfall", "name": "The Windfall", "at": Vector2(200.0, -110.0), "radius": 38.0},
+	{"kind": "deadfall", "name": "Storm Wood", "at": Vector2(-470.0, 270.0), "radius": 40.0},
+	{"kind": "deadfall", "name": "Broken Wood", "at": Vector2(30.0, 400.0), "radius": 34.0},
+	{"kind": "darkspruce", "name": "Black Spruce", "at": Vector2(-300.0, 400.0), "radius": 44.0},
+	{"kind": "darkspruce", "name": "Murkwood", "at": Vector2(470.0, -10.0), "radius": 40.0},
+	{"kind": "darkspruce", "name": "Raven Wood", "at": Vector2(-230.0, -40.0), "radius": 36.0},
 ]
+
+## Things seen from far away, on the hill tops of the new land: name on the map, where, and what stands there
+## ([model, x, z, yaw°, scale] round it). "fire" = a fire burns on top of that part (a beacon).
+const LANDMARKS: Array[Dictionary] = [
+	{"name": "The Elder Oak", "at": Vector2(-184.0, 404.0), "parts": [["elder_01", 0, 0, 30, 2.5],
+		["standing_stone", -10.5, 7.0, 20, 1.3], ["old_grave", 8.5, 9.0, -15, 1.0], ["rune_cairn", -8.0, -10.0, 0, 1.2]]},
+	{"name": "Beacon Tower", "at": Vector2(282.0, -66.0), "fire": 4, "parts": [["lost_tower_01", 0, 0, 15, 2.3],
+		["lost_wall", 10.5, 4.0, 70, 1.3], ["lost_wall", -8.5, 9.0, -40, 1.3], ["crates", 6.5, -8.0, 10, 1.0], ["war_beacon_01", -8.0, -7.0, 30, 1.4]]},
+	{"name": "The Old Stones", "at": Vector2(362.0, 226.0), "ring": 11, "ring_radius": 12.5, "stone_scale": 2.4, "parts": [["lore_dolmen_02", 0, 0, 0, 1.7]]},
+]
+
 
 ## The rocky hill the cave opens in: centre and half axes (it ends in a cliff just behind the entrance).
 const CRAG_C: Vector2 = Vector2(178.0, -72.0)

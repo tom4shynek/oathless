@@ -10,7 +10,7 @@ signal enemy_died(enemy: Enemy3D)
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy_3d.tscn")
 ## Enemies wake up nearer than this to the player and fall asleep beyond a little more.
-const WAKE_DISTANCE: float = 66.0
+const WAKE_DISTANCE: float = 92.0
 const SLEEP_MARGIN: float = 8.0
 const WAKE_CHECK: float = 0.4
 const CELL: float = 6.0
@@ -22,8 +22,10 @@ const UNSEEN: float = 45.0
 
 var world: ForestWorld
 var player: Player3D
-## Band centres (x, z).
+## Band centres (x, z); a band on the move (WildSpawns3D) changes its own.
 var camps: Array[Vector2] = []
+## Where each band first stood: its name in a save.
+var origins: Array[Vector2] = []
 var _spread: Array[float] = []
 var _members: Array = []  # band -> Array[EnemyDefinition]
 var _spots: Array = []  # band -> Array[Vector3] (x, z, yaw) for its members, may be shorter
@@ -52,6 +54,7 @@ func _begin(p_world: ForestWorld, p_player: Player3D) -> void:
 
 func _add_band(centre: Vector2, members: Array, spread: float, respawn: float = -1.0, spots: Array = []) -> int:
 	camps.append(centre)
+	origins.append(centre)
 	_members.append(members)
 	_spread.append(spread)
 	_spots.append(spots)
@@ -177,24 +180,34 @@ func _open_ground(p: Vector2, clearance: float) -> bool:
 
 ## Only the bands that have lost somebody: where -> [seconds until it comes back (-1 = some live), who lives].
 func save_state() -> Dictionary:
-	var living: Dictionary[int, Array] = {}
-	for e: Enemy3D in enemies():
-		if e.camp >= 0:
-			if not living.has(e.camp):
-				living[e.camp] = []
-			living[e.camp].append(e.member)
+	# Only bands with somebody missing are written; counted first, so the (many) whole bands cost one pass.
+	var count: PackedInt32Array = []
+	count.resize(camps.size())
+	for n: Node in get_children():
+		var e: Enemy3D = n as Enemy3D
+		if e != null and e.camp >= 0 and not e.is_dead():
+			count[e.camp] += 1
 	var out: Dictionary = {}
+	var short: Dictionary[int, Array] = {}
 	for i: int in camps.size():
-		var left: Array = living.get(i, [])
-		if left.size() < (_members[i] as Array).size():
-			out[SaveGames.spot(camps[i])] = [_wait.get(i, 0.0) if left.is_empty() else -1.0, left]
+		if count[i] < (_members[i] as Array).size():
+			short[i] = []
+	if short.is_empty():
+		return out
+	for n: Node in get_children():
+		var e: Enemy3D = n as Enemy3D
+		if e != null and short.has(e.camp) and not e.is_dead():
+			short[e.camp].append(e.member)
+	for i: int in short:
+		var left: Array = short[i]
+		out[SaveGames.spot(origins[i])] = [_wait.get(i, 0.0) if left.is_empty() else -1.0, left]
 	return out
 
 
 ## Right after setup: takes away those who were dead.
 func load_state(state: Dictionary) -> void:
 	for e: Enemy3D in enemies():
-		var saved: Array = state.get(SaveGames.spot(camps[e.camp]), [])
+		var saved: Array = state.get(SaveGames.spot(origins[e.camp]), [])
 		if saved.size() == 2 and not (saved[1] as Array).has(float(e.member)):
 			_alive[e.camp] = int(_alive[e.camp]) - 1
 			if int(_alive[e.camp]) <= 0:

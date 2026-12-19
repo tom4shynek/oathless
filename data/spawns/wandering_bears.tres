@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/bear.tres" id="bear"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "wandering_bears"
+members = Array[ExtResource("2_def")]([ExtResource("bear")])
+habitats = PackedStringArray("wood")
+bands = 6
+own_stream = true
+spread = 3.0
+apart = 150.0
+min_from_spawn = 220.0
+respawn_time = 400.0
+roam = 0.28

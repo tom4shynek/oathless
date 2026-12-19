@@ -40,6 +40,10 @@ var spirit_glow: SpiritGlow3D
 var target: Player3D
 var world: ForestWorld
 var home: Vector3
+## Its band is on the move (WildSpawns3D moves `home`): it keeps up, running when `hurry`.
+var hurry: bool = false
+## Farther than this from its home it goes after it at once.
+const FOLLOW: float = 7.0
 ## Band it belongs to (mates are alerted together) and the spawner it came from.
 var camp: int = -1
 ## Which of the band it is.
@@ -260,7 +264,7 @@ func _physics_process(delta: float) -> void:
 	var me: Vector2 = ground()
 	match state:
 		State.IDLE:
-			if _state_time >= _wait:
+			if _state_time >= _wait or me.distance_to(Vector2(home.x, home.z)) > FOLLOW:
 				_pick_wander()
 			_look_for_player()
 		State.WANDER:
@@ -268,6 +272,8 @@ func _physics_process(delta: float) -> void:
 				_rest()
 			desired = me.direction_to(_goal)
 			speed = definition.wander_speed_3d
+			if me.distance_to(Vector2(home.x, home.z)) > FOLLOW:  # left behind by its band
+				speed = definition.chase_speed_3d if hurry else definition.wander_speed_3d * 1.7
 			_look_for_player()
 		State.RETURN:
 			var h: Vector2 = Vector2(home.x, home.z)

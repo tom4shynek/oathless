@@ -222,6 +222,12 @@ func density(x: float, z: float) -> float:
 			d *= 0.6
 		"blightwood":
 			d = minf(1.0, d * 1.15)
+		"pinewood":
+			d *= 0.8
+		"deadfall":
+			d *= 0.42
+		"darkspruce":
+			d = minf(1.0, d * 1.3 + 0.15 * (1.0 - terrain.place_mask(p)) * (1.0 - terrain.opening_mask(p)) * smoothstep(2.5, 5.5, terrain.path_dist(p)))
 	return d
 
 
@@ -270,6 +276,16 @@ func tree_for(x: float, z: float) -> Array:
 			return ["birch", 2.4] if roll < 0.85 else ["oak", 5.0]
 		"oldwood":
 			return ["oak" if s > 0.5 else "beech", 5.2] if roll < 0.85 else ["twisted", 3.6]
+		"pinewood":  # tall straight pines far apart, a hall of red trunks
+			return ["pine", 4.6, rng.randf_range(1.15, 1.4)] if roll < 0.92 else ["snag", 2.4]
+		"fernwood":  # beeches over a sea of ferns
+			return ["beech", 5.0] if roll < 0.7 else (["oak", 5.4] if roll < 0.92 else ["birch", 2.6])
+		"deadfall":  # what the storm left standing, and the young ones in the light it let in
+			if roll < 0.3:
+				return ["snag", 2.2]
+			return ["birch", 2.2, rng.randf_range(0.6, 0.85)] if roll < 0.75 else ["spruce", 2.8, rng.randf_range(0.55, 0.8)]
+		"darkspruce":  # close dark spruces, hardly any light under them
+			return ["spruce", 2.4, rng.randf_range(1.0, 1.25)] if roll < 0.8 else (["fir", 2.6] if roll < 0.95 else ["snag", 2.0])
 	if roll < 0.03:
 		return ["snag", 2.0]
 	if s < 0.28:
@@ -314,6 +330,7 @@ func run() -> void:
 		ForestSettlement.new(self).build()
 		await _tell(0.05)
 		ForestLocations.new(self).build()
+		ForestLandmarks.new(self).build()
 		await _tell(0.1)
 		ForestWildSites.new(self).build()
 		ForestLocations.new(self).build_north()
@@ -331,7 +348,9 @@ func run() -> void:
 	_undergrowth()
 	await _tell(0.45)
 	_deadwood()
+	_windfall()
 	_pond_shore()
+	_stream_banks()
 	_path_details()
 	lap.call("under")
 	if extras:
@@ -349,6 +368,7 @@ func run() -> void:
 		StationYard.new(self).build()
 	await _tell(0.84, "Treading the paths")
 	terrain.tread_paths()
+	terrain.tread_streams()
 	await _on_all_cores(terrain.paint_row, ForestTerrain.SPLAT_ROWS, 0.86, 1.0)
 	lap.call("splat")
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--timings"):
@@ -495,9 +515,9 @@ func _forest() -> void:
 			var pick: Array = tree_for(px, pz)
 			var fam: String = pick[0]
 			var spacing: float = float(pick[1]) * lerpf(0.85, 0.52, d)
-			if not _free(px, pz, spacing, ["tree"]) or not _free(px, pz, 0.8):
-				continue
-			_tree(fam, px, pz, spacing)
+			if not _free(px, pz, spacing, ["tree"]) or not _free(px, pz, 0.8) or terrain.place_mask(Vector2(px, pz)) > 0.5:
+				continue  # (the cover grid is coarse: at the edge of a place it still says "forest")
+			_tree(fam, px, pz, spacing, float(pick[2]) if pick.size() > 2 else -1.0)
 		z += step
 	# A few big lone trees in the clearing and on the hill.
 	for i: int in 3:
@@ -547,7 +567,7 @@ func _meadows() -> void:
 		for k: int in n:
 			for t: int in 20:
 				var p: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, o.z * 0.75)
-				if terrain.path_dist(p) < 4.0 or terrain.slope(p.x, p.y) > 0.15 or not _free(p.x, p.y, 6.0, ["tree", "solid"]):
+				if terrain.path_dist(p) < 4.0 or terrain.slope(p.x, p.y) > 0.15 or terrain.place_mask(p) > 0.5 or not _free(p.x, p.y, 6.0, ["tree", "solid"]):
 					continue
 				var oak: bool = rng.randf() < 0.65
 				_tree("oak" if oak else "birch", p.x, p.y, 6.0, rng.randf_range(1.05, 1.3) if oak else 1.1)
@@ -603,6 +623,14 @@ func _bush_for(reg: String) -> String:
 			return _pick(["fern", "dead_bush", "reeds", "bush"][rng.randi() % 4])
 		"wolfwood":
 			return _pick(["fern", "juniper", "sapling_conifer", "dead_bush"][rng.randi() % 4])
+		"pinewood":
+			return _pick(["juniper", "sapling_conifer", "juniper", "dead_bush"][rng.randi() % 4])
+		"fernwood":
+			return _pick("fern") if roll < 0.85 else _pick("bush")
+		"deadfall":
+			return _pick(["sapling", "sapling", "berry_bush", "dead_bush", "stump_broken"][rng.randi() % 5])
+		"darkspruce":
+			return _pick(["fern", "dead_bush", "mossy_stone", "sapling_conifer"][rng.randi() % 4])
 	if roll < 0.5:
 		return _pick("fern")
 	if roll < 0.62:
@@ -679,6 +707,98 @@ func _deadwood() -> void:
 			continue
 		place("mushrooms_04", x, z, rng.randf_range(1.2, 1.6), 0.8)
 		glow_spots.append(Vector3(x, terrain.height(x, z) + 0.3, z))
+
+
+## The storm's work in the windfall woods: trunks thrown down across each other, root plates, broken stumps.
+func _windfall() -> void:
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = rng.seed + 4411
+	var fell: float = r.randf() * TAU  # the storm came from one side
+	for wood: Dictionary in WorldPlaces.WOODS:
+		if wood["kind"] != "deadfall":
+			continue
+		var c: Vector2 = wood["at"]
+		var rad: float = wood["radius"]
+		for i: int in int(rad * 3.2):
+			var p: Vector2 = c + Vector2.from_angle(r.randf() * TAU) * sqrt(r.randf()) * rad
+			if region(p.x, p.y) != "deadfall" or terrain.path_dist(p) < 3.0 or terrain.place_mask(p) > 0.1 \
+					or terrain.pond_dist(p) < 1.6 or not _free(p.x, p.y, 2.2, ["solid"]):
+				continue
+			var roll: float = r.randf()
+			var yaw: float = fposmod(fell + r.randf_range(-0.5, 0.5), TAU)
+			if roll < 0.55:
+				var sc: float = r.randf_range(1.0, 1.5)
+				place(_pick(["log", "giant_log"][0 if r.randf() < 0.85 else 1]), p.x, p.y, sc, 1.0, 0.1, yaw)
+				_reserve(p.x, p.y, 2.2 * sc)
+				obstacles.append(Vector3(p.x, p.y, 0.7 * sc))
+				terrain.paint(p, 3.4, terrain.CH_MOSS, 0.6, 0.4)
+			elif roll < 0.75:
+				place(_pick("roots"), p.x, p.y, r.randf_range(1.1, 1.5), 1.0, 0.0, fposmod(yaw + PI * 0.5, TAU))
+				_reserve(p.x, p.y, 1.4)
+				obstacles.append(Vector3(p.x, p.y, 0.9))
+			else:
+				place(_pick(["stump_broken", "stump"][r.randi() % 2]), p.x, p.y, r.randf_range(1.0, 1.3), 0.3, 0.06, yaw)
+				_reserve(p.x, p.y, 0.9)
+				obstacles.append(Vector3(p.x, p.y, 0.55))
+	# Black spruce: moss, glowing caps and fallen needles in the dark.
+	for wood: Dictionary in WorldPlaces.WOODS:
+		if wood["kind"] != "darkspruce":
+			continue
+		var c: Vector2 = wood["at"]
+		var rad: float = wood["radius"]
+		for i: int in int(rad * 1.2):
+			var p: Vector2 = c + Vector2.from_angle(r.randf() * TAU) * sqrt(r.randf()) * rad
+			if region(p.x, p.y) != "darkspruce" or not _free(p.x, p.y, 0.6):
+				continue
+			terrain.paint(p, r.randf_range(2.5, 5.0), terrain.CH_MOSS, 0.9, 0.4)
+			if r.randf() < 0.3:
+				place(_pick("mossy_stone"), p.x, p.y, r.randf_range(0.9, 1.5), 1.0, 0.05, r.randf() * TAU)
+			elif r.randf() < 0.25:
+				place("mushrooms_04", p.x, p.y, r.randf_range(1.1, 1.5), 0.8)
+				glow_spots.append(Vector3(p.x, terrain.height(p.x, p.y) + 0.3, p.y))
+
+
+## Along the brooks: reeds and docks on the banks, stones in the water, ferns, alders' young; stepping stones at the fords.
+func _stream_banks() -> void:
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = rng.seed + 9917
+	for bed: PackedVector2Array in terrain.streams:
+		for i: int in range(1, bed.size() - 1):
+			var dir: Vector2 = (bed[i + 1] - bed[i - 1]).normalized()
+			var side: Vector2 = dir.orthogonal()
+			for k: int in 2:
+				var off: float = r.randf_range(1.6, 3.4) * (1.0 if k == 0 else -1.0)
+				var p: Vector2 = bed[i] + side * off + dir * r.randf_range(-0.9, 0.9)
+				if terrain.path_dist(p) < 2.0 or terrain.place_mask(p) > 0.2 or not _inside(p.x, p.y):
+					continue
+				var roll: float = r.randf()
+				if roll < 0.4:
+					place(_pick(["reeds", "grass_tall", "dock"][r.randi() % 3]), p.x, p.y, r.randf_range(0.9, 1.4), 0.6)
+				elif roll < 0.55 and _free(p.x, p.y, 0.8, ["under"]):
+					place(_pick("fern"), p.x, p.y, r.randf_range(0.8, 1.1), 0.5)
+					_reserve(p.x, p.y, 0.8, "under")
+				elif roll < 0.68:
+					place(_pick(["stones", "mossy_stone"][r.randi() % 2]), p.x, p.y, r.randf_range(0.8, 1.3), 1.0, 0.05, r.randf() * TAU)
+			if r.randf() < 0.22 and terrain.path_dist(bed[i]) > 3.0:  # a stone in the water
+				var q: Vector2 = bed[i] + side * r.randf_range(-0.8, 0.8)
+				place(_pick("stones"), q.x, q.y, r.randf_range(0.7, 1.1), 1.0, 0.0, r.randf() * TAU)
+	for f: Vector2 in terrain.fords:
+		for k: int in range(-2, 3):
+			var bed_dir: Vector2 = _bed_direction(f)
+			var q: Vector2 = f + bed_dir.orthogonal() * k * 0.85 + bed_dir * r.randf_range(-0.15, 0.15)
+			place(_pick("slab"), q.x, q.y, r.randf_range(0.45, 0.6), 0.0, 0.0, r.randf() * TAU)
+
+
+func _bed_direction(p: Vector2) -> Vector2:
+	var best: float = 1e9
+	var dir: Vector2 = Vector2.RIGHT
+	for bed: PackedVector2Array in terrain.streams:
+		for i: int in bed.size() - 1:
+			var d: float = p.distance_to(Geometry2D.get_closest_point_to_segment(p, bed[i], bed[i + 1]))
+			if d < best:
+				best = d
+				dir = (bed[i + 1] - bed[i]).normalized()
+	return dir
 
 
 func _pond_shore() -> void:
@@ -842,6 +962,15 @@ func _cover_family(reg: String, shade: float, r: RandomNumberGenerator) -> Strin
 		return "" if roll < 0.62 else ("grass_dry" if roll < 0.86 else ("fern" if roll < 0.9 else ("stones" if roll < 0.985 else "blight_caps")))
 	if reg == "blight":
 		return "" if roll < 0.55 else ("grass_dry" if roll < 0.9 else "stones")
+	match reg:
+		"pinewood":  # a floor of needles: dry tufts and bare ground
+			return "" if roll < 0.5 else ("grass_dry" if roll < 0.9 else "stones")
+		"fernwood":
+			return "fern" if roll < 0.55 else ["clover", "grass", "ivy"][r.randi() % 3]
+		"deadfall":
+			return ["grass_tall", "grass_tall", "grass", "grass_dry"][r.randi() % 4] if roll < 0.9 else "flowers"
+		"darkspruce":
+			return "" if roll < 0.55 else (["ivy", "clover"][r.randi() % 2] if roll < 0.9 else "mushrooms")
 	if shade > 0.55:
 		return ["clover", "ivy", "grass", "fern"][r.randi() % 4] if roll < 0.8 else "dock"
 	match reg:
@@ -929,7 +1058,7 @@ func _patch(def: HarvestableDefinition, at: Vector2) -> int:
 		for t: int in 6:
 			var p: Vector2 = at + Vector2.from_angle(grng.randf() * TAU) * sqrt(grng.randf()) * def.patch_radius
 			var solid: float = def.solid_radius
-			if terrain.path_dist(p) < 1.6 + solid or terrain.pond_dist(p) < 1.06 or terrain.slope(p.x, p.y) > 0.3 \
+			if terrain.path_dist(p) < 1.6 + solid or terrain.pond_dist(p) < 1.06 or terrain.brook_dist(p) < 2.2 or terrain.slope(p.x, p.y) > 0.3 \
 					or not _inside(p.x, p.y, 4.0) or not _free(p.x, p.y, maxf(solid * 1.1, 0.25), ["solid", "under"] if solid > 0.0 else ["solid"]):
 				continue
 			var fam: String = def.families_3d[grng.randi() % def.families_3d.size()]

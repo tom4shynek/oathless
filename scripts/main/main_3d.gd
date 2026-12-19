@@ -24,6 +24,8 @@ const BOSS_VIEW: float = 9.0
 var world: ForestWorld
 var hollow: GuardianHollow3D
 var stag: SpiritStag3D
+var life: AmbientLife
+var events: WorldEvents
 var chests: WorldChests3D
 var stations: WorldStations3D
 var crafting: Crafting
@@ -93,6 +95,7 @@ func _ready() -> void:
 	_add_windows()
 	_add_saver()
 	_add_hud()
+	_add_life()
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
 	camera.fov = 34.0
@@ -197,6 +200,20 @@ func _add_windows() -> void:
 
 
 ## Puts the saved journey back and keeps saving it.
+## The small life round the player (birds, butterflies, sounds) and what happens by itself (storms, raiders, hunts, robbers).
+func _add_life() -> void:
+	life = AmbientLife.new()
+	life.name = "AmbientLife"
+	add_child(life)
+	life.player = player
+	life.setup(world)
+	events = WorldEvents.new()
+	events.name = "Events"
+	add_child(events)
+	events.setup(world, player, wild, chests, life)
+	events.tell = func(title: String, words: String) -> void: announcer.announce(title, words)
+
+
 func _add_saver() -> void:
 	if SaveGames.slot == "":
 		return

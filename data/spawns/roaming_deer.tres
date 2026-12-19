@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/deer.tres" id="deer"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "roaming_deer"
+members = Array[ExtResource("2_def")]([ExtResource("deer"), ExtResource("deer"), ExtResource("deer"), ExtResource("deer")])
+habitats = PackedStringArray("wood", "meadow")
+bands = 28
+own_stream = true
+spread = 8.0
+apart = 70.0
+min_from_spawn = 45.0
+respawn_time = 200.0
+roam = 0.5
