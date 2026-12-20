@@ -6,7 +6,9 @@
 - Bram gives his old sword for the bucket of water (Wake Up); it goes straight into the hand (`ToolBelt`: a new weapon goes to an empty hand or one holding food). The old chest in the yard (quest 6, now "Bram's Old Chest") holds his old leathers (Scout tunic and boots).
 - Branches, stones, plant fibre and dry grass lie round the homestead's clearing (`HarvestableDefinition.home_patches`, `ForestScatter._home_supplies()` 7–55 m out, open ground too, from a stream of its own): about 28 branches, 28 stones, 15 fibre, 7 grass – enough for the whole Prologue. Before, they grew only in the shade of the woods and never near home.
 - Things lying about (every harvestable of kind "loose") have a small warm twinkle over them within 22 m of the player that now and then flashes (`LooseGlints`, `assets/shaders/world/loose_glint.gdshader`; chosen of six proposals: larger things, a ring of light on the ground and their mixes were the others).
-- Showcase parts `prologue_start` (`docs/story/prologue_start.jpg`) and `loose_looks`; tests 396 passed. Two of the Guardian's fight tests fail now and then (which moves it happens to use, when it calls for help) and pass on the next run.
+- Hares close to home for the Prologue's hunt: `data/spawns/home_rabbits.tres` (7 pairs 16–75 m from the spawn, back after 60 s); a spawn group with `max_from_spawn` < 150 m looks for its spots only round home (`WildSpawns3D._find`).
+- Levels came too fast (level 7 without leaving the camp): a steeper curve, `Progression.needed_at(lv)` = 100 × lv^1.5 rounded to 5 (100, 285, 520, 800, 1120 … instead of 40, 65, 90, 115 …); the Prologue's quests bring a new hero to about level 4. What gives experience is unchanged for now.
+- Showcase parts `prologue_start` (`docs/story/prologue_start.jpg`) and `loose_looks`; tests 398 passed. Two of the Guardian's fight tests fail now and then (which moves it happens to use, when it calls for help) and pass on the next run.
 
 ## 2026-12-20 – Enemies' levels: the forest grows stronger away from home
 

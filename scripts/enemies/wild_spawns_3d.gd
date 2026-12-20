@@ -132,6 +132,8 @@ func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vec
 		room = maxf(room, def.body_radius_3d + 0.6)
 	for t: int in 900:
 		var p: Vector2 = _candidate(g.habitats[_rng.randi() % g.habitats.size()])
+		if g.max_from_spawn < 150.0:  # a group kept close to home looks only round it
+			p = spawn + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(g.min_from_spawn, g.max_from_spawn)
 		var d: float = p.distance_to(spawn)
 		if d < g.min_from_spawn or d > g.max_from_spawn or WorldPlaces.at(p, PLACE_MARGIN) != "" or (g.habitats[0] != "blightwood" and world.terrain.taint(p) > 0.02) \
 				or p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + PLACE_MARGIN:

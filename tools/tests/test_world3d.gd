@@ -905,6 +905,8 @@ func _test_progress(world: ForestWorld) -> void:
 	p.level_up.connect(func(_l: int) -> void: ups[0] += 1)
 	p.gain(p.needed() + 5)
 	_check("enough experience makes a level and two points", p.level == 2 and ups[0] == 1 and p.points == 4 and p.experience == 5 and player.health.max_health == 21)
+	_check("levels grow steeper: 100, 285, 520, 800 experience", p.needed_at(1) == 100 and p.needed_at(2) == 285 and p.needed_at(3) == 520 and p.needed_at(4) == 800,
+		"%d %d %d %d" % [p.needed_at(1), p.needed_at(2), p.needed_at(3), p.needed_at(4)])
 	_check("the way starts in the middle", not tree.learn("oathless_fury") and not tree.learn("heavy_hand") and tree.is_open(tree.get_talent("hardy")) and not tree.is_open(tree.get_talent("berserker_01")))
 	_check("a sleeping talent can't be learned, the way leads through it", not tree.can_learn(tree.get_talent("call_the_wolf")) and not tree.way_to("split_shot").has("call_the_wolf"))
 	var way: PackedStringArray = tree.way_to("heavy_hand")
@@ -1872,6 +1874,11 @@ func _test_wildlife(world: ForestWorld) -> void:
 	for site: Dictionary in world.scatter.wild_sites:
 		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
 	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
+	var hares: int = 0
+	for i: int in wild.camps.size():
+		if wild.camps[i].distance_to(Vector2(world.spawn_point().x, world.spawn_point().z)) < 80.0 and (wild._members[i] as Array).all(func(d: EnemyDefinition) -> bool: return d.id == "rabbit"):
+			hares += 1
+	_check("hares live close to home (the Prologue hunts two)", hares >= 6, str(hares))
 	var near_danger: int = 0
 	var in_rock: PackedStringArray = []
 	var sp: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
@@ -2425,7 +2432,7 @@ func _test_saves(world: ForestWorld) -> void:
 	var wild: WildSpawns3D = a[3]
 	await physics_frame
 	# play a little
-	player.progression.gain(400)
+	player.progression.gain(1300)
 	player.talents.learn(player.talents.talents.filter(func(t: TalentDefinition) -> bool: return player.talents.can_learn(t))[0].id)
 	player.inventory.add(ItemDefinition.by_id("coal"), 130)
 	player.inventory.add(ItemDefinition.by_id("scout_armor_tunic"), 1)

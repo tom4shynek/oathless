@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/rabbit.tres" id="rabbit"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "home_rabbits"
+members = Array[ExtResource("2_def")]([ExtResource("rabbit"), ExtResource("rabbit")])
+habitats = PackedStringArray("meadow", "road", "wood")
+bands = 7
+own_stream = true
+spread = 4.0
+min_from_spawn = 16.0
+max_from_spawn = 75.0
+apart = 16.0
+respawn_time = 60.0

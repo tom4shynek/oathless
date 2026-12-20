@@ -12,9 +12,10 @@ signal points_changed(points: int)
 const MAX_LEVEL: int = 50
 
 @export var stats: PlayerStats
-## Experience for level 2, and how much more each further level takes.
-@export var first_level: int = 40
-@export var level_growth: int = 25
+## Experience for level 2; a level after it takes first_level × level^level_power (rounded to 5):
+## 100, 285, 520, 800, 1120, 1470 ... – the Prologue's quests alone bring a new hero to about level 4.
+@export var first_level: int = 100
+@export var level_power: float = 1.5
 @export var points: int = 2
 @export var points_per_level: int = 2
 @export var health_per_level: int = 1
@@ -24,7 +25,12 @@ var experience: int = 0
 
 
 func needed() -> int:
-	return first_level + (level - 1) * level_growth
+	return needed_at(level)
+
+
+## Experience a player of `lv` needs for the next level.
+func needed_at(lv: int) -> int:
+	return maxi(5, roundi(first_level * pow(float(lv), level_power) / 5.0) * 5)
 
 
 func gain(amount: int, reason: String = "") -> void:
