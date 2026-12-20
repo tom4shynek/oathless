@@ -507,3 +507,7 @@ player_world={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)
 }
+
+[editor]
+
+export/convert_text_resources_to_binary=false

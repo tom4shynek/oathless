@@ -15,10 +15,14 @@ const SETS: Dictionary[String, PackedStringArray] = {
 ## Item id -> the set file that holds its mesh.
 static var PIECES: Dictionary[String, String] = _pieces()
 const CHEST: PackedStringArray = ["Torso", "Belt", "Arms", "Cloak"]
+const LEGS: PackedStringArray = ["Legs"]
+const FEET: PackedStringArray = ["Boots"]
+const HANDS: PackedStringArray = ["Hands"]
 ## Last word of the item id -> meshes of the hero that it covers (headgear covers none: hair and beard stay).
+## Values are named typed consts: [] literals here would stay plain Arrays and crash exported builds.
 const HIDES: Dictionary[String, PackedStringArray] = {
 	"chestplate": CHEST, "tunic": CHEST, "robe": CHEST,
-	"pants": ["Legs"], "boots": ["Boots"], "gloves": ["Hands"],
+	"pants": LEGS, "boots": FEET, "gloves": HANDS,
 }
 
 

@@ -18,8 +18,13 @@ const PLACES: Dictionary[String, String] = {
 	"head": "Head", "chest": "Chest", "legs": "Legs", "feet": "Feet", "hands": "Hands", "amulet": "Amulet", "ring_1": "Ring", "ring_2": "Ring", "shield": "Shield",
 }
 ## Filter -> categories ([] = everything).
+## Values are named typed consts: [] literals here would stay plain Arrays and crash exported builds.
+const F_ALL: PackedStringArray = []
+const F_GEAR: PackedStringArray = ["weapon", "tool", "equipment", "ammo"]
+const F_FOOD: PackedStringArray = ["food", "potion"]
+const F_MATERIALS: PackedStringArray = ["resource", "material", "plant", "quest"]
 const FILTERS: Dictionary[String, PackedStringArray] = {
-	"All": [], "Gear": ["weapon", "tool", "equipment", "ammo"], "Food": ["food", "potion"], "Materials": ["resource", "material", "plant", "quest"],
+	"All": F_ALL, "Gear": F_GEAR, "Food": F_FOOD, "Materials": F_MATERIALS,
 }
 
 var player: Player3D

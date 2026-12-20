@@ -532,7 +532,7 @@ func _old_trees() -> void:
 	var own: RandomNumberGenerator = RandomNumberGenerator.new()
 	own.seed = srng.seed + 777
 	for def: HarvestableDefinition in HarvestableDefinition.load_all():
-		if def.kind != "tree" or def.patches_per_hectare <= 0.0:
+		if def.kind != "tree" or def.patches_per_hectare <= 0.0 or def.families_3d.is_empty():
 			continue
 		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * (terrain.HALF + terrain.BOTTOM) / 10000.0)
 		for i: int in wanted * 30:
@@ -1053,6 +1053,9 @@ func _gather_spot(def: HarvestableDefinition, p: Vector2, wild: bool) -> bool:
 
 ## One patch of a gatherable round `at`; returns how many found room.
 func _patch(def: HarvestableDefinition, at: Vector2) -> int:
+	# No models to place (e.g. families_3d lost in an export): a release build would crash on `% 0` below.
+	if def.families_3d.is_empty():
+		return 0
 	var made: int = 0
 	for k: int in grng.randi_range(def.patch_min, def.patch_max):
 		for t: int in 6:

@@ -4,7 +4,8 @@ extends VBoxContainer
 ## then out of the way; H brings them back.
 
 const ACTION: StringName = &"toggle_help"
-const ROWS: Array[PackedStringArray] = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft, talk"],
+# Untyped on purpose: a typed const collection of [] literals holds plain Arrays where it promises Packed ones (crashes exports).
+const ROWS: Array = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft, talk"],
 	["I", "Character and backpack"], ["K", "Talents"], ["M", "Map"], ["Wheel", "Zoom"], ["Esc", "Pause"], ["H", "Show or hide this"]]
 const FIRST: float = 22.0
 
@@ -17,7 +18,7 @@ func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	var key: Array[Key] = [KEY_H]
 	InputProvider.ensure_action(ACTION, key)
-	for row: PackedStringArray in ROWS:
+	for row: Array in ROWS:
 		var line: Control = Control.new()
 		line.custom_minimum_size = Vector2(300, 26)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
