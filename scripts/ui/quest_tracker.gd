@@ -54,13 +54,13 @@ func _draw() -> void:
 			continue
 		var glow: float = clampf(_flash.get(id, 0.0), 0.0, 1.0)
 		var ready: bool = log.state(id) == "ready"
-		# the quest's diamond and name
-		UiStyle.draw_diamond(self, Vector2(6, y + 10), 5.0, UiStyle.WOOD_DARK, UiStyle.SELECTED_BORDER if ready else Color(UiStyle.TITLE, 0.7))
-		_text(serif, Vector2(20, y + 17), q.display_name, 20, UiStyle.TITLE.lerp(Color.WHITE, glow * 0.5), shade)
+		# the quest's number (its zone on the map has the same) and name
+		MapView.quest_badge(self, Vector2(9, y + 11), log.tracked.find(id) + 1, 9.0)
+		_text(serif, Vector2(26, y + 17), q.display_name, 20, UiStyle.TITLE.lerp(Color.WHITE, glow * 0.5), shade)
 		y += 26.0
 		if ready:
 			var giver: NpcDefinition = NpcDefinition.by_id(q.giver)
-			_text(font, Vector2(20, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
+			_text(font, Vector2(26, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
 			y += 24.0
 		else:
 			var cur: int = log.current_step(q)
@@ -76,12 +76,12 @@ func _draw() -> void:
 					col = col.lerp(UiStyle.SELECTED_BORDER, glow)
 				var words: String = QuestDefinition.line(o)
 				var tail: String = ("  %d / %d" % [have, need]) if need > 1 else ""
-				draw_rect(Rect2(20, y + 6, 6, 6), col if done else Color(0, 0, 0, 0), done)
-				draw_rect(Rect2(20, y + 6, 6, 6), col, false, 1.0)
-				_text(font, Vector2(34, y + 13), words + tail, 16, col, shade)
+				draw_rect(Rect2(27, y + 6, 6, 6), col if done else Color(0, 0, 0, 0), done)
+				draw_rect(Rect2(27, y + 6, 6, 6), col, false, 1.0)
+				_text(font, Vector2(40, y + 13), words + tail, 16, col, shade)
 				if done:
 					var w: float = font.get_string_size(words + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-					draw_line(Vector2(34, y + 8), Vector2(34 + w, y + 8), Color(col, 0.7), 1.0)
+					draw_line(Vector2(40, y + 8), Vector2(40 + w, y + 8), Color(col, 0.7), 1.0)
 				y += 22.0
 		y += 10.0
 	custom_minimum_size.y = y

@@ -51,7 +51,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -227,7 +227,9 @@ python3 tools/quests/quest_docs.py
 - New building piece = a model in `building_kit.py` / `building_kit_furnish.py` (front −Y, base at z 0, walls 3 m wide on the edge line) + a line in `tools/build/build_pieces.py` (snap kind, tab, and a recipe, or for a shape of a house its building material and cost); never edit `data/build/`. A new building material = a line in `MATERIALS` there + its pile in `gen_block` (`building_kit_shapes.py`) + `BuildIcons.BLOCKS`. Snap rules live in `BuildSnap`, what a placed piece is in `BaseBuilder`. Physics layer 4 (value 8) = built pieces.
 - Side quests (`docs/quests/`): change people and quests in `tools/quests/quest_plan.py`, never in `data/npcs/` or `data/quests/`; a new look = a line in `npcs.py` `LOOKS`.
   `QuestLog` keeps the state and hears what happens (`killed`, `talked`, `touched`, `reached`, `built`, `crafted`, `refresh`); `QuestWorld3D` (`main.quests`) puts it in the world (givers, quest things, talks, rewards) and the game feeds it through its `on_*` functions; UI: `DialogueWindow` (the game camera stays), `QuestTracker`, `QuestJournal` (no key, a button in `MenuButtons`), `MapView.quest_pins`, the sign over a head `QuestMarker3D` (shapes in `quest_mark.gdshader`).
-  The map's look and what shows at which zoom = `MapLook` (`DEFAULT`).
+  The map's look and what shows at which zoom = `MapLook` (`DEFAULT`). On the full map a tracked quest's goal is a gold zone with its number on a gold coin, the same as in the tracker (`MapView._goal`, `quest_badge`, `GOAL_ZONE` m;
+  pins from `QuestWorld3D.pins()` are `[where, kind, title, line, number]`), and pointing at a sign shows a dark tooltip (`MapView.tips`: whatever draws a sign calls `_hit()` with its name and words).
+  The legend is short, in groups (`WorldMap._fill_legend`): a new kind of sign gets a line there only if hovering it is not enough.
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. Day and night: `WorldClock` (`main.clock`).
 - The Waystone: model `StationYard.WAYSTONE` (placed by `_waystone()` beside the cottage, `sites["waystone"]`), its sign on the map `MapView.waystone_icon`, the click `WorldMap.travel_home`, the journey `WaystoneTravel` (`main.waystone`: gather, the mist eye of `waystone_veil.gdshader`, arrive; a blow breaks it).
 - The plateau by the village is climbed by two ramps, `ForestTerrain.RAMPS` (height and `plateau_mask` through `_with_ramp`, no rim rocks where `ramp_weight` > 0), with paths up them in `WorldPlaces.RAMP_PATHS` (last in `paths()`, so the other paths keep their places).

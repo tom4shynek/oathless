@@ -55,6 +55,8 @@ func _ready() -> void:
 	view.show_labels = true
 	view.clip_contents = true
 	view.gui_input.connect(_on_map_input)
+	view.mouse_exited.connect(func() -> void: view.tip_at = Vector2(-1, -1))
+	view.tips = true
 	frame.add_child(view)
 	view.mouse_filter = Control.MOUSE_FILTER_STOP  # after its _ready, which makes map views ignore the mouse
 	_zoom = _zoom_buttons()
@@ -233,6 +235,7 @@ func _on_map_input(event: InputEvent) -> void:
 			zoom_by(0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.85, mb.position)
 	elif event is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = event
+		view.tip_at = mm.position
 		var over: bool = _on_waystone(mm.position)
 		if over != view.way_hover:
 			view.way_hover = over
@@ -288,26 +291,69 @@ func _legend() -> Control:
 	return col
 
 
-## The legend's rows: all of them for the first look, the few that matter for the calmer ones.
+## The legend: the signs that matter in small groups under gold headings, two to a row; the dangerous places as a
+## row of their signs (pointing at one on the map tells its name).
 func _fill_legend() -> void:
 	for c: Node in _legend_box.get_children():
 		_legend_box.remove_child(c)  # out at once, so the sheet is not measured with both legends
 		c.queue_free()
-	var short: bool = view.look.get("legend", "full") == "short"
-	var rows: Array = [["you", "You"], ["waystone", "Waystone – click to go home"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"],
-		["ruin", "A place of note"], ["camp", "Goblin camp"], ["keep_bandit", "Lair: bandits, the dead, beasts..."], ["chest", "Chest you have found"],
-		["find", "Find in the woods"], ["house", "Homestead, farm"], ["mist", "Not explored yet"]] if short else [["you", "You"], ["waystone", "Waystone – click to go home"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"], ["keep_bandit", "Lair: bandits, the dead, beasts..."],
-			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
-			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
-			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
-			["contour", "Contours (1.5 m)"], ["mist", "Not explored yet"]]
-	for entry: Array in rows:
-		_legend_box.add_child(_legend_row(entry[0], entry[1]))
-	if short or float(view.look.get("minor_at", 99999.0)) < 99999.0:
-		var more: Label = Label.new()
-		more.text = "Zoom in to see camps, lairs and finds"
-		UiStyle.label(more, 15, UiStyle.TEXT_DIM)
-		_legend_box.add_child(more)
+	for g: Array in [["Quests", [["q_offer", "Quest"], ["q_ready", "Hand in"], ["q_goal", "Quest goal"], ["waystone", "Waystone"]]],
+			["Danger", [["camp", "Goblin camp"], ["keep_bandit", "Lair"], ["encampment", "Encampment"]]],
+			["Around you", [["you", "You"], ["house", "Farm"], ["chest", "Chest"], ["find", "Find"], ["mist", "Unexplored"]]]]:
+		_legend_box.add_child(_heading(g[0]))
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 3)
+		for e: Array in g[1]:
+			grid.add_child(_legend_row(e[0], e[1], 16))
+		_legend_box.add_child(grid)
+	_legend_box.add_child(_heading("Dangerous places"))
+	_legend_box.add_child(_icon_strip(["wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "blight", "guardian", "grove"]))
+	_legend_box.add_child(_small_text("Grey sign = cleared", 14))
+	if float(view.look.get("minor_at", 99999.0)) < 99999.0:
+		_legend_box.add_child(_small_text("Zoom in to see camps, lairs and finds", 14))
+
+
+## A small heading of the legend: gold capitals with a fine rule after them.
+func _heading(text: String) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var l: Label = Label.new()
+	l.text = text.to_upper()
+	UiStyle.label(l, 13, Color(UiStyle.TITLE, 0.85))
+	row.add_child(l)
+	var r: ColorRect = ColorRect.new()
+	r.color = Color(UiStyle.RULE, 0.8)
+	r.custom_minimum_size = Vector2(0, 1)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(r)
+	var m: MarginContainer = MarginContainer.new()
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_child(row)
+	return m
+
+
+func _small_text(text: String, fs: int, col: Color = UiStyle.TEXT_DIM) -> Label:
+	var l: Label = Label.new()
+	l.text = text
+	UiStyle.label(l, fs, col)
+	return l
+
+
+## A row of place signs without words (their names show when pointed at on the map).
+func _icon_strip(kinds: Array) -> Control:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	for kind: String in kinds:
+		var icon: Control = Control.new()
+		icon.custom_minimum_size = Vector2(42, 34)
+		icon.draw.connect(func() -> void: _legend_icon(icon, kind))
+		grid.add_child(icon)
+	return grid
 
 
 func _rule() -> Control:
@@ -317,23 +363,22 @@ func _rule() -> Control:
 	return r
 
 
-func _legend_row(kind: String, text: String) -> Control:
+func _legend_row(kind: String, text: String, fs: int = 18) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 12 if fs >= 18 else 6)
 	var icon: Control = Control.new()
 	icon.custom_minimum_size = Vector2(34, 24)
 	icon.draw.connect(func() -> void: _legend_icon(icon, kind))
 	row.add_child(icon)
 	var l: Label = Label.new()
 	l.text = text
-	UiStyle.label(l, 18, UiStyle.TEXT)
+	UiStyle.label(l, fs, UiStyle.TEXT)
 	row.add_child(l)
 	return row
 
 
 func _legend_icon(ci: Control, kind: String) -> void:
 	var c: Vector2 = ci.size * 0.5
-	var paper: Color = Color(0.82, 0.77, 0.63)
 	match kind:
 		"keep_bandit":
 			MapView.keep_icon(ci, c + Vector2(-7, 0), "bandit", true, 0.8)
@@ -344,8 +389,6 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.waystone_icon(ci, c, 0.85)
 		"camp":
 			MapView.camp_icon(ci, c, true, 1.0)
-		"cleared":
-			MapView.camp_icon(ci, c, false, 1.0)
 		"encampment":
 			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
 		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "blight", "guardian", "grove":
@@ -363,28 +406,7 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			ci.draw_colored_polygon(body, Color(0.72, 0.52, 0.32))
 			body.append(body[0])
 			ci.draw_polyline(body, MapView.INK, 1.6, true)
-		"roof":
-			ci.draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 14)), Color(0.5, 0.32, 0.22))
-			ci.draw_rect(Rect2(c - Vector2(11, 7), Vector2(22, 14)), MapView.INK, false, 1.5)
-		"trees":
-			for o: Vector2 in [Vector2(-7, 2), Vector2(4, -3), Vector2(7, 5)]:
-				ci.draw_circle(c + o, 7.0, Color(0.27, 0.37, 0.24))
-				ci.draw_circle(c + o + Vector2(-1.5, -1.5), 4.0, Color(0.42, 0.5, 0.3))
-		"meadow":
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.78, 0.71, 0.47))
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.62, 0.66, 0.46), false, 3.0)
-		"path":
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.62, 0.66, 0.46))
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-14, 5), c + Vector2(-3, -2), c + Vector2(14, -5)]),
-				Color(0.74, 0.59, 0.4), 5.0, true)
-		"water":
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.4, 0.56, 0.58))
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.2, 0.3, 0.32), false, 1.5)
 		"mist":
 			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), Color(0.5, 0.58, 0.54))
 			for o: Vector3 in [Vector3(-6, 2, 5), Vector3(1, -1, 6), Vector3(7, 3, 4.5)]:
 				ci.draw_circle(c + Vector2(o.x, o.y), o.z, Color(0.79, 0.81, 0.76, 0.75))
-		"contour":
-			ci.draw_rect(Rect2(c - Vector2(14, 9), Vector2(28, 18)), paper)
-			for i: int in 3:
-				ci.draw_arc(c + Vector2(0, 14), 7.0 + i * 5.0, PI * 1.1, PI * 1.9, 16, MapView.INK * Color(1, 1, 1, 0.6), 1.2, true)

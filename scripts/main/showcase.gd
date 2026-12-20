@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests"]
 
 var main: Node3D
 var dir: String = ""
@@ -422,6 +422,65 @@ func _waystone() -> void:
 		await _save("%s_%s_2_game" % [tag, when])
 	await _go(_open_side(at + Vector2(0, -30.0), 2.0), 16.0)
 	await _view(tag + "_night_3_yard", _clear_eye(at + Vector2(9.0, 13.0), 0.6), 4.5, _ground3(at + Vector2(-6.0, -4.0), 1.0))
+
+
+## The full map with quests taken: their gold zones (near and whole), the tooltip on a place, a lair and a quest giver,
+## and the legend.
+func _map_quests() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	await _go(home, 24.0)
+	main.explored.reveal_all()
+	var map: WorldMap = main.world_map
+	var log: QuestLog = main.quests.log
+	for id: String in ["bram_smoke", "grimble_revenge", "aldous_banners"]:
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		var steps: Array = []
+		steps.resize(q.objectives.size())
+		steps.fill(0)
+		log.quests[id] = {"state": "active", "steps": steps, "choice": ""}
+		if not log.tracked.has(id):
+			log.tracked.append(id)
+	log.tracking_changed.emit()
+	await _physics(10)
+	await _save("quests_0_tracker")
+	map.set_open(true)
+	await _frames(20)
+	await _save("quests_1_whole")
+	map.view.view_size = 520.0
+	map.view.view_center = map._clamp_center(home + Vector2(30, -20))
+	await _frames(6)
+	await _save("quests_2_near")
+	map.set_open(false)
+	await _frames(10)
+	map.set_open(true)
+	await _frames(20)
+	map.view.view_size = 360.0
+	map.view.view_center = map._clamp_center(home + Vector2(20, -10))
+	var mid: Vector2 = home + Vector2(20, -10)
+	var lair: Vector2 = Vector2.ZERO
+	var best: float = INF
+	for site: Dictionary in world.scatter.wild_sites:
+		if site.get("grown", false) and MapView.keeper(site) not in ["", "goblin"] and site["name"] != "":
+			var d: float = (site["at"] as Vector2).distance_to(mid)
+			if d < best:
+				best = d
+				lair = site["at"]
+	var giver: Vector2 = home
+	best = INF
+	for id: String in main.quests.actors:
+		var a: NpcActor3D = main.quests.actors[id]
+		var ap: Vector2 = Vector2(a.global_position.x, a.global_position.z)
+		if a.visible and a.marker.kind in ["offer", "ready"] and ap.distance_to(mid) < best:
+			best = ap.distance_to(mid)
+			giver = ap
+	for spec: Array in [["ruins", world.scatter.sites["ruins"]], ["lair", lair], ["giver", giver]]:
+		map.view.tip_at = map.view.world_to_local(spec[1])
+		await _frames(4)
+		await _save("quests_tip_" + spec[0])
+	map.view.tip_at = Vector2(-1, -1)
+	map.set_open(false)
 
 
 ## The two ramps up the plateau (ForestTerrain.RAMPS) from their foot and from above, and the well by the cottage.

@@ -271,11 +271,13 @@ func pins() -> Array:
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
 		if a.visible and a.marker.kind != "":
-			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind])
+			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet"}.get(a.marker.kind, "")
+			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said])
 	for qid: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if q != null and log.state(qid) == "active":
-			out.append([where(q), "goal"])
+			var i: int = log.current_step(q)
+			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1])
 	return out
 
 

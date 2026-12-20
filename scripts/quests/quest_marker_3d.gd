@@ -7,8 +7,8 @@ extends Node3D
 ## from just over the head (so it never covers it), and fades out close by (the name shows then).
 
 const SHADER: Shader = preload("res://assets/shaders/world/quest_mark.gdshader")
-const SIZE: float = 1.15  # the quad, metres at scale 1; the sign itself is about 0.7 m tall
-const LIFT: float = 0.48  # from the node (just over the head) to the sign's middle, at scale 1
+const SIZE: float = 0.82  # the quad, metres at scale 1; the sign itself is about 0.5 m tall
+const LIFT: float = 0.34  # from the node (just over the head) to the sign's middle, at scale 1
 
 ## Which "?" (quest_mark.gdshader `q_style`).
 static var q_style: int = 0
@@ -45,12 +45,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_sign.position.y = LIFT + sin(_t * 2.2) * 0.05
+	_sign.position.y = LIFT + sin(_t * 2.2) * 0.04
 	var near: float = 1.0
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:
 		var d: float = cam.global_position.distance_to(global_position)
-		scale = Vector3.ONE * clampf(d / 14.0, 0.8, 3.2) * (0.55 if kind == "thing" else 1.0)
+		scale = Vector3.ONE * clampf(d / 16.0, 0.8, 2.3) * (0.55 if kind == "thing" else 1.0)
 		near = smoothstep(2.5, 5.0, d)
 	var lit: bool = kind != "waiting"
 	_mat.set_shader_parameter("fade", (1.0 if lit else 0.7) * near)

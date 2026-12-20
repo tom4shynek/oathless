@@ -1,6 +1,14 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-20 – Quests on the map, tooltips, a shorter legend
+
+- The quest signs over people's heads are about a third smaller (`QuestMarker3D.SIZE`, less growth from afar).
+- A tracked quest's goal on the full map: a soft gold zone (40 m) with a fine bright rim and in its middle the quest's number on a gold coin; the quest tracker shows the same number by each quest (so the map is not filled with names; the name shows on hover). Off the map a pointer on the edge with the number (`MapView._goal`, `quest_badge`). The minimap keeps its ring. Chosen from a ring, dashed zone, banner, route, glow, halo and compass.
+- Tooltips on the full map: pointing at a sign shows a dark card like the action bar's slots (gold name over a fine rule, what it is, danger / cleared, how far). Every drawn sign registers itself with `_hit()`; `QuestWorld3D.pins()` now gives names and the step's line.
+- The legend went from 31 rows (it ran off the screen) to four small groups under gold headings, two to a row; the twelve dangerous places as a row of signs (their names on hover); the land's colours left out.
+- Showcase part `map_quests`.
+
 ## 2026-12-20 – The Waystone: home from anywhere
 
 - `tools/blender/waystone.py`: four proposals of the old people's stone with soft blue signs (material `glow_way`): menhir on a dais, standing ring, pillar with a floating crystal, three stones round a spiral. The menhir (`waystone_01`) was chosen; the others are built only with `proposals`.

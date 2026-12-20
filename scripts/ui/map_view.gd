@@ -50,7 +50,15 @@ var stag: SpiritStag3D
 var explored: ExploredMap
 ## The full map lights the Waystone's sign while the mouse is on it (a click there takes you home).
 var way_hover: bool = false
-## Quest marks (optional): func() -> Array of [world Vector2, kind] – kind offer (gold !), ready (gold ?), goal (a gold ring
+## How far round a quest's goal its gold zone reaches (m).
+const GOAL_ZONE: float = 40.0
+## The full map tells what is under the mouse (tip_at): a dark card with a gold rule (name, what it is, state, how far).
+var tips: bool = false
+## Where the mouse is over the map (-1 = not over it).
+var tip_at: Vector2 = Vector2(-1, -1)
+## What can be hovered this frame: [local point, radius, title, what it is, more (state), world point].
+var _hits: Array = []
+## Quest marks (optional): func() -> Array of [world Vector2, kind, title, line] – kind offer (gold !), ready (gold ?), goal (a gold ring
 ## where a step is to be done), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
 var quest_pins: Callable
 
@@ -182,6 +190,7 @@ func _draw_marks() -> void:
 		return
 	_taken.clear()
 	_names.clear()
+	_hits.clear()
 	var k: float = icon_scale
 	var sites: Dictionary = world.scatter.sites
 	_draw_brooks()
@@ -189,6 +198,7 @@ func _draw_marks() -> void:
 		var lp: Vector2 = world_to_local(mark["at"])
 		if _known(mark["at"]) and _visible(lp, 10.0):
 			landmark_icon(_marks, lp, k)
+			_hit(lp, 12.0 * k, mark["name"], "Landmark – seen from far away", "", mark["at"])
 			if show_labels:
 				_label(lp + Vector2(0, 17 * k), mark["name"], 15, Color(0.22, 0.16, 0.09))
 	for key: String in PLACES:
@@ -197,19 +207,22 @@ func _draw_marks() -> void:
 			if _visible(p, 10.0):
 				var spec: Array = PLACES[key]
 				_place_icon(p, spec[1], k)
+				_hit(p, 12.0 * k, spec[0], "Homestead – your home" if key == "homestead" else ("Old ruins on the plateau" if spec[1] == "ruin" else ("Standing stones" if spec[1] == "ring" else "A farm, people live here")), "", sites[key])
 				if show_labels and _minor_shows():
 					_label(p + Vector2(0, 16 * k), spec[0], 15, Color(0.25, 0.18, 0.1))
 	if sites.has("waystone"):  # home, always known
 		var wp: Vector2 = world_to_local(sites["waystone"])
 		if _visible(wp, 12.0):
 			waystone_icon(_marks, wp, k, way_hover)
-			if way_hover:
+			_hit(wp, 16.0 * k, "Waystone", "Click to travel home", "", sites["waystone"])
+			if way_hover and not tips:
 				_label(wp + Vector2(0, 21 * k), "Waystone – click to travel home", 16, Color(0.1, 0.22, 0.4))
 	for id: String in WorldPlaces.PLACES:
 		var place: Dictionary = WorldPlaces.PLACES[id]
 		var p: Vector2 = world_to_local(place["at"])
 		if _visible(p, 12.0):
 			place_icon(_marks, p, place["icon"], k)
+			_hit(p, 15.0 * k, place["name"], PLACE_WORDS.get(place["icon"], "A place of note"), "", place["at"])
 			if show_labels:
 				_label(p + Vector2(0, 22 * k), place["name"], 16, Color(0.36, 0.1, 0.05))
 	if camps != null and _minor_shows():
@@ -219,6 +232,8 @@ func _draw_marks() -> void:
 			var p: Vector2 = world_to_local(camps.camps[i])
 			if _visible(p, 8.0):
 				camp_icon(_marks, p, camps.alive_in(i) > 0, k)
+				var left: int = camps.alive_in(i)
+				_hit(p, 10.0 * k, "Goblin camp", "Goblins keep it", "%d goblins" % left if left > 0 else "Cleared", camps.camps[i])
 	if sites.has("encampment"):
 		var c: Vector2 = sites["encampment"]
 		var p: Vector2 = world_to_local(c)
@@ -228,6 +243,7 @@ func _draw_marks() -> void:
 				alive += camps.alive_in(i)
 		if _visible(p, 14.0):
 			encampment_icon(_marks, p, alive > 0, k * 1.15)
+			_hit(p, 16.0 * k, "Goblin Encampment", "The goblins' stronghold – go strong", "%d goblins" % alive if alive > 0 else "Cleared", c)
 			if show_labels:
 				_label(p + Vector2(0, 24 * k), "Goblin Encampment", 17, Color(0.45, 0.08, 0.04))
 				_label(p + Vector2(0, 42 * k), "%d goblins" % alive if alive > 0 else "cleared", 13, Color(0.3, 0.2, 0.12))
@@ -243,6 +259,7 @@ func _draw_marks() -> void:
 		if _visible(p, 8.0):
 			var alive: bool = wild == null or wild.alive_in(site.get("band_index", -1)) > 0
 			keep_icon(_marks, p, kind, alive, k * 0.9)
+			_hit(p, 10.0 * k, site["name"] if site["name"] != "" else "A held place", KEEPER_WORDS.get(kind, "Something lives here"), "Danger" if alive else "Cleared", site["at"])
 			if show_labels and view_size < _small_names() and site["name"] != "":
 				_label(p + Vector2(0, 15 * k), site["name"], 13, Color(0.36, 0.1, 0.05, 0.9))
 	for site: Dictionary in world.scatter.wild_sites:  # other finds in the woods, once the player was there
@@ -251,6 +268,7 @@ func _draw_marks() -> void:
 		var p: Vector2 = world_to_local(site["at"])
 		if _visible(p, 6.0):
 			find_icon(_marks, p, k)
+			_hit(p, 8.0 * k, site["name"], "Found in the woods", "", site["at"])
 			if show_labels and view_size < _small_names():
 				_label(p + Vector2(0, 14 * k), site["name"], 13, Color(0.25, 0.18, 0.1, 0.9))
 	for n: Node in get_tree().get_nodes_in_group(TreasureChest3D.GROUP):
@@ -258,6 +276,7 @@ func _draw_marks() -> void:
 		var p: Vector2 = world_to_local(chest.ground())
 		if chest.found and not chest.is_open and _minor_shows() and _visible(p, 8.0):
 			chest_icon(_marks, p, k)
+			_hit(p, 9.0 * k, "Chest", "You found it – not opened yet", "", chest.ground())
 	if show_labels:
 		for pond: Dictionary in WorldPlaces.PONDS:
 			if _known(pond["at"]) and _minor_shows():
@@ -269,11 +288,17 @@ func _draw_marks() -> void:
 	if quest_pins.is_valid():
 		for pin: Array in quest_pins.call():
 			var qp: Vector2 = world_to_local(pin[0])
-			if _visible(qp, 10.0):
+			var title: String = pin[2] if pin.size() > 2 else ""
+			var words: String = pin[3] if pin.size() > 3 else ""
+			if pin[1] == "goal" and not circle:
+				_goal(qp, pin[4] if pin.size() > 4 else 0, k)
+				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
+			elif _visible(qp, 10.0):
 				var qk: float = k
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
 				quest_icon(_marks, qp, pin[1], qk)
+				_hit(qp, 11.0 * k, title, "Quest goal" if pin[1] == "goal" else "Quest", words, pin[0])
 			elif circle and pin[1] == "goal":
 				var qd: Vector2 = (qp - size * 0.5).normalized()
 				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, Color(0.95, 0.72, 0.25))
@@ -284,8 +309,127 @@ func _draw_marks() -> void:
 			stag_icon(_marks, sp, k * 1.4)
 	_draw_names()
 	if player != null and is_instance_valid(player):
-		player_icon(_marks, world_to_local(Vector2(player.global_position.x, player.global_position.z)),
-			player.facing(), k)
+		var me: Vector2 = world_to_local(Vector2(player.global_position.x, player.global_position.z))
+		player_icon(_marks, me, player.facing(), k)
+		_hit(me, 12.0 * k, "You", world.place_name(player.global_position.x, player.global_position.z), "", Vector2(player.global_position.x, player.global_position.z))
+	if tips and tip_at.x >= 0.0:
+		_draw_tip()
+
+
+const PLACE_WORDS: Dictionary = {
+	"wolf": "Wolves' land – they hunt in packs", "bear": "Bears' land – slow, but they hit hard", "cave": "A cave – spiders in the dark",
+	"ruin": "Ancient ruins – the dead walk here", "shrine": "A corrupted shrine", "bandit": "Bandits' camp", "battle": "An old battlefield – restless dead",
+	"witch": "Witches' hollow", "hamlet": "Robbers' hamlet", "serpent": "Serpent Stones", "blight": "The Corrupted Forest – treants",
+	"guardian": "The Guardian's Hollow – the boss", "grove": "The Ancient Grove – its great chest"}
+const KEEPER_WORDS: Dictionary = {
+	"bandit": "Held by bandits", "dead": "The dead walk here", "spider": "Giant spiders", "slime": "Slimes", "treant": "Treants",
+	"goblin": "Goblins", "beast": "Wild beasts"}
+
+
+## Something under the mouse can tell about itself (tips).
+func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: Vector2) -> void:
+	if tips and title != "":
+		_hits.append([p, r, title, what, more, at])
+
+
+## A tracked quest's goal: a soft gold wash over where it is to be done, a fine bright rim under a glow and in its
+## middle the quest's number (as in the QuestTracker); off the map, a pointer on its edge with the number.
+func _goal(p: Vector2, number: int, k: float) -> void:
+	var gold: Color = Color(1.0, 0.8, 0.34)
+	if not _visible(p, 10.0):
+		var dir: Vector2 = (p - size * 0.5).normalized()
+		var edge: Vector2 = size * 0.5 + dir * minf(absf(size.x * 0.5 / maxf(absf(dir.x), 0.001)), absf(size.y * 0.5 / maxf(absf(dir.y), 0.001))) - dir * 22.0
+		_pointer(edge, dir, gold)
+		quest_badge(_marks, edge - dir * 20.0, number, 10.0)
+		return
+	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 2.2)
+	var r: float = maxf(GOAL_ZONE * minf(size.x, size.y) / view_size, 22.0 * k)
+	_marks.draw_circle(p, r, Color(1.0, 0.78, 0.32, 0.22 + 0.05 * beat))
+	_marks.draw_arc(p, r + 1.5, 0, TAU, 64, Color(1.0, 0.8, 0.3, 0.25), 6.0, true)
+	_marks.draw_arc(p, r, 0, TAU, 64, Color(1.0, 0.9, 0.6), 1.2, true)
+	quest_badge(_marks, p, number, 12.0 * maxf(k, 1.0))
+
+
+## The quest's number on a gold coin, the same on the map and in the QuestTracker.
+static func quest_badge(ci: CanvasItem, p: Vector2, number: int, r: float) -> void:
+	var font: Font = map_font()
+	var text: String = str(number) if number > 0 else "?"
+	var fs: int = roundi(r * 1.45)
+	var gold: Color = Color(1.0, 0.8, 0.3)
+	var dark: Color = Color(0.13, 0.08, 0.03)
+	ci.draw_circle(p + Vector2(0, 1.5), r + 1.5, Color(0, 0, 0, 0.35))
+	ci.draw_circle(p, r, gold)
+	ci.draw_circle(p + Vector2(-r * 0.25, -r * 0.3), r * 0.55, Color(1.0, 0.93, 0.6, 0.45))
+	ci.draw_arc(p, r, 0, TAU, 32, dark, 1.6, true)
+	var w: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	ci.draw_string(font, p + Vector2(-w.x * 0.5, fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, dark)
+
+
+## A short dark label with a gold word, centred over `p`.
+func _tag(p: Vector2, text: String, fs: int, col: Color, dark: Color) -> void:
+	if text == "":
+		return
+	var font: Font = map_font()
+	var w: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	var box: Rect2 = Rect2(p - Vector2(w.x * 0.5 + 9.0, fs * 0.8), Vector2(w.x + 18.0, fs * 1.5))
+	box.position = box.position.clamp(Vector2(4, 4), size - box.size - Vector2(4, 4))
+	var sb: StyleBoxFlat = UiStyle.box(Color(dark, 0.86), Color(col, 0.42), 1, 5)
+	_marks.draw_style_box(sb, box)
+	_marks.draw_string(font, box.position + Vector2(9.0, fs * 1.08), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+## The tooltip of what is under the mouse: a dark card like the action bar's slots (round corners, a hairline edge,
+## a gold diamond on top), the name in gold over a fine rule, what it is, its state (red danger, green cleared) and how far.
+func _draw_tip() -> void:
+	var best: Array = []
+	var bd: float = INF
+	for h: Array in _hits:
+		var d: float = (h[0] as Vector2).distance_to(tip_at)
+		if d < float(h[1]) + 4.0 and d < bd:
+			bd = d
+			best = h
+	if best.is_empty():
+		return
+	var font: Font = map_font()
+	var p: Vector2 = best[0]
+	var r: float = float(best[1])
+	var title: String = best[2]
+	var what: String = best[3]
+	var more: String = best[4]
+	_marks.draw_arc(p, r + 3.0, 0, TAU, 32, Color(1.0, 0.92, 0.6, 0.9), 2.0, true)
+	var dim: Color = Color(0.86, 0.8, 0.7)
+	var lines: Array = [[title, 19, UiStyle.TITLE]]
+	if what != "":
+		lines.append([what, 15, dim])
+	if more != "":
+		var bad: bool = more == "Danger" or more.ends_with("goblins")
+		lines.append([more, 15, Color(1.0, 0.5, 0.4) if bad else Color(0.62, 0.9, 0.5)])
+	if player != null and is_instance_valid(player) and title != "You":
+		lines.append(["%d m away" % roundi(Vector2(player.global_position.x, player.global_position.z).distance_to(best[5])), 14, Color(dim, 0.7)])
+	var w: float = 0.0
+	var h: float = 23.0
+	for l: Array in lines:
+		w = maxf(w, font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x)
+		h += float(l[1]) * 1.32
+	var box: Rect2 = Rect2(p + Vector2(r + 14.0, -h * 0.5), Vector2(w + 30.0, h))
+	if box.end.x > size.x - 6.0:
+		box.position.x = p.x - r - 14.0 - box.size.x
+	box.position = box.position.clamp(Vector2(6, 6), size - box.size - Vector2(6, 6))
+	var sb: StyleBoxFlat = UiStyle.box(Color(0.09, 0.07, 0.05, 0.94), Color(UiStyle.SLOT_FULL_BORDER, 0.7), 1, 7)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0, 3)
+	_marks.draw_style_box(sb, box)
+	UiStyle.draw_diamond(_marks, Vector2(box.get_center().x, box.position.y), 4.0, Color(0.16, 0.11, 0.07), UiStyle.TITLE)
+	var y: float = box.position.y + 8.0
+	for i: int in lines.size():
+		var l: Array = lines[i]
+		y += float(l[1]) * 1.12
+		_marks.draw_string(font, Vector2(box.position.x + 15.0, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2])
+		y += float(l[1]) * 0.2
+		if i == 0:
+			_marks.draw_line(Vector2(box.position.x + 15.0, y + 2.0), Vector2(box.end.x - 15.0, y + 2.0), Color(UiStyle.RULE, 0.7), 1.0)
+			y += 7.0
 
 
 ## The brooks, where the player has been.
