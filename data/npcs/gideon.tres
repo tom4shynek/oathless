@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gideon"
+display_name = "Gideon Ashe"
+title = "Last of Ashford"
+home = "ashford"
+offset = Vector2(-30.0, 6.0)
+model = "npc_gideon"
+scale = 1.0
+look = "Thin, hollow-eyed, ash-grey stubble, a torn shirt, a bandaged arm, sits by a cold fire outside the burnt village."
+voice = "Flat, tired; wakes up only when he speaks of his daughter."
+greeting = "Nothing left here. Go on."
+idle_lines = PackedStringArray("They came at night.", "Lissa would be twelve now.", "Ash gets everywhere.")
+quests = PackedStringArray("gideon_heirloom", "gideon_bury", "gideon_lissa")

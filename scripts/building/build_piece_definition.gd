@@ -1,7 +1,9 @@
 class_name BuildPieceDefinition
 extends Resource
-## One piece the player can build: the item it is (made at the Builder's Bench, spent when placed,
-## given back when taken down), the kit model, its tab in the build menu and how it snaps.
+## One piece the player can build: the kit model, its tab in the build menu and how it snaps, and what it costs.
+## The shapes of a house (floors, walls, roofs, fences) are built of a building material (`material`, `cost` of it, made
+## by the ten at the Builder's Bench, given back when taken down); furniture, lights, doors and decorations are items
+## of their own (`item`, made one by one). `item` also names and pictures every piece.
 ## Written by tools/build/build_pieces.py – change pieces there.
 
 const FOLDER: String = "res://data/build/"
@@ -15,11 +17,22 @@ const RISE: float = 2.0
 
 @export var id: String = ""
 @export var item: ItemDefinition
+## What it is built of and how much of it (null = the item itself is spent).
+@export var material: ItemDefinition
+@export var cost: int = 0
+## Its place in the menu.
+@export var menu_order: int = 0
 ## Model of the wildwood kit (assets/source_models/wildwood/<model>.gltf).
 @export var model: String = ""
 @export var tab: String = "Decor"
-## floor, wall, gable, pillar, roof, ridge, door, gate, fence, free, wall_mount
+## floor, wall, gable, pillar, roof, ridge, small, door, gate, fence, free, wall_mount
 @export var snap: String = "free"
+## A wall half as wide (1.5 m): two of them fill an edge.
+@export var half: bool = false
+## Height of the piece where it is not its snap's own (half-height walls, low walls); 0 = the usual.
+@export var top: float = 0.0
+## The small roofs: "lean" covers half a cell, "corner" a quarter.
+@export var small: String = ""
 ## Free pieces turn in steps of this many degrees (R).
 @export var turn_step: float = 15.0
 ## Blocks the way (walls, furniture); rugs and candles do not.
@@ -63,10 +76,9 @@ static func of_tab(tab_name: String) -> Array[BuildPieceDefinition]:
 	return out
 
 
-## Its place in the menu: the order of its recipe.
+## Its place in the menu.
 func order() -> int:
-	var path: String = "res://data/recipes/%s.tres" % id
-	return (load(path) as RecipeDefinition).order if ResourceLoader.exists(path) else 9999
+	return menu_order if menu_order > 0 else 9999
 
 
 func is_structure() -> bool:
@@ -80,13 +92,29 @@ func on_edge() -> bool:
 
 ## Hidden while the player stands under it (roofs and what closes them).
 func is_roof() -> bool:
-	return snap == "roof" or snap == "ridge" or snap == "gable"
+	return snap == "roof" or snap == "ridge" or snap == "gable" or snap == "small"
 
 
 ## Top of the piece above its base (m): what the next piece on the same edge stands on.
 func height() -> float:
+	if top > 0.0:
+		return top
 	if snap == "gable":
 		return RISE
-	if model.ends_with("_04"):  # the low walls
+	if model.ends_with("_04") and model.begins_with("build_wall_"):  # the low walls
 		return 1.2
 	return WALL_H
+
+
+## Pieces of a tab built of this material (null = those of no material), in order.
+static func of_material(tab_name: String, mat: ItemDefinition) -> Array[BuildPieceDefinition]:
+	return of_tab(tab_name).filter(func(d: BuildPieceDefinition) -> bool: return d.material == mat)
+
+
+## The materials the pieces of a tab are built of, in the order they first come.
+static func materials_of(tab_name: String) -> Array[ItemDefinition]:
+	var out: Array[ItemDefinition] = []
+	for d: BuildPieceDefinition in of_tab(tab_name):
+		if d.material != null and not out.has(d.material):
+			out.append(d.material)
+	return out

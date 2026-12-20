@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "grimble"
+display_name = "Grimble"
+title = "Goblin outcast"
+home = "encampment"
+offset = Vector2(-38.0, 22.0)
+model = "forest_goblin"
+scale = 1.0
+look = "A small goblin with one ear torn off, a cloak made of a flour sack, a lantern bigger than his head."
+voice = "Squeaky, sly, refers to himself as 'Grimble'; terrified of his old chief."
+greeting = "Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock."
+idle_lines = PackedStringArray("Chief threw Grimble out. For eating. One goat. ONE.", "Shiny? You have shiny?", "Grimble knows the back way.")
+quests = PackedStringArray("grimble_shiny", "grimble_back_way", "grimble_revenge")

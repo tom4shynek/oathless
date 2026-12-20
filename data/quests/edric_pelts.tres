@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "edric_pelts"
+giver = "edric"
+display_name = "Hides Before Snow"
+level = 3
+area = "Trapper's Cabin"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "small_hide", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "animal_hide", "count": 3, "place": "", "model": "", "label": ""}])
+xp = 90
+coins = 25
+items = Dictionary[String, int]({"leather": 4})
+offer = PackedStringArray("Snow's coming. Hides fetch double in snow.", "Rabbit, deer. Clean kills.", "Six small, three big. I'll split the coin.")
+questions = PackedStringArray()
+accept = "Clean kills."
+decline = "Hunt your own."
+waiting = "Snow's not waiting."
+done = PackedStringArray("Clean. Good. You've done this before.", "Leather. Tanned it myself.")
+journal = "Edric the trapper needs hides before the snow comes."
+summary = "Bring Edric hides"

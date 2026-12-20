@@ -4,8 +4,8 @@ extends VBoxContainer
 ## then out of the way; H brings them back.
 
 const ACTION: StringName = &"toggle_help"
-const ROWS: Array[PackedStringArray] = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft"],
-	["I", "Character and backpack"], ["K", "Talents"], ["M", "Map"], ["Wheel", "Zoom"], ["Esc", "Pause"], ["H", "Show or hide this"]]
+const ROWS: Array[PackedStringArray] = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft, talk"],
+	["I", "Character and backpack"], ["K", "Talents"], ["M", "Map"], ["J", "Quest journal"], ["Wheel", "Zoom"], ["Esc", "Pause"], ["H", "Show or hide this"]]
 const FIRST: float = 22.0
 
 var _left: float = FIRST

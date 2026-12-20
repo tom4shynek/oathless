@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ingrith_old_road"
+giver = "ingrith"
+display_name = "The Old Road North"
+level = 11
+area = "The Old Stones"
+after = "ingrith_twelfth_stone"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "wardens_rest", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "warden_door", "count": 1, "place": "wardens_rest", "model": "rune_stone_01", "label": "Open the Warden's door"}, {"kind": "talk", "target": "ingrith", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 450
+coins = 80
+items = Dictionary[String, int]({"forestheart_wand": 1})
+offer = PackedStringArray("All the runes point to one place. Wardens' Rest. Past Thorngate.", "Something was sealed there. Something the wardens kept from the blight.", "Open it. Tell me what's inside. I'm too old to be brave.")
+questions = PackedStringArray()
+accept = "I'll open it."
+decline = "Some doors stay shut."
+waiting = "Past Thorngate. Be careful. Be QUICK."
+done = PackedStringArray("A seed? The wardens kept... a seed? A good one?", "Then the Grove can grow again. Oh. Oh, take this, take anything.")
+journal = "The runes point to Wardens' Rest, beyond Thorngate. Open what the wardens sealed."
+summary = "Open the door at Wardens' Rest"

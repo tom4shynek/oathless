@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1")
 id = "herb_rack"
-order = 672
+order = 749
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

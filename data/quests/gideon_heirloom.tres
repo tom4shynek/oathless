@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gideon_heirloom"
+giver = "gideon"
+display_name = "What the Fire Left"
+level = 6
+area = "Ashford"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "ashford", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "gideon_box", "count": 1, "place": "ashford", "model": "quest_box_01", "label": "Find Gideon's tin box"}, {"kind": "kill", "target": "forest_bandit", "count": 5, "place": "ashford", "model": "", "label": "Defeat Bandits"}])
+xp = 180
+coins = 10
+items = Dictionary[String, int]({"hunters_pendant": 1})
+offer = PackedStringArray("My house was the one with the blue door. There's no door now.", "Under the hearth. A small box. Whoever lives in Ashford now won't let me near.", "I don't care about the box. I care what's in it.")
+questions = PackedStringArray()
+accept = "I'll get the box."
+decline = "Let the past burn."
+waiting = "Blue door. Under the hearth."
+done = PackedStringArray("Her drawings. Lissa's drawings.", "...Take the pendant. I can't wear it. It was her mother's.")
+journal = "Gideon wants the box under the hearth of his burnt house in Ashford."
+summary = "Find Gideon's box in Ashford"

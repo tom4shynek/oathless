@@ -35,6 +35,8 @@ const GROUPS: Dictionary = {
 	"build": [["build_structure"], 300, "Building: floors, walls, gables, roofs, doors, steps, fences"],
 	"furnish": [["build_furniture", "build_light"], 260, "Building: furniture and lights"],
 	"decor": [["build_decor"], 260, "Building: decorations"],
+	"shapes": [["build_shapes"], 300, "Building: new shapes (half walls, half-height walls, roof corners, small roofs, ridge ends, pyramids)"],
+	"materials": [["build_materials"], 300, "Building: new materials (wattle and daub, fieldstone, boards, blackstone, living willow; slate, turf, board roofs)"],
 }
 ## Families of built things: their own sheet.
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",

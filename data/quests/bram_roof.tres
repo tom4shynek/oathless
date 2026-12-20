@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bram_roof"
+giver = "bram"
+display_name = "A Roof of Your Own"
+level = 2
+area = "Homestead"
+after = "bram_firewood"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "craft", "target": "block_wood", "count": 20, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "Foundations", "count": 2, "place": "", "model": "", "label": "Build Foundations"}, {"kind": "build", "target": "Walls", "count": 6, "place": "", "model": "", "label": "Build Walls"}, {"kind": "build", "target": "Roofs", "count": 2, "place": "", "model": "", "label": "Build Roofs"}])
+xp = 120
+coins = 10
+items = Dictionary[String, int]({"block_thatch": 20, "bed": 1})
+offer = PackedStringArray("You can't sleep on my floor forever. My dog wants it back.", "Take the hammer, go to the Builder's Bench, make yourself some wood blocks.", "Two floors, six walls, a roof. Doesn't need to be pretty. Mine wasn't, first time.", "Build it near here. I'll come and laugh at it.")
+questions = PackedStringArray("How do I build?", "Hammer in hand, pick a piece, click where the ground's green. R turns it. X takes it down if you mess up.", "What's a wood block?", "Logs cut square. The bench makes ten at a go. Walls eat them like goats eat washing.")
+accept = "A house. Right."
+decline = "I like your floor."
+waiting = "Walls first, then the roof. Unless you're a bird."
+done = PackedStringArray("Well now. It leans a bit.", "...They all lean a bit. Here, a bed. And thatch, for when the rain finds the holes.")
+journal = "Bram wants you to build a small shelter of your own near the homestead: two floors, six walls and a roof."
+summary = "Build a shelter near the homestead"

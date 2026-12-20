@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/items/peak_timber.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_timber.tres" id="material"]
 
 [resource]
 script = ExtResource("1")
@@ -10,3 +11,6 @@ item = ExtResource("item")
 model = "build_peak_timber_01"
 tab = "Roofs"
 snap = "gable"
+menu_order = 629
+material = ExtResource("material")
+cost = 8

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fenwick"
+display_name = "Fenwick Moss"
+title = "Fisherman of Mirror Tarn"
+home = "mirror_tarn"
+offset = Vector2(-9.0, 3.0)
+model = "npc_fenwick"
+scale = 1.0
+look = "Weathered, thin, white stubble, an oilskin hat with a wide brim, a rod and a creel."
+voice = "Talks to the water more than to people; every story ends with a fish."
+greeting = "Shh. They're listening."
+idle_lines = PackedStringArray("The big one's still down there.", "Never trust a still pond.", "Heron's been at my lines again.")
+quests = PackedStringArray("fenwick_heron", "fenwick_bell", "fenwick_old_king")

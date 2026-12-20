@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/roof_thatch_small.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_thatch.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "roof_thatch_small"
+item = ExtResource("item")
+model = "build_roofs_thatch_03"
+tab = "Roofs"
+snap = "small"
+menu_order = 671
+material = ExtResource("material")
+cost = 5
+small = "lean"

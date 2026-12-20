@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gideon_lissa"
+giver = "gideon"
+display_name = "Lissa"
+level = 9
+area = "Ashford"
+after = "gideon_bury"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "cutthroat_camp", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "rook", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "go", "target": "bandit_hideout", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "lissa_ribbon", "count": 1, "place": "bandit_hideout", "model": "quest_bundle_01", "label": "Find Lissa's ribbon"}, {"kind": "kill", "target": "forest_bandit", "count": 6, "place": "bandit_hideout", "model": "", "label": "Defeat Bandits"}])
+xp = 380
+coins = 60
+items = Dictionary[String, int]({"ring_of_vitality": 1})
+offer = PackedStringArray("Her body wasn't among them. I looked. I looked at every one.", "The ones who burned Ashford took people. To sell.", "Someone in the bandit camps knows. Please.")
+questions = PackedStringArray()
+accept = "I'll find out."
+decline = "She's gone, Gideon."
+waiting = "Please."
+done = PackedStringArray("A ribbon. Hers. She tied it - she left it for me.", "She's alive. She's ALIVE. Rook says they took the children south. I'm going south.", "(He gives you everything he has.)")
+journal = "Gideon's daughter Lissa was not among the dead of Ashford. Find out what happened to her."
+summary = "Learn what became of Lissa"

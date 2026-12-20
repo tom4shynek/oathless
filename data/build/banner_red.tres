@@ -10,3 +10,4 @@ item = ExtResource("item")
 model = "deco_banner_01"
 tab = "Decor"
 snap = "wall_mount"
+menu_order = 738

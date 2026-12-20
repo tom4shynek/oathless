@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tor_bellows"
+giver = "tor"
+display_name = "Hot Air"
+level = 4
+area = "Smithy"
+after = "tor_ore"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "leather", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "resin", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "wood_plank", "count": 4, "place": "", "model": "", "label": ""}])
+xp = 110
+coins = 15
+items = Dictionary[String, int]({"iron_ingot": 4})
+offer = PackedStringArray("Bellows split.", "Leather, resin, planks. Four, three, four.", "Forge breathes, I work. Forge coughs, I don't.")
+questions = PackedStringArray()
+accept = "Got it."
+decline = "Later."
+waiting = "Still coughing."
+done = PackedStringArray("Breathes like a bull.", "Ingots. From the first heat.")
+journal = "Tor's bellows split. Bring leather, resin and planks to mend them."
+summary = "Mend Tor's bellows"

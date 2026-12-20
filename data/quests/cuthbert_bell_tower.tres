@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cuthbert_bell_tower"
+giver = "cuthbert"
+display_name = "Ring for Supper"
+level = 6
+area = "Ancient Ruins"
+after = "cuthbert_fragments"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "craft", "target": "block_stone", "count": 20, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "Walls", "count": 4, "place": "", "model": "", "label": "Build Walls"}, {"kind": "build", "target": "pillar_stone", "count": 2, "place": "", "model": "", "label": "Build a stone pillar"}, {"kind": "use", "target": "ruin_bell", "count": 1, "place": "ancient_ruins", "model": "lore_bell_01", "label": "Toll the ruin bell"}])
+xp = 200
+coins = 20
+items = Dictionary[String, int]({"candelabra": 1})
+offer = PackedStringArray("There was a bell here once. The tower fell. The bell, remarkably, did not.", "Build me four walls and two pillars to hang it on.", "Every hermit needs a bell. Otherwise who calls him to supper?")
+questions = PackedStringArray()
+accept = "I'll build it."
+decline = "Ring it yourself."
+waiting = "Four walls, two pillars. Stone, if you love me."
+done = PackedStringArray("(DONG.) Ah. Supper.", "Candelabra. It was the abbot's. He won't mind. He's been dead two hundred years.")
+journal = "Build Cuthbert a little bell tower in the ruins."
+summary = "Build Cuthbert a bell tower"

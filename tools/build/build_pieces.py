@@ -10,47 +10,114 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-# id, kit model, name, description, tab, snap, item category, recipe {material: n}, extra
-# snap: floor | wall | gable | pillar | roof | door | gate | fence | free | wall_mount
+# The building materials (Enshrouded's way): the Builder's Bench makes them by the ten, the shapes of the
+# Foundations, Walls, Roofs and Fences tabs are built of them (each takes so many), furniture is made piece by piece.
+# id, kit model of its icon, name, description, recipe {item: n} for AMOUNT
+AMOUNT = 10
+MATERIALS = [
+    ("block_wood", "build_block_01", "Wood Block", "Logs cut to length. Log walls, plank floors, posts, fences.", {"wood": 4}),
+    ("block_stone", "build_block_02", "Stone Block", "Dressed stone. Stone walls, flagstones, cobbles, pillars, steps.", {"stone": 5}),
+    ("block_timber", "build_block_03", "Timber and Plaster", "Oak beams and lime plaster. Timbered walls and gables.", {"wood_plank": 2, "stone": 2, "dry_grass": 2}),
+    ("block_thatch", "build_block_04", "Thatch Bundle", "Bound straw and reed. Thatched roofs.", {"dry_grass": 6, "plant_fiber": 1}),
+    ("block_shingle", "build_block_05", "Shingles", "Split oak shingles. Shingle roofs.", {"wood_plank": 3, "resin": 1}),
+    ("block_wattle", "build_block_06", "Wattle and Daub", "Hazel rods and clay with straw. Wattle walls.", {"wood": 2, "dry_grass": 2, "plant_fiber": 1}),
+    ("block_fieldstone", "build_block_07", "Fieldstones", "Round stones off the fields, and lime. Fieldstone walls.", {"stone": 4}),
+    ("block_boards", "build_block_08", "Boards", "Sawn boards and battens. Board walls and board roofs.", {"wood_plank": 4}),
+    ("block_blackstone", "build_block_09", "Blackstone Block", "Dark stone from the old keeps. Blackstone walls.", {"stone": 5, "coal": 1}),
+    ("block_willow", "build_block_10", "Living Willow", "Willow rods cut green: they take root and leaf. Willow walls.", {"wood": 2, "greenleaf": 2, "plant_fiber": 1}),
+    ("block_slate", "build_block_11", "Slates", "Thin split slate. Slate roofs.", {"stone": 4, "wood_plank": 1}),
+    ("block_turf", "build_block_12", "Turf", "Sods of grass on birch bark. Turf roofs.", {"dry_grass": 3, "greenleaf": 2, "bark": 1}),
+]
+
+# id, kit model, name, description, tab, snap, item category, recipe {item: n} or (building material, how many), extra
+# snap: floor | wall | gable | pillar | roof | ridge | small | door | gate | fence | free | wall_mount
+# extra: half = a half-width wall (1.5 m, two on an edge), top = height (m) where it is not the snap's own,
+#        small = "lean" (half a cell) or "corner" (a quarter) for the small roofs
 PIECES = [
     # ---- foundations
-    ("floor_boards", "build_floor_01", "Plank Floor", "A floor of oak boards on a stone footing. Walls stand on its edges.", "Foundations", "floor", "build", {"wood_plank": 4, "stone": 4}),
-    ("floor_flagstone", "build_floor_02", "Flagstone Floor", "Big flat stones on a footing.", "Foundations", "floor", "build", {"stone": 9}),
-    ("floor_cobble", "build_floor_03", "Cobbled Floor", "Rough cobbles, for a yard or a workshop.", "Foundations", "floor", "build", {"stone": 7}),
-    ("stone_steps", "build_steps_01", "Stone Steps", "Three steps up to a floor.", "Foundations", "free", "build", {"stone": 5}, {"turn": 90.0, "solid": False}),
+    ("floor_boards", "build_floor_01", "Plank Floor", "A floor of oak boards on a stone footing. Walls stand on its edges.", "Foundations", "floor", "build", ("block_wood", 8)),
+    ("floor_flagstone", "build_floor_02", "Flagstone Floor", "Big flat stones on a footing.", "Foundations", "floor", "build", ("block_stone", 8)),
+    ("floor_cobble", "build_floor_03", "Cobbled Floor", "Rough cobbles, for a yard or a workshop.", "Foundations", "floor", "build", ("block_stone", 6)),
+    ("stone_steps", "build_steps_01", "Stone Steps", "Three steps up to a floor.", "Foundations", "free", "build", ("block_stone", 6), {"turn": 90.0, "solid": False}),
     # ---- walls
-    ("wall_log", "build_wall_log_01", "Log Wall", "Logs laid one on another.", "Walls", "wall", "build", {"wood": 6}),
-    ("wall_log_window", "build_wall_log_02", "Log Wall, Window", "Logs with a shuttered window.", "Walls", "wall", "build", {"wood": 5, "wood_plank": 1}),
-    ("wall_log_door", "build_wall_log_03", "Log Wall, Doorway", "Logs round a doorway. A door can hang in it.", "Walls", "wall", "build", {"wood": 5}, {"doorway": True}),
-    ("wall_log_low", "build_wall_log_04", "Low Log Wall", "Waist-high, for a porch or a pen.", "Walls", "wall", "build", {"wood": 3}),
-    ("wall_stone", "build_wall_stone_01", "Stone Wall", "Cut stone in courses.", "Walls", "wall", "build", {"stone": 9, "wood": 1}),
-    ("wall_stone_window", "build_wall_stone_02", "Stone Wall, Window", "Cut stone with a barred window.", "Walls", "wall", "build", {"stone": 8, "iron_ingot": 1}),
-    ("wall_stone_door", "build_wall_stone_03", "Stone Wall, Archway", "An arched doorway in cut stone. A door can hang in it.", "Walls", "wall", "build", {"stone": 8}, {"doorway": True}),
-    ("wall_stone_low", "build_wall_stone_04", "Low Stone Wall", "Waist-high cut stone with a cap.", "Walls", "wall", "build", {"stone": 4}),
-    ("wall_timber", "build_wall_timber_01", "Timbered Wall", "An oak frame filled with lime plaster.", "Walls", "wall", "build", {"wood_plank": 3, "stone": 3, "dry_grass": 2}),
-    ("wall_timber_window", "build_wall_timber_02", "Timbered Wall, Window", "Oak and plaster with a shuttered window.", "Walls", "wall", "build", {"wood_plank": 4, "stone": 2, "dry_grass": 2}),
-    ("wall_timber_door", "build_wall_timber_03", "Timbered Wall, Doorway", "Oak and plaster round a doorway. A door can hang in it.", "Walls", "wall", "build", {"wood_plank": 3, "stone": 2, "dry_grass": 1}, {"doorway": True}),
-    ("wall_timber_low", "build_wall_timber_04", "Low Timbered Wall", "A low frame on a stone sill.", "Walls", "wall", "build", {"wood_plank": 2, "stone": 2}),
-    ("pillar_oak", "build_pillar_01", "Oak Post", "A squared post with braces, for a corner or a porch.", "Walls", "pillar", "build", {"wood": 3, "stone": 1}),
-    ("pillar_stone", "build_pillar_02", "Stone Pillar", "A pillar of cut stone.", "Walls", "pillar", "build", {"stone": 6}),
+    ("wall_log", "build_wall_log_01", "Log Wall", "Logs laid one on another.", "Walls", "wall", "build", ("block_wood", 12)),
+    ("wall_log_window", "build_wall_log_02", "Log Wall, Window", "Logs with a shuttered window.", "Walls", "wall", "build", ("block_wood", 10)),
+    ("wall_log_door", "build_wall_log_03", "Log Wall, Doorway", "Logs round a doorway. A door can hang in it.", "Walls", "wall", "build", ("block_wood", 10), {"doorway": True}),
+    ("wall_log_low", "build_wall_log_04", "Low Log Wall", "Waist-high, for a porch or a pen.", "Walls", "wall", "build", ("block_wood", 6)),
+    ("wall_stone", "build_wall_stone_01", "Stone Wall", "Cut stone in courses.", "Walls", "wall", "build", ("block_stone", 12)),
+    ("wall_stone_window", "build_wall_stone_02", "Stone Wall, Window", "Cut stone with a barred window.", "Walls", "wall", "build", ("block_stone", 10)),
+    ("wall_stone_door", "build_wall_stone_03", "Stone Wall, Archway", "An arched doorway in cut stone. A door can hang in it.", "Walls", "wall", "build", ("block_stone", 10), {"doorway": True}),
+    ("wall_stone_low", "build_wall_stone_04", "Low Stone Wall", "Waist-high cut stone with a cap.", "Walls", "wall", "build", ("block_stone", 6)),
+    ("wall_timber", "build_wall_timber_01", "Timbered Wall", "An oak frame filled with lime plaster.", "Walls", "wall", "build", ("block_timber", 12)),
+    ("wall_timber_window", "build_wall_timber_02", "Timbered Wall, Window", "Oak and plaster with a shuttered window.", "Walls", "wall", "build", ("block_timber", 10)),
+    ("wall_timber_door", "build_wall_timber_03", "Timbered Wall, Doorway", "Oak and plaster round a doorway. A door can hang in it.", "Walls", "wall", "build", ("block_timber", 10), {"doorway": True}),
+    ("wall_timber_low", "build_wall_timber_04", "Low Timbered Wall", "A low frame on a stone sill.", "Walls", "wall", "build", ("block_timber", 6)),
+    ("pillar_oak", "build_pillar_01", "Oak Post", "A squared post with braces, for a corner or a porch.", "Walls", "pillar", "build", ("block_wood", 4)),
+    ("pillar_stone", "build_pillar_02", "Stone Pillar", "A pillar of cut stone.", "Walls", "pillar", "build", ("block_stone", 4)),
     ("door_plank", "build_door_01", "Plank Door", "Hangs in a doorway. E opens and shuts it.", "Walls", "door", "build", {"wood_plank": 4, "iron_ingot": 1}),
     ("door_iron", "build_door_02", "Iron-bound Door", "Dark oak and iron. Hangs in a doorway.", "Walls", "door", "build", {"wood_plank": 5, "iron_ingot": 3}),
     # ---- roofs
-    ("roof_thatch", "build_roof_thatch_01", "Thatched Roof", "One slope of thatch over a cell, from the eave up.", "Roofs", "roof", "build", {"dry_grass": 6, "wood": 2}),
-    ("ridge_thatch", "build_ridge_thatch_01", "Thatched Ridge", "Both slopes over one cell, with a bound ridge.", "Roofs", "ridge", "build", {"dry_grass": 7, "wood": 2, "plant_fiber": 1}),
-    ("roof_shingle", "build_roof_shingle_01", "Shingle Roof", "One slope of split oak shingles.", "Roofs", "roof", "build", {"wood_plank": 4, "resin": 1}),
-    ("ridge_shingle", "build_ridge_shingle_01", "Shingle Ridge", "Both slopes of shingles over one cell.", "Roofs", "ridge", "build", {"wood_plank": 5, "resin": 1}),
-    ("gable_log", "build_gable_log_01", "Log Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", {"wood": 4}),
-    ("gable_stone", "build_gable_stone_01", "Stone Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", {"stone": 6}),
-    ("gable_timber", "build_gable_timber_01", "Timbered Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", {"wood_plank": 2, "stone": 2, "dry_grass": 1}),
-    ("peak_log", "build_peak_log_01", "Log Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", {"wood": 4}),
-    ("peak_stone", "build_peak_stone_01", "Stone Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", {"stone": 6}),
-    ("peak_timber", "build_peak_timber_01", "Timbered Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", {"wood_plank": 2, "stone": 2, "dry_grass": 1}),
+    ("roof_thatch", "build_roof_thatch_01", "Thatched Roof", "One slope of thatch over a cell, from the eave up.", "Roofs", "roof", "build", ("block_thatch", 10)),
+    ("ridge_thatch", "build_ridge_thatch_01", "Thatched Ridge", "Both slopes over one cell, with a bound ridge.", "Roofs", "ridge", "build", ("block_thatch", 12)),
+    ("roof_shingle", "build_roof_shingle_01", "Shingle Roof", "One slope of split oak shingles.", "Roofs", "roof", "build", ("block_shingle", 10)),
+    ("ridge_shingle", "build_ridge_shingle_01", "Shingle Ridge", "Both slopes of shingles over one cell.", "Roofs", "ridge", "build", ("block_shingle", 12)),
+    ("gable_log", "build_gable_log_01", "Log Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_wood", 6)),
+    ("gable_stone", "build_gable_stone_01", "Stone Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_stone", 6)),
+    ("gable_timber", "build_gable_timber_01", "Timbered Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_timber", 6)),
+    ("peak_log", "build_peak_log_01", "Log Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_wood", 8)),
+    ("peak_stone", "build_peak_stone_01", "Stone Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_stone", 8)),
+    ("peak_timber", "build_peak_timber_01", "Timbered Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_timber", 8)),
+    # ---- the second set: half walls, walls of half height, new wall materials
+] + [
+    (mid + suffix, model, name, desc, "Walls", "wall", "build", (block, cost), extra)
+    for (mid, block, word) in (("wall_log", "block_wood", "Log"), ("wall_stone", "block_stone", "Stone"), ("wall_timber", "block_timber", "Timbered"))
+    for (suffix, model, name, desc, cost, extra) in (
+        ("_half", "build_half_%s_01" % mid[5:], "Half %s Wall" % word, "Half as wide: two fill an edge.", 6, {"half": True}),
+        ("_half_window", "build_half_%s_02" % mid[5:], "Half %s Wall, Window" % word, "Half as wide, with a narrow window.", 5, {"half": True}),
+        ("_short", "build_half_%s_03" % mid[5:], "%s Wall, Half Height" % word, "Half as tall: two make a whole wall.", 6, {"top": 1.5}),
+    )
+] + [
+    ("wall_" + mat + suffix, "build_wall_%s_%s" % (mat, v), name % word, desc, "Walls", "wall", "build", (block, cost), extra)
+    for (mat, block, word, what) in (
+        ("wattle", "block_wattle", "Wattle", "Hazel woven between stakes and daubed with clay."),
+        ("field", "block_fieldstone", "Fieldstone", "Round fieldstones laid in lime."),
+        ("boards", "block_boards", "Board", "Upright boards and battens, tarred at the foot."),
+        ("dark", "block_blackstone", "Blackstone", "Big dark blocks of an old keep."),
+        ("willow", "block_willow", "Willow", "Living willow woven in a lattice: it leafs."),
+    )
+    for (suffix, v, name, desc, cost, extra) in (
+        ("", "01", "%s Wall", what, 12, {}),
+        ("_window", "02", "%s Wall, Window", what, 10, {}),
+        ("_door", "03", "%s Wall, Doorway", what + " A door can hang in it.", 10, {"doorway": True}),
+        ("_low", "04", "Low %s Wall", "Waist-high.", 6, {"top": 1.2}),
+        ("_half", "05", "Half %s Wall", "Half as wide: two fill an edge.", 6, {"half": True}),
+        ("_short", "06", "%s Wall, Half Height", "Half as tall: two make a whole wall.", 6, {"top": 1.5}),
+    )
+] + [
+    # ---- the second set: roof shapes (corners, valleys, small roofs, ridge ends, pyramids) and new roof materials
+    (id_ % mat, model % (fam, v), name % word, desc, "Roofs", snap, "build", (block, cost), extra)
+    for (mat, fam, block, word, basics) in (
+        ("thatch", "roofs_thatch", "block_thatch", "Thatched", False), ("shingle", "roofs_shingle", "block_shingle", "Shingle", False),
+        ("slate", "roof_slate", "block_slate", "Slate", True), ("turf", "roof_turf", "block_turf", "Turf", True), ("boards", "roof_boards", "block_boards", "Board", True),
+    )
+    for (id_, model, v, name, desc, snap, cost, extra) in (
+        ([("roof_%s", "build_%s_%s", "01", "%s Roof", "One slope over a cell, from the eave up.", "roof", 10, {}),
+          ("ridge_%s", "build_%s_%s", "02", "%s Ridge", "Both slopes over one cell, steep, with a ridge.", "ridge", 12, {})] if basics else [])
+        + [("roof_%s_corner", "build_%s_%s", "03" if basics else "01", "%s Roof Corner", "The outer corner of a hipped roof: four make a pyramid over four cells. R turns it.", "roof", 8, {}),
+           ("roof_%s_valley", "build_%s_%s", "04" if basics else "02", "%s Roof Valley", "Where two roofs meet in a corner going in. R turns it.", "roof", 10, {}),
+           ("roof_%s_small", "build_%s_%s", "05" if basics else "03", "Small %s Roof", "Half a cell deep, against a wall: over a door, a porch, a lean-to.", "small", 5, {"small": "lean"}),
+           ("roof_%s_small_corner", "build_%s_%s", "06" if basics else "04", "Small %s Roof Corner", "Turns a small roof round the corner of a house.", "small", 3, {"small": "corner"}),
+           ("roof_%s_small_valley", "build_%s_%s", "07" if basics else "05", "Small %s Roof Valley", "A small roof's corner going in.", "small", 3, {"small": "corner"}),
+           ("ridge_%s_end", "build_%s_%s", "08" if basics else "06", "%s Ridge End", "Ends a ridge roof in a hip instead of a gable.", "ridge", 10, {})]
+        + ([] if basics else [("roof_%s_pyramid", "build_%s_%s", "07", "%s Pyramid Roof", "Four steep slopes to a point over one cell: for a tower, a well, a hut.", "ridge", 14, {})])
+    )
+] + [
     # ---- fences
-    ("fence_rail", "build_fence_01", "Rail Fence", "Split rails between posts.", "Fences", "fence", "build", {"wood": 3}),
-    ("palisade", "build_fence_02", "Palisade", "Sharpened stakes bound together.", "Fences", "fence", "build", {"wood": 6, "plant_fiber": 2}),
-    ("gateway_rail", "build_gate_01", "Fence Gateway", "Posts for a gate in a rail fence.", "Fences", "fence", "build", {"wood": 2}, {"gateway": True}),
-    ("gateway_palisade", "build_gate_02", "Palisade Gateway", "A gateway in a palisade, under antlers and a banner.", "Fences", "fence", "build", {"wood": 5, "plant_fiber": 2, "leather": 1}, {"gateway": True}),
+    ("fence_rail", "build_fence_01", "Rail Fence", "Split rails between posts.", "Fences", "fence", "build", ("block_wood", 3)),
+    ("palisade", "build_fence_02", "Palisade", "Sharpened stakes bound together.", "Fences", "fence", "build", ("block_wood", 6)),
+    ("gateway_rail", "build_gate_01", "Fence Gateway", "Posts for a gate in a rail fence.", "Fences", "fence", "build", ("block_wood", 3), {"gateway": True}),
+    ("gateway_palisade", "build_gate_02", "Palisade Gateway", "A gateway in a palisade, under antlers and a banner.", "Fences", "fence", "build", ("block_wood", 6), {"gateway": True}),
+] + [
     ("gate_rail", "build_gate_leaf_01", "Rail Gate", "Hangs in a fence gateway. E opens it.", "Fences", "gate", "build", {"wood_plank": 3, "plant_fiber": 1}),
     ("gate_palisade", "build_gate_leaf_02", "Palisade Gate", "Hangs in a palisade gateway. E opens it.", "Fences", "gate", "build", {"wood": 5, "plant_fiber": 2}),
     # ---- furniture
@@ -136,7 +203,7 @@ def item(id_, name, desc, category, stack, weapon=None):
     write("data/items/%s.tres" % id_, out)
 
 
-def recipe(id_, order, ingredients):
+def recipe(id_, order, ingredients, amount=1):
     out = '[gd_resource type="Resource" script_class="RecipeDefinition" format=3]\n\n'
     out += '[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]\n'
     out += '[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]\n'
@@ -144,16 +211,26 @@ def recipe(id_, order, ingredients):
     for m in ingredients:
         assert os.path.exists(os.path.join(ROOT, "data", "items", m + ".tres")), m
         out += '[ext_resource type="Resource" path="res://data/items/%s.tres" id="%s"]\n' % (m, m)
-    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\norder = %d\nstations = PackedStringArray("builder_bench")\nresult = ExtResource("result")\namount = 1\n' % (id_, order)
+    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\norder = %d\nstations = PackedStringArray("builder_bench")\nresult = ExtResource("result")\namount = %d\n' % (id_, order, amount)
     out += 'ingredients = Dictionary[ExtResource("2"), int]({\n' + ",\n".join('ExtResource("%s"): %d' % (m, n) for m, n in ingredients.items()) + "\n})\nexperience = 1\n"
     write("data/recipes/%s.tres" % id_, out)
 
 
-def piece(id_, model, tab, snap, extra):
+def piece(id_, model, tab, snap, extra, order, material=None, cost=0):
     out = '[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]\n\n'
     out += '[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]\n'
     out += '[ext_resource type="Resource" path="res://data/items/%s.tres" id="item"]\n' % id_
-    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\nitem = ExtResource("item")\nmodel = "%s"\ntab = "%s"\nsnap = "%s"\n' % (id_, model, tab, snap)
+    if material:
+        out += '[ext_resource type="Resource" path="res://data/items/%s.tres" id="material"]\n' % material
+    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\nitem = ExtResource("item")\nmodel = "%s"\ntab = "%s"\nsnap = "%s"\nmenu_order = %d\n' % (id_, model, tab, snap, order)
+    if material:
+        out += 'material = ExtResource("material")\ncost = %d\n' % cost
+    if extra.get("half"):
+        out += "half = true\n"
+    if "top" in extra:
+        out += "top = %.2f\n" % extra["top"]
+    if "small" in extra:
+        out += 'small = "%s"\n' % extra["small"]
     if "turn" in extra:
         out += "turn_step = %.1f\n" % extra["turn"]
     if extra.get("solid", True) is False:
@@ -171,6 +248,9 @@ def piece(id_, model, tab, snap, extra):
 
 
 def main():
+    for k, (id_, model, name, desc, ingredients) in enumerate(MATERIALS):
+        item(id_, name, desc, "build", 500)
+        recipe(id_, 590 + k, ingredients, AMOUNT)
     ids = set()
     for k, entry in enumerate(PIECES):
         id_, model, name, desc, tab, snap, cat, ingredients = entry[:8]
@@ -179,15 +259,21 @@ def main():
         ids.add(id_)
         assert os.path.exists(os.path.join(ROOT, "assets", "source_models", "wildwood", model + ".gltf")), model
         item(id_, name, desc, cat, 50)
-        recipe(id_, 600 + k, ingredients)
-        piece(id_, model, tab, snap, extra)
+        if isinstance(ingredients, tuple):  # built of a material: no recipe of its own
+            stale = os.path.join(ROOT, "data", "recipes", id_ + ".tres")
+            if os.path.exists(stale):
+                os.remove(stale)
+            piece(id_, model, tab, snap, extra, 600 + k, ingredients[0], ingredients[1])
+        else:
+            recipe(id_, 600 + k, ingredients)
+            piece(id_, model, tab, snap, extra, 600 + k)
     # The building hammer: the tool that opens building mode.
     write("data/weapons/building_hammer.tres", '[gd_resource type="Resource" script_class="WeaponDefinition" format=3]\n\n'
           '[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'
           'id = "building_hammer"\ndisplay_name = "Building Hammer"\nkind = "tool"\nmove_multiplier = 0.6\nharvest_damage = {}\n'
           'model_3d = "res://assets/source_models/tools/building_hammer.gltf"\ndamage_3d = 1\n')
     item("building_hammer", "Building Hammer", "Take it in hand to build: walls, roofs, furniture. Pieces are made at the Builder's Bench.", "tool", 1, "building_hammer")
-    print("%d pieces written" % len(PIECES))
+    print("%d pieces and %d building materials written" % (len(PIECES), len(MATERIALS)))
 
 
 if __name__ == "__main__":

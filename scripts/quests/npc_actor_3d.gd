@@ -1,0 +1,140 @@
+class_name NpcActor3D
+extends Node3D
+## A quest giver standing in the world: their model (idle, talk, wave clips), the mark over their head,
+## their name close by, and a word in passing. Turns toward the player who comes near; waves once
+## at a player who has a quest from them waiting. E talks (the game opens the DialogueWindow).
+
+signal talk_requested(npc: NpcDefinition)
+
+const NEAR: float = 9.0
+const TALK: float = 3.2
+
+var npc: NpcDefinition
+var marker: QuestMarker3D
+var model: Node3D
+var _anim: AnimationPlayer
+var _name: Label3D
+var _say: Label3D
+var _say_left: float = 0.0
+var _waved: bool = false
+var _player: Node3D
+## In a talk: no name, mark or words over the head (the DialogueWindow says it all).
+var talking: bool = false:
+	set(v):
+		talking = v
+		if marker != null:
+			marker.visible = not v
+			_say.visible = false
+			_name.visible = false
+
+
+## Walking along with the player (a quest's "follow" step): the walk clip, no turning toward them.
+var walking: bool = false:
+	set(v):
+		if v != walking:
+			walking = v
+			play("walk" if v else "idle")
+
+
+static func make(def: NpcDefinition) -> NpcActor3D:
+	var a: NpcActor3D = NpcActor3D.new()
+	a.npc = def
+	a.name = "Npc_" + def.id
+	return a
+
+
+func _ready() -> void:
+	var scene: PackedScene = load(npc.model_path()) if ResourceLoader.exists(npc.model_path()) else null
+	if scene != null:
+		model = scene.instantiate()
+		model.scale = Vector3.ONE * npc.scale
+		add_child(model)
+		_anim = model.find_child("AnimationPlayer", true, false)
+		play("idle")
+		if npc.ghost:
+			_ghostly(model)
+	marker = QuestMarker3D.new()
+	marker.position.y = 2.35 * npc.scale
+	add_child(marker)
+	_name = _label(npc.display_name + "\n" + npc.title, 44, Color(0.96, 0.9, 0.74))
+	_name.position.y = 2.1 * npc.scale
+	_say = _label("", 40, Color(0.95, 0.93, 0.86))
+	_say.position.y = 2.45 * npc.scale
+	add_child(_name)
+	add_child(_say)
+
+
+func _label(text: String, fs: int, col: Color) -> Label3D:
+	var l: Label3D = Label3D.new()
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font = MapView.map_font()
+	l.font_size = fs
+	l.outline_size = 12
+	l.outline_modulate = Color(0, 0, 0, 0.85)
+	l.modulate = col
+	l.pixel_size = 0.004
+	l.visible = false
+	return l
+
+
+func play(clip: String) -> void:
+	if _anim != null and _anim.has_animation(clip):
+		_anim.play(clip, 0.3)
+
+
+## Says a line over their head for a few seconds.
+func say(text: String, seconds: float = 4.0) -> void:
+	_say.text = text
+	_say.visible = true
+	_say_left = seconds
+
+
+func set_player(p: Node3D) -> void:
+	_player = p
+
+
+func _process(delta: float) -> void:
+	if _say_left > 0.0:
+		_say_left -= delta
+		if _say_left <= 0.0:
+			_say.visible = false
+	if _player == null or talking or walking:
+		return
+	var to: Vector3 = _player.global_position - global_position
+	to.y = 0.0
+	var d: float = to.length()
+	_name.visible = d < NEAR and not _say.visible
+	marker.position.y = (2.8 if _name.visible or _say.visible else 2.35) * npc.scale
+	if d < NEAR and d > 0.3:  # turn toward them
+		var want: float = atan2(to.x, to.z)
+		rotation.y = lerp_angle(rotation.y, want, minf(1.0, delta * 3.0))
+		if marker.kind == "ready" and not _waved:
+			_waved = true
+			play("wave")
+			_anim.animation_finished.connect(func(_c: StringName) -> void: play("idle"), CONNECT_ONE_SHOT)
+	elif d > NEAR * 2.0:
+		_waved = false
+		if randf() < delta * 0.02 and not npc.idle_lines.is_empty() and d < 25.0:
+			say(npc.idle_lines[randi() % npc.idle_lines.size()])
+
+
+func can_talk() -> bool:
+	return _player != null and _player.global_position.distance_to(global_position) < TALK
+
+
+func _ghostly(root: Node) -> void:
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var m: StandardMaterial3D = StandardMaterial3D.new()
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var src: BaseMaterial3D = (n as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
+		m.albedo_texture = src.albedo_texture if src != null else null
+		m.albedo_color = Color(0.55, 0.8, 1.0, 0.5)
+		m.emission_enabled = true
+		m.emission = Color(0.3, 0.6, 0.9)
+		m.emission_energy_multiplier = 0.6
+		m.rim_enabled = true
+		m.rim = 1.0
+		m.rim_tint = 0.2
+		m.cull_mode = BaseMaterial3D.CULL_BACK
+		(n as MeshInstance3D).material_override = m

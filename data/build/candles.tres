@@ -10,6 +10,7 @@ item = ExtResource("item")
 model = "lamp_candles_01"
 tab = "Lights"
 snap = "free"
+menu_order = 728
 solid = false
 light_at = Vector3(0.00, 0.35, 0.00)
 light_energy = 1.00

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "maud_wedding_ring"
+giver = "maud"
+display_name = "Under the Mire"
+level = 5
+area = "Hollow Farm"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "black_mire", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "maud_ring", "count": 1, "place": "black_mire", "model": "quest_box_01", "label": "Find Maud's wedding ring"}, {"kind": "kill", "target": "forest_slime", "count": 4, "place": "black_mire", "model": "", "label": "Defeat Slimes"}])
+xp = 180
+coins = 30
+items = Dictionary[String, int]({"ring_of_vitality": 1})
+offer = PackedStringArray("I threw my ring in the Black Mire. The day of the funeral.", "Stupid. I want it back now.", "There's a little box on the island where I tossed it. Slimes everywhere.")
+questions = PackedStringArray()
+accept = "I'll find it."
+decline = "The mire? No."
+waiting = "Don't drown. I've enough to bury."
+done = PackedStringArray("...Thank you.", "Not this one - keep it, it's not mine. Someone else lost that in the mire. This one's mine.")
+journal = "Maud threw her wedding ring into the Black Mire. Find the little box on the island."
+summary = "Find Maud's ring in the Black Mire"

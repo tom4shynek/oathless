@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldous_banners"
+giver = "aldous"
+display_name = "Colours of the Company"
+level = 6
+area = "Beacon Tower"
+after = "aldous_oil"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "old_battlefield", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "banner_1", "count": 1, "place": "old_battlefield", "model": "war_banner_01", "label": "Find the torn war banner"}, {"kind": "find", "target": "banner_2", "count": 1, "place": "field_of_crows", "model": "war_banner_01", "label": "Find the torn war banner"}, {"kind": "kill", "target": "forest_skeleton", "count": 8, "place": "", "model": "", "label": "Defeat Skeletons"}])
+xp = 240
+coins = 40
+items = Dictionary[String, int]({"banner_red": 2})
+offer = PackedStringArray("Our colours fell on two fields. The Old Battlefield, and the Field of Crows.", "A company without its colours is just men waiting to die.", "Bring them home, soldier.")
+questions = PackedStringArray()
+accept = "Bring them home."
+decline = "Rags on sticks."
+waiting = "Two banners. Red, with a tower."
+done = PackedStringArray("...The Grey Company stands.", "Hang one where you sleep. Hang one where you fight.")
+journal = "Aldous wants the two banners of his company back from the two battlefields."
+summary = "Recover the company's banners"

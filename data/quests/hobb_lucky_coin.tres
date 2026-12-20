@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hobb_lucky_coin"
+giver = "hobb"
+display_name = "The Luck of Goblins"
+level = 7
+area = "The Road"
+after = "hobb_wagon"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "encampment", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "goblins_lucky_coin", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "hobb", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 220
+coins = 100
+items = Dictionary[String, int]({"enchanting_stone": 1})
+offer = PackedStringArray("They say the goblin chief carries a lucky coin.", "Luck, friend! The one thing I can't sell.", "Bring it and I'll trade you something that glows.")
+questions = PackedStringArray()
+accept = "I'll take his luck."
+decline = "Leave the chief be."
+waiting = "The chief. The big one. With the hat."
+done = PackedStringArray("It's warm. Is it supposed to be warm?", "...Take this stone. A white stag left it, they say. Luck for luck.")
+journal = "Hobb wants the goblin chief's lucky coin."
+summary = "Take the goblin chief's lucky coin"

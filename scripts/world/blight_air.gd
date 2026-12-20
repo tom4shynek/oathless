@@ -11,6 +11,9 @@ var world: ForestWorld
 ## A storm over the land (WorldEvents): 0 .. 1, and a lightning flash (fades by itself).
 var storm: float = 0.0
 var flash: float = 0.0
+## How dark the night is (WorldClock): 0 = day, 1 = deep night (moonlight, blue fog, the sky dim).
+var night: float = 0.0
+var _night_now: float = 0.0
 var _storm_now: float = 0.0
 var _now: float = -1.0
 var _fair: Dictionary = {}
@@ -38,8 +41,9 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 6.0)
 	if _now < 0.0:
 		_now = want
-	elif absf(_now - want) < 0.001 and absf(_storm_now - storm) < 0.001 and flash <= 0.0:
+	elif absf(_now - want) < 0.001 and absf(_storm_now - storm) < 0.001 and absf(_night_now - night) < 0.001 and flash <= 0.0:
 		return
+	_night_now = move_toward(_night_now, night, delta * 0.5)
 	_now = lerpf(_now, want, 1.0 - exp(-EASE * delta))
 	_storm_now = lerpf(_storm_now, storm, 1.0 - exp(-EASE * delta))
 	_apply(_now)
@@ -63,6 +67,15 @@ func _apply(k: float) -> void:
 	env.volumetric_fog_emission = (_fair["vglow"] as Color).lerp(Color("#0a150d"), k)
 	env.adjustment_saturation = lerpf(_fair["saturation"], 0.9, k)
 	# A storm darkens it all, greys the air and thickens it; lightning lights it up for a blink.
+	var n: float = _night_now
+	if n > 0.0:  # night: the sun becomes the moon, cold and low; the air blue-grey
+		world.sun.light_energy *= 1.0 - 0.8 * n
+		world.sun.light_color = world.sun.light_color.lerp(Color("#9db3dc"), n)
+		env.ambient_light_energy *= 1.0 - 0.55 * n
+		env.background_energy_multiplier *= 1.0 - 0.85 * n
+		env.fog_light_color = env.fog_light_color.lerp(Color("#1c2534"), n * 0.85)
+		env.volumetric_fog_albedo = env.volumetric_fog_albedo.lerp(Color("#5d6f8e"), n * 0.6)
+		env.adjustment_saturation *= 1.0 - 0.35 * n
 	var s: float = _storm_now
 	if s > 0.0 or flash > 0.0:
 		world.sun.light_energy *= 1.0 - 0.7 * s

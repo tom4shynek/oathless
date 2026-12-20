@@ -51,6 +51,10 @@ var hint: ControlsHint
 var rewards: ExperienceRewards
 ## Null when nothing is saved (screenshots, the scene run alone).
 var saver: GameSaver
+var clock: WorldClock
+var quests: QuestWorld3D
+var quest_tracker: QuestTracker
+var journal: QuestJournal
 
 
 func _ready() -> void:
@@ -101,6 +105,7 @@ func _ready() -> void:
 	_add_maps()
 	_add_progress()
 	_add_windows()
+	_add_quests()
 	_add_saver()
 	_add_hud()
 	_add_life()
@@ -113,6 +118,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.snap()
+	quests.game_camera = camera
 	_add_building()
 	hollow.fight_began.connect(func() -> void:
 		camera.extra = BOSS_VIEW
@@ -208,6 +214,32 @@ func _add_windows() -> void:
 	(player.get_node("Forager") as Forager3D).station_used.connect(func(s: CraftingStation3D) -> void: crafting_window.open_at(s.definition))
 
 
+## Day and night, and the side quests: their people in the world, the talks, the journal (J) and the tracker under the minimap.
+func _add_quests() -> void:
+	clock = WorldClock.new()
+	clock.name = "Clock"
+	add_child(clock)
+	clock.setup(world)
+	quests = QuestWorld3D.new()
+	quests.name = "Quests"
+	add_child(quests)
+	quests.setup(world, player, clock, null)
+	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
+		b.enemy_died.connect(quests.on_enemy_died)
+	crafting.crafted.connect(quests.on_crafted)
+	journal = QuestJournal.new()
+	journal.name = "Journal"
+	add_child(journal)
+	journal.setup(quests.log)
+	journal.show_on_map.connect(func(q: QuestDefinition) -> void:
+		var at: Vector2 = quests.where(q)
+		journal.set_open(false)
+		world_map.show_at(at))
+	var pins: Callable = quests.pins
+	minimap.view.quest_pins = pins
+	world_map.view.quest_pins = pins
+
+
 ## Puts the saved journey back and keeps saving it.
 ## The small life round the player (birds, butterflies, sounds) and what happens by itself (storms, raiders, hunts, robbers).
 func _add_life() -> void:
@@ -231,7 +263,8 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player}
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player,
+		"quests": quests, "clock": clock}
 	saver.setup(world, player, parts)
 	saver.restore(SaveGames.header, SaveGames.state)
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
@@ -245,6 +278,7 @@ func _add_saver() -> void:
 	rewards.discovered.connect(want)
 	chests.chest_opened.connect(want)
 	base.changed.connect(saver.want)
+	quests.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
@@ -260,6 +294,7 @@ func _add_building() -> void:
 	build_mode.name = "BuildMode"
 	add_child(build_mode)
 	build_mode.setup(base, player, camera)
+	build_mode.placed.connect(quests.on_built)
 	build_menu = BuildMenu.new()
 	build_menu.name = "BuildMenu"
 	_place(build_menu, Control.PRESET_FULL_RECT, Rect2())
@@ -325,6 +360,17 @@ func _add_hud() -> void:
 	player.inventory.enchanted.connect(func(_i: int, item: ItemDefinition, level: int) -> void:
 		announcer.announce(item.named(level), "The stone's light went into it" if level < ItemDefinition.MAX_ENCHANT else "It can hold no more light"))
 	stag.appeared.connect(func(_s: Enemy3D) -> void: announcer.announce("A White Stag walks the wood", "Pale light between the trees, not far from here"))
+	quest_tracker = QuestTracker.new()
+	$HUD.add_child(quest_tracker)
+	quest_tracker.anchor_left = 1.0
+	quest_tracker.anchor_right = 1.0
+	quest_tracker.offset_left = -QuestTracker.WIDTH - 34.0
+	quest_tracker.offset_right = -34.0
+	quest_tracker.offset_top = minimap.offset_bottom + 64.0
+	quest_tracker.setup(quests.log)
+	quests.told.connect(func(what: String, q: QuestDefinition) -> void:
+		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name))
+	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)
@@ -344,10 +390,10 @@ func _add_hud() -> void:
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, pause_menu]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, pause_menu, journal]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:
-			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or pause_menu.is_open)
-			for part: Control in [bar, buttons, hint]:
+			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or pause_menu.is_open or journal.is_open)
+			for part: Control in [bar, buttons, hint, quest_tracker]:
 				part.modulate.a = 1.0 if free else 0.0)
 
 

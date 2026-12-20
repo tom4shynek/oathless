@@ -112,6 +112,13 @@ func set_open(open: bool) -> void:
 	toggled.emit(open)
 
 
+## Opens the map close round `at` (the journal's "Show on map").
+func show_at(at: Vector2) -> void:
+	set_open(true)
+	view.view_size = ForestTerrain.SIZE * 0.35
+	view.view_center = _clamp_center(at)
+
+
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var side: float = floorf(minf(vp.y * 0.84, vp.x - 420.0))
@@ -173,7 +180,7 @@ func _legend() -> Control:
 	col.add_child(legend)
 	for entry: Array in [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"], ["keep_bandit", "Lair: bandits, the dead, beasts..."],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
-			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
+			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
 			["contour", "Contours (1.5 m)"], ["mist", "Not explored yet"]]:
 		legend.add_child(_legend_row(entry[0], entry[1]))
@@ -230,6 +237,8 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.chest_icon(ci, c, 1.1)
 		"find":
 			MapView.find_icon(ci, c, 1.2)
+		"q_offer", "q_ready", "q_goal":
+			MapView.quest_icon(ci, c, kind.substr(2), 0.9)
 		"house":
 			var s: float = 8.0
 			var body: PackedVector2Array = [c + Vector2(-s, s * 0.9), c + Vector2(-s, -s * 0.1), c + Vector2(0, -s),

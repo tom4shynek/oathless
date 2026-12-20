@@ -4,6 +4,8 @@ extends Control
 ## Roofs, Fences, Furniture, Lights, Decor), a tile for every piece with how many are in the backpack
 ## (dim at none), the card of the piece under the mouse with what it costs at the Builder's Bench, the
 ## keys along the bottom; by the cursor a word: the piece, or why it can't stand there.
+## Where a tab's shapes are built of materials (walls of logs, of stone, of willow ...), a row of the materials
+## with how many blocks of each are in the backpack: pick one, its shapes show.
 
 const TILE: Vector2 = Vector2(84, 84)
 const WIDTH: float = 1010.0
@@ -11,6 +13,8 @@ const WIDTH: float = 1010.0
 var mode: BuildMode
 var player: Player3D
 var tab: String = BuildPieceDefinition.TABS[0]
+## The material shown in each tab.
+var material_of: Dictionary[String, ItemDefinition] = {}
 
 var _panel: WoodPanel
 var _tabs: HBoxContainer
@@ -21,6 +25,8 @@ var _card: TooltipCard
 var _cursor: Label
 var _keys: Control
 var _tile_of: Dictionary[String, BuildTile] = {}
+var _mats: HFlowContainer
+var _mat_buttons: Dictionary[ItemDefinition, Button] = {}
 
 
 func setup(build: BuildMode, who: Player3D) -> void:
@@ -28,7 +34,9 @@ func setup(build: BuildMode, who: Player3D) -> void:
 	player = who
 	mode.toggled.connect(_on_toggled)
 	mode.chosen_changed.connect(func(d: BuildPieceDefinition) -> void:
-		if d != null and d.tab != tab:
+		if d != null and (d.tab != tab or (d.material != null and d.material != material_of.get(tab))):
+			if d.material != null:
+				material_of[d.tab] = d.material
 			show_tab(d.tab)
 		_mark())
 	mode.hint_changed.connect(_on_hint)
@@ -80,6 +88,11 @@ func _ready() -> void:
 			mode.set_dismantling(on))
 	top.add_child(_take)
 	col.add_child(UiStyle.rule())
+	_mats = HFlowContainer.new()
+	_mats.add_theme_constant_override("h_separation", 6)
+	_mats.add_theme_constant_override("v_separation", 6)
+	_mats.custom_minimum_size.x = WIDTH
+	col.add_child(_mats)
 	_tiles = HFlowContainer.new()
 	_tiles.add_theme_constant_override("h_separation", 8)
 	_tiles.add_theme_constant_override("v_separation", 8)
@@ -124,7 +137,11 @@ func show_tab(t: String) -> void:
 		_tiles.remove_child(n)
 		n.queue_free()
 	_tile_of.clear()
-	for def: BuildPieceDefinition in BuildPieceDefinition.of_tab(t):
+	_fill_materials(t)
+	var shown: Array[BuildPieceDefinition] = BuildPieceDefinition.of_tab(t)
+	if material_of.get(t) != null:  # the shapes of the chosen material, then what is made piece by piece (doors, gates)
+		shown = BuildPieceDefinition.of_material(t, material_of[t]) + BuildPieceDefinition.of_material(t, null)
+	for def: BuildPieceDefinition in shown:
 		var tile: BuildTile = BuildTile.new()
 		tile.def = def
 		tile.custom_minimum_size = TILE
@@ -139,9 +156,46 @@ func show_tab(t: String) -> void:
 	_mark()
 
 
+## The row of materials of a tab (hidden where there are none).
+func _fill_materials(t: String) -> void:
+	for n: Node in _mats.get_children():
+		_mats.remove_child(n)
+		n.queue_free()
+	_mat_buttons.clear()
+	var mats: Array[ItemDefinition] = BuildPieceDefinition.materials_of(t)
+	_mats.visible = not mats.is_empty()
+	if mats.is_empty():
+		material_of.erase(t)
+		return
+	if material_of.get(t) == null or not mats.has(material_of[t]):
+		material_of[t] = mats[0]
+	var group: ButtonGroup = ButtonGroup.new()
+	for m: ItemDefinition in mats:
+		var b: Button = Button.new()
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = m == material_of[t]
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon = m.icon
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 26)
+		UiStyle.button(b, 15)
+		b.custom_minimum_size = Vector2(0, 34)
+		b.tooltip_text = m.description
+		b.pressed.connect(func() -> void:
+			material_of[t] = m
+			if mode != null and mode.chosen != null and mode.chosen.material != null and mode.chosen.material != m:
+				mode.choose(null)
+			show_tab(t))
+		_mats.add_child(b)
+		_mat_buttons[m] = b
+
+
 func _counts() -> void:
 	if mode == null:
 		return
+	for m: ItemDefinition in _mat_buttons:
+		_mat_buttons[m].text = "%s  %d" % [m.display_name, player.inventory.get_amount(m.id)]
 	for id: String in _tile_of:
 		var tile: BuildTile = _tile_of[id]
 		tile.count = mode.owned(tile.def)
@@ -177,16 +231,21 @@ func _show_card(tile: BuildTile) -> void:
 	_card.add_line(def.item.description, UiStyle.TEXT, 16)
 	_card.add_rule()
 	var n: int = mode.owned(def)
-	_card.add_line("In the backpack: %d" % n, UiStyle.GOOD if n > 0 else UiStyle.TEXT_DIM, 16)
-	var path: String = "res://data/recipes/%s.tres" % def.id
+	if def.material != null:
+		var have: int = player.inventory.get_amount(def.material.id)
+		_card.add_line("Built of %d %s (you have %d)" % [def.cost, def.material.display_name, have], UiStyle.GOOD if n > 0 else UiStyle.TEXT_DIM, 16)
+		_card.add_line("Enough for %d" % n, UiStyle.TEXT_DIM, 15)
+	else:
+		_card.add_line("In the backpack: %d" % n, UiStyle.GOOD if n > 0 else UiStyle.TEXT_DIM, 16)
+	var path: String = "res://data/recipes/%s.tres" % (def.material.id if def.material != null else def.id)
 	if ResourceLoader.exists(path):
 		var r: RecipeDefinition = load(path)
 		var parts: PackedStringArray = []
 		for item: ItemDefinition in r.ingredients:
 			parts.append("%d %s" % [r.ingredients[item], item.display_name])
-		_card.add_line("Builder's Bench: " + ", ".join(parts), UiStyle.TEXT_DIM, 15)
+		_card.add_line("Builder's Bench: %s → %d %s" % [", ".join(parts), r.amount, r.result.display_name] if def.material != null else "Builder's Bench: " + ", ".join(parts), UiStyle.TEXT_DIM, 15)
 	_card.add_line({"floor": "Fills a cell of the grid", "wall": "Stands on an edge of the grid", "gable": "Stands on a wall, under a roof", "pillar": "Stands on a corner of the grid",
-		"roof": "Covers a cell, on the walls round it", "ridge": "Covers a cell, on the walls round it", "door": "Hangs in a doorway", "gate": "Hangs in a gateway",
+		"roof": "Covers a cell, on the walls round it (R turns it)", "ridge": "Covers a cell, on the walls round it", "small": "Hangs by a wall, under its top (R turns it)", "door": "Hangs in a doorway", "gate": "Hangs in a gateway",
 		"fence": "Runs along an edge of the grid", "wall_mount": "Hangs on a wall", "free": "Stands anywhere"}.get(def.snap, ""), UiStyle.TEXT_DIM, 15)
 	_card.finish()
 

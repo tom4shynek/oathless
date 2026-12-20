@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/ridge_turf_end.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_turf.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "ridge_turf_end"
+item = ExtResource("item")
+model = "build_roof_turf_08"
+tab = "Roofs"
+snap = "ridge"
+menu_order = 698
+material = ExtResource("material")
+cost = 10

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldous_roll_call"
+giver = "aldous"
+display_name = "Roll Call"
+level = 8
+area = "Beacon Tower"
+after = "aldous_banners"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "grave_1", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Tend a grave"}, {"kind": "use", "target": "grave_2", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Tend a grave"}, {"kind": "use", "target": "grave_3", "count": 1, "place": "field_of_crows", "model": "old_grave_01", "label": "Tend a grave"}, {"kind": "use", "target": "grave_4", "count": 1, "place": "field_of_crows", "model": "old_grave_01", "label": "Tend a grave"}, {"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 300
+coins = 50
+items = Dictionary[String, int]({"reinforced_iron_helm": 1})
+offer = PackedStringArray("Forty-one went north. I've counted thirty-seven graves.", "Four more. Find them. Read me the names.", "I need to finish the roll call.")
+questions = PackedStringArray()
+accept = "I'll find them."
+decline = "Leave the dead."
+waiting = "Four names, soldier."
+done = PackedStringArray("Hale. Brennick. Thomas Wyle. And... Grey. Edwin Grey.", "My brother. ...Thank you. Take my old helm. I'm done with it.")
+journal = "Aldous needs the names on the last four graves of his company."
+summary = "Read the names on four graves"

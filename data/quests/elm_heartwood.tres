@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "elm_heartwood"
+giver = "mother_elm"
+display_name = "Heartwood"
+level = 12
+area = "The Elder Oak"
+after = "ysolde_blight_seed"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "guardian_hollow", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "corrupted_guardian", "count": 1, "place": "", "model": "", "label": "Defeat Corrupted Guardian"}, {"kind": "gather", "target": "guardians_heart", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "mother_elm", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 800
+coins = 0
+items = Dictionary[String, int]({"forest_heart": 1})
+offer = PackedStringArray("The Guardian was my child. The first acorn of the Grove.", "The blight has him now. There is nothing of him left but anger.", "Set him free. Bring me his heart. I will grow him again. I have time.")
+questions = PackedStringArray()
+accept = "I'll free him."
+decline = "I am not ready."
+waiting = "He is waiting too. He does not know it."
+done = PackedStringArray("...", "Thank you, little warm one. The Grove will be green again. Take this - you will know what to do with it.")
+journal = "The Corrupted Guardian was Mother Elm's child. Free him and bring her his heart."
+summary = "Free the Guardian"

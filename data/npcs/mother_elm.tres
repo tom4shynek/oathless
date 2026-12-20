@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mother_elm"
+display_name = "Mother Elm"
+title = "Spirit of the Elder Oak"
+home = "elder_oak"
+offset = Vector2(5.0, -4.0)
+model = "npc_mother_elm"
+scale = 1.14
+look = "Taller than a man, skin of grey bark, hair of moss and oak leaves, a gown of ivy and lichen; she glows faintly at dusk."
+voice = "Speaks in seasons rather than days; patient and very old."
+greeting = "Little warm one. You smell of smoke and iron."
+idle_lines = PackedStringArray("Roots hear what leaves forget.", "The heart of the wood is sick.", "Sit. Be still. Longer.")
+quests = PackedStringArray("elm_acorns", "elm_poison", "elm_heartwood")

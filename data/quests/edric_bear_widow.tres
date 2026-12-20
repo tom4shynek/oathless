@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "edric_bear_widow"
+giver = "edric"
+display_name = "The Bear Widow"
+level = 9
+area = "Trapper's Cabin"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "grizzly_dell", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "cub", "count": 1, "place": "grizzly_dell", "model": "quest_bundle_01", "label": "Find the lost bear cub"}, {"kind": "follow", "target": "edric", "count": 1, "place": "trapper_cabin", "model": "", "label": ""}])
+xp = 320
+coins = 40
+items = Dictionary[String, int]({"bear_claw_dagger": 1})
+offer = PackedStringArray("I killed a she-bear in Grizzly Dell. She had a cub.", "I didn't know. I swear I didn't know.", "Find it. I'll raise it till it can fend. Don't laugh.")
+questions = PackedStringArray("A bear cub? In a cabin?", "I've had worse housemates. My brother, for one.")
+accept = "I'll find the cub."
+decline = "Leave it to the forest."
+waiting = "Small. Brown. Probably hiding. Probably hungry."
+done = PackedStringArray("Look at him. Angry little thing.", "I'll call him Penance. Take the dagger - his mother's claw. Seems right.")
+journal = "Edric killed a mother bear and wants to raise her orphaned cub."
+summary = "Find the orphaned bear cub"

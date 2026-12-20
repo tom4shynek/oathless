@@ -1,0 +1,203 @@
+class_name QuestLog
+extends Node
+## What the player has of the side quests: which are open to take, taken, done; how far each step is;
+## which are tracked on the screen. The game tells it what happens (a kill, a word with someone, a thing
+## used, a piece built, an item made, a place reached) and it moves the steps on and says so through signals.
+## Saved as "quests". Rewards go to the player through `rewarded`, so that the log needs no player.
+
+signal taken(quest: QuestDefinition)
+signal step_done(quest: QuestDefinition, index: int)
+signal progressed(quest: QuestDefinition, index: int, have: int, need: int)
+signal ready_to_hand_in(quest: QuestDefinition)
+signal completed(quest: QuestDefinition, choice: String)
+signal rewarded(xp: int, coins: int, items: Dictionary)
+signal tracking_changed()
+
+## How many quests the tracker shows at once.
+const TRACKED_MAX: int = 3
+## Steps that count things in the backpack ask it through this (item id -> how many); set by the game.
+var count_items: Callable = func(_id: String) -> int: return 0
+## Night now? Set by the game (the sky).
+var is_night: Callable = func() -> bool: return false
+## Does a point lie at a place (a step's "place")? Set by the game; without it any point counts.
+var near_place: Callable = func(_place: String, _at: Vector2) -> bool: return true
+
+## quest id -> {"state": "active"|"ready"|"done", "steps": [have, ...], "choice": ""}
+var quests: Dictionary = {}
+var tracked: Array[String] = []
+
+
+## May the player take this quest now? (not taken yet, the one before it done, its condition met)
+func can_take(q: QuestDefinition) -> bool:
+	if quests.has(q.id):
+		return false
+	if q.after != "" and quests.get(q.after, {}).get("state", "") != "done":
+		return false
+	if q.needs == "night":
+		return is_night.call()
+	if q.needs != "":
+		return quests.values().any(func(s: Dictionary) -> bool: return s.get("choice", "") == q.needs)
+	return true
+
+
+func state(quest_id: String) -> String:
+	return quests.get(quest_id, {}).get("state", "")
+
+
+func take(q: QuestDefinition) -> void:
+	if not can_take(q):
+		return
+	var steps: Array = []
+	steps.resize(q.objectives.size())
+	steps.fill(0)
+	quests[q.id] = {"state": "active", "steps": steps, "choice": ""}
+	if tracked.size() < TRACKED_MAX:
+		tracked.append(q.id)
+	taken.emit(q)
+	refresh(q)
+	tracking_changed.emit()
+
+
+func track(quest_id: String, on: bool) -> void:
+	tracked.erase(quest_id)
+	if on:
+		tracked.push_front(quest_id)
+		tracked = tracked.slice(0, TRACKED_MAX)
+	tracking_changed.emit()
+
+
+## The step being worked on: the first one not done (steps go in order).
+func current_step(q: QuestDefinition) -> int:
+	var s: Dictionary = quests.get(q.id, {})
+	for i: int in q.objectives.size():
+		if s.get("steps", [])[i] < int(q.objectives[i].get("count", 1)):
+			return i
+	return q.objectives.size()
+
+
+func have(q: QuestDefinition, index: int) -> int:
+	return quests.get(q.id, {}).get("steps", [])[index] if quests.has(q.id) else 0
+
+
+# ---------------------------------------------------------------- what happens in the world
+
+## An enemy of this kind died at `at` (counts for a step with a place only there).
+func killed(enemy_id: String, at: Vector2) -> void:
+	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool:
+		return o["kind"] == "kill" and o["target"] == enemy_id and (o.get("place", "") == "" or near_place.call(o["place"], at)))
+
+
+func talked(npc_id: String) -> void:
+	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "talk" and o["target"] == npc_id)
+
+
+## A quest thing was taken (find) or used (use) with E.
+func touched(thing: String) -> void:
+	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] in ["find", "use"] and o["target"] == thing)
+
+
+func reached(place: String) -> void:
+	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] in ["go", "follow"] and (o["target"] == place or o.get("place", "") == place))
+
+
+## A piece was built within reach of the giver of a quest that asks for it.
+func built(def: BuildPieceDefinition, near_giver: Callable) -> void:
+	_each(func(q: QuestDefinition, _i: int, o: Dictionary) -> bool:
+		return o["kind"] == "build" and (o["target"] == def.id or o["target"] == def.tab) and near_giver.call(q.giver))
+
+
+func crafted(item: ItemDefinition, amount: int) -> void:
+	for _n: int in amount:
+		_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "craft" and o["target"] == item.id)
+
+
+## Steps that depend on what is in the backpack or on the time of day are looked at again.
+func refresh(only: QuestDefinition = null) -> void:
+	for id: String in quests.keys():
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null or (only != null and q != only) or quests[id]["state"] != "active":
+			continue
+		var i: int = current_step(q)
+		while i < q.objectives.size():
+			var o: Dictionary = q.objectives[i]
+			if o["kind"] == "gather":
+				_set_step(q, i, mini(count_items.call(o["target"]), int(o.get("count", 1))))
+			elif o["kind"] == "night" and is_night.call():
+				_set_step(q, i, 1)
+			if current_step(q) == i:
+				break
+			i = current_step(q)
+		_check_ready(q)
+
+
+## Hands a quest in to its giver: things it asked for are taken (by the caller), the rewards given.
+func hand_in(q: QuestDefinition, choice_id: String = "") -> void:
+	if state(q.id) != "ready":
+		return
+	quests[q.id]["state"] = "done"
+	quests[q.id]["choice"] = choice_id
+	tracked.erase(q.id)
+	var xp: int = q.xp
+	var coins: int = q.coins
+	var items: Dictionary = q.items.duplicate()
+	for opt: Array in q.choice.get("options", []):
+		if opt[1] == choice_id:
+			xp += int(opt[2].get("xp", 0))
+			coins += int(opt[2].get("coin", 0))
+			items.merge(opt[2].get("items", {}))
+	completed.emit(q, choice_id)
+	rewarded.emit(xp, coins, items)
+	tracking_changed.emit()
+
+
+func _each(match_fn: Callable) -> void:
+	for id: String in quests.keys():
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null or quests[id]["state"] != "active":
+			continue
+		var i: int = current_step(q)
+		if i < q.objectives.size() and match_fn.call(q, i, q.objectives[i]):
+			_set_step(q, i, have(q, i) + 1)
+			refresh(q)
+			_check_ready(q)
+
+
+func _set_step(q: QuestDefinition, i: int, value: int) -> void:
+	var need: int = int(q.objectives[i].get("count", 1))
+	var old: int = quests[q.id]["steps"][i]
+	value = clampi(value, 0, need)
+	if value == old:
+		return
+	quests[q.id]["steps"][i] = value
+	progressed.emit(q, i, value, need)
+	if value >= need:
+		step_done.emit(q, i)
+
+
+func _check_ready(q: QuestDefinition) -> void:
+	if quests[q.id]["state"] == "active" and current_step(q) >= q.objectives.size():
+		quests[q.id]["state"] = "ready"
+		ready_to_hand_in.emit(q)
+
+
+# ---------------------------------------------------------------- saving
+
+func save_state() -> Dictionary:
+	return {"quests": quests.duplicate(true), "tracked": tracked.duplicate()}
+
+
+func load_state(data: Dictionary) -> void:
+	quests = {}
+	for id: String in data.get("quests", {}):
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null:  # a quest that is no more
+			continue
+		var s: Dictionary = data["quests"][id]
+		var steps: Array = s.get("steps", [])
+		steps.resize(q.objectives.size())
+		quests[id] = {"state": s.get("state", "active"), "steps": steps.map(func(v: Variant) -> int: return int(v) if v != null else 0), "choice": s.get("choice", "")}
+	tracked.clear()
+	for id: String in data.get("tracked", []):
+		if quests.has(id) and quests[id]["state"] != "done":
+			tracked.append(id)
+	tracking_changed.emit()

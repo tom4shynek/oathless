@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ysolde_candles"
+giver = "ysolde"
+display_name = "Small Lights"
+level = 5
+area = "Shrines"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "resin", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "plant_fiber", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "shrine_candles", "count": 1, "place": "ancient_forest_shrine", "model": "lamp_candles_01", "label": "Light the shrine candles"}])
+xp = 110
+coins = 15
+items = Dictionary[String, int]({"candles": 2})
+offer = PackedStringArray("The candles at this shrine went out the night the blight came.", "Resin and fibre. I'll show you how to roll a wick.", "Light them. It is a small thing. Small things are what is left.")
+questions = PackedStringArray()
+accept = "I'll light them."
+decline = "Candles won't stop the blight."
+waiting = "A little resin. A little patience."
+done = PackedStringArray("There. The wood breathes easier. Can you feel it?", "Take two. For your own house. Every house is a little shrine.")
+journal = "Sister Ysolde asks you to relight the candles of the Ancient Forest Shrine."
+summary = "Light the candles at the shrine"

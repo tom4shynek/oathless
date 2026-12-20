@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/block_wood.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+
+[resource]
+script = ExtResource("1")
+id = "block_wood"
+order = 590
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 10
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 4
+})
+experience = 1

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nan_recipe"
+giver = "nan"
+display_name = "Nan's Secret Stew"
+level = 7
+area = "Crone's Bog"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "raw_meat", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "glowcap", "count": 2, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "wild_berry", "count": 5, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "herb_stew", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "nan", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 150
+coins = 0
+items = Dictionary[String, int]({"ancient_elixir": 1})
+offer = PackedStringArray("My secret stew. It's not a secret, nobody asks.", "Meat, glowcaps, berries. Cook it. Bring me a bowl.", "If it glows, you did it right.")
+questions = PackedStringArray()
+accept = "Glowing stew."
+decline = "I'll eat elsewhere."
+waiting = "Hungry, dearie. Old and hungry."
+done = PackedStringArray("It glows! Ooh. Ooh, that's a good glow.", "A real elixir. Proper one. Don't tell my sisters.")
+journal = "Cook Nan's secret stew and bring her a bowl."
+summary = "Cook Nan's glowing stew"

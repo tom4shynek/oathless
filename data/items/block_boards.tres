@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/block_boards.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "block_boards"
+display_name = "Boards"
+description = "Sawn boards and battens. Board walls and board roofs."
+icon = ExtResource("icon")
+max_stack = 500
+category = "build"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tor_old_blade"
+giver = "tor"
+display_name = "The Broken Blade"
+level = 6
+area = "Smithy"
+after = "tor_bellows"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "old_battlefield", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "broken_blade", "count": 1, "place": "old_battlefield", "model": "lore_sword_01", "label": "Find the broken blade"}, {"kind": "kill", "target": "forest_skeleton", "count": 6, "place": "old_battlefield", "model": "", "label": "Defeat Skeletons"}])
+xp = 220
+coins = 40
+items = Dictionary[String, int]({"iron_sword": 1})
+offer = PackedStringArray("My father's sword. Broke at the old battle.", "It's still up there. With him.", "Bring me the blade. I'll make it whole.")
+questions = PackedStringArray("Is your father buried there?", "No one's buried there. That's the trouble.")
+accept = "I'll bring it home."
+decline = "Battlefields aren't for me."
+waiting = "Up north-east. Where the crows are."
+done = PackedStringArray("...", "Hm. Good steel. Here. Not his - yours. His stays on my wall.")
+journal = "Tor's father died on the Old Battlefield. His broken sword is still there among the dead."
+summary = "Recover the broken blade"

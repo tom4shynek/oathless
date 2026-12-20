@@ -48,6 +48,9 @@ var wild: WildSpawns3D
 var stag: SpiritStag3D
 ## Null = everything is known.
 var explored: ExploredMap
+## Quest marks (optional): func() -> Array of [world Vector2, kind] – kind offer (gold !), ready (gold ?), goal (a gold ring
+## where a step is to be done), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
+var quest_pins: Callable
 
 var _paper: ColorRect
 var _marks: Control
@@ -213,6 +216,14 @@ func _draw_marks() -> void:
 			for o: Vector3 in ForestTerrain.MEADOWS:
 				if _known(Vector2(o.x, o.y)):
 					_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
+	if quest_pins.is_valid():
+		for pin: Array in quest_pins.call():
+			var qp: Vector2 = world_to_local(pin[0])
+			if _visible(qp, 10.0):
+				quest_icon(_marks, qp, pin[1], k)
+			elif circle and pin[1] == "goal":
+				var qd: Vector2 = (qp - size * 0.5).normalized()
+				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, Color(0.95, 0.72, 0.25))
 	var white: Enemy3D = stag.stag() if stag != null else null
 	if white != null and player != null and is_instance_valid(player) and white.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) < STAG_SENSED:
 		var sp: Vector2 = world_to_local(white.ground())
@@ -483,6 +494,26 @@ static func keep_icon(ci: CanvasItem, p: Vector2, kind: String, alive: bool, k: 
 
 
 ## A small inked diamond: something found in the woods.
+## A quest mark: "!" a quest to take, "?" one to hand in (gold) or taken (pale), "goal" a gold ring with a dot.
+static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
+	k *= 1.35
+	var gold: Color = Color(1.0, 0.78, 0.28)
+	var ink: Color = Color(0.16, 0.09, 0.03, 0.9)
+	if kind == "goal":
+		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, ink, 5.0 * k, true)
+		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, gold, 2.6 * k, true)
+		ci.draw_circle(p, 2.6 * k, gold)
+		return
+	var col: Color = Color(0.86, 0.84, 0.78) if kind == "waiting" else gold
+	var t: String = "!" if kind == "offer" else "?"
+	var font: Font = map_font()
+	var fs: int = roundi(24 * k)
+	var at: Vector2 = p + Vector2(-font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, fs * 0.36)
+	ci.draw_circle(p, 10.5 * k, Color(ink, 0.75))
+	ci.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(5 * k), ink)
+	ci.draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
 static func find_icon(ci: CanvasItem, p: Vector2, k: float = 1.0) -> void:
 	for r: float in [5.4, 3.4]:
 		ci.draw_colored_polygon([p + Vector2(0, -r) * k, p + Vector2(r, 0) * k, p + Vector2(0, r) * k, p + Vector2(-r, 0) * k],

@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 id = "candelabra"
-order = 650
+order = 727
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

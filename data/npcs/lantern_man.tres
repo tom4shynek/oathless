@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lantern_man"
+display_name = "The Lantern Man"
+title = "Ghost of the Field of Crows"
+home = "field_of_crows"
+offset = Vector2(30.0, -20.0)
+model = "npc_aldous"
+scale = 1.0
+ghost = true
+look = "A see-through soldier in old mail with a lantern that gives no warmth; only at night."
+voice = "Echoes, repeats the end of his sentences, does not know he is dead."
+greeting = "Is it morning yet? ...yet?"
+idle_lines = PackedStringArray("Hold the line. ...the line.", "Who has my banner? ...banner?", "So cold. ...cold.")
+quests = PackedStringArray("lantern_banner", "lantern_rest")

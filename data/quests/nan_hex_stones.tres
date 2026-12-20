@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nan_hex_stones"
+giver = "nan"
+display_name = "The Adder's Bite"
+level = 9
+area = "Crone's Bog"
+after = "nan_sour_sisters"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "adder_stones", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "adder_stone", "count": 1, "place": "adder_stones", "model": "rune_stone_01", "label": "Touch the adder stone"}, {"kind": "kill", "target": "goblin_shaman", "count": 2, "place": "", "model": "", "label": "Defeat Goblin Shamans"}])
+xp = 280
+coins = 20
+items = Dictionary[String, int]({"crystal_shard": 4, "enchanting_stone": 1})
+offer = PackedStringArray("The Adder Stones are whispering. Goblin shamans have been carving them.", "Touch the old stone and unsay what they said.", "It'll bite. Bite back.")
+questions = PackedStringArray()
+accept = "I'll unsay it."
+decline = "Too much magic."
+waiting = "Whisper, whisper. Make them stop."
+done = PackedStringArray("Quiet. Lovely quiet.", "Shiny things for my favourite visitor. My only visitor.")
+journal = "Goblin shamans have carved curses into the Adder Stones. Undo them."
+summary = "Silence the Adder Stones"

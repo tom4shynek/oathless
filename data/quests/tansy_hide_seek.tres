@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tansy_hide_seek"
+giver = "tansy"
+display_name = "Hide and Seek"
+level = 1
+area = "Southern Farm"
+after = "tansy_biscuit"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "find", "target": "pell_1", "count": 1, "place": "south_farm", "model": "camp_stack_01", "label": "Find a lost page of Pell's diary"}, {"kind": "find", "target": "pell_2", "count": 1, "place": "south_farm", "model": "deco_sacks_01", "label": "Find a lost page of Pell's diary"}, {"kind": "find", "target": "pell_3", "count": 1, "place": "south_farm", "model": "deco_barrels_01", "label": "Find a lost page of Pell's diary"}])
+xp = 40
+coins = 0
+items = Dictionary[String, int]({"wooden_shield": 1})
+offer = PackedStringArray("Pell's hiding. He's my brother. He's rubbish at hiding.", "Find him three times and you win.", "He hides in boxes. Always boxes. Don't tell him I told you.")
+questions = PackedStringArray()
+accept = "Ready or not."
+decline = "I'm busy."
+waiting = "He's in a box. Or a barrel. Or the hay. Boxes, mostly."
+done = PackedStringArray("(Pell) Not FAIR. Tansy told you.", "(Tansy) Did NOT. Here, Pell says you can have his shield. He says it's lucky.")
+journal = "Play hide and seek with Pell at the Southern Farm."
+summary = "Find Pell three times"

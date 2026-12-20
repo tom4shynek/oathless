@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ysolde_shrines"
+giver = "ysolde"
+display_name = "Four Promises"
+level = 7
+area = "Shrines"
+after = "ysolde_candles"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "shrine_blackroot", "count": 1, "place": "blackroot_shrine", "model": "lamp_candles_01", "label": "Pray at the Blackroot shrine"}, {"kind": "use", "target": "shrine_stones", "count": 1, "place": "serpent_stones", "model": "lamp_candles_01", "label": "Pray at the Serpent Stones"}, {"kind": "use", "target": "shrine_oak", "count": 1, "place": "elder_oak", "model": "lamp_candles_01", "label": "Pray at the Elder Oak"}, {"kind": "kill", "target": "blighted_treant", "count": 3, "place": "", "model": "", "label": "Defeat Blighted Treants"}])
+xp = 260
+coins = 30
+items = Dictionary[String, int]({"spirit_bloom": 3, "runed_staff": 1})
+offer = PackedStringArray("There are other shrines. Blackroot, the Serpent Stones, the Elder Oak.", "Each was a promise to the wood. Each has gone dark.", "Light them all and the wood will remember us.")
+questions = PackedStringArray()
+accept = "I'll keep the promises."
+decline = "It's too far."
+waiting = "Three lights."
+done = PackedStringArray("I felt each one. Like a heartbeat coming back.", "The staff was my teacher's. It listens better than I do.")
+journal = "Light the candles at three more shrines of the Wildwood."
+summary = "Light three far shrines"

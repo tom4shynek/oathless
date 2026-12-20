@@ -12,6 +12,8 @@ extends Node
 signal offer_changed(target: Dictionary)
 signal picked(target: Dictionary)
 signal station_used(station: CraftingStation3D)
+## E on something another system offered (a quest giver, a quest thing): see `extra_offer`.
+signal extra_used(offer: Dictionary)
 
 const WATER: ItemDefinition = preload("res://data/items/water.tres")
 ## From the middle of a well to its rim (m).
@@ -23,6 +25,9 @@ const WELL_RADIUS: float = 1.2
 @export var pick_time: float = 0.55
 
 var offer: Dictionary = {}
+## func(me: Vector2, reach: float) -> Dictionary: what else is in reach ({name, pos, extra: true, label, icon?}; {} = nothing).
+## Asked after the chests, before stations, doors and plants.
+var extra_offer: Callable
 var _time: float = -1.0
 var _target: Dictionary = {}
 
@@ -51,6 +56,8 @@ func _physics_process(delta: float) -> void:
 			player.move_scale = 1.0
 		return
 	var found: Dictionary = {} if player.is_dead() else _find_chest(me)
+	if found.is_empty() and not player.is_dead() and extra_offer.is_valid():
+		found = extra_offer.call(me, reach)
 	if found.is_empty() and not player.is_dead():
 		found = _find_fixture(me)
 	if found.is_empty() and not player.is_dead() and player.world.base != null:
@@ -69,6 +76,12 @@ func _physics_process(delta: float) -> void:
 		if offer.has("station"):
 			player.face((offer["pos"] as Vector2) - me)
 			station_used.emit(offer["station"])
+		elif offer.has("extra"):
+			player.face((offer["pos"] as Vector2) - me)
+			var used: Dictionary = offer
+			offer = {}  # asks again next frame
+			offer_changed.emit(offer)
+			extra_used.emit(used)
 		elif offer.has("door"):
 			player.world.base.toggle(offer["door"])
 			offer = {}  # asks again next frame: Open becomes Close

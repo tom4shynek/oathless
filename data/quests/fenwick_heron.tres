@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fenwick_heron"
+giver = "fenwick"
+display_name = "The Thief in Grey"
+level = 3
+area = "Mirror Tarn"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "heron_nest", "count": 1, "place": "mirror_tarn", "model": "quest_bundle_01", "label": "Mend the heron's nest"}, {"kind": "find", "target": "fenwick_lines", "count": 1, "place": "mirror_tarn", "model": "quest_bundle_01", "label": "Find Fenwick's fishing lines"}])
+xp = 80
+coins = 10
+items = Dictionary[String, int]({"roasted_meat": 3})
+offer = PackedStringArray("A heron's been stealing my lines. Hooks, floats, the lot.", "It nests on the far bank. I'm too old for wading.", "Bring my lines back. Leave the bird. It's only doing what I'm doing.")
+questions = PackedStringArray()
+accept = "I'll get your lines."
+decline = "Herons bite."
+waiting = "Far bank. Mind the deep bit."
+done = PackedStringArray("My lucky float! Thirty years I've had this float.", "Fish. Cooked. I'm not a monster.")
+journal = "A heron has been stealing Fenwick's fishing lines. They're in its nest across Mirror Tarn."
+summary = "Take back Fenwick's lines"

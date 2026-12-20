@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tor_masterwork"
+giver = "tor"
+display_name = "Masterwork"
+level = 9
+area = "Smithy"
+after = "tor_old_blade"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "hardwood", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "treant_core", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "iron_ingot", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "guardian_blade", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 500
+coins = 80
+items = Dictionary[String, int]({"enchanting_stone": 2})
+offer = PackedStringArray("One more.", "The best thing I'll ever make. Needs a treant's heart and old hardwood.", "You bring. I teach you. You forge.")
+questions = PackedStringArray()
+accept = "Teach me."
+decline = "Too much."
+waiting = "Hardwood grows far. Cores grow in the blight."
+done = PackedStringArray("...", "That's a masterwork. Yours. And two stones for it. Make it sing.")
+journal = "Tor wants to make one last masterwork with you: hardwood, a treant core and iron."
+summary = "Forge a masterwork with Tor"

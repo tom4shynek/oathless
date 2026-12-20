@@ -112,9 +112,21 @@ func set_dismantling(on: bool) -> void:
 	chosen_changed.emit(chosen)
 
 
-## How many of a piece are in the backpack.
+## How many of a piece the backpack can build: pieces of it made earlier, and as many as its material is enough for.
 func owned(def: BuildPieceDefinition) -> int:
-	return player.inventory.get_amount(def.item.id) if def != null and def.item != null else 0
+	if def == null or def.item == null:
+		return 0
+	var n: int = player.inventory.get_amount(def.item.id)
+	if def.material != null and def.cost > 0:
+		n += player.inventory.get_amount(def.material.id) / def.cost
+	return n
+
+
+## What taking a piece down gives back: its material, or the piece itself.
+static func refund(def: BuildPieceDefinition) -> Array:
+	if def.material != null and def.cost > 0:
+		return [def.material, def.cost]
+	return [def.item, 1]
 
 
 # ---------------------------------------------------------------- keys
@@ -185,8 +197,10 @@ func place() -> bool:
 		return false
 	if owned(chosen) <= 0:
 		return false
+	# A piece made earlier goes first, then the material.
 	if not player.inventory.remove(chosen.item.id, 1):
-		return false
+		if chosen.material == null or not player.inventory.remove(chosen.material.id, chosen.cost):
+			return false
 	var rec: Dictionary = base.add(chosen, fit["pos"], fit["yaw"], fit["key"])
 	if fit.get("on", "") != "":
 		rec["on"] = fit["on"]
@@ -205,8 +219,8 @@ func take_down() -> bool:
 	all.append(rec)
 	var room: Dictionary[ItemDefinition, int] = {}
 	for r: Dictionary in all:
-		var item: ItemDefinition = (r["def"] as BuildPieceDefinition).item
-		room[item] = room.get(item, 0) + 1
+		var back: Array = refund(r["def"])
+		room[back[0]] = room.get(back[0], 0) + int(back[1])
 	for item: ItemDefinition in room:
 		if player.inventory.space_for(item) < room[item]:
 			_say("The backpack is full", false)
@@ -214,10 +228,11 @@ func take_down() -> bool:
 	for r: Dictionary in all:
 		var def: BuildPieceDefinition = r["def"]
 		base.remove(r)
-		if def.item != null:
-			var left: int = player.inventory.add(def.item, 1)
+		var back: Array = refund(def)
+		if back[0] != null:
+			var left: int = player.inventory.add(back[0], back[1])
 			if left == 0:
-				player.pickup.picked_up.emit(def.item, 1)
+				player.pickup.picked_up.emit(back[0], back[1])
 		taken_down.emit(def)
 	_refresh()
 	return true
@@ -271,7 +286,8 @@ func _refresh() -> void:
 	if chosen.snap == "door" or chosen.snap == "gate":
 		_ghost.global_transform = Transform3D(Basis(Vector3.UP, fit["yaw"]), fit["pos"])
 	_ghost_mat.set_shader_parameter("tint", GOOD if ok else BAD)
-	var why: String = fit["why"] if not fit["ok"] else ("None made yet: the Builder's Bench makes them" if owned(chosen) <= 0 else "")
+	var missing: String = ("Needs %d %s: the Builder's Bench makes them" % [chosen.cost, chosen.material.display_name]) if chosen.material != null else "None made yet: the Builder's Bench makes them"
+	var why: String = fit["why"] if not fit["ok"] else (missing if owned(chosen) <= 0 else "")
 	_say(why if why != "" else "%s  ·  %d" % [chosen.item.display_name, owned(chosen)], why == "")
 	_show_grid(chosen.is_structure(), fit["pos"])
 

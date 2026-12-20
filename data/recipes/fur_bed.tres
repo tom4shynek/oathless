@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1")
 id = "fur_bed"
-order = 643
+order = 720
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

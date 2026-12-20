@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/block_wattle.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/dry_grass.tres" id="dry_grass"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
+
+[resource]
+script = ExtResource("1")
+id = "block_wattle"
+order = 595
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 10
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 2,
+ExtResource("dry_grass"): 2,
+ExtResource("plant_fiber"): 1
+})
+experience = 1

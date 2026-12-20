@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fenwick_bell"
+giver = "fenwick"
+display_name = "The Drowned Bell"
+level = 5
+area = "Mirror Tarn"
+after = ""
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "night", "target": "", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "go", "target": "silver_lake", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "bell_rope", "count": 1, "place": "silver_lake", "model": "lore_bell_01", "label": "Ring the old bell"}, {"kind": "kill", "target": "forest_skeleton", "count": 4, "place": "silver_lake", "model": "", "label": "Defeat Skeletons"}])
+xp = 170
+coins = 30
+items = Dictionary[String, int]({"spirit_essence": 2})
+offer = PackedStringArray("You ever hear a bell under water?", "Silver Lake. At night. There was a chapel there before the water came up.", "Find what rings it. I want to sleep.")
+questions = PackedStringArray()
+accept = "I'll listen for it."
+decline = "Ghost stories."
+waiting = "Night. Listen for it."
+done = PackedStringArray("Bones? Ringing a bell?", "...Well. I'll sleep tonight. Or never again. One of those.")
+journal = "Fenwick hears a bell ring under Silver Lake at night."
+summary = "Find what rings the drowned bell"

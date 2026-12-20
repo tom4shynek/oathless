@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wall_stone_short.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_stone_short"
+display_name = "Stone Wall, Half Height"
+description = "Half as tall: two make a whole wall."
+icon = ExtResource("icon")
+max_stack = 50
+category = "build"

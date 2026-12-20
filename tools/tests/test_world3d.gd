@@ -65,6 +65,8 @@ func _run() -> void:
 	_test_pause()
 	await _test_explored(world)
 	await _test_building(world)
+	_test_quests(world)
+	await _test_quest_world(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -2560,11 +2562,18 @@ func _test_building(world: ForestWorld) -> void:
 	var bad: PackedStringArray = []
 	for id: String in defs:
 		var d: BuildPieceDefinition = defs[id]
-		if d.item == null or d.item.icon == null or not ResourceLoader.exists("res://data/recipes/%s.tres" % id) \
-				or not "builder_bench" in (load("res://data/recipes/%s.tres" % id) as RecipeDefinition).stations or not d.tab in BuildPieceDefinition.TABS \
-				or not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model):
+		var made: String = d.material.id if d.material != null else id  # a shape is made of its material, the rest one by one
+		if d.item == null or d.item.icon == null or not ResourceLoader.exists("res://data/recipes/%s.tres" % made) \
+				or not "builder_bench" in (load("res://data/recipes/%s.tres" % made) as RecipeDefinition).stations or not d.tab in BuildPieceDefinition.TABS \
+				or not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model) or (d.material != null and (d.cost <= 0 or d.material.icon == null)):
 			bad.append(id)
-	_check("80 building pieces, each an item with an icon, a model and a recipe at the Builder's Bench", defs.size() >= 80 and bad.is_empty(), ", ".join(bad))
+	_check("150 building pieces, each with an icon and a model, made at the Builder's Bench (shapes of their material)", defs.size() >= 150 and bad.is_empty(), ", ".join(bad))
+	var shapes_ok: bool = true
+	for t: String in ["Foundations", "Walls", "Roofs"]:
+		for d: BuildPieceDefinition in BuildPieceDefinition.of_tab(t):
+			shapes_ok = shapes_ok and (d.material != null or d.snap == "door")
+	var block_recipe: RecipeDefinition = load("res://data/recipes/block_wood.tres")
+	_check("walls, floors and roofs are built of materials the bench makes by the ten", shapes_ok and block_recipe.amount == 10 and BuildPieceDefinition.materials_of("Walls").size() >= 8)
 	var player: Player3D = _add_player(world)
 	await physics_frame
 	_check("the hammer is in the starting kit, on the bar", player.tools.slots.has(ItemDefinition.by_id(BuildMode.HAMMER)) and player.inventory.has(BuildMode.HAMMER))
@@ -2592,24 +2601,27 @@ func _test_building(world: ForestWorld) -> void:
 			break
 	var mid: Vector2 = BaseBuilder.cell_middle(c)
 	player.global_position = Vector3(mid.x, world.height_at(mid.x, mid.y), mid.y + 5.0)
-	var tile: ItemDefinition = floor_def.item
-	var got: int = player.inventory.get_amount(tile.id)
+	var tile: ItemDefinition = floor_def.material
+	player.inventory.remove(tile.id, player.inventory.get_amount(tile.id))
+	var got: int = 0
 	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
 	_check("the hammer in hand opens building", mode.active)
 	mode.choose(floor_def)
 	mode.aim = Vector3(mid.x, 0, mid.y)
 	mode._refresh()
-	_check("without the piece in the backpack it can't be placed", not mode.place() and base.pieces.is_empty())
-	player.inventory.add(tile, 3)
+	_check("without its material in the backpack it can't be placed", not mode.place() and base.pieces.is_empty())
+	player.inventory.add(tile, floor_def.cost * 2 + 3)
 	mode._refresh()
+	_check("the material is enough for so many pieces", mode.owned(floor_def) == 2)
 	var placed: bool = mode.place()
-	_check("placing a floor spends one from the backpack", placed and base.floors.has(c) and player.inventory.get_amount(tile.id) == got + 2)
+	_check("placing a floor spends its material", placed and base.floors.has(c) and player.inventory.get_amount(tile.id) == got + floor_def.cost + 3)
 	var fy: float = (base.floors[c]["pos"] as Vector3).y
 	_check("the player stands on the floor, not in it", is_equal_approx(world.stand_height(mid.x, mid.y), maxf(fy, world.height_at(mid.x, mid.y))) and fy >= world.height_at(mid.x, mid.y) - 0.01)
 	var m2: Vector2 = BaseBuilder.cell_middle(c + Vector2i(1, 0))
 	mode.aim = Vector3(m2.x, 0, m2.y)
 	mode._refresh()
 	_check("the next floor joins it, level where it can", mode.place() and base.floors.has(c + Vector2i(1, 0)))
+	_check("…and then the material is spent", not mode.place() and mode.owned(floor_def) == 0)
 	# Walls round the first cell, one on another, a roof on top.
 	var me: Vector3 = player.global_position
 	var wall: BuildPieceDefinition = defs["wall_log"]
@@ -2627,6 +2639,28 @@ func _test_building(world: ForestWorld) -> void:
 	_check("a wall on a wall goes one storey up", upper["ok"] and is_equal_approx((upper["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
 	var roof: Dictionary = snap.fit(defs["roof_thatch"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
 	_check("a roof sits on the tops of the walls", roof["ok"] and is_equal_approx((roof["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
+	var corner: Dictionary = snap.fit(defs["roof_slate_corner"], Vector3(mid.x, 0, mid.y), [], {}, 1, me)
+	var pyramid: Dictionary = snap.fit(defs["roof_thatch_pyramid"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
+	_check("roof corners and pyramids sit there too", corner["ok"] and pyramid["ok"] and is_equal_approx((corner["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
+	var lean: Dictionary = snap.fit(defs["roof_turf_small"], Vector3(edge_points[1].x, 0, edge_points[1].y) + Vector3(0, 0, 0), [], {}, 0, me)
+	_check("a small roof hangs just under the top of a wall", lean["ok"] and is_equal_approx((lean["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H - BuildPieceDefinition.RISE / 2.0))
+	# Half walls: two on the upper storey of one edge, a whole wall on them goes up again; a half-height wall is half as tall.
+	var up_edge: Vector2 = edge_points[0]
+	var along_w: Vector2 = BaseBuilder.to_world(Vector2(1, 0))
+	var h1: Dictionary = snap.fit(defs["wall_wattle_half"], Vector3(up_edge.x + along_w.x * 0.7, 0, up_edge.y + along_w.y * 0.7), [], {}, 0, me)
+	var hb: Dictionary = base.add(defs["wall_wattle_half"], h1["pos"], h1["yaw"], h1["key"])
+	var h2: Dictionary = snap.fit(defs["wall_wattle_half"], Vector3(up_edge.x - along_w.x * 0.7, 0, up_edge.y - along_w.y * 0.7), [], {}, 0, me)
+	_check("two half walls stand side by side on one edge", h1["ok"] and h2["ok"] and is_equal_approx((h1["pos"] as Vector3).y, (h2["pos"] as Vector3).y)
+			and (Vector2((h1["pos"] as Vector3).x, (h1["pos"] as Vector3).z)).distance_to(Vector2((h2["pos"] as Vector3).x, (h2["pos"] as Vector3).z)) > 1.4)
+	base.remove(hb)
+	await physics_frame  # its body goes at the end of the frame
+	await physics_frame
+	var sh: Dictionary = snap.fit(defs["wall_field_short"], Vector3(up_edge.x, 0, up_edge.y), [], {}, 0, me)
+	var sb: Dictionary = base.add(defs["wall_field_short"], sh["pos"], sh["yaw"], sh["key"])
+	var sh2: Dictionary = snap.fit(defs["wall_field_short"], Vector3(up_edge.x, 0, up_edge.y), [], {}, 0, me)
+	_check("a wall of half height takes another on top, half a storey up", sh2["ok"] and is_equal_approx((sh2["pos"] as Vector3).y - (sh["pos"] as Vector3).y, 1.5),
+			"%s %s → %s %s %s" % [sh["ok"], sh["pos"], sh2["ok"], sh2["pos"], sh2.get("why", "")])
+	base.remove(sb)
 	var door: Dictionary = snap.fit(defs["door_plank"], Vector3(edge_points[1].x, 0, edge_points[1].y), [], {}, 0, me)
 	_check("a door hangs in the doorway", door["ok"] and door["on"] != "")
 	var leaf: Dictionary = base.add(defs["door_plank"], door["pos"], door["yaw"], door["key"])
@@ -2645,11 +2679,12 @@ func _test_building(world: ForestWorld) -> void:
 	for p: Dictionary in base.pieces:
 		if (p["def"] as BuildPieceDefinition).doorway:
 			door_wall = p
-	var had: int = player.inventory.get_amount("wall_log_door") + player.inventory.get_amount("door_plank")
+	var had: int = player.inventory.get_amount("block_wood")
+	var had_door: int = player.inventory.get_amount("door_plank")
 	mode.set_dismantling(true)
 	mode.hover = door_wall
-	_check("taking down a doorway takes its door too, both back to the backpack", mode.take_down() and base.pieces.size() == cut - 2
-			and player.inventory.get_amount("wall_log_door") + player.inventory.get_amount("door_plank") == had + 2)
+	_check("taking down a doorway takes its door too: its material and the door back to the backpack", mode.take_down() and base.pieces.size() == cut - 2
+			and player.inventory.get_amount("block_wood") == had + defs["wall_log_door"].cost and player.inventory.get_amount("door_plank") == had_door + 1)
 	mode.set_dismantling(false)
 	player.tools.select(0)
 	_check("another tool in hand leaves building", not mode.active)
@@ -2661,4 +2696,159 @@ func _test_building(world: ForestWorld) -> void:
 	world.base = null
 	for n: Node in [mode, cam, base, player]:
 		n.queue_free()
+	await process_frame
+
+
+## Side quests (not in the game yet): their data, every step's target, and a quest taken, done and handed in.
+func _test_quests(world: ForestWorld) -> void:
+	var npcs: Dictionary[String, NpcDefinition] = NpcDefinition.load_all()
+	var quests: Dictionary[String, QuestDefinition] = QuestDefinition.load_all()
+	_check("quest givers and quests are there", npcs.size() >= 16 and quests.size() >= 60, "%d / %d" % [npcs.size(), quests.size()])
+	var bad: PackedStringArray = []
+	for id: String in quests:
+		var q: QuestDefinition = quests[id]
+		if not npcs.has(q.giver) or (q.after != "" and not quests.has(q.after)):
+			bad.append(id)
+		for o: Dictionary in q.objectives:
+			var t: String = o["target"]
+			var ok: bool = true
+			match o["kind"]:
+				"kill":
+					ok = ResourceLoader.exists("res://data/enemies/%s.tres" % t)
+				"gather", "craft":
+					ok = ItemDefinition.by_id(t) != null
+				"talk", "follow":
+					ok = npcs.has(t)
+			if o.get("place", "") != "" and QuestDefinition.spot(world, o["place"]) == world.scatter.sites.get("homestead", Vector2.ZERO) + Vector2(0, -60):
+				ok = false
+			if QuestDefinition.line(o) == "":
+				ok = false
+			if not ok:
+				bad.append("%s:%s" % [id, t])
+		for item: String in q.items:
+			if ItemDefinition.by_id(item) == null:
+				bad.append("%s reward %s" % [id, item])
+	_check("every quest step and reward points at something real", bad.is_empty(), ", ".join(bad))
+	var homeless: PackedStringArray = []
+	for id: String in npcs:
+		var n: NpcDefinition = npcs[id]
+		if not world.scatter.sites.has(n.home) and not WorldPlaces.PLACES.has(n.home) and QuestDefinition.spot(world, n.home) == world.scatter.sites.get("homestead", Vector2.ZERO) + Vector2(0, -60):
+			homeless.append(id)
+		if not ResourceLoader.exists(n.model_path()):
+			homeless.append(id + " (model)")
+	_check("every quest giver has a home and a model", homeless.is_empty(), ", ".join(homeless))
+	var log: QuestLog = QuestLog.new()
+	var bag: Dictionary = {}
+	log.count_items = func(item: String) -> int: return bag.get(item, 0)
+	var q1: QuestDefinition = quests["maud_sheep"]
+	var later: QuestDefinition = quests[npcs["bram"].quests[1]]
+	_check("a quest that follows another waits for it", not log.can_take(later))
+	log.take(q1)
+	_check("a taken quest is tracked", log.state(q1.id) == "active" and log.tracked.has(q1.id))
+	var o0: Dictionary = q1.objectives[0]
+	log.near_place = func(place: String, at: Vector2) -> bool: return place == "" or at == QuestDefinition.spot(world, place)
+	var there: Vector2 = QuestDefinition.spot(world, o0["place"]) if o0["place"] != "" else Vector2.ZERO
+	log.killed(o0["target"], there + Vector2(500, 0) if o0["place"] != "" else there)
+	for n: int in int(o0["count"]):
+		log.killed(o0["target"], there)
+	log.killed(o0["target"], there)
+	_check("kills count up to the step and no further", log.have(q1, 0) == int(o0["count"]) and log.current_step(q1) == 1)
+	bag[q1.objectives[1]["target"]] = 99
+	log.refresh()
+	_check("a quest with all steps done waits to be handed in", log.state(q1.id) == "ready")
+	var got: Array = []
+	log.rewarded.connect(func(xp: int, _c: int, _i: Dictionary) -> void: got.append(xp))
+	log.hand_in(q1)
+	_check("handing in gives the rewards once", log.state(q1.id) == "done" and got == [q1.xp] and not log.tracked.has(q1.id))
+	var back: QuestLog = QuestLog.new()
+	back.load_state(JSON.parse_string(JSON.stringify(log.save_state())))
+	_check("quests survive saving", back.state(q1.id) == "done")
+	var rook: QuestDefinition = quests["rook_choice"]
+	back.quests[rook.id] = {"state": "ready", "steps": [], "choice": ""}
+	back.hand_in(rook, "rook_atones")
+	var after: Array = quests.values().filter(func(q: QuestDefinition) -> bool: return q.needs == "rook_atones")
+	_check("a choice opens the quests that need it", after.is_empty() or back.can_take(after[0]))
+	log.free()
+	back.free()
+
+
+## The quests in the world: givers at home, night, a talk to take a quest, a thing to use, handing in, saving.
+func _test_quest_world(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var clock: WorldClock = WorldClock.new()
+	root.add_child(clock)
+	clock.setup(world)
+	clock.running = false
+	var qw: QuestWorld3D = QuestWorld3D.new()
+	root.add_child(qw)
+	qw.setup(world, player, clock, null)
+	var far: PackedStringArray = []
+	for id: String in qw.actors:
+		var a: NpcActor3D = qw.actors[id]
+		var at: Vector2 = Vector2(a.global_position.x, a.global_position.z)
+		if not world.is_walkable(at.x, at.y) or at.distance_to(QuestDefinition.spot(world, a.npc.home) + a.npc.offset) > 30.0:
+			far.append(id)
+	_check("quest givers stand on free ground at home", qw.actors.size() >= 16 and far.is_empty(), ", ".join(far))
+	var ghosts: Array = qw.actors.values().filter(func(a: NpcActor3D) -> bool: return a.npc.ghost)
+	clock.time = 0.3
+	clock._apply()
+	qw._refresh_all()
+	var by_day: bool = ghosts.all(func(a: NpcActor3D) -> bool: return not a.visible)
+	clock.time = 0.8
+	clock._apply()
+	qw._refresh_all()
+	_check("night falls and the ghost walks only then", by_day and clock.is_night() and ghosts.all(func(a: NpcActor3D) -> bool: return a.visible) and (world.air == null or world.air.night > 0.9), "%d ghosts" % ghosts.size())
+	clock.time = 0.3
+	clock._apply()
+	var aldous: NpcActor3D = qw.actors["aldous"]
+	var q: QuestDefinition = QuestDefinition.by_id("aldous_oil")
+	_check("a giver with a quest shows !", qw.mark_of(aldous.npc) == "offer", qw.mark_of(aldous.npc))
+	player.global_position = aldous.global_position + Vector3(1.5, 0, 0)
+	var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	var offer: Dictionary = qw._offer(me, 1.5)
+	_check("E near a giver offers a talk", offer.get("npc", "") == "aldous", str(offer.get("label", "")))
+	var told: Array = []
+	qw.told.connect(func(what: String, tq: QuestDefinition) -> void: told.append(what + ":" + tq.id))
+	qw._use(offer)
+	var opened: bool = qw.talk.is_open
+	qw._on_answered(q.id)
+	qw._on_answered("accept")
+	_check("talking, a quest is taken", opened and qw.log.state(q.id) == "active" and told == ["accepted:aldous_oil"] and not paused, str(told))
+	for o: Dictionary in q.objectives:
+		if o["kind"] == "gather":
+			player.inventory.add(ItemDefinition.by_id(o["target"]), int(o["count"]) + 1)
+	qw._refresh_all()
+	var key: String = "%s|%d" % [q.id, q.objectives.size() - 1]
+	var thing_ok: bool = qw.things.has(key) and world.is_walkable((qw.things[key]["pos"] as Vector2).x, (qw.things[key]["pos"] as Vector2).y)
+	_check("things gathered, the beacon waits to be lit", qw.log.current_step(q) == q.objectives.size() - 1 and thing_ok, str(qw.log.current_step(q)))
+	if thing_ok:
+		var tp: Vector2 = qw.things[key]["pos"]
+		player.global_position = Vector3(tp.x + 1.0, world.height_at(tp.x, tp.y), tp.y)
+		var t_offer: Dictionary = qw._offer(Vector2(tp.x + 1.0, tp.y), 1.5)
+		qw._use(t_offer)
+	_check("using the thing finishes the steps", qw.log.state(q.id) == "ready" and qw.mark_of(aldous.npc) == "ready" and not qw.things.has(key))
+	var wood0: int = player.inventory.get_amount("wood")
+	qw.begin_talk(aldous)
+	qw._on_answered(q.id)
+	qw._on_answered("complete")
+	_check("handing in takes the things and gives the rewards", qw.log.state(q.id) == "done" and player.inventory.get_amount("wood") == wood0 - 15 and told.has("completed:aldous_oil") and qw.talk.is_open == false and not paused,
+		"wood %d -> %d" % [wood0, player.inventory.get_amount("wood")])
+	var maud: QuestDefinition = QuestDefinition.by_id("maud_sheep")
+	qw.log.take(maud)
+	var spot: Vector2 = QuestDefinition.spot(world, maud.objectives[0]["place"]) if maud.objectives[0]["place"] != "" else Vector2.ZERO
+	qw.log.killed(maud.objectives[0]["target"], spot)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(qw.save_state()))
+	var qw2: QuestWorld3D = QuestWorld3D.new()
+	root.add_child(qw2)
+	qw2.setup(world, player, clock, null)
+	qw2.load_state(data)
+	_check("quests in the world survive saving", qw2.log.state("aldous_oil") == "done" and qw2.log.have(maud, 0) == 1 and qw2.log.tracked.has(maud.id))
+	var clock2: WorldClock = WorldClock.new()
+	root.add_child(clock2)
+	clock2.load_state(JSON.parse_string(JSON.stringify({"time": 0.81})))
+	_check("the time of day survives saving", is_equal_approx(clock2.time, 0.81))
+	for n: Node in [qw, qw2, clock, clock2, player]:
+		n.queue_free()
+	if world.air != null:
+		world.air.night = 0.0
 	await process_frame

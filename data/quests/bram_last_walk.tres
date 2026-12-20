@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bram_last_walk"
+giver = "bram"
+display_name = "The Long Way Round"
+level = 5
+area = "Homestead"
+after = "bram_letter"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "follow", "target": "bram", "count": 1, "place": "still_pond", "model": "", "label": ""}, {"kind": "use", "target": "bram_bench", "count": 1, "place": "still_pond", "model": "camp_seat_01", "label": "Sit on Bram's bench"}, {"kind": "talk", "target": "bram", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 200
+coins = 0
+items = Dictionary[String, int]({"hunters_pendant": 1})
+offer = PackedStringArray("I'd like to see the pond once more. Where Elsa and I used to sit.", "My legs are worse than my memory. Walk with me?", "Slowly. Wolves don't usually bother old men. Usually.")
+questions = PackedStringArray()
+accept = "Lean on me."
+decline = "Another day, Bram."
+waiting = "The pond's not going anywhere. Neither am I. Yet."
+done = PackedStringArray("Forty years we sat here.", "This was hers. She'd want it worn, not kept in a box.")
+journal = "Bram wants to visit the bench by Still Pond one more time. Keep him safe on the way."
+summary = "Walk Bram to Still Pond"

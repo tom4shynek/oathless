@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hobb_wagon"
+giver = "hobb"
+display_name = "The Overturned Wagon"
+level = 4
+area = "The Road"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "kill", "target": "forest_bandit", "count": 4, "place": "", "model": "", "label": "Defeat Bandits"}, {"kind": "find", "target": "hobb_strongbox", "count": 1, "place": "road", "model": "quest_box_01", "label": "Find Hobb's strongbox"}, {"kind": "talk", "target": "hobb", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 150
+coins = 60
+items = Dictionary[String, int]({"lantern_post": 1})
+offer = PackedStringArray("Friend! Robbed! Me! On the north road, under my own nose - which is large.", "My wagon's in the ditch and four ruffians are sharing my strongbox.", "Bring it back and you'll have a fair price on anything. A FAIR price.")
+questions = PackedStringArray()
+accept = "I'll get it back."
+decline = "Hire a guard."
+waiting = "North road. Look for the smoke and the swearing."
+done = PackedStringArray("My box! My lovely box! Not even opened!", "Here - sixty coins and a lantern. Lights up your whole house. Your whole life.")
+journal = "Bandits robbed Hobb's wagon on the north road. Get his strongbox back."
+summary = "Recover Hobb's strongbox"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "maud_sheep"
+giver = "maud"
+display_name = "Seven Sheep"
+level = 2
+area = "Hollow Farm"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "kill", "target": "wolf", "count": 5, "place": "", "model": "", "label": "Defeat Wolves"}, {"kind": "gather", "target": "wolf_pelt", "count": 2, "place": "", "model": "", "label": ""}])
+xp = 90
+coins = 20
+items = Dictionary[String, int]({"herb_stew": 2})
+offer = PackedStringArray("Nine sheep I had on midsummer. Seven now.", "Wolves. Grey, bold, coming right up to the fence at dusk.", "Five of them, and bring two pelts. I'll make the wolves keep the sheep warm for once.")
+questions = PackedStringArray("Which wolves?", "The ones that come from the north, over the brook. You'll smell them.")
+accept = "Five wolves."
+decline = "I'm no hunter."
+waiting = "Six sheep. Don't make it five."
+done = PackedStringArray("Good. Good riddance.", "Stew. It's got actual meat in it this time. Don't ask whose.")
+journal = "Wolves have taken two of Maud's sheep. Hunt five and bring her two pelts."
+summary = "Hunt wolves for Maud"

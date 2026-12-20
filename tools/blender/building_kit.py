@@ -54,6 +54,7 @@ CELL = 3.0
 HALF = CELL / 2
 WALL_H = 3.0
 RISE = 2.0  # a roof rises this much over one cell
+LOW_H = 1.1  # height of a low wall (building_kit_shapes changes it for a half-height wall)
 OAK, GREY, DARK, PALE = "#b8aa98", "#a69a8a", "#82746a", "#c8bca8"
 RED, GREEN, BLUE, OCHRE = "#7a2e24", "#3e5a3a", "#34485a", "#a07a3a"
 
@@ -362,7 +363,7 @@ def gen_floor(rng, v):
 
 def wall_log(m, rng, kind, low=False):
     r = 0.155
-    top = 1.1 if low else WALL_H
+    top = LOW_H if low else WALL_H
     holes = []
     if kind == "window":
         holes = [WIN]
@@ -389,7 +390,7 @@ STONE_DOOR = (-0.7, 0.7, 0.0, 2.25)
 
 def wall_stone(m, rng, kind, low=False):
     """Eight courses of 0.375 m; a window takes three of them, a doorway six, a long lintel over each."""
-    top = 1.1 if low else WALL_H
+    top = LOW_H if low else WALL_H
     depth = 0.42
     holes = {"window": [STONE_WIN], "door": [STONE_DOOR]}.get(kind, [])
     block_row(m, rng, (-HALF, 0, 0), (HALF, 0, 0), 0.0, top, depth, 0.375, holes=holes)
@@ -419,7 +420,7 @@ def wall_stone(m, rng, kind, low=False):
 
 
 def wall_timber(m, rng, kind, low=False):
-    top = 1.1 if low else WALL_H
+    top = LOW_H if low else WALL_H
     depth = 0.24
     sill = 0.42
     block_row(m, rng, (-HALF, 0, 0), (HALF, 0, 0), 0.0, sill, depth + 0.08, 0.42, holes=[(DOOR[0] - 0.1, DOOR[1] + 0.1, 0.0, sill)] if kind == "door" else ())
@@ -801,6 +802,12 @@ SETS = [
     ("build_door", gen_door, 2), ("build_steps", gen_steps, 1), ("build_fence", gen_fence, 2), ("build_gate", gen_gate, 2), ("build_gate_leaf", gen_gate_leaf, 2),
 ] + FURNISH
 
+import building_kit_shapes as SH  # noqa: E402
+
+SHAPES = SH.make(sys.modules[__name__])  # (family, fn, variants, category): the second set of shapes and materials
+SETS = SETS + [s[:3] for s in SHAPES]
+CATEGORY = {s[0]: s[3] for s in SHAPES}
+
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -809,7 +816,7 @@ def main():
         generate_textures()
     sets = [s for s in SETS if only is None or any(s[0].startswith(o) for o in only)]
     cats = {"build": "build_structure", "furn": "build_furniture", "lamp": "build_light", "deco": "build_decor"}
-    W.catalogue = lambda: [("%s_%02d" % (n, v + 1), cats[n.split("_")[0]], f, v) for n, f, c in SETS for v in range(c)]
+    W.catalogue = lambda: [("%s_%02d" % (n, v + 1), CATEGORY.get(n, cats[n.split("_")[0]]), f, v) for n, f, c in SETS for v in range(c)]
     if sets:
         W.build([s[0] for s in sets])
         for n, _, c in sets:

@@ -94,11 +94,14 @@ func floor_at(x: float, z: float) -> float:
 	return -INF if f.is_empty() else (f["pos"] as Vector3).y
 
 
-## Top of the highest piece standing on an edge (-INF = none).
-func edge_top(edge: String) -> float:
+## Top of the highest piece standing on an edge (-INF = none); side -1 / 1 = only what stands on that half of it
+## (whole walls and the half walls of that side), 0 = all.
+func edge_top(edge: String, side: int = 0) -> float:
 	var top: float = -INF
 	for p: Dictionary in edges.get(edge, []):
-		top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
+		var ps: int = p.get("side", 0)
+		if side == 0 or ps == 0 or ps == side:
+			top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
 	return top
 
 
@@ -117,11 +120,13 @@ func add(def: BuildPieceDefinition, pos: Vector3, yaw: float, key: String, open:
 		floors[rec["cell"]] = rec
 	elif def.on_edge():
 		rec["edge"] = "%s|%s|%s" % [parts[1], parts[2], parts[3]]
+		if def.half and parts.size() > 5:
+			rec["side"] = parts[5].to_int()
 		var list: Array = edges.get(rec["edge"], [])
 		list.append(rec)
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).y < (b["pos"] as Vector3).y)
 		edges[rec["edge"]] = list
-	elif def.snap == "roof" or def.snap == "ridge":
+	elif def.snap == "roof" or def.snap == "ridge" or def.snap == "small":
 		rec["cell"] = Vector2i(parts[1].to_int(), parts[2].to_int())
 		var over: Array = roofs.get(rec["cell"], [])
 		over.append(rec)
@@ -240,7 +245,7 @@ func _body(rec: Dictionary, holder: Node3D, box: AABB) -> void:
 	var def: BuildPieceDefinition = rec["def"]
 	var body: StaticBody3D = StaticBody3D.new()
 	body.collision_mask = 0
-	var blocks: bool = def.solid and def.snap not in ["floor", "roof", "ridge", "gable", "wall_mount"]
+	var blocks: bool = def.solid and def.snap not in ["floor", "roof", "ridge", "small", "gable", "wall_mount"]
 	body.collision_layer = PICK_LAYER | (1 if blocks else 0)
 	body.set_meta("piece", rec)
 	holder.add_child(body)

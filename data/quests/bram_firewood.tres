@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bram_firewood"
+giver = "bram"
+display_name = "Kindling"
+level = 1
+area = "Homestead"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "wood", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "dry_grass", "count": 5, "place": "", "model": "", "label": ""}])
+xp = 40
+coins = 5
+items = Dictionary[String, int]({"roasted_meat": 2})
+offer = PackedStringArray("Morning, lad. You slept like a felled log.", "Speaking of logs. The pile's low and my back's lower.", "Ten good logs and a handful of dry grass for tinder. The axe is by the stump.")
+questions = PackedStringArray("Where do I find dry grass?", "Meadows, sunny side. Pull it, don't cut it. Grows back quicker.")
+accept = "I'll fetch it."
+decline = "Later, Bram."
+waiting = "Fire's eating faster than you're bringing."
+done = PackedStringArray("Ha! Now that's a woodpile.", "Here - meat from yesterday. Still mostly warm.")
+journal = "Old Bram's woodpile is low. He wants ten logs and five handfuls of dry grass."
+summary = "Bring Bram wood and dry grass"

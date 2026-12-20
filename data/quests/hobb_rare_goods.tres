@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hobb_rare_goods"
+giver = "hobb"
+display_name = "Curiosities"
+level = 6
+area = "The Road"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "crystal_shard", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "monster_essence", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "spider_silk", "count": 5, "place": "", "model": "", "label": ""}])
+xp = 160
+coins = 90
+items = Dictionary[String, int]({})
+offer = PackedStringArray("There's a lord in the south who pays silly money for silly things.", "Crystal shards, monster essence, spider silk.", "You get them, I sell them, we both get silly money. Well. You get sensible money.")
+questions = PackedStringArray()
+accept = "Deal."
+decline = "Sounds like a swindle."
+waiting = "Silly things, friend. Silly money."
+done = PackedStringArray("Beautiful! Look at that shard. Look at it!", "Ninety coins. That's very nearly fair.")
+journal = "Hobb has a buyer for curiosities: crystal shards, monster essence and spider silk."
+summary = "Collect curiosities for Hobb"

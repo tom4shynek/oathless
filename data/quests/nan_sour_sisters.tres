@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nan_sour_sisters"
+giver = "nan"
+display_name = "Sour Sisters"
+level = 8
+area = "Crone's Bog"
+after = "nan_toads"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "witch_hollow", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "hex_doll_1", "count": 1, "place": "witch_hollow", "model": "hex_effigy_01", "label": "Burn a hex doll"}, {"kind": "use", "target": "hex_doll_2", "count": 1, "place": "witch_hollow", "model": "hex_effigy_01", "label": "Burn a hex doll"}, {"kind": "use", "target": "hex_doll_3", "count": 1, "place": "witch_hollow", "model": "hex_effigy_01", "label": "Burn a hex doll"}])
+xp = 250
+coins = 0
+items = Dictionary[String, int]({"storm_wand": 1})
+offer = PackedStringArray("My sisters. In Witches' Hollow. We were three, then we were five, then I left.", "They hang dolls in the trees. Each doll is a curse on a farm.", "Burn three. Don't look at the faces.")
+questions = PackedStringArray("Whose faces?", "Maud's. Bram's. Little Tansy's. Don't look.")
+accept = "I'll burn them."
+decline = "Family quarrels."
+waiting = "Three dolls, dearie. Fire cleans."
+done = PackedStringArray("I felt them break. So did my sisters. They'll be cross. Hee.", "Take the wand. It was mine when I was sour too.")
+journal = "Nan's sisters hang cursed dolls in Witches' Hollow. Burn three of them."
+summary = "Burn three hex dolls"

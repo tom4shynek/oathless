@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tansy_knight"
+giver = "tansy"
+display_name = "Knight of the Farm"
+level = 5
+area = "Southern Farm"
+after = "tansy_hide_seek"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "craft", "target": "wooden_sword", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "forest_goblin", "count": 6, "place": "south_farm", "model": "", "label": "Defeat Goblins"}, {"kind": "talk", "target": "tansy", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 180
+coins = 20
+items = Dictionary[String, int]({"banner_green": 1})
+offer = PackedStringArray("Goblins. In the barley. At night. I SAW them.", "Mam says it's foxes. Foxes don't carry spears.", "Make me a real sword and I'll help! ...Or you can do it and I'll watch. Mam said.")
+questions = PackedStringArray()
+accept = "I'll deal with the goblins."
+decline = "Probably foxes."
+waiting = "I'm guarding the gate. With my eyes."
+done = PackedStringArray("You did it! You're a REAL knight!", "I made you a banner. It's a goblin with a sword through it. That's you, the sword.")
+journal = "Tansy saw goblins in the Southern Farm's barley. Make her a wooden sword and drive them away."
+summary = "Drive the goblins off the Southern Farm"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lantern_rest"
+giver = "lantern_man"
+display_name = "Morning"
+level = 10
+area = "Field of Crows"
+after = "lantern_banner"
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "follow", "target": "aldous", "count": 1, "place": "field_of_crows", "model": "", "label": ""}, {"kind": "talk", "target": "lantern_man", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 400
+coins = 0
+items = Dictionary[String, int]({"guardian_shield": 1})
+offer = PackedStringArray("Aldous? Is Aldous here? ...here?", "Tell him I held. Tell him the line held. ...held.", "Bring him. I want to see my brother before morning.")
+questions = PackedStringArray()
+accept = "I'll bring him."
+decline = "(say nothing)"
+waiting = "Before morning. ...morning."
+done = PackedStringArray("(Aldous) Edwin. You can stand down.", "(The Lantern Man) ...Stand down. Yes. It's morning, isn't it. It's finally morning.", "(Aldous) He'd want you to have his shield. Go on. He's gone.")
+journal = "Bring Captain Aldous to the Field of Crows at night, so that his brother can rest."
+summary = "Bring Aldous to his brother"

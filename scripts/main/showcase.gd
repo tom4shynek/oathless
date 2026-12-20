@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live"]
 
 var main: Node3D
 var dir: String = ""
@@ -1053,11 +1053,20 @@ func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 
 ## Building with the hammer: the menu and the ghost, then a cottage put up piece by piece through BuildMode
 ## (floors, walls, door, furniture, roof, gables), seen from outside, from inside (the roof goes) and at night.
+## The side quests (a proposal, not in the game yet): every quest giver at home, the marks, a talk, the tracker, the journal, the maps.
+func _quests_live() -> void:
+	await ShowcaseQuests.live(self)
+
+
+func _quests() -> void:
+	await ShowcaseQuests.new().run(self)
+
+
 func _build() -> void:
 	var mode: BuildMode = main.build_mode
 	var base: BaseBuilder = main.base
-	for id: String in ["floor_boards", "floor_flagstone", "floor_cobble", "stone_steps"]:
-		player.inventory.add(BuildPieceDefinition.by_id(id).item, 8)
+	for id: String in ["block_wood", "block_stone", "block_timber", "block_slate", "block_turf", "block_willow"]:
+		player.inventory.add(ItemDefinition.by_id(id), 120)
 	var bench: Vector2 = world.scatter.sites["homestead"] + Vector2(-3.0, 12.6)
 	await _go(bench + Vector2(0, 3.0), 14.0)
 	await _save("build_bench")
@@ -1086,8 +1095,15 @@ func _build() -> void:
 		await _put(mode, "wall_log_window" if i == 1 else "wall_log", _gw(c, Vector2(i * 3.0 + 1.5, 0.2)))
 	for j: int in 2:
 		await _put(mode, "wall_log", _gw(c, Vector2(0.2, j * 3.0 + 1.5)))
-		await _put(mode, "wall_log_window" if j == 1 else "wall_log", _gw(c, Vector2(9.0 - 0.2, j * 3.0 + 1.5)))
+	await _put(mode, "wall_log_window", _gw(c, Vector2(9.0 - 0.2, 4.5)))
+	# Two half walls on the last edge, a narrow window in one.
+	await _put(mode, "wall_log_half_window", _gw(c, Vector2(9.0 - 0.2, 0.7)))
+	await _put(mode, "wall_log_half", _gw(c, Vector2(9.0 - 0.2, 2.3)))
 	await _put(mode, "door_plank", _gw(c, Vector2(4.5, 6.0)))
+	main.build_menu.show_tab("Walls")
+	mode.choose(BuildPieceDefinition.by_id("wall_log_half"))
+	mode.aim = _ground3(_gw(c, Vector2(-0.2, 1.5)), 0.0)
+	await _frames(8)
 	await _save("build_walls")
 	# Inside.
 	for thing: Array in [["fireplace", Vector2(1.6, 1.25), 0], ["long_table", Vector2(4.6, 2.6), 0], ["bench", Vector2(4.6, 3.6), 0], ["chair", Vector2(3.0, 2.6), 6],
@@ -1095,13 +1111,15 @@ func _build() -> void:
 			["barrels", Vector2(10.4, 4.6), 0], ["woodpile", Vector2(-0.9, 1.6), 6], ["lantern_post", Vector2(3.0, 7.2), 0], ["flower_box", Vector2(6.6, 7.0), 0]]:
 		await _put(mode, thing[0], _gw(c, thing[1]), thing[2])
 	await _put(mode, "wall_torch", _gw(c, Vector2(3.2, 6.0)))
-	# The roof: two slopes over each row, gables at the ends.
-	for i: int in 3:
-		await _put(mode, "roof_thatch", BaseBuilder.cell_middle(c + Vector2i(i, 1)), 0)
-		await _put(mode, "roof_thatch", BaseBuilder.cell_middle(c + Vector2i(i, 0)), 2)
-	for end: float in [0.2, 9.0 - 0.2]:
-		await _put(mode, "gable_log", _gw(c, Vector2(end, 4.5)), 0, PI / 2.0 + BaseBuilder.GRID_YAW)
-		await _put(mode, "gable_log", _gw(c, Vector2(end, 1.5)), 0, -PI / 2.0 + BaseBuilder.GRID_YAW)
+	# The roof: a hipped roof of slates, four corners and two slopes between them; a small turf roof over the door.
+	for hip: Array in [[Vector2i(0, 1), 0], [Vector2i(2, 1), 1], [Vector2i(2, 0), 2], [Vector2i(0, 0), 3]]:
+		await _put(mode, "roof_slate_corner", BaseBuilder.cell_middle(c + hip[0]), hip[1])
+	await _put(mode, "roof_slate", BaseBuilder.cell_middle(c + Vector2i(1, 1)), 0)
+	await _put(mode, "roof_slate", BaseBuilder.cell_middle(c + Vector2i(1, 0)), 2)
+	await _put(mode, "roof_turf_small", _gw(c, Vector2(4.5, 6.4)), 0)
+	# A willow fence of walls of half height in front, beside the path.
+	for x: float in [0.8, 7.7]:
+		await _put(mode, "wall_willow_short", _gw(c, Vector2(x, 8.8)))
 	mode.choose(null)
 	mode.aim = null
 	player.tools.select(0)
@@ -1178,7 +1196,10 @@ func _put(mode: BuildMode, id: String, at: Vector2, turn: int = 0, yaw: Variant 
 		push_warning("no piece " + id)
 		return
 	if mode.owned(def) == 0:
-		player.inventory.add(def.item, 1)
+		if def.material != null:
+			player.inventory.add(def.material, def.cost)
+		else:
+			player.inventory.add(def.item, 1)
 	mode.choose(def)
 	mode.aim = _ground3(at, 0.0)
 	for t: int in 4:
@@ -1194,3 +1215,174 @@ func _put(mode: BuildMode, id: String, at: Vector2, turn: int = 0, yaw: Variant 
 ## A point given in metres from the corner of cell `c`, in the grid's frame, as a point of the world.
 func _gw(c: Vector2i, v: Vector2) -> Vector2:
 	return BaseBuilder.to_world(Vector2(c) * BuildPieceDefinition.CELL + v)
+
+
+## The second set of building pieces (new shapes and materials, kit models only, not yet in the game): a hamlet put
+## together from them in the world, for looking at before they get into the hammer.
+var _kit_holder: Node3D
+var _kit_origin: Vector2
+
+
+func _build_kit() -> void:
+	_kit_origin = _kit_spot(Vector2(24, 20))
+	_kit_holder = Node3D.new()
+	world.add_child(_kit_holder)
+	_kit_clear(Vector2(-1, -1), Vector2(20, 17))
+	_kit_clear(Vector2(-14, -14), Vector2(34, 42), true)
+	var o: Vector2 = Vector2.ZERO
+	# A: fieldstone cottage, 2 x 2, hipped slate roof of four outer corners, a turf porch over the door.
+	var y: float = _kit_floor(o, Vector2i(2, 2), "build_floor_02")
+	_kit_walls(o, y, Vector2i(2, 2), "build_wall_field_", {"s0": "03", "s1": "02", "e0": "02", "n1": "02"})
+	_kit_hip(o, y + 3.0, "build_roof_slate_03")
+	_kit("build_roof_turf_05", o + Vector2(1.5, 6.95), y + 2.4, 0.0)
+	# B: long house of boards, 3 x 1, a ridge of shingles ending in a hip at both ends.
+	o = Vector2(9, 0)
+	y = _kit_floor(o, Vector2i(3, 1), "build_floor_01")
+	_kit_walls(o, y, Vector2i(3, 1), "build_wall_boards_", {"s0": "02", "s1": "03", "s2": "02", "n1": "02", "e0": "02"})
+	_kit("build_roofs_shingle_06", o + Vector2(7.5, 1.5), y + 3.0, 0.0)
+	_kit("build_ridge_shingle_01", o + Vector2(4.5, 1.5), y + 3.0, 0.0)
+	_kit("build_roofs_shingle_06", o + Vector2(1.5, 1.5), y + 3.0, PI)
+	# C: a blackstone tower, two storeys, a pyramid of shingles.
+	o = Vector2(0, 9)
+	y = _kit_floor(o, Vector2i(1, 1), "build_floor_03")
+	_kit_walls(o, y, Vector2i(1, 1), "build_wall_dark_", {"s0": "03", "e0": "02"})
+	_kit_walls(o, y + 3.0, Vector2i(1, 1), "build_wall_dark_", {"s0": "02", "e0": "02", "w0": "02", "n0": "01"})
+	_kit("build_roofs_shingle_07", o + Vector2(1.5, 1.5), y + 6.0, 0.0)
+	# D: a wattle and daub hut under a thatched pyramid.
+	o = Vector2(5, 9)
+	y = _kit_floor(o, Vector2i(1, 1), "build_floor_01")
+	_kit_walls(o, y, Vector2i(1, 1), "build_wall_wattle_", {"s0": "03", "e0": "02"})
+	_kit("build_roofs_thatch_07", o + Vector2(1.5, 1.5), y + 3.0, 0.0)
+	# E: a log house, 2 x 2, turf roof on two slopes, log gables at the ends.
+	o = Vector2(11, 6)
+	y = _kit_floor(o, Vector2i(2, 2), "build_floor_01")
+	_kit_walls(o, y, Vector2i(2, 2), "build_wall_log_0", {"s0": "3", "s1": "2", "e1": "2"}, "1")
+	for i: int in 2:
+		_kit("build_roof_turf_01", o + Vector2(i * 3.0 + 1.5, 4.5), y + 3.0, 0.0)
+		_kit("build_roof_turf_01", o + Vector2(i * 3.0 + 1.5, 1.5), y + 3.0, PI)
+	for x: float in [0.0, 6.0]:
+		_kit("build_gable_log_01", o + Vector2(x, 4.5), y + 3.0, PI / 2.0)
+		_kit("build_gable_log_01", o + Vector2(x, 1.5), y + 3.0, -PI / 2.0)
+	# A garden wall of half-height fieldstone and a living willow fence; half walls of timber by the tower.
+	for i: int in 3:
+		_kit("build_wall_field_06", Vector2(i * 3.0 + 1.5, 15.0), _kit_ground(Vector2(i * 3.0 + 1.5, 15.0)), 0.0)
+		_kit("build_wall_willow_01", Vector2(9.0 + i * 3.0 + 1.5, 15.0), _kit_ground(Vector2(9.0 + i * 3.0 + 1.5, 15.0)), 0.0)
+	_kit("build_wall_willow_04", Vector2(18.0, 13.5), _kit_ground(Vector2(18.0, 13.5)), PI / 2.0)
+	_kit("build_half_timber_02", Vector2(3.75, 12.0), _kit_ground(Vector2(3.75, 12.0)), 0.0)
+	_kit("build_half_stone_03", Vector2(4.5, 6.0 + 1.5), _kit_ground(Vector2(4.5, 7.5)), 0.0)
+	var mid: Vector3 = _ground3(_kw(Vector2(9, 7.5)), 0.0)
+	await _go(_kw(Vector2(9, 7.5)), 38.0)
+	player.visible = false
+	await _frames(30)
+	await _save("kit_hamlet")
+	player.visible = true
+	await _view("kit_hamlet_low", _kw(Vector2(26, 26)), 7.0, mid)
+	await _view("kit_hamlet_west", _kw(Vector2(-10, 24)), 6.0, mid)
+	await _view("kit_cottage", _kw(Vector2(-8, 10)), 2.5, _ground3(_kw(Vector2(3, 3)), 2.5))
+	await _view("kit_longhouse", _kw(Vector2(23, 5)), 3.0, _ground3(_kw(Vector2(13.5, 1.5)), 2.5))
+	await _view("kit_tower_hut", _kw(Vector2(1, 24)), 4.0, _ground3(_kw(Vector2(4, 10.5)), 3.0))
+	await _view("kit_log_turf", _kw(Vector2(25, 19)), 3.0, _ground3(_kw(Vector2(14, 9)), 2.5))
+	await _view("kit_willow", _kw(Vector2(14, 21)), 1.8, _ground3(_kw(Vector2(13.5, 15)), 1.3))
+	_kit_holder.queue_free()
+
+
+## A point given in metres in the grid's frame from the hamlet's corner, in the world.
+func _kw(g: Vector2) -> Vector2:
+	return BaseBuilder.to_world(_kit_origin + g)
+
+
+func _kit_ground(g: Vector2) -> float:
+	var p: Vector2 = _kw(g)
+	return world.height_at(p.x, p.y) - 0.05
+
+
+func _kit(model: String, g: Vector2, y: float, yaw: float) -> void:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.mesh = world.scatter.kit_mesh(model)
+	var p: Vector2 = _kw(g)
+	_kit_holder.add_child(mi)
+	mi.global_transform = Transform3D(Basis(Vector3.UP, yaw + BaseBuilder.GRID_YAW), Vector3(p.x, y, p.y))
+
+
+## Floors over size cells from o; returns their height (over the highest ground under them).
+func _kit_floor(o: Vector2, size: Vector2i, model: String) -> float:
+	var y: float = -INF
+	for i: int in size.x * 3 + 1:
+		for j: int in size.y * 3 + 1:
+			var p: Vector2 = _kw(o + Vector2(i, j))
+			y = maxf(y, world.height_at(p.x, p.y))
+	y += 0.06
+	for i: int in size.x:
+		for j: int in size.y:
+			_kit(model, o + Vector2(i * 3.0 + 1.5, j * 3.0 + 1.5), y, 0.0)
+	return y
+
+
+## Walls round a block of cells: plain ("01") unless `kinds` names a side and place: s = +z (front), n = -z, e = +x, w = -x.
+func _kit_walls(o: Vector2, y: float, size: Vector2i, family: String, kinds: Dictionary, plain: String = "01") -> void:
+	for i: int in size.x:
+		_kit(family + kinds.get("s%d" % i, plain), o + Vector2(i * 3.0 + 1.5, size.y * 3.0), y, 0.0)
+		_kit(family + kinds.get("n%d" % i, plain), o + Vector2(i * 3.0 + 1.5, 0.0), y, PI)
+	for j: int in size.y:
+		_kit(family + kinds.get("e%d" % j, plain), o + Vector2(size.x * 3.0, j * 3.0 + 1.5), y, PI / 2.0)
+		_kit(family + kinds.get("w%d" % j, plain), o + Vector2(0.0, j * 3.0 + 1.5), y, -PI / 2.0)
+
+
+## A hipped roof over 2 x 2 cells: four outer corners, each turned so its top looks at the middle.
+func _kit_hip(o: Vector2, y: float, model: String) -> void:
+	for i: int in 2:
+		for j: int in 2:
+			var want: Vector2 = Vector2(1.0 - 2.0 * i, 1.0 - 2.0 * j)  # towards the middle, in the grid's frame
+			var best: float = 0.0
+			var bd: float = -INF
+			for k: int in 4:
+				var v: Vector3 = Basis(Vector3.UP, k * PI / 2.0) * Vector3(1, 0, -1)
+				var d: float = Vector2(v.x, v.z).dot(want)
+				if d > bd:
+					bd = d
+					best = k * PI / 2.0
+			_kit(model, o + Vector2(i * 3.0 + 1.5, j * 3.0 + 1.5), y, best)
+
+
+## A clearing for the hamlet: size metres (grid frame) without trees, the ground no more than a metre and a half uneven.
+func _kit_spot(size: Vector2) -> Vector2:
+	var start: Vector3 = world.spawn_point()
+	for n: int in 4000:
+		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (20.0 + n * 0.12)
+		var g: Vector2 = BaseBuilder.to_grid(q)
+		var lo: float = INF
+		var hi: float = -INF
+		var good: bool = true
+		for i: int in 7:
+			for j: int in 7:
+				var p: Vector2 = BaseBuilder.to_world(g + Vector2(size.x * i / 6.0, size.y * j / 6.0))
+				var h: float = world.height_at(p.x, p.y)
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+				if world.terrain.brook_dist(p) < 4.0 or world.terrain.place_mask(p) > 0.15:
+					good = false
+		if not good or hi - lo > 2.0:
+			continue
+		if good:  # the trees round it are taken away for the pictures
+			print("hamlet at ", BaseBuilder.to_world(g), " after ", n)
+			return g
+	print("hamlet: no clearing found")
+	return BaseBuilder.to_grid(Vector2(start.x, start.z))
+
+
+## Grass and stones under the hamlet go (only for the pictures).
+func _kit_clear(lo: Vector2, hi: Vector2, trees_only: bool = false) -> void:
+	for key: String in world.scatter.chunk_nodes:
+		var node: MultiMeshInstance3D = world.scatter.chunk_nodes[key] as MultiMeshInstance3D
+		if node == null or node.multimesh == null:
+			continue
+		var model: String = key.get_slice("|", 0)
+		if trees_only and not (world.scatter.kinds.get(model.substr(0, model.rfind("_")), "") in ["tree", "bush"]):
+			continue
+		var mm: MultiMesh = node.multimesh
+		for i: int in mm.instance_count:
+			var t: Transform3D = mm.get_instance_transform(i)
+			var at: Vector3 = node.global_transform * t.origin
+			var g: Vector2 = BaseBuilder.to_grid(Vector2(at.x, at.z)) - _kit_origin
+			if g.x > lo.x and g.x < hi.x and g.y > lo.y and g.y < hi.y:
+				mm.set_instance_transform(i, Transform3D(t.basis.scaled(Vector3.ZERO), t.origin))

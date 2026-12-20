@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wall_field_low.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_fieldstone.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_field_low"
+item = ExtResource("item")
+model = "build_wall_field_04"
+tab = "Walls"
+snap = "wall"
+menu_order = 648
+material = ExtResource("material")
+cost = 6
+top = 1.20

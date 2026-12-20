@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ingrith_twelfth_stone"
+giver = "ingrith"
+display_name = "The Twelfth Stone"
+level = 7
+area = "The Old Stones"
+after = "ingrith_rubbings"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "old_road", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "twelfth_stone", "count": 1, "place": "fallen_spires", "model": "rune_stone_01", "label": "Find the twelfth stone"}, {"kind": "build", "target": "stone_steps", "count": 1, "place": "", "model": "", "label": "Build stone steps"}])
+xp = 260
+coins = 60
+items = Dictionary[String, int]({"ancient_stone": 2})
+offer = PackedStringArray("Eleven stones in the ring. The runes speak of twelve.", "One was carried off. To the Fallen Spires, if the directions are right.", "Find it. And then we'll need to set it upright - bring the hammer.")
+questions = PackedStringArray()
+accept = "I'll find the twelfth."
+decline = "It's a heavy stone."
+waiting = "West. The spires. Look for a stone that doesn't belong."
+done = PackedStringArray("Twelve. TWELVE.", "Listen... do you hear that? The ring is humming.")
+journal = "The Old Stones were twelve. Find the missing one at the Fallen Spires."
+summary = "Find the twelfth stone"

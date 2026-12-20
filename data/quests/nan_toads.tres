@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nan_toads"
+giver = "nan"
+display_name = "Eye of Newt, Hold the Newt"
+level = 6
+area = "Crone's Bog"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "slime_gel", "count": 5, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "nightshade", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "mooncap", "count": 2, "place": "", "model": "", "label": ""}])
+xp = 140
+coins = 0
+items = Dictionary[String, int]({"health_potion": 3, "monster_glue": 2})
+offer = PackedStringArray("Everyone wants eye of newt. Nobody asks the newt.", "I use slime. Five gels, three nightshade, two mooncaps.", "Don't eat the mooncaps. Or do and tell me what you see. Hee.")
+questions = PackedStringArray()
+accept = "No newts. Fine."
+decline = "Witches. No."
+waiting = "Slime's in the bog. Nightshade's in the shade. Clue's in the name, dearie."
+done = PackedStringArray("Ooh, lovely and squishy.", "Three potions. And glue. Glue fixes everything but a broken heart. Tried.")
+journal = "Nan the hedge-witch wants slime gel, nightshade and mooncaps."
+summary = "Bring Nan bog ingredients"

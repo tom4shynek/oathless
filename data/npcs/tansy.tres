@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tansy"
+display_name = "Tansy"
+title = "Farmer's daughter"
+home = "south_farm"
+offset = Vector2(3.0, -2.0)
+model = "npc_tansy"
+scale = 0.74
+look = "A girl of nine, scabbed knees, two straw-coloured plaits, a patched blue smock, a wooden sword."
+voice = "Loud, brave, asks three questions at once."
+greeting = "Are you a knight? You look like a knight. A muddy one."
+idle_lines = PackedStringArray("Biscuit! BISCUIT!", "I'm not scared of goblins. Much.", "Pell says the stones talk at night.")
+quests = PackedStringArray("tansy_biscuit", "tansy_hide_seek", "tansy_knight")

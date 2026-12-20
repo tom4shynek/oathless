@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 id = "bear_skin"
-order = 660
+order = 737
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "edric_moonfang"
+giver = "edric"
+display_name = "Moonfang"
+level = 7
+area = "Trapper's Cabin"
+after = "edric_traps"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "moonfang_den", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "alpha_wolf", "count": 3, "place": "moonfang_den", "model": "", "label": "Defeat Alpha Wolves"}, {"kind": "find", "target": "moonfang_skull", "count": 1, "place": "moonfang_den", "model": "wolf_bones_01", "label": "Find the skull of Moonfang"}])
+xp = 260
+coins = 50
+items = Dictionary[String, int]({"wolf_trophy": 1, "wolf_pelt": 4})
+offer = PackedStringArray("East. Moonfang Den. The pack that took my brother's hand.", "Three alphas lead it. Old ones.", "I'm not asking for revenge. I'm asking for quiet.")
+questions = PackedStringArray()
+accept = "I'll bring quiet."
+decline = "That's your fight."
+waiting = "East. Follow the howling."
+done = PackedStringArray("...", "Quiet. Thank you. Hang that on your wall. I can't have it on mine.")
+journal = "Edric wants the three alphas of Moonfang Den dead."
+summary = "Silence the Moonfang pack"

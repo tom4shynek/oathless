@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 	if target != null and is_instance_valid(target) and not target.is_dead():
 		var chest: Vector3 = target.global_position + Vector3(0.0, 0.95, 0.0)
 		if Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) <= HIT_RADIUS:
-			var hit: HitInfo = HitInfo.new(damage, Vector2(from.x, from.z), 3.5, source)
+			var hit: HitInfo = HitInfo.new(damage, Vector2(from.x, from.z), 3.5, source if is_instance_valid(source) else null)  # the caster may be dead by now
 			hit.poison = poison
 			hit.slow_time = slow_time
 			hit.slow_scale = slow_scale

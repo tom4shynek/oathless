@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ysolde_vigil"
+giver = "ysolde"
+display_name = "Vigil"
+level = 6
+area = "Shrines"
+after = ""
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "night", "target": "", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "vigil_stone", "count": 1, "place": "ancient_forest_shrine", "model": "lamp_candles_01", "label": "Keep vigil at the stone"}, {"kind": "kill", "target": "corrupted_treant", "count": 4, "place": "ancient_forest_shrine", "model": "", "label": "Defeat Corrupted Treants"}])
+xp = 180
+coins = 10
+items = Dictionary[String, int]({"spirit_essence": 2})
+offer = PackedStringArray("Tonight the blighted ones come to the shrine. They always do, the night after a new moon.", "Keep vigil with me. Kneel at the stone. Stand when they come.", "We will not let it go dark again.")
+questions = PackedStringArray()
+accept = "I'll keep vigil."
+decline = "Not tonight."
+waiting = "Nightfall. I will be at the stone."
+done = PackedStringArray("Dawn. We are still here. So is the shrine.", "That is the whole of faith, really. Still being here.")
+journal = "Keep vigil at the shrine with Ysolde through the night."
+summary = "Keep the night vigil at the shrine"

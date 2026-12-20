@@ -10,6 +10,7 @@ item = ExtResource("item")
 model = "deco_cauldron_01"
 tab = "Decor"
 snap = "free"
+menu_order = 750
 light_at = Vector3(0.00, 0.25, 0.00)
 light_energy = 1.20
 light_range = 5.0

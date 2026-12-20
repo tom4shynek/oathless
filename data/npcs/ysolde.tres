@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ysolde"
+display_name = "Sister Ysolde"
+title = "Wayfarer of the old faith"
+home = "ancient_forest_shrine"
+offset = Vector2(-7.0, 6.0)
+model = "npc_ysolde"
+scale = 1.0
+look = "Tall, calm, middle-aged, a hooded robe of undyed wool, a string of wooden beads, a small lantern."
+voice = "Soft, slow, speaks of the forest as of a sick friend."
+greeting = "Peace on your road. The trees noticed you before I did."
+idle_lines = PackedStringArray("Listen. The wood breathes in.", "Every shrine is a promise someone kept.", "The blight is a fever, not a death.")
+quests = PackedStringArray("ysolde_candles", "ysolde_shrines", "ysolde_blight_seed", "ysolde_vigil")

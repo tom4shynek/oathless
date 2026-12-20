@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ysolde_blight_seed"
+giver = "ysolde"
+display_name = "The Black Seed"
+level = 10
+area = "Shrines"
+after = "ysolde_shrines"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "thornheart", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "elder_treant", "count": 1, "place": "thornheart", "model": "", "label": "Defeat Elder Treant"}, {"kind": "find", "target": "black_seed", "count": 1, "place": "thornheart", "model": "quest_seed_01", "label": "Find the black seed"}, {"kind": "talk", "target": "mother_elm", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 420
+coins = 40
+items = Dictionary[String, int]({"primal_essence": 2})
+offer = PackedStringArray("The blight has a seed. A black seed, in the place called Thornheart.", "I cannot touch it. You can. Do not hold it long.", "Take it to Mother Elm at the old oak. She will know.")
+questions = PackedStringArray()
+accept = "I'll find the seed."
+decline = "Thornheart is death."
+waiting = "Thornheart. North-west, where the thorns grow into a fist."
+done = PackedStringArray("(Mother Elm) A seed. Of course it is a seed. Everything is.", "(Mother Elm) I will bury it in the oldest root. It will grow into something else. Slowly.")
+journal = "The blight grows from a black seed in Thornheart. Bring it to Mother Elm."
+summary = "Bring the black seed to Mother Elm"

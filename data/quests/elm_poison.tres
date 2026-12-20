@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "elm_poison"
+giver = "mother_elm"
+display_name = "Bitter Water"
+level = 9
+area = "The Elder Oak"
+after = "elm_acorns"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "weeping_pools", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "corrupted_treant", "count": 5, "place": "weeping_pools", "model": "", "label": "Defeat Corrupted Treants"}, {"kind": "use", "target": "pool_cleanse", "count": 1, "place": "weeping_pools", "model": "lore_dolmen_02", "label": "Cleanse the pool"}])
+xp = 300
+coins = 0
+items = Dictionary[String, int]({"treant_core": 1, "spirit_bloom": 2})
+offer = PackedStringArray("My roots drink from far away. From the Weeping Pools.", "The water tastes of iron and grief. The blight is drinking first.", "Lay your hand on the old stone there. I will reach you through it.")
+questions = PackedStringArray()
+accept = "I'll go."
+decline = "The blight is too strong."
+waiting = "I still taste it."
+done = PackedStringArray("Sweet. The water is sweet again.", "A core of one of the lost. Give it to your smith. It wants to be useful again.")
+journal = "The blight poisons the Weeping Pools, and Mother Elm drinks from them."
+summary = "Cleanse the Weeping Pools"

@@ -148,6 +148,17 @@ func _init() -> void:
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
 	var asked: String = out
+	if sheet_name == "npcs":  # the quest givers, standing as they wait for the player
+		models = {}
+		for id: String in NpcDefinition.load_all():
+			var n: NpcDefinition = NpcDefinition.by_id(id)
+			if n.model.begins_with("npc_") and not n.ghost:
+				models[n.model] = [n.display_name, 18.0, 6.0]
+		out = "res://docs/quests/npc_sheet.jpg" if asked.begins_with("res://") else asked
+		cell = Vector2i(520, 760)
+		columns = 6
+		_run.call_deferred()
+		return
 	if sheet_name != "creatures":
 		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
 		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name if asked.begins_with("res://") else asked
@@ -193,7 +204,10 @@ func _run() -> void:
 		image.convert(Image.FORMAT_RGB8)
 		sheet.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(0, rows * cell.y))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
-	sheet.save_png(ProjectSettings.globalize_path(out))
+	if out.ends_with(".jpg"):
+		sheet.save_jpg(ProjectSettings.globalize_path(out), 0.85)
+	else:
+		sheet.save_png(ProjectSettings.globalize_path(out))
 	print("Sheet: ", out)
 	quit()
 
@@ -213,7 +227,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) else id))
+	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D
@@ -596,6 +610,9 @@ func _portrait(id: String) -> Image:
 	root.add_child(vp)
 	var model: Node3D = _model(id)
 	vp.add_child(model)
+	if sheet_name == "npcs":
+		pose(model, "idle", 0.6)
+		await process_frame
 	if sheet_name == "weapons":
 		model.position.y = 3.0
 		if spec.size() > 3:

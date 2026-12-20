@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nan"
+display_name = "Nan Greaves"
+title = "Hedge-witch"
+home = "crones_bog"
+offset = Vector2(16.0, -10.0)
+model = "npc_nan"
+scale = 1.0
+look = "Old, small, bent, a black shawl, a wide slouched hat with dried herbs in the band, a gnarled staff, one milky eye."
+voice = "Cackles, then says something terribly wise; trades favours, never coin."
+greeting = "Ooh, a visitor who knocks. Rare as a toad's teeth."
+idle_lines = PackedStringArray("Bogs remember everything.", "My sisters went sour. I went sideways.", "Don't drink the green water. Or do. Ha.")
+quests = PackedStringArray("nan_toads", "nan_sour_sisters", "nan_hex_stones", "nan_recipe")

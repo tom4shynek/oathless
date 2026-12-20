@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "grimble_shiny"
+giver = "grimble"
+display_name = "Shiny!"
+level = 3
+area = "Goblin Outcast"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "copper_ingot", "count": 2, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "crystal_shard", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "coin", "count": 10, "place": "", "model": "", "label": ""}])
+xp = 90
+coins = 0
+items = Dictionary[String, int]({"minor_health_potion": 2})
+offer = PackedStringArray("You have shiny. Grimble smells shiny.", "Give Grimble shiny and Grimble tells you secrets. Good secrets!", "Two copper bars, one crystal, ten coins. ...Please.")
+questions = PackedStringArray()
+accept = "Fine. Shiny."
+decline = "No shiny for you."
+waiting = "Shiny. Shiny shiny."
+done = PackedStringArray("SHINY. Grimble is rich. Richest goblin.", "Secret: the Chief's tent has a back door. Behind the drying rack. Shh!")
+journal = "Grimble the goblin outcast wants shiny things in exchange for a secret."
+summary = "Bring Grimble shiny things"

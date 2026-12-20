@@ -10,6 +10,7 @@ item = ExtResource("item")
 model = "lamp_candelabra_01"
 tab = "Lights"
 snap = "free"
+menu_order = 727
 light_at = Vector3(0.00, 1.62, 0.00)
 light_energy = 1.60
 light_range = 7.0

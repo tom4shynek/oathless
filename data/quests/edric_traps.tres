@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "edric_traps"
+giver = "edric"
+display_name = "Sprung"
+level = 4
+area = "Trapper's Cabin"
+after = "edric_pelts"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "trap_1", "count": 1, "place": "trapper_cabin", "model": "wolf_trap_01", "label": "Check a trap"}, {"kind": "use", "target": "trap_2", "count": 1, "place": "wolf_territory", "model": "wolf_trap_01", "label": "Check a trap"}, {"kind": "use", "target": "trap_3", "count": 1, "place": "frost_mere", "model": "wolf_trap_01", "label": "Check a trap"}, {"kind": "kill", "target": "alpha_wolf", "count": 1, "place": "", "model": "", "label": "Defeat Alpha Wolf"}])
+xp = 150
+coins = 30
+items = Dictionary[String, int]({"stalker_bow": 1})
+offer = PackedStringArray("Someone's been springing my traps. Empty. Every one.", "Check the three by the cabin, the wolf woods, and Frost Mere.", "If it's a man, bring him. If it's a wolf, bring the wolf.")
+questions = PackedStringArray()
+accept = "I'll check them."
+decline = "Not my traps."
+waiting = "Three traps."
+done = PackedStringArray("An alpha. Clever one. Learned to set them off with a stick.", "Here. You've earned a proper bow.")
+journal = "Someone springs Edric's traps. Check them all."
+summary = "Check Edric's three traps"

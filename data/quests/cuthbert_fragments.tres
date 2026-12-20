@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cuthbert_fragments"
+giver = "cuthbert"
+display_name = "The Broken Chronicle"
+level = 4
+area = "Ancient Ruins"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "ancient_fragment", "count": 5, "place": "", "model": "", "label": ""}])
+xp = 140
+coins = 30
+items = Dictionary[String, int]({"bookcase": 1})
+offer = PackedStringArray("Fragments! Of tablets! Carved by people far cleverer than I.", "They lie all over the ruins. And the skeletons sit on them, rudely.", "Five, and I'll read you the first page of the world.")
+questions = PackedStringArray()
+accept = "Five fragments."
+decline = "Old rocks."
+waiting = "Fragments are flat, carved, and usually under something heavy."
+done = PackedStringArray("'In the beginning was the Grove, and the Grove was green.' Ha! I KNEW it.", "Have a bookcase. I have nothing to put in it either.")
+journal = "Brother Cuthbert collects fragments of an old chronicle from the Ancient Ruins."
+summary = "Bring Cuthbert five fragments"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wall_stone_half.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_stone.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_stone_half"
+item = ExtResource("item")
+model = "build_half_stone_01"
+tab = "Walls"
+snap = "wall"
+menu_order = 633
+material = ExtResource("material")
+cost = 6
+half = true

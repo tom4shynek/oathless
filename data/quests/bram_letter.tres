@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bram_letter"
+giver = "bram"
+display_name = "A Letter for Maud"
+level = 2
+area = "Homestead"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "maud", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 30
+coins = 0
+items = Dictionary[String, int]({"berry_snack": 3})
+offer = PackedStringArray("Do an old man a favour.", "Take this to Maud at Hollow Farm. No, you may not read it.", "...It's about turnips. Mostly.")
+questions = PackedStringArray()
+accept = "Turnips. Of course."
+decline = "Deliver it yourself."
+waiting = "Go on, she won't bite. Hard."
+done = PackedStringArray("(Maud) Turnips? Ha. The old goat.", "(Maud) ...Tell him yes. And tell him he still owes me a dance.")
+journal = "Bram gave you a sealed letter for Maud Hollins at Hollow Farm."
+summary = "Bring Bram's letter to Maud"

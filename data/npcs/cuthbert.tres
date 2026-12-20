@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cuthbert"
+display_name = "Brother Cuthbert"
+title = "Hermit of the Ruins"
+home = "ancient_ruins"
+offset = Vector2(-12.0, 8.0)
+model = "npc_cuthbert"
+scale = 1.0
+look = "Round, bald on top with a ring of white hair, a long white beard, a brown robe with a rope belt, sandals in the mud."
+voice = "Jolly, rambling, quotes books nobody has heard of."
+greeting = "A guest! Mind the floor. And the ceiling. And the walls, frankly."
+idle_lines = PackedStringArray("As the Third Chronicle says - or was it the fourth?", "Every stone here had a name.", "Bread and silence. Mostly silence.")
+quests = PackedStringArray("cuthbert_fragments", "cuthbert_bell_tower", "cuthbert_chronicle")

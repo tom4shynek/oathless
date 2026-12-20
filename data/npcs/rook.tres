@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rook"
+display_name = "Rook"
+title = "Deserter"
+home = "cutthroat_camp"
+offset = Vector2(-34.0, -18.0)
+model = "npc_rook"
+scale = 1.0
+look = "Young, hard-faced, hood up, a dark scarf pulled down, scuffed bandit leathers, a knife never far from his hand."
+voice = "Sharp, suspicious, jokes when he's afraid."
+greeting = "Easy. I'm not with them. Not any more."
+idle_lines = PackedStringArray("They'll hang me if they find me.", "I only held the horses. Mostly.", "Don't look at me like that.")
+quests = PackedStringArray("rook_stash", "rook_choice", "rook_new_name")

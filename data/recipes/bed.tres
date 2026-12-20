@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1")
 id = "bed"
-order = 642
+order = 719
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

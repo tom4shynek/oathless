@@ -10,3 +10,4 @@ item = ExtResource("item")
 model = "build_door_02"
 tab = "Walls"
 snap = "door"
+menu_order = 619

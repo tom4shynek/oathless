@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldous_lantern_man"
+giver = "aldous"
+display_name = "The Lantern on the Field"
+level = 9
+area = "Beacon Tower"
+after = "aldous_roll_call"
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "night", "target": "", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "go", "target": "field_of_crows", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "lantern_man", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 200
+coins = 0
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Edwin's name. On the Field of Crows. Men say a lantern walks there at night.", "I don't believe in ghosts.", "...Go and see. Please.")
+questions = PackedStringArray()
+accept = "I'll go tonight."
+decline = "Some things are best left."
+waiting = "Only at night, they say."
+done = PackedStringArray("He's still holding the line?", "...Of course he is. He always was the stubborn one.")
+journal = "A lantern walks the Field of Crows at night. Aldous thinks it might be his brother."
+summary = "Find the lantern on the Field of Crows"

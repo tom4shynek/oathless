@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/items/stone_steps.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_stone.tres" id="material"]
 
 [resource]
 script = ExtResource("1")
@@ -10,5 +11,8 @@ item = ExtResource("item")
 model = "build_steps_01"
 tab = "Foundations"
 snap = "free"
+menu_order = 603
+material = ExtResource("material")
+cost = 6
 turn_step = 90.0
 solid = false

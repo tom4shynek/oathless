@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "elm_acorns"
+giver = "mother_elm"
+display_name = "Children of the Oak"
+level = 7
+area = "The Elder Oak"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "pine_cone", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "greenleaf", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "acorn_bed_1", "count": 1, "place": "elder_oak", "model": "deco_garden_01", "label": "Plant acorns"}, {"kind": "use", "target": "acorn_bed_2", "count": 1, "place": "withered_circle", "model": "deco_garden_01", "label": "Plant acorns"}])
+xp = 180
+coins = 0
+items = Dictionary[String, int]({"hardwood": 3})
+offer = PackedStringArray("My acorns fall and the deer eat them. Every autumn. Every one.", "Plant two beds. One here, and one at the Withered Circle, where the blight took my sisters.", "In two hundred years you will thank me. Or your children's children will.")
+questions = PackedStringArray()
+accept = "I'll plant them."
+decline = "Trees grow without me."
+waiting = "Slowly is fine. Slowly is how we do it."
+done = PackedStringArray("Good. They are sleeping now. Sleep is how it starts.", "Hardwood. From a branch I no longer need. Do not thank me, I am a tree.")
+journal = "Mother Elm wants two beds of her acorns planted."
+summary = "Plant Mother Elm's acorns"

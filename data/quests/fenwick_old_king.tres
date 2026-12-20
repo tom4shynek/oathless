@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fenwick_old_king"
+giver = "fenwick"
+display_name = "The Old King"
+level = 8
+area = "Mirror Tarn"
+after = "fenwick_heron"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "raw_meat", "count": 5, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "spider_silk", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "deep_pool", "count": 1, "place": "mirror_tarn", "model": "quest_bundle_01", "label": "Look into the deep pool"}, {"kind": "kill", "target": "giant_bear", "count": 1, "place": "", "model": "", "label": "Defeat Giant Bear"}])
+xp = 280
+coins = 45
+items = Dictionary[String, int]({"bear_skin": 1})
+offer = PackedStringArray("The big one. The Old King. A pike as long as you.", "Raw meat for bait, spider silk for a line he can't bite through.", "...And you'll have to deal with whatever else comes for the bait.")
+questions = PackedStringArray()
+accept = "Let's catch a king."
+decline = "Fish stories."
+waiting = "He's down there. Laughing at me."
+done = PackedStringArray("A BEAR took the bait? And you took the bear?", "...Pike's still down there. Fine. Next year. Have the hide.")
+journal = "Fenwick wants to catch the Old King, the great pike of Mirror Tarn."
+summary = "Help Fenwick catch the Old King"

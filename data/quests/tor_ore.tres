@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tor_ore"
+giver = "tor"
+display_name = "Iron in the Hill"
+level = 3
+area = "Smithy"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "copper_ore", "count": 8, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "iron_ore", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "coal", "count": 6, "place": "", "model": "", "label": ""}])
+xp = 100
+coins = 20
+items = Dictionary[String, int]({"copper_sword": 1})
+offer = PackedStringArray("Ore.", "Copper, iron, coal. The hills have it. I have a hammer and no ore.", "Bring it. I'll make you something sharp.")
+questions = PackedStringArray()
+accept = "I'll mine."
+decline = "No."
+waiting = "Hm. Not enough."
+done = PackedStringArray("Good ore.", "Copper sword. Hold it like you mean it.")
+journal = "Tor the smith needs copper ore, iron ore and coal."
+summary = "Bring Tor ore and coal"

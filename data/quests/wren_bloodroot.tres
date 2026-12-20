@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wren_bloodroot"
+giver = "wren"
+display_name = "Red Roots"
+level = 5
+area = "Lake Cabin"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "heron_water", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "bloodroot", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "wild_boar", "count": 3, "place": "", "model": "", "label": "Defeat Wild Boars"}])
+xp = 130
+coins = 25
+items = Dictionary[String, int]({"healing_bandage": 5})
+offer = PackedStringArray("Bloodroot grows wild in Heron Fen. The boars dig it up first.", "Six roots before the pigs eat them.", "And maybe three fewer pigs.")
+questions = PackedStringArray()
+accept = "Roots and pigs."
+decline = "Not now."
+waiting = "They root at dawn. Like me."
+done = PackedStringArray("Six! And they're not even chewed!", "Bandages. I soak them in bloodroot.")
+journal = "Wren needs bloodroot from Heron Fen before the boars eat it all."
+summary = "Gather bloodroot at Heron Fen"

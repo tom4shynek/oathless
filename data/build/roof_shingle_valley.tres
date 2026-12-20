@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/roof_shingle_valley.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_shingle.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "roof_shingle_valley"
+item = ExtResource("item")
+model = "build_roofs_shingle_02"
+tab = "Roofs"
+snap = "roof"
+menu_order = 677
+material = ExtResource("material")
+cost = 10

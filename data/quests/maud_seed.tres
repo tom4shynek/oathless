@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "maud_seed"
+giver = "maud"
+display_name = "Seed for Spring"
+level = 3
+area = "Hollow Farm"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "wild_berry", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "greenleaf", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "sunpetal", "count": 3, "place": "", "model": "", "label": ""}])
+xp = 80
+coins = 10
+items = Dictionary[String, int]({"vegetable_bed": 2})
+offer = PackedStringArray("Rain rotted half my seed.", "Bring me berries, greenleaf, and three sunpetals if you can find the yellow beggars.", "I'll plant what's in them. Old trick.")
+questions = PackedStringArray()
+accept = "I'll gather them."
+decline = "Not now."
+waiting = "Sunpetals like the high meadows. Sunny side."
+done = PackedStringArray("That'll do. That'll more than do.", "Here - two beds. Grow something. Grow anything.")
+journal = "Maud's seed rotted. Gather berries, greenleaf and sunpetals for her to replant."
+summary = "Gather seed plants for Maud"

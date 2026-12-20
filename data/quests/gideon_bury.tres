@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gideon_bury"
+giver = "gideon"
+display_name = "Ashes to Earth"
+level = 7
+area = "Ashford"
+after = "gideon_heirloom"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "craft", "target": "block_stone", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "stone_steps", "count": 1, "place": "", "model": "", "label": "Build stone steps"}, {"kind": "use", "target": "grave_marker_1", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_2", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_3", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}])
+xp = 200
+coins = 0
+items = Dictionary[String, int]({"statue": 1})
+offer = PackedStringArray("Nobody buried them. Nine people. Ashford had nine people.", "I can't lift the stones. My arm.", "Help me mark the graves. That's all. Just mark them.")
+questions = PackedStringArray()
+accept = "We'll mark them together."
+decline = "I can't."
+waiting = "Nine names. I remember all nine."
+done = PackedStringArray("There. They have names again.", "The statue was in the square. She watched over us. Let her watch over you.")
+journal = "Help Gideon mark the graves of the people of Ashford."
+summary = "Mark the graves of Ashford"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "maud"
+display_name = "Maud Hollins"
+title = "Widow of Hollow Farm"
+home = "farm"
+offset = Vector2(2.5, 3.0)
+model = "npc_maud"
+scale = 1.0
+look = "Strong woman of forty, red cheeks, grey headscarf, rolled sleeves, a long apron over a green dress, a basket."
+voice = "Quick, blunt, warm under it; counts everything."
+greeting = "If you've come to eat, you've come to work. Both, ideally."
+idle_lines = PackedStringArray("Seven sheep. Were nine.", "That fence won't mend itself.", "Bread's tomorrow.")
+quests = PackedStringArray("maud_sheep", "maud_fence", "maud_seed", "maud_scarecrow", "maud_wedding_ring")

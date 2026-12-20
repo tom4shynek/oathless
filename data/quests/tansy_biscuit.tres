@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tansy_biscuit"
+giver = "tansy"
+display_name = "Where's Biscuit?"
+level = 2
+area = "Southern Farm"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "grizzly_dell", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "biscuit", "count": 1, "place": "grizzly_dell", "model": "quest_bundle_01", "label": "Find Biscuit the dog"}, {"kind": "go", "target": "south_farm", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 80
+coins = 3
+items = Dictionary[String, int]({"berry_snack": 5})
+offer = PackedStringArray("Biscuit's gone! He's my dog. He's brown. And small. And stupid.", "He chased a squirrel all the way to Grizzly Dell YESTERDAY. Where the BEARS are.", "Please? I'll give you all my coins. I have three.")
+questions = PackedStringArray()
+accept = "I'll find Biscuit."
+decline = "Dogs come home."
+waiting = "He likes cheese. Say cheese. Loudly."
+done = PackedStringArray("BISCUIT! You STUPID DOG! I love you!", "Here's my three coins. And my berries. Not the good ones. Okay, the good ones.")
+journal = "Tansy's dog Biscuit ran off to Grizzly Dell, where the bears live. Find him and bring him home to the Southern Farm."
+summary = "Find Biscuit and bring him home"

@@ -44,10 +44,17 @@ func _show(target: Dictionary) -> void:
 	if not visible:
 		return
 	_key.visible = not target.get("guarded", false)
+	_icon.visible = true
 	if target.has("chest"):
 		var chest: ChestDefinition = (target["chest"] as TreasureChest3D).definition
 		_icon.texture = chest.icon
 		_label.text = "Open " + chest.display_name if _key.visible else "%s – defeat its guards first" % chest.display_name
+		reset_size()
+		return
+	if target.has("extra"):
+		_icon.texture = target.get("icon")
+		_icon.visible = _icon.texture != null
+		_label.text = target["label"]
 		reset_size()
 		return
 	if target.has("station"):

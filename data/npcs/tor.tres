@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tor"
+display_name = "Tor Ashby"
+title = "Smith"
+home = "homestead"
+offset = Vector2(-6.0, 11.0)
+model = "npc_tor"
+scale = 1.0
+look = "Huge, bald, short black beard, burnt leather apron, sleeves rolled to the shoulder, a hammer in his belt."
+voice = "Few words, all of them about metal."
+greeting = "Iron?"
+idle_lines = PackedStringArray("Good iron sings.", "Copper's soft. So are most people.", "Hm.")
+quests = PackedStringArray("tor_ore", "tor_bellows", "tor_old_blade", "tor_masterwork")

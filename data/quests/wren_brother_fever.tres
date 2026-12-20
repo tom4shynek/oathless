@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wren_brother_fever"
+giver = "wren"
+display_name = "Fever"
+level = 4
+area = "Lake Cabin"
+after = "wren_moonflower"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "bloodroot", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "venom_sac", "count": 2, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "health_potion", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "wren", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 160
+coins = 20
+items = Dictionary[String, int]({"forest_amulet": 1})
+offer = PackedStringArray("It's Pip. My brother. He's burning up.", "I know what to make, I just - I can't leave him.", "Bloodroot and two spider venom sacs. And brew it at the alchemy table. Please.")
+questions = PackedStringArray("Venom? For a fever?", "A drop of poison teaches the blood to fight. A cup teaches it to stop. I'll measure.")
+accept = "Hold on, I'll be quick."
+decline = "I... can't."
+waiting = "He's asleep. That's good. I think that's good."
+done = PackedStringArray("He's cool. He's COOL. He asked for porridge!", "Take this. Our mother's. She'd want - just take it.")
+journal = "Wren's brother Pip has a fever. Gather bloodroot and venom and brew a potion."
+summary = "Brew a cure for Pip"

@@ -32,6 +32,8 @@ func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary
 			out = _pillar(ground)
 		"roof", "ridge":
 			out = _roof(def, ground, ray, turn)
+		"small":
+			out = _small(def, ground, turn)
 		"door", "gate":
 			out = _leaf(def, ground, turn)
 		"wall_mount":
@@ -129,7 +131,11 @@ func _edge(def: BuildPieceDefinition, ground: Vector3, turn: int, me: Vector3) -
 			var q: Vector2 = mid + along * (k / 4.0 - 0.5) * CELL * 0.9
 			y = minf(y, world.height_at(q.x, q.y))
 		y -= 0.05
-	var top: float = base.edge_top(edge)
+	var side: int = 0
+	if def.half:  # the half of the edge the cursor is nearer
+		side = 1 if (Vector2(ground.x, ground.z) - mid).dot(along) >= 0.0 else -1
+		mid += along * side * CELL / 4.0
+	var top: float = base.edge_top(edge, side)
 	if def.snap == "fence":
 		if top > -INF:
 			return _fail("Something stands here already", Vector3(mid.x, y, mid.y), yaw)
@@ -138,6 +144,8 @@ func _edge(def: BuildPieceDefinition, ground: Vector3, turn: int, me: Vector3) -
 	elif def.snap == "gable":
 		return _fail("A gable stands on top of a wall", Vector3(mid.x, y, mid.y), yaw)
 	var pos: Vector3 = Vector3(mid.x, y, mid.y)
+	if def.half:
+		return _good(pos, yaw, "w|%s|%d|%d" % [edge, roundi(y * 4.0), side])
 	return _good(pos, yaw, "w|%s|%d" % [edge, roundi(y * 4.0)])
 
 
@@ -208,6 +216,34 @@ func _roof_height(def: BuildPieceDefinition, c: Vector2i, down: Vector2i, yaw: f
 	return top
 
 
+## The small roofs: a lean on the half of the cell under the cursor (R turns which way it falls), a corner on its
+## quarter; they hang just under the top of the walls near them.
+func _small(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
+	var turned: float = (turn % 4) * PI / 2.0
+	var yaw: float = turned + BaseBuilder.GRID_YAW
+	var g: Vector2 = BaseBuilder.to_grid(Vector2(ground.x, ground.z))
+	var c: Vector2i = Vector2i(floori(g.x / CELL), floori(g.y / CELL))
+	var f: Vector2 = g / CELL - Vector2(c) - Vector2(0.5, 0.5)
+	var off: Vector2i
+	if def.small == "lean":
+		var eave: Vector3 = Basis(Vector3.UP, turned) * Vector3(0, 0, 1)
+		var d: Vector2i = Vector2i(roundi(eave.x), roundi(eave.z))
+		off = d if f.dot(Vector2(d)) >= 0.0 else -d
+	else:
+		off = Vector2i(1 if f.x >= 0.0 else -1, 1 if f.y >= 0.0 else -1)
+	var at: Vector2 = BaseBuilder.to_world((Vector2(c) + Vector2(0.5, 0.5)) * CELL + Vector2(off) * CELL / 4.0)
+	var top: float = roof_support(c)
+	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		if top == -INF:
+			top = roof_support(c + n)
+	if top == -INF and base.floors.has(c):
+		top = (base.floors[c]["pos"] as Vector3).y + BuildPieceDefinition.WALL_H
+	if top == -INF:
+		return _fail("A small roof hangs by a wall", Vector3(at.x, ground.y + 2.0, at.y), yaw)
+	var y: float = top - BuildPieceDefinition.RISE / 2.0
+	return _good(Vector3(at.x, y, at.y), yaw, "s|%d|%d|%d|%d|%d" % [c.x, c.y, off.x, off.y, roundi(y * 4.0)])
+
+
 func _leaf(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
 	var door: bool = def.snap == "door"
 	var best: Dictionary = {}
@@ -239,7 +275,8 @@ func _mount(hit: Dictionary) -> Dictionary:
 	var right: Vector3 = basis * Vector3(1, 0, 0)
 	var side: float = 1.0 if (at - wpos).dot(front) >= 0.0 else -1.0
 	var half: float = (wall["mesh"] as MeshInstance3D).mesh.get_aabb().size.z / 2.0
-	var along: float = clampf(snappedf((at - wpos).dot(right), 0.25), -1.1, 1.1)
+	var reach: float = maxf(0.0, (wall["mesh"] as MeshInstance3D).mesh.get_aabb().size.x / 2.0 - 0.4)
+	var along: float = clampf(snappedf((at - wpos).dot(right), 0.25), -minf(1.1, reach), minf(1.1, reach))
 	var pos: Vector3 = wpos + right * along + front * side * (half - 0.02)
 	pos.y = wpos.y
 	for rec: Dictionary in base.pieces:  # not two things on one spot of a wall
@@ -268,7 +305,7 @@ func _land(p: Vector2, def: BuildPieceDefinition) -> String:
 		return "Too close to an old place"
 	if t.brook_dist(p) < 2.6 or t.pond_dist(p) < 1.25:
 		return "Too near the water"
-	if def.is_structure() and def.snap != "roof" and def.snap != "ridge" and t.path_dist(p) < 1.2:
+	if def.is_structure() and not def.is_roof() and t.path_dist(p) < 1.2:
 		return "Not on the path"
 	return ""
 

@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 id = "table"
-order = 636
+order = 713
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

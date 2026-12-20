@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "maud_scarecrow"
+giver = "maud"
+display_name = "The Scarecrow Walks"
+level = 4
+area = "Hollow Farm"
+after = ""
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "night", "target": "", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "watch_post", "count": 1, "place": "farm", "model": "camp_stack_01", "label": "Keep watch at the post"}, {"kind": "kill", "target": "forest_goblin", "count": 3, "place": "farm", "model": "", "label": "Defeat Goblins"}, {"kind": "find", "target": "scarecrow_hat", "count": 1, "place": "farm", "model": "quest_hat_01", "label": "Find the scarecrow's hat"}])
+xp = 160
+coins = 25
+items = Dictionary[String, int]({"scarecrow": 1})
+offer = PackedStringArray("Don't laugh.", "The scarecrow moves at night. I've seen it. Arms up, walking the rows.", "Sit up with me tonight. Watch the field from the crates.")
+questions = PackedStringArray("Scarecrows don't walk.", "Then you'll have a dull night and I'll owe you supper.")
+accept = "I'll keep watch."
+decline = "I need my sleep."
+waiting = "Night. It only walks at night."
+done = PackedStringArray("Goblins. In a scarecrow's coat. Stealing my turnips.", "...I'm telling Bram it was a ghost. Have the scarecrow. The real one.")
+journal = "Maud swears her scarecrow walks at night. Keep watch over the field after dark."
+summary = "Watch Maud's field at night"

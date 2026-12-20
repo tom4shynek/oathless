@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/roof_turf_small_corner.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "roof_turf_small_corner"
+display_name = "Small Turf Roof Corner"
+description = "Turns a small roof round the corner of a house."
+icon = ExtResource("icon")
+max_stack = 50
+category = "build"

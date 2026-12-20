@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wren_glowcaps"
+giver = "wren"
+display_name = "Light Underground"
+level = 4
+area = "Lake Cabin"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "forest_cave", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "glowcap", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "giant_spider", "count": 3, "place": "forest_cave", "model": "", "label": "Defeat Giant Spiders"}])
+xp = 140
+coins = 20
+items = Dictionary[String, int]({"mushroom_soup": 3})
+offer = PackedStringArray("Glowcaps grow in the Forest Cave. They make a lamp oil that doesn't smoke.", "Spiders guard them. Well, not guard. Eat things near them.", "Six caps please!")
+questions = PackedStringArray()
+accept = "Six glowcaps."
+decline = "Spiders. No."
+waiting = "They glow blue. Like a cold candle."
+done = PackedStringArray("Look at that light! You could read by them!", "Soup. Mushroom. Different mushroom. Don't worry.")
+journal = "Wren wants glowcaps from the Forest Cave, guarded by spiders."
+summary = "Bring glowcaps from the Forest Cave"

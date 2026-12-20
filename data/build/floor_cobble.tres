@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://data/items/floor_cobble.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_stone.tres" id="material"]
 
 [resource]
 script = ExtResource("1")
@@ -10,3 +11,6 @@ item = ExtResource("item")
 model = "build_floor_03"
 tab = "Foundations"
 snap = "floor"
+menu_order = 602
+material = ExtResource("material")
+cost = 6

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wren_herbarium"
+giver = "wren"
+display_name = "The Herbarium"
+level = 7
+area = "Lake Cabin"
+after = "wren_brother_fever"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "frost_fern", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "spirit_bloom", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "mooncap", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "nightshade", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "forest_bloom", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 300
+coins = 50
+items = Dictionary[String, int]({"ancient_elixir": 1})
+offer = PackedStringArray("I'm writing a book. All the plants of the Wildwood. With drawings!", "I'm missing the rare ones. Frost fern, spirit bloom, mooncap, nightshade - and forest bloom, from the old grove.", "One of each. For science. And for my book.")
+questions = PackedStringArray()
+accept = "One of each."
+decline = "That's half the forest."
+waiting = "Page forty-one is still blank. It's sad."
+done = PackedStringArray("It's done. It's DONE.", "I'm calling the next one after you. A small yellow one. Very hardy.")
+journal = "Wren is writing a herbarium of the Wildwood and needs one of each rare plant."
+summary = "Collect rare plants for Wren's book"

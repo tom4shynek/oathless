@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hobb_delivery"
+giver = "hobb"
+display_name = "Pots for Everyone"
+level = 2
+area = "The Road"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "maud", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "wren", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "edric", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 90
+coins = 30
+items = Dictionary[String, int]({"clay_pots": 1})
+offer = PackedStringArray("Friend, my feet are tired and my pots are many.", "A pot for Maud, a kettle for Wren, a pan for Edric. All paid for. Mostly.", "Deliver them and I'll give you a cut. A small cut. Fair-ish.")
+questions = PackedStringArray()
+accept = "Pots. Got it."
+decline = "I'm no mule."
+waiting = "Pot, kettle, pan. Don't mix them up, Edric hates kettles."
+done = PackedStringArray("Delivered! You're a natural peddler, friend.", "Here - a cut. And pots. You can never have too many pots.")
+journal = "Hobb asks you to deliver a pot to Maud, a kettle to Wren and a pan to Edric."
+summary = "Deliver Hobb's wares"

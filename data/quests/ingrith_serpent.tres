@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ingrith_serpent"
+giver = "ingrith"
+display_name = "The Serpent's Coil"
+level = 8
+area = "The Old Stones"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "serpent_stones", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "coil_1", "count": 1, "place": "serpent_stones", "model": "rune_stone_01", "label": "Burn the serpent coil"}, {"kind": "use", "target": "coil_2", "count": 1, "place": "serpent_stones", "model": "rune_stone_01", "label": "Burn the serpent coil"}, {"kind": "kill", "target": "giant_spider", "count": 4, "place": "serpent_stones", "model": "", "label": "Defeat Giant Spiders"}])
+xp = 230
+coins = 50
+items = Dictionary[String, int]({"ancient_fragment": 3})
+offer = PackedStringArray("The Serpent Stones are laid out in a coil. A map, maybe.", "Touch the head stone, then the tail. In that order!", "And there are spiders. Big ones. I'll wait here.")
+questions = PackedStringArray()
+accept = "Head, then tail."
+decline = "Spiders."
+waiting = "Head first. It matters."
+done = PackedStringArray("A map of the brooks! The serpent is the water!", "Fragments. Pieces of the old map. I'll need more someday.")
+journal = "Ingrith thinks the Serpent Stones are a map. Touch the head and the tail."
+summary = "Read the Serpent Stones"

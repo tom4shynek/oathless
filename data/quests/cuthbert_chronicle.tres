@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cuthbert_chronicle"
+giver = "cuthbert"
+display_name = "The Last Page"
+level = 8
+area = "Ancient Ruins"
+after = "cuthbert_bell_tower"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "fallen_spires", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "ancient_fragment", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "forest_skeleton", "count": 8, "place": "fallen_spires", "model": "", "label": "Defeat Skeletons"}, {"kind": "talk", "target": "cuthbert", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 320
+coins = 40
+items = Dictionary[String, int]({"ancient_ring": 1})
+offer = PackedStringArray("The last page is in the Fallen Spires. The sister ruin. I'm sure of it. Fairly sure.", "Ten fragments should do it.", "Then I'll know how it ends. Every story should be allowed to end.")
+questions = PackedStringArray()
+accept = "I'll bring the ending."
+decline = "Some stories don't end."
+waiting = "West. The spires."
+done = PackedStringArray("'...and when the Grove sleeps, a wanderer will wake it.'", "...Huh. Well, that's either you or a coincidence. Take the ring either way.")
+journal = "Cuthbert wants the last page of the chronicle from the Fallen Spires."
+summary = "Find the chronicle's last page"

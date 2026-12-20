@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldous_oil"
+giver = "aldous"
+display_name = "The Beacon Burns"
+level = 4
+area = "Beacon Tower"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "resin", "count": 6, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "wood", "count": 15, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "coal", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "beacon", "count": 1, "place": "beacon_tower", "model": "war_beacon_01", "label": "Light the beacon"}])
+xp = 130
+coins = 25
+items = Dictionary[String, int]({"iron_shield": 1})
+offer = PackedStringArray("The beacon must burn. That was the order.", "Resin, wood, coal. I'm sixty and the stairs are eighty.", "Bring it up. Feed the fire. Then we'll talk like soldiers.")
+questions = PackedStringArray("Who gave the order?", "My commander. Thirty years ago. He never took it back.")
+accept = "Yes, Captain."
+decline = "The war's over."
+waiting = "The fire's low, soldier."
+done = PackedStringArray("There. See it? You can see it from three valleys.", "A shield. Mine. I don't need one any more.")
+journal = "Captain Aldous keeps the beacon of the old tower burning. It needs resin, wood and coal."
+summary = "Feed the beacon fire"

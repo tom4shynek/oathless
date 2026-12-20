@@ -1,0 +1,92 @@
+class_name QuestTracker
+extends Control
+## The tracked quests on the right of the screen, under the minimap: each quest's name with its
+## level, then its current step with the count ("Defeat 5 Wolves  3 / 5"), done steps struck through
+## and faded. A quest ready to hand in shows "Return to Maud" in gold. A step that moves flashes gold.
+## Quiet: no panel, only a soft shadow behind the text.
+
+const WIDTH: float = 330.0
+
+var log: QuestLog
+var _flash: Dictionary = {}  # quest id -> time left of the flash
+
+
+func setup(p_log: QuestLog) -> void:
+	log = p_log
+	log.tracking_changed.connect(queue_redraw)
+	log.progressed.connect(func(q: QuestDefinition, _i: int, _h: int, _n: int) -> void:
+		_flash[q.id] = 1.2
+		queue_redraw())
+	log.ready_to_hand_in.connect(func(q: QuestDefinition) -> void:
+		_flash[q.id] = 1.6
+		queue_redraw())
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size.x = WIDTH
+
+
+func _process(delta: float) -> void:
+	if _flash.is_empty():
+		return
+	for k: String in _flash.keys():
+		_flash[k] -= delta
+		if _flash[k] <= 0.0:
+			_flash.erase(k)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if log == null or log.tracked.is_empty():
+		return
+	var serif: Font = MapView.map_font()
+	var font: Font = ThemeDB.fallback_font
+	var y: float = 0.0
+	var shade: Color = Color(0, 0, 0, 0.75)
+	# A small heading
+	_text(font, Vector2(0, y + 15), "QUESTS", 13, Color(UiStyle.TEXT_DIM, 0.75), shade)
+	draw_line(Vector2(64, y + 10), Vector2(WIDTH, y + 10), Color(UiStyle.RULE, 0.5), 1.0)
+	y += 26.0
+	for id: String in log.tracked:
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null:
+			continue
+		var glow: float = clampf(_flash.get(id, 0.0), 0.0, 1.0)
+		var ready: bool = log.state(id) == "ready"
+		# the quest's diamond and name
+		UiStyle.draw_diamond(self, Vector2(6, y + 10), 5.0, UiStyle.WOOD_DARK, UiStyle.SELECTED_BORDER if ready else Color(UiStyle.TITLE, 0.7))
+		_text(serif, Vector2(20, y + 17), q.display_name, 20, UiStyle.TITLE.lerp(Color.WHITE, glow * 0.5), shade)
+		y += 26.0
+		if ready:
+			var giver: NpcDefinition = NpcDefinition.by_id(q.giver)
+			_text(font, Vector2(20, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
+			y += 24.0
+		else:
+			var cur: int = log.current_step(q)
+			for i: int in q.objectives.size():
+				var o: Dictionary = q.objectives[i]
+				if i > cur:  # later steps stay hidden
+					break
+				var need: int = int(o.get("count", 1))
+				var have: int = log.have(q, i)
+				var done: bool = have >= need
+				var col: Color = Color(UiStyle.TEXT_DIM, 0.55) if done else UiStyle.TEXT
+				if i == cur and glow > 0.0:
+					col = col.lerp(UiStyle.SELECTED_BORDER, glow)
+				var words: String = QuestDefinition.line(o)
+				var tail: String = ("  %d / %d" % [have, need]) if need > 1 else ""
+				draw_rect(Rect2(20, y + 6, 6, 6), col if done else Color(0, 0, 0, 0), done)
+				draw_rect(Rect2(20, y + 6, 6, 6), col, false, 1.0)
+				_text(font, Vector2(34, y + 13), words + tail, 16, col, shade)
+				if done:
+					var w: float = font.get_string_size(words + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+					draw_line(Vector2(34, y + 8), Vector2(34 + w, y + 8), Color(col, 0.7), 1.0)
+				y += 22.0
+		y += 10.0
+	custom_minimum_size.y = y
+
+
+func _text(font: Font, at: Vector2, words: String, fs: int, col: Color, shade: Color) -> void:
+	draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - at.x, fs, 5, shade)
+	draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - at.x, fs, col)

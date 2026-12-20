@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wren_moonflower"
+giver = "wren"
+display_name = "What Opens in the Dark"
+level = 2
+area = "Lake Cabin"
+after = ""
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "night", "target": "", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "moonflower", "count": 5, "place": "", "model": "", "label": ""}])
+xp = 70
+coins = 10
+items = Dictionary[String, int]({"health_potion": 2})
+offer = PackedStringArray("Moonflower! Have you seen it? You haven't. Nobody has, it's always night when it's out.", "Five. Only after dark, the petals go silver.", "Mind the wolves. They like the dark too.")
+questions = PackedStringArray()
+accept = "Five moonflowers."
+decline = "I don't wander at night."
+waiting = "Silver petals. Night. You can't miss it. You can, actually, everyone does."
+done = PackedStringArray("Oh they're perfect. Look at them - no, LOOK at them.", "Two potions. I made them with the last ones I had.")
+journal = "Wren needs moonflowers, which open only at night."
+summary = "Pick moonflowers at night"

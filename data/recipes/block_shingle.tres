@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/block_shingle.tres" id="result"]
+[ext_resource type="Resource" path="res://data/items/wood_plank.tres" id="wood_plank"]
+[ext_resource type="Resource" path="res://data/items/resin.tres" id="resin"]
+
+[resource]
+script = ExtResource("1")
+id = "block_shingle"
+order = 594
+stations = PackedStringArray("builder_bench")
+result = ExtResource("result")
+amount = 10
+ingredients = Dictionary[ExtResource("2"), int]({
+ExtResource("wood_plank"): 3,
+ExtResource("resin"): 1
+})
+experience = 1

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rook_new_name"
+giver = "rook"
+display_name = "A New Name"
+level = 9
+area = "Cutthroat Camp"
+after = "rook_choice"
+needs = "rook_atones"
+objectives = Array[Dictionary]([{"kind": "follow", "target": "rook", "count": 1, "place": "ashford", "model": "", "label": ""}, {"kind": "talk", "target": "gideon", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 300
+coins = 30
+items = Dictionary[String, int]({"wolf_pelt": 3})
+offer = PackedStringArray("If I'm going to help him, I need to look him in the eye.", "Walk with me to Ashford. If he swings at me, let him.", "...If he swings twice, maybe stop him.")
+questions = PackedStringArray()
+accept = "I'll walk with you."
+decline = "Go alone."
+waiting = "I'm going. I'm going. Give me a moment."
+done = PackedStringArray("(Gideon) You held the horses.", "(Rook) I held the horses.", "(Gideon) ...Then you'll hold them again. We ride south at dawn. Both of us.")
+journal = "Rook wants to face Gideon in Ashford."
+summary = "Walk Rook to Gideon"

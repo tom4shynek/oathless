@@ -10,6 +10,7 @@ item = ExtResource("item")
 model = "lamp_firepit_01"
 tab = "Lights"
 snap = "free"
+menu_order = 734
 light_at = Vector3(0.00, 0.45, 0.00)
 light_energy = 2.80
 light_range = 9.0

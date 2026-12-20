@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rook_stash"
+giver = "rook"
+display_name = "Rainy Day"
+level = 6
+area = "Cutthroat Camp"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "cutthroat_camp", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "rook_stash", "count": 1, "place": "cutthroat_camp", "model": "quest_box_01", "label": "Find Rook's hidden stash"}])
+xp = 150
+coins = 50
+items = Dictionary[String, int]({"iron_dagger": 1})
+offer = PackedStringArray("I buried a stash. In the camp. Under the cookpot.", "I can't go back - they'd skin me.", "Fetch it and we split it. You get the coin, I get to leave this forest.")
+questions = PackedStringArray()
+accept = "Half's fair."
+decline = "Find another fool."
+waiting = "Under the cookpot. Don't let them see."
+done = PackedStringArray("All there. You didn't even take a coin. Who ARE you?", "Here. The dagger was my first. I hope it's your last, if you know what I mean.")
+journal = "Rook wants his stash from under the cookpot of Cutthroat Camp."
+summary = "Fetch Rook's stash"

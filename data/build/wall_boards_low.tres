@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wall_boards_low.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_boards.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "wall_boards_low"
+item = ExtResource("item")
+model = "build_wall_boards_04"
+tab = "Walls"
+snap = "wall"
+menu_order = 654
+material = ExtResource("material")
+cost = 6
+top = 1.20

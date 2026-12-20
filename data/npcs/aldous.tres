@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldous"
+display_name = "Captain Aldous Grey"
+title = "Keeper of the Beacon"
+home = "beacon_tower"
+offset = Vector2(4.0, 5.0)
+model = "npc_aldous"
+scale = 1.0
+look = "Sixty, straight as a spear, grey moustache, a faded red tabard over old mail, a sword he no longer draws."
+voice = "Clipped, formal, remembers every name of his old company."
+greeting = "Halt. State your business. ... Oh, sit down, I'm only practising."
+idle_lines = PackedStringArray("The beacon burns. Always.", "Forty-one of us went north.", "Stand straight. Habit.")
+quests = PackedStringArray("aldous_oil", "aldous_banners", "aldous_roll_call", "aldous_lantern_man")

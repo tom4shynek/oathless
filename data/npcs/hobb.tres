@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hobb"
+display_name = "Hobb"
+title = "Peddler"
+home = "road"
+offset = Vector2(0.0, 0.0)
+model = "npc_hobb"
+scale = 0.97
+look = "Round, rosy, a battered felt hat with a feather, a towering pack frame of pots, rope and lanterns."
+voice = "Never stops selling; calls everyone 'friend'."
+greeting = "Friend! You look like someone who needs a ladle."
+idle_lines = PackedStringArray("Pots! Rope! Wisdom, cheap!", "The road's been unkind this year.", "Everything has a price. Mine are fair-ish.")
+quests = PackedStringArray("hobb_wagon", "hobb_delivery", "hobb_rare_goods", "hobb_lucky_coin")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rook_choice"
+giver = "rook"
+display_name = "Wanted"
+level = 8
+area = "Cutthroat Camp"
+after = "rook_stash"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "rook", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 200
+coins = 0
+items = Dictionary[String, int]({})
+offer = PackedStringArray("There's a soldier at the Beacon. He hangs bandits.", "Ask him if there's a price on me. Please. I need to know.", "...I was at Ashford. I held the horses. I didn't - I held the horses.")
+questions = PackedStringArray()
+accept = "I'll ask."
+decline = "You made your bed."
+waiting = "Well? What did he say?"
+done = PackedStringArray("(Depends on your choice.)")
+journal = "Rook was at Ashford. Find out what Captain Aldous would do with him, then decide."
+summary = "Decide Rook's fate"
+choice = {"prompt": "Aldous says the robbers of Ashford deserve the rope. Rook was there. What do you tell him?", "options": [["Tell Rook to run, tonight.", "rook_runs", {"xp": 100, "items": {"shadow_scout_hood": 1}}], ["Bring Rook to the Captain.", "rook_judged", {"coin": 120, "items": {"reinforced_iron_gloves": 1}}], ["Make Rook help Gideon first.", "rook_atones", {"xp": 150, "items": {"stalker_bow": 1}}]]}
