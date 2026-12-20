@@ -1,6 +1,18 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-20 – Enemies' levels: the forest grows stronger away from home
+
+- `WorldLevels` (`scripts/world/world_levels.gd`, `world.levels`): the level of any point of the Wildwood. Bands by distance from the Old Homestead (`RINGS`: home 1–3, near woods 3–7, deep wood 7–12, the wild 12+), a little easier on paths and in the south, harder in the north;
+  great places have their own level (`WorldPlaces` `"level"`: the first ones 5–11, their mirrored copies 12–17, Thorngate 14, the glades of the Corrupted Forest 16–20, the Guardian 22), held over the place and its outskirts and blended into the band; the encampment 7; the Corrupted Forest never below 14.
+- `EnemyDefinition.base_level` (what its numbers are made for, 1 hare … 22 Guardian). `Enemy3D.level`: from where a band lives (`EnemyBands3D`), never below the base; elites +2. Every level above what it is made for: +12 % health, +8 % to its blows (`hit_damage`), more experience;
+  experience also by the level against the player's (`WorldLevels.experience_scale`: a tenth for a foe 5+ below, half again for one 5+ above).
+- The level by the health bar (`EnemyMarks3D`, chosen of three proposals): a small dark coin left of the bar with the number coloured by `WorldLevels.tier` (grey, green, pale gold = yours, orange, red), a drawn skull when 8+ above; elites' coin has a gold rim.
+- Loot by level: a foe leaves one more of each stackable thing it drops for every 5 levels above what it is made for (`Enemy3D.loot_roll`), and from level 7 sometimes a find of its level's tier (`LevelFinds`, `data/loot/level_finds.tres`:
+  7–12 iron, leather, hardwood, a potion …; 13–18 ingots, mooncap, crystals, spirit essence …; 19+ forest bloom, primal essence, rarely an enchanting stone; 12 % a common foe, 50 % an elite, never the small game). Chests in stronger places hold a find of their tier too (70 %, not the grand ones; `TreasureChest3D.level_find`).
+- The full map's tooltips say how strong a place is ("Level 12", coloured against the player's level, "– too strong for you" / "– far beyond you"; `MapView._hit(..., levels)`); "You" shows the level where you stand.
+- Showcase part `enemy_levels` (`docs/levels/`); tests 393 passed.
+
 ## 2026-12-20 – The main story begins: the Prologue
 
 - **A new journey starts the main story** (`Story`, `scripts/quests/story.gd`, `main.story`, saved as `"story"`): the hero arrives with nothing but a few berries, and none of the twelve crafting stations stands yet.

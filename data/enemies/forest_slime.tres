@@ -37,3 +37,4 @@ attack_damage_3d = 2
 attack_time_3d = 0.9
 attack_cooldown_3d = 1.4
 loot = Array[ExtResource("2_loot")]([SubResource("loot_slime_gel"), SubResource("loot_monster_essence")])
+base_level = 2

@@ -35,3 +35,4 @@ walk_anim_speed_3d = 0.32
 run_anim_speed_3d = 2.45
 pastime = &"graze"
 loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_small_hide")])
+base_level = 1

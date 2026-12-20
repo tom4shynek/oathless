@@ -10,42 +10,43 @@ extends RefCounted
 ## west, east and south, all the great places once more, bigger and fuller. All the north is
 ## the Corrupted Forest (ForestBlight); at its end waits the Guardian, and behind its gate lies the Ancient Grove (GuardianHollow3D).
 
-## id -> name, centre (x, z), radius of the levelled clearing, map icon (level_of = as high as that place).
+## id -> name, centre (x, z), radius of the levelled clearing, map icon (level_of = as high as that place),
+## level = how strong what lives there is (WorldLevels; the copies far out are the harder ones).
 ## The goblin encampment has its own builder (ForestSettlement) and keeps its constants in ForestTerrain.
 ## The great places stand twice: "copy" = built like that place (its layout, ground, outskirts, folk), "flip" = mirrored.
 ## Round each the outskirts of PlaceOutskirts fill the clearing out to its radius.
 const PLACES: Dictionary = {
-	"wolf_territory": {"name": "Wolf Territory", "at": Vector2(-152.0, -128.0), "radius": 22.0, "icon": "wolf"},
-	"ancient_ruins": {"name": "Ancient Ruins", "at": Vector2(98.0, -168.0), "radius": 24.0, "icon": "ruin"},
-	"forest_cave": {"name": "Forest Cave", "at": Vector2(178.0, -44.0), "radius": 22.0, "icon": "cave"},
-	"ancient_forest_shrine": {"name": "Ancient Forest Shrine", "at": Vector2(172.0, 166.0), "radius": 24.0, "icon": "shrine"},
-	"bear_territory": {"name": "Bear Territory", "at": Vector2(-172.0, 18.0), "radius": 20.0, "icon": "bear"},
-	"bandit_hideout": {"name": "Bandit Hideout", "at": Vector2(-52.0, 172.0), "radius": 22.0, "icon": "bandit"},
-	"old_battlefield": {"name": "Old Battlefield", "at": Vector2(248.0, -262.0), "radius": 27.0, "icon": "battle"},
-	"witch_hollow": {"name": "Witches' Hollow", "at": Vector2(-272.0, -196.0), "radius": 23.0, "icon": "witch"},
-	"forsaken_hamlet": {"name": "Forsaken Hamlet", "at": Vector2(258.0, 262.0), "radius": 27.0, "icon": "hamlet"},
-	"serpent_stones": {"name": "Serpent Stones", "at": Vector2(-282.0, 104.0), "radius": 24.0, "icon": "serpent"},
-	"blight_gate": {"name": "Thorngate", "at": Vector2(140.0, -276.0), "radius": 20.0, "icon": "blight"},
-	"wardens_rest": {"name": "Wardens' Rest", "at": Vector2(140.0, -313.0), "radius": 15.0, "icon": "blight", "level_of": "blight_gate"},
+	"wolf_territory": {"name": "Wolf Territory", "at": Vector2(-152.0, -128.0), "radius": 22.0, "icon": "wolf", "level": 5},
+	"ancient_ruins": {"name": "Ancient Ruins", "at": Vector2(98.0, -168.0), "radius": 24.0, "icon": "ruin", "level": 6},
+	"forest_cave": {"name": "Forest Cave", "at": Vector2(178.0, -44.0), "radius": 22.0, "icon": "cave", "level": 7},
+	"ancient_forest_shrine": {"name": "Ancient Forest Shrine", "at": Vector2(172.0, 166.0), "radius": 24.0, "icon": "shrine", "level": 8},
+	"bear_territory": {"name": "Bear Territory", "at": Vector2(-172.0, 18.0), "radius": 20.0, "icon": "bear", "level": 6},
+	"bandit_hideout": {"name": "Bandit Hideout", "at": Vector2(-52.0, 172.0), "radius": 22.0, "icon": "bandit", "level": 5},
+	"old_battlefield": {"name": "Old Battlefield", "at": Vector2(248.0, -262.0), "radius": 27.0, "icon": "battle", "level": 10},
+	"witch_hollow": {"name": "Witches' Hollow", "at": Vector2(-272.0, -196.0), "radius": 23.0, "icon": "witch", "level": 10},
+	"forsaken_hamlet": {"name": "Forsaken Hamlet", "at": Vector2(258.0, 262.0), "radius": 27.0, "icon": "hamlet", "level": 11},
+	"serpent_stones": {"name": "Serpent Stones", "at": Vector2(-282.0, 104.0), "radius": 24.0, "icon": "serpent", "level": 9},
+	"blight_gate": {"name": "Thorngate", "at": Vector2(140.0, -276.0), "radius": 20.0, "icon": "blight", "level": 14},
+	"wardens_rest": {"name": "Wardens' Rest", "at": Vector2(140.0, -313.0), "radius": 15.0, "icon": "blight", "level_of": "blight_gate", "level": 15},
 	# The new lands west, east and south of the first square: the great places once more.
-	"fallen_spires": {"name": "Fallen Spires", "at": Vector2(-440.0, -250.0), "radius": 24.0, "icon": "ruin", "copy": "ancient_ruins", "flip": true},
-	"deepdelve": {"name": "Deepdelve Cave", "at": Vector2(-448.0, -40.0), "radius": 22.0, "icon": "cave", "copy": "forest_cave", "flip": true},
-	"field_of_crows": {"name": "Field of Crows", "at": Vector2(-436.0, 200.0), "radius": 27.0, "icon": "battle", "copy": "old_battlefield", "flip": true},
-	"ashford": {"name": "Ashford", "at": Vector2(-430.0, 450.0), "radius": 27.0, "icon": "hamlet", "copy": "forsaken_hamlet", "flip": true},
-	"blackroot_shrine": {"name": "Blackroot Shrine", "at": Vector2(-210.0, 480.0), "radius": 24.0, "icon": "shrine", "copy": "ancient_forest_shrine", "flip": true},
-	"cutthroat_camp": {"name": "Cutthroat Camp", "at": Vector2(110.0, 470.0), "radius": 22.0, "icon": "bandit", "copy": "bandit_hideout", "flip": true},
-	"crones_bog": {"name": "Crone's Bog", "at": Vector2(420.0, 480.0), "radius": 23.0, "icon": "witch", "copy": "witch_hollow", "flip": true},
-	"adder_stones": {"name": "Adder Stones", "at": Vector2(452.0, 320.0), "radius": 24.0, "icon": "serpent", "copy": "serpent_stones", "flip": true},
-	"grizzly_dell": {"name": "Grizzly Dell", "at": Vector2(440.0, 110.0), "radius": 20.0, "icon": "bear", "copy": "bear_territory", "flip": true},
-	"moonfang_den": {"name": "Moonfang Den", "at": Vector2(446.0, -120.0), "radius": 22.0, "icon": "wolf", "copy": "wolf_territory", "flip": true},
+	"fallen_spires": {"name": "Fallen Spires", "at": Vector2(-440.0, -250.0), "radius": 24.0, "icon": "ruin", "copy": "ancient_ruins", "flip": true, "level": 14},
+	"deepdelve": {"name": "Deepdelve Cave", "at": Vector2(-448.0, -40.0), "radius": 22.0, "icon": "cave", "copy": "forest_cave", "flip": true, "level": 13},
+	"field_of_crows": {"name": "Field of Crows", "at": Vector2(-436.0, 200.0), "radius": 27.0, "icon": "battle", "copy": "old_battlefield", "flip": true, "level": 16},
+	"ashford": {"name": "Ashford", "at": Vector2(-430.0, 450.0), "radius": 27.0, "icon": "hamlet", "copy": "forsaken_hamlet", "flip": true, "level": 17},
+	"blackroot_shrine": {"name": "Blackroot Shrine", "at": Vector2(-210.0, 480.0), "radius": 24.0, "icon": "shrine", "copy": "ancient_forest_shrine", "flip": true, "level": 15},
+	"cutthroat_camp": {"name": "Cutthroat Camp", "at": Vector2(110.0, 470.0), "radius": 22.0, "icon": "bandit", "copy": "bandit_hideout", "flip": true, "level": 12},
+	"crones_bog": {"name": "Crone's Bog", "at": Vector2(420.0, 480.0), "radius": 23.0, "icon": "witch", "copy": "witch_hollow", "flip": true, "level": 17},
+	"adder_stones": {"name": "Adder Stones", "at": Vector2(452.0, 320.0), "radius": 24.0, "icon": "serpent", "copy": "serpent_stones", "flip": true, "level": 16},
+	"grizzly_dell": {"name": "Grizzly Dell", "at": Vector2(440.0, 110.0), "radius": 20.0, "icon": "bear", "copy": "bear_territory", "flip": true, "level": 13},
+	"moonfang_den": {"name": "Moonfang Den", "at": Vector2(446.0, -120.0), "radius": 22.0, "icon": "wolf", "copy": "wolf_territory", "flip": true, "level": 12},
 	# Beyond the old northern edge: the Corrupted Forest, at its end the Guardian, behind its gate the Ancient Grove.
-	"weeping_pools": {"name": "Weeping Pools", "at": Vector2(208.0, -404.0), "radius": 16.0, "icon": "blight"},
-	"hollow_giant": {"name": "The Hollow Giant", "at": Vector2(62.0, -410.0), "radius": 18.0, "icon": "blight"},
-	"bone_glade": {"name": "Glade of Bones", "at": Vector2(-120.0, -392.0), "radius": 15.0, "icon": "blight"},
-	"thornheart": {"name": "Thornheart", "at": Vector2(-220.0, -470.0), "radius": 17.0, "icon": "blight"},
-	"withered_circle": {"name": "Withered Circle", "at": Vector2(256.0, -508.0), "radius": 15.0, "icon": "blight"},
-	"guardian_hollow": {"name": "Guardian's Hollow", "at": Vector2(-40.0, -516.0), "radius": 20.0, "icon": "guardian"},
-	"ancient_grove": {"name": "Ancient Grove", "at": Vector2(-40.0, -553.0), "radius": 15.0, "icon": "grove", "level_of": "guardian_hollow"},
+	"weeping_pools": {"name": "Weeping Pools", "at": Vector2(208.0, -404.0), "radius": 16.0, "icon": "blight", "level": 16},
+	"hollow_giant": {"name": "The Hollow Giant", "at": Vector2(62.0, -410.0), "radius": 18.0, "icon": "blight", "level": 17},
+	"bone_glade": {"name": "Glade of Bones", "at": Vector2(-120.0, -392.0), "radius": 15.0, "icon": "blight", "level": 18},
+	"thornheart": {"name": "Thornheart", "at": Vector2(-220.0, -470.0), "radius": 17.0, "icon": "blight", "level": 19},
+	"withered_circle": {"name": "Withered Circle", "at": Vector2(256.0, -508.0), "radius": 15.0, "icon": "blight", "level": 20},
+	"guardian_hollow": {"name": "Guardian's Hollow", "at": Vector2(-40.0, -516.0), "radius": 20.0, "icon": "guardian", "level": 22},
+	"ancient_grove": {"name": "Ancient Grove", "at": Vector2(-40.0, -553.0), "radius": 15.0, "icon": "grove", "level_of": "guardian_hollow", "level": 22},
 }
 
 ## Ponds: name, centre, half axes, how deep the hollow is.

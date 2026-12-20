@@ -8,14 +8,14 @@ extends RefCounted
 static func strike(e: Enemy3D) -> void:
 	var def: EnemyDefinition = e.definition
 	if def.attack_kind_3d == "ranged":
-		_throw(e, def.projectile_style, def.attack_damage_3d, 0.0, def.attack_poison)
+		_throw(e, def.projectile_style, e.hit_damage(def.attack_damage_3d), 0.0, def.attack_poison)
 		return
 	var to: Vector2 = e.target_ground() - e.ground()
 	if to.length() > def.attack_range_3d + 0.45:
 		return
 	if to.length() > 0.2 and rad_to_deg(absf(e.facing().angle_to(to))) > 70.0:
 		return
-	var hit: HitInfo = HitInfo.new(def.attack_damage_3d, e.ground(), 3.0 + def.body_radius_3d * 2.0, e)
+	var hit: HitInfo = HitInfo.new(e.hit_damage(def.attack_damage_3d), e.ground(), 3.0 + def.body_radius_3d * 2.0, e)
 	hit.poison = def.attack_poison
 	e.target.receive_hit(hit)
 
@@ -26,7 +26,7 @@ static func special(e: Enemy3D) -> void:
 	match def.special:
 		"bolt":
 			for i: int in def.special_count:
-				_throw(e, def.special_style, def.special_damage, (i - (def.special_count - 1) * 0.5) * 0.24, def.special_poison,
+				_throw(e, def.special_style, e.hit_damage(def.special_damage), (i - (def.special_count - 1) * 0.5) * 0.24, def.special_poison,
 					def.special_slow_time, def.special_slow)
 		"roots":
 			_ground_strike(e, "roots", e.target.global_position, 0.75)
@@ -63,7 +63,7 @@ static func _ground_strike(e: Enemy3D, style: String, at: Vector3, delay: float)
 	blow.radius = def.special_radius
 	blow.delay = delay
 	blow.target = e.target
-	blow.hit = HitInfo.new(def.special_damage, e.ground(), 0.0 if style == "roots" else 6.0, e)
+	blow.hit = HitInfo.new(e.hit_damage(def.special_damage), e.ground(), 0.0 if style == "roots" else 6.0, e)
 	blow.hit.poison = def.special_poison
 	blow.hit.slow_time = def.special_slow_time
 	blow.hit.slow_scale = def.special_slow

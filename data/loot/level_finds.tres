@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="LevelFinds" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/level_finds.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="item_ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/copper_ore.tres" id="item_copper_ore"]
+[ext_resource type="Resource" path="res://data/items/crystal_shard.tres" id="item_crystal_shard"]
+[ext_resource type="Resource" path="res://data/items/enchanting_stone.tres" id="item_enchanting_stone"]
+[ext_resource type="Resource" path="res://data/items/forest_bloom.tres" id="item_forest_bloom"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="item_hardwood"]
+[ext_resource type="Resource" path="res://data/items/health_potion.tres" id="item_health_potion"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="item_iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/iron_ore.tres" id="item_iron_ore"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="item_leather"]
+[ext_resource type="Resource" path="res://data/items/mooncap.tres" id="item_mooncap"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="item_primal_essence"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="item_spirit_essence"]
+
+[sub_resource type="Resource" id="uncommon_iron_ore"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_ore")
+min_amount = 1
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="uncommon_leather"]
+script = ExtResource("2_loot")
+item = ExtResource("item_leather")
+min_amount = 1
+max_amount = 2
+chance = 1.0
+
+[sub_resource type="Resource" id="uncommon_hardwood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hardwood")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="uncommon_health_potion"]
+script = ExtResource("2_loot")
+item = ExtResource("item_health_potion")
+min_amount = 1
+max_amount = 1
+chance = 0.6
+
+[sub_resource type="Resource" id="uncommon_crystal_shard"]
+script = ExtResource("2_loot")
+item = ExtResource("item_crystal_shard")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="uncommon_copper_ore"]
+script = ExtResource("2_loot")
+item = ExtResource("item_copper_ore")
+min_amount = 2
+max_amount = 3
+chance = 0.8
+
+[sub_resource type="Resource" id="rare_iron_ingot"]
+script = ExtResource("2_loot")
+item = ExtResource("item_iron_ingot")
+min_amount = 1
+max_amount = 2
+chance = 1.0
+
+[sub_resource type="Resource" id="rare_mooncap"]
+script = ExtResource("2_loot")
+item = ExtResource("item_mooncap")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="rare_crystal_shard"]
+script = ExtResource("2_loot")
+item = ExtResource("item_crystal_shard")
+min_amount = 1
+max_amount = 3
+chance = 0.8
+
+[sub_resource type="Resource" id="rare_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_spirit_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="rare_hardwood"]
+script = ExtResource("2_loot")
+item = ExtResource("item_hardwood")
+min_amount = 2
+max_amount = 3
+chance = 0.8
+
+[sub_resource type="Resource" id="rare_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_fragment")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="epic_forest_bloom"]
+script = ExtResource("2_loot")
+item = ExtResource("item_forest_bloom")
+min_amount = 1
+max_amount = 1
+chance = 0.8
+
+[sub_resource type="Resource" id="epic_primal_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_primal_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.8
+
+[sub_resource type="Resource" id="epic_spirit_essence"]
+script = ExtResource("2_loot")
+item = ExtResource("item_spirit_essence")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="epic_ancient_fragment"]
+script = ExtResource("2_loot")
+item = ExtResource("item_ancient_fragment")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="epic_enchanting_stone"]
+script = ExtResource("2_loot")
+item = ExtResource("item_enchanting_stone")
+min_amount = 1
+max_amount = 1
+chance = 0.25
+
+[resource]
+script = ExtResource("1_def")
+uncommon = Array[ExtResource("2_loot")]([SubResource("uncommon_iron_ore"), SubResource("uncommon_leather"), SubResource("uncommon_hardwood"), SubResource("uncommon_health_potion"), SubResource("uncommon_crystal_shard"), SubResource("uncommon_copper_ore")])
+rare = Array[ExtResource("2_loot")]([SubResource("rare_iron_ingot"), SubResource("rare_mooncap"), SubResource("rare_crystal_shard"), SubResource("rare_spirit_essence"), SubResource("rare_hardwood"), SubResource("rare_ancient_fragment")])
+epic = Array[ExtResource("2_loot")]([SubResource("epic_forest_bloom"), SubResource("epic_primal_essence"), SubResource("epic_spirit_essence"), SubResource("epic_ancient_fragment"), SubResource("epic_enchanting_stone")])

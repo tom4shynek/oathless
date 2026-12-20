@@ -90,3 +90,4 @@ special_radius = 1.7
 special_slow = 0.0
 special_slow_time = 1.3
 loot = Array[ExtResource("2_loot")]([SubResource("loot_ancient_bark"), SubResource("loot_wood"), SubResource("loot_treant_core"), SubResource("loot_forest_amulet"), SubResource("loot_druid_pants"), SubResource("loot_spirit_essence"), SubResource("more_hardwood"), SubResource("more_primal_essence")])
+base_level = 14

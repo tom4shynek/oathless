@@ -224,7 +224,7 @@ func _draw_marks() -> void:
 		var p: Vector2 = world_to_local(place["at"])
 		if _visible(p, 12.0):
 			place_icon(_marks, p, place["icon"], k)
-			_hit(p, 15.0 * k, place["name"], PLACE_WORDS.get(place["icon"], "A place of note"), "", place["at"])
+			_hit(p, 15.0 * k, place["name"], PLACE_WORDS.get(place["icon"], "A place of note"), "", place["at"], float(place["radius"]) * 1.5)
 			if show_labels:
 				_label(p + Vector2(0, 22 * k), place["name"], 16, Color(0.36, 0.1, 0.05))
 	if camps != null and _minor_shows():
@@ -235,7 +235,7 @@ func _draw_marks() -> void:
 			if _visible(p, 8.0):
 				camp_icon(_marks, p, camps.alive_in(i) > 0, k)
 				var left: int = camps.alive_in(i)
-				_hit(p, 10.0 * k, "Goblin camp", "Goblins keep it", "%d goblins" % left if left > 0 else "Cleared", camps.camps[i])
+				_hit(p, 10.0 * k, "Goblin camp", "Goblins keep it", "%d goblins" % left if left > 0 else "Cleared", camps.camps[i], 8.0)
 	if sites.has("encampment"):
 		var c: Vector2 = sites["encampment"]
 		var p: Vector2 = world_to_local(c)
@@ -245,7 +245,7 @@ func _draw_marks() -> void:
 				alive += camps.alive_in(i)
 		if _visible(p, 14.0):
 			encampment_icon(_marks, p, alive > 0, k * 1.15)
-			_hit(p, 16.0 * k, "Goblin Encampment", "The goblins' stronghold – go strong", "%d goblins" % alive if alive > 0 else "Cleared", c)
+			_hit(p, 16.0 * k, "Goblin Encampment", "The goblins' stronghold – go strong", "%d goblins" % alive if alive > 0 else "Cleared", c, 30.0)
 			if show_labels:
 				_label(p + Vector2(0, 24 * k), "Goblin Encampment", 17, Color(0.45, 0.08, 0.04))
 				_label(p + Vector2(0, 42 * k), "%d goblins" % alive if alive > 0 else "cleared", 13, Color(0.3, 0.2, 0.12))
@@ -261,7 +261,7 @@ func _draw_marks() -> void:
 		if _visible(p, 8.0):
 			var alive: bool = wild == null or wild.alive_in(site.get("band_index", -1)) > 0
 			keep_icon(_marks, p, kind, alive, k * 0.9)
-			_hit(p, 10.0 * k, site["name"] if site["name"] != "" else "A held place", KEEPER_WORDS.get(kind, "Something lives here"), "Danger" if alive else "Cleared", site["at"])
+			_hit(p, 10.0 * k, site["name"] if site["name"] != "" else "A held place", KEEPER_WORDS.get(kind, "Something lives here"), "Danger" if alive else "Cleared", site["at"], 8.0)
 			if show_labels and view_size < _small_names() and site["name"] != "":
 				_label(p + Vector2(0, 15 * k), site["name"], 13, Color(0.36, 0.1, 0.05, 0.9))
 	for site: Dictionary in world.scatter.wild_sites:  # other finds in the woods, once the player was there
@@ -314,7 +314,7 @@ func _draw_marks() -> void:
 	if player != null and is_instance_valid(player):
 		var me: Vector2 = world_to_local(Vector2(player.global_position.x, player.global_position.z))
 		player_icon(_marks, me, player.facing(), k)
-		_hit(me, 12.0 * k, "You", world.place_name(player.global_position.x, player.global_position.z), "", Vector2(player.global_position.x, player.global_position.z))
+		_hit(me, 12.0 * k, "You", world.place_name(player.global_position.x, player.global_position.z), "", Vector2(player.global_position.x, player.global_position.z), 0.01)
 	if tips and tip_at.x >= 0.0:
 		_draw_tip()
 
@@ -330,9 +330,10 @@ const KEEPER_WORDS: Dictionary = {
 
 
 ## Something under the mouse can tell about itself (tips).
-func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: Vector2) -> void:
+## `levels` > 0: the tooltip also says how strong what lives within that many metres of `at` is (WorldLevels).
+func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: Vector2, levels: float = 0.0) -> void:
 	if tips and title != "":
-		_hits.append([p, r, title, what, more, at])
+		_hits.append([p, r, title, what, more, at, levels])
 
 
 ## A tracked quest's goal: a soft gold wash over where it is to be done, a fine bright rim under a glow and in its
@@ -409,6 +410,18 @@ func _draw_tip() -> void:
 	if more != "":
 		var bad: bool = more == "Danger" or more.ends_with("goblins")
 		lines.append([more, 15, Color(1.0, 0.5, 0.4) if bad else Color(0.62, 0.9, 0.5)])
+	if float(best[6]) > 0.0 and world != null and world.levels != null:
+		var span: Vector2i = world.levels.range_at(best[5], float(best[6]))
+		var you: int = player.progression.level if player != null and is_instance_valid(player) else 1
+		var tier: String = WorldLevels.tier(span.y, you)
+		var words: String = ("Level %d" % span.x) if span.x == span.y else ("Level %d–%d" % [span.x, span.y])
+		if title == "You":
+			words = "Here: " + words.to_lower()
+		elif tier == "skull":
+			words += " – far beyond you"
+		elif tier == "red":
+			words += " – too strong for you"
+		lines.append([words, 15, WorldLevels.tier_color(tier)])
 	if player != null and is_instance_valid(player) and title != "You":
 		lines.append(["%d m away" % roundi(Vector2(player.global_position.x, player.global_position.z).distance_to(best[5])), 14, Color(dim, 0.7)])
 	var w: float = 0.0

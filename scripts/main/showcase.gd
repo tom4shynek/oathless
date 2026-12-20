@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "enemy_levels"]
 
 var main: Node3D
 var dir: String = ""
@@ -1423,6 +1423,83 @@ func _clear_eye(p: Vector2, room: float, kind: String = "") -> Vector2:
 
 
 ## A picture from `eye` (metres above the ground) towards `at`, without the HUD and the hero.
+
+## Enemies' levels: a row of foes from far below the player (grey) to far above (skull),
+## an elite among them, wide and close; then one style in a real fight.
+func _enemy_levels() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	player.health.invulnerable = true
+	player.progression.level = 8
+	var at: Vector2 = ForestTerrain.CLEARING_C + Vector2(0.0, 2.5)  # the open clearing, the fire behind the row
+	var row: Array = [["wolf", 3], ["wolf", 6], ["wolf", 8], ["forest_bandit", 11], ["alpha_wolf", 10], ["bear", 14], ["giant_spider", 17]]
+	var eye: Vector2 = at + Vector2(0, 9.5)
+	for v: int in 1:
+		var band: Array[Enemy3D] = []
+		for k: int in row.size():
+			var e: Enemy3D = (load("res://scenes/enemies/enemy_3d.tscn") as PackedScene).instantiate() as Enemy3D
+			e.definition = load("res://data/enemies/%s.tres" % row[k][0])
+			e.world = world
+			e.target = player
+			e.level = row[k][1]
+			main.add_child(e)
+			var p: Vector2 = at + Vector2((k - (row.size() - 1) * 0.5) * 2.3, 0.0)
+			e.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+			e.home = e.global_position
+			(e.get_node("Visual") as Node3D).rotation.y = atan2(eye.x - p.x, eye.y - p.y)
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+			if row[k][0] == "bear":
+				e.health.current = roundi(e.health.max_health * 0.6)
+			e.marks.show_bar()
+			band.append(e)
+		band[2].marks.set_targeted(true)
+		await _physics(10)
+		await _view("lv%d_1_row" % v, eye, 3.2, _ground3(at, 1.3))
+		await _view("lv%d_2_close" % v, at + Vector2(4.8, 5.6), 2.2, _ground3(at + Vector2(4.2, 0), 1.5))
+		await _view("lv%d_3_grey_even" % v, at + Vector2(-4.8, 5.0), 2.0, _ground3(at + Vector2(-4.6, 0), 1.2))
+		for e: Enemy3D in band:
+			e.queue_free()
+		await _physics(4)
+	# the map's tooltips: how strong each place is for a player of level 8
+	main.explored.reveal_all()
+	var map: WorldMap = main.world_map
+	map.set_open(true)
+	map.view.view_size = 900.0
+	map.view.view_center = map._clamp_center(ForestTerrain.CLEARING_C + Vector2(0, -60))
+	await _frames(6)
+	for id: String in ["wolf_territory", "old_battlefield", "moonfang_den", "blight_gate"]:
+		if id == "moonfang_den":
+			map.view.view_center = map._clamp_center(WorldPlaces.centre(id) + Vector2(-200, 0))
+		map.view.tip_at = map.view.world_to_local(WorldPlaces.centre(id))
+		await _frames(4)
+		await _save("lv_map_" + id)
+	map.view.tip_at = Vector2(-1, -1)
+	map.set_open(false)
+	# in a fight: the game's camera, a wolf pack a little above the player
+	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
+	await _go(at, 9.0)
+	var pack: Array[Enemy3D] = []
+	for k: int in 3:
+		var e: Enemy3D = (load("res://scenes/enemies/enemy_3d.tscn") as PackedScene).instantiate() as Enemy3D
+		e.definition = load("res://data/enemies/%s.tres" % ("alpha_wolf" if k == 1 else "wolf"))
+		e.world = world
+		e.target = player
+		e.level = 9 + k
+		main.add_child(e)
+		var p: Vector2 = at + Vector2.from_angle(PI * 0.5 + (k - 1) * 0.7) * 5.0
+		e.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+		e.home = e.global_position
+		e.marks.show_bar()
+		pack.append(e)
+	await _physics(260)
+	for e: Enemy3D in pack:
+		if is_instance_valid(e):
+			e.marks.show_bar()
+	await _save("lv_fight")
+	for e: Enemy3D in pack:
+		if is_instance_valid(e):
+			e.queue_free()
+
 func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 	var low: Camera3D = Camera3D.new()
 	low.fov = 55.0

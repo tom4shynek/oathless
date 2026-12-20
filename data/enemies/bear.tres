@@ -52,3 +52,4 @@ attack_damage_3d = 5
 attack_time_3d = 1.15
 attack_cooldown_3d = 1.4
 loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_bear_hide"), SubResource("loot_animal_bone"), SubResource("loot_bear_claw")])
+base_level = 8

@@ -52,7 +52,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, enemy_levels; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -221,7 +221,10 @@ python3 tools/quests/quest_docs.py
   blows go through `SkillCaster.deal()`, lasting effects through `Prowess.grant()`, pictures of it through `SkillFx`. Three are carried (`player.skills`, `SkillBelt`): Q, right mouse, R. E stays for picking and opening.
 - New UI = the minimap's tones and serif through `UiStyle` (`draw_key`, `title`, `rule`), `WoodPanel` and `GameWindow`, but quiet:
   the bold gold frame belongs to the minimap alone; windows have a hairline edge, the action bar no panel at all.
-- New enemy = `EnemyDefinition` in `data/enemies/` + a rigged model (`creatures_rig.py`), and a
+- Enemies' strength comes from where they live: `WorldLevels` (`world.levels.level_at(p)`, bands from home + `WorldPlaces` `"level"`), `Enemy3D.level` against `EnemyDefinition.base_level`
+  (`scaled_health`, `hit_damage`, `experience_for`); damage an enemy deals goes through `hit_damage()`. The level shows by its bar (`EnemyMarks3D`, colours `WorldLevels.tier`).
+  What stronger places give besides their own loot: `LevelFinds` (`data/loot/level_finds.tres`, by `WorldLevels.loot_tier`), rolled by `Enemy3D.loot_roll` and `TreasureChest3D.level_find`.
+- New enemy = `EnemyDefinition` in `data/enemies/` (with its `base_level`) + a rigged model (`creatures_rig.py`), and a
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene. A boss has its own scene (`scene_3d`) and its own band script (`GuardianHollow3D`).
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site). `refill_time = 0` = opens once in a journey; `grand` = stands exactly there.
 - The maps know only what the player has seen: `ExploredMap` (`main.explored`). A new mark on the map must ask `MapView._visible()` / `_known()`; tools that need the whole map call `explored.reveal_all()`.

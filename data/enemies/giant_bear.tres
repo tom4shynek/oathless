@@ -96,3 +96,4 @@ special_radius = 3.6
 special_slow = 0.5
 special_slow_time = 1.2
 loot = Array[ExtResource("2_loot")]([SubResource("loot_bear_hide"), SubResource("loot_raw_meat"), SubResource("loot_animal_bone"), SubResource("loot_monster_essence"), SubResource("loot_bear_claw_dagger"), SubResource("loot_reinforced_shield"), SubResource("loot_ring_of_vitality"), SubResource("loot_bear_claw"), SubResource("more_primal_essence")])
+base_level = 12

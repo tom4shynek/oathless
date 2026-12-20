@@ -65,3 +65,4 @@ special_time = 1.4
 special_cooldown = 8.0
 special_radius = 2.8
 loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_leather"), SubResource("loot_copper_sword"), SubResource("loot_iron_chestplate"), SubResource("loot_goblins_lucky_coin")])
+base_level = 9

@@ -46,7 +46,7 @@ func _place() -> String:
 
 
 func _on_enemy_died(enemy: Enemy3D) -> void:
-	_player.progression.gain(enemy.definition.experience(), enemy.definition.display_name)
+	_player.progression.gain(enemy.experience_for(_player.progression.level), enemy.definition.display_name)
 
 
 func on_chest_opened(chest: TreasureChest3D) -> void:

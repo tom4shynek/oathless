@@ -79,3 +79,4 @@ special_max = 14.0
 special_time = 2.0
 special_cooldown = 18.0
 loot = Array[ExtResource("2_loot")]([SubResource("loot_wolf_pelt"), SubResource("loot_raw_meat"), SubResource("loot_monster_essence"), SubResource("loot_hunter_hood"), SubResource("loot_hunter_tunic"), SubResource("loot_hunters_pendant"), SubResource("more_primal_essence")])
+base_level = 6

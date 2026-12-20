@@ -38,3 +38,4 @@ walk_anim_speed_3d = 0.84
 run_anim_speed_3d = 6.5
 pastime = &"graze"
 loot = Array[ExtResource("2_loot")]([SubResource("loot_enchanting_stone"), SubResource("loot_spirit_essence")])
+base_level = 10

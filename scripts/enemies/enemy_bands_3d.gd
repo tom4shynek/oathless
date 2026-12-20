@@ -95,6 +95,8 @@ func spawn_camp(index: int) -> Array[Enemy3D]:
 		e.target = player
 		e.camp = index
 		e.member = k
+		if world != null and world.levels != null:  # as strong as where it lives (never below what it is made for)
+			e.level = maxi(def.base_level, world.levels.level_at(p)) + (WorldLevels.ELITE if def.elite else 0)
 		e.name = "%s_%d" % [def.id, index]
 		e.position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
 		add_child(e)

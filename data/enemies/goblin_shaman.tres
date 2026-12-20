@@ -91,3 +91,4 @@ special_cooldown = 7.0
 special_style = "crystal"
 special_count = 5
 loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_crystal_shard"), SubResource("loot_monster_essence"), SubResource("loot_shaman_wand"), SubResource("loot_druid_hood"), SubResource("loot_druid_robe"), SubResource("loot_spirit_essence"), SubResource("more_primal_essence")])
+base_level = 7

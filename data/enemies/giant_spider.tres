@@ -65,3 +65,4 @@ special_count = 1
 special_slow = 0.35
 special_slow_time = 2.5
 loot = Array[ExtResource("2_loot")]([SubResource("loot_spider_silk"), SubResource("loot_venom_sac"), SubResource("loot_monster_essence"), SubResource("loot_druid_boots")])
+base_level = 7

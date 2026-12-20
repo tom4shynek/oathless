@@ -8,6 +8,8 @@ extends Resource
 @export var display_name: String = ""
 ## Elites carry their name over a wide health bar.
 @export var elite: bool = false
+## The level its numbers are made for; where it lives stronger (WorldLevels) it grows from them (Enemy3D.level).
+@export var base_level: int = 1
 
 @export_group("Body")
 ## Skinned model with idle, walk, run, hurt, die and the attack clips.

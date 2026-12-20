@@ -145,9 +145,20 @@ func _spill() -> void:
 	var front: Vector3 = global_position + global_basis.z * (definition.half_size.y + 1.7)
 	front.y = world.height_at(front.x, front.z)
 	var finds: Dictionary[ItemDefinition, int] = definition.roll(_rng)
+	var extra: Dictionary[ItemDefinition, int] = level_find(_rng)
+	for item: ItemDefinition in extra:
+		finds[item] = finds.get(item, 0) + extra[item]
 	for item: ItemDefinition in finds:
 		ResourceDrop3D.spill(get_parent(), world, item, finds[item], world.scatter.item_mesh(item), item.model_scale, front, 3, _rng,
 			global_position + Vector3(0.0, 0.5, 0.0))
+
+
+## A chest in a stronger place holds something of its level's tier as well (LevelFinds); not the grand ones.
+func level_find(rng: RandomNumberGenerator) -> Dictionary[ItemDefinition, int]:
+	var finds: LevelFinds = LevelFinds.get_default()
+	if finds == null or definition.grand or world == null or world.levels == null:
+		return {}
+	return finds.roll(world.levels.level_at(Vector2(global_position.x, global_position.z)), finds.chest_chance, rng)
 
 
 ## The body without the treasure modelled into it: every surface that hangs inside, clear of the walls and the floor.

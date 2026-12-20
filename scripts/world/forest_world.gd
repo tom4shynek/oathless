@@ -35,6 +35,8 @@ var environment: Environment
 var instances: int = 0
 ## Felling and mining (trees and rocks with health, drops).
 var harvest: ForestHarvest
+## How strong what lives where is (enemies' levels).
+var levels: WorldLevels
 ## What the player has built (set by BaseBuilder.setup; null = nothing can be built).
 var base: BaseBuilder
 ## One collision cylinder per scatter.obstacles entry (same order).
@@ -103,6 +105,7 @@ func _ready() -> void:
 		print("World, ms since start: ", ", ".join(times))
 	print("Forest world: %d instances, %d trees, %d obstacles, built in %d ms" % [
 		instances, scatter.trees.size(), scatter.obstacles.size(), Time.get_ticks_msec() - t0])
+	levels = WorldLevels.new(self)
 	is_built = true
 	built.emit()
 

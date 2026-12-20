@@ -52,3 +52,4 @@ attack_time_3d = 0.85
 attack_cooldown_3d = 1.3
 pastime = &"howl"
 loot = Array[ExtResource("2_loot")]([SubResource("loot_raw_meat"), SubResource("loot_wolf_pelt"), SubResource("loot_animal_bone"), SubResource("loot_hunter_hood")])
+base_level = 2

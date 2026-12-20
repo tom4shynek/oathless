@@ -42,3 +42,4 @@ keep_distance_3d = 5.0
 projectile_speed_3d = 10.0
 projectile_style = "fire"
 loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_crystal_shard")])
+base_level = 3

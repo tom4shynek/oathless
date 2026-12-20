@@ -69,6 +69,7 @@ func _run() -> void:
 	_test_quests(world)
 	await _test_quest_world(world)
 	await _test_story(world)
+	_test_levels(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -2967,3 +2968,56 @@ func _test_story(world: ForestWorld) -> void:
 	story.apply()
 	for n: Node in [qw, story, story2, old, stations, clock, player]:
 		n.queue_free()
+
+
+## Enemies' levels: the forest grows stronger away from home, the copies far out are harder, foes grow with their level.
+func _test_levels(world: ForestWorld) -> void:
+	var lv: WorldLevels = world.levels
+	_check("levels: the world knows its levels", lv != null)
+	if lv == null:
+		return
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var near: int = lv.level_at(home + Vector2(20, 0))
+	var mid: int = lv.level_at(home + Vector2(0, 200))
+	var far: int = lv.level_at(home + Vector2(-480, 300))
+	_check("levels: weak by home, stronger further out", near <= 2 and mid > near and far > mid, "%d %d %d" % [near, mid, far])
+	var wolves: int = lv.level_at(WorldPlaces.centre("wolf_territory"))
+	var moonfang: int = lv.level_at(WorldPlaces.centre("moonfang_den"))
+	_check("levels: a great place has its own level, its copy is harder", wolves == 5 and moonfang > wolves, "%d %d" % [wolves, moonfang])
+	_check("levels: the Corrupted Forest is never easy", lv.level_at(WorldPlaces.centre("bone_glade")) >= 14)
+	_check("levels: colours by the player's level", WorldLevels.tier(3, 8) == "grey" and WorldLevels.tier(8, 8) == "even" and WorldLevels.tier(17, 8) == "skull")
+	var e: Enemy3D = (load("res://scenes/enemies/enemy_3d.tscn") as PackedScene).instantiate() as Enemy3D
+	e.definition = load("res://data/enemies/wolf.tres")
+	e.world = world
+	e.level = 2
+	root.add_child(e)
+	var base_hp: int = e.health.max_health
+	var base_hit: int = e.hit_damage(e.definition.attack_damage_3d)
+	e.set_level(12)
+	_check("levels: a stronger wolf has more health and bites harder", e.health.max_health > base_hp and e.hit_damage(e.definition.attack_damage_3d) > base_hit,
+		"%d→%d" % [base_hp, e.health.max_health])
+	_check("levels: little experience for a foe far below", e.experience_for(20) < e.experience_for(12))
+	_check("levels: the level shows by the bar", e.marks.find_child("Level", true, false) != null)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var low_pelts: int = 0
+	var high_pelts: int = 0
+	var finds_low: int = 0
+	var finds_high: int = 0
+	var pelt: ItemDefinition = load("res://data/items/wolf_pelt.tres")
+	for k: int in 300:
+		e.level = 2
+		var a: Dictionary[ItemDefinition, int] = e.loot_roll(rng)
+		low_pelts += a.get(pelt, 0)
+		finds_low += a.size() - (1 if a.has(pelt) else 0)
+		e.level = 20
+		var b: Dictionary[ItemDefinition, int] = e.loot_roll(rng)
+		high_pelts += b.get(pelt, 0)
+		for item: ItemDefinition in b:
+			if item.rarity >= 2 or item.id in ["primal_essence", "forest_bloom", "ancient_fragment"]:
+				finds_high += 1
+	_check("levels: a strong wolf leaves more and sometimes a rare find", high_pelts > low_pelts and finds_high > 10, "pelts %d→%d, finds %d" % [low_pelts, high_pelts, finds_high])
+	_check("levels: finds by tier", WorldLevels.loot_tier(5) == 0 and WorldLevels.loot_tier(7) == 1 and WorldLevels.loot_tier(13) == 2 and WorldLevels.loot_tier(22) == 3
+		and LevelFinds.get_default() != null and LevelFinds.get_default().roll(3, 1.0, rng).is_empty() and not LevelFinds.get_default().roll(15, 1.0, rng).is_empty())
+	e.queue_free()
+

@@ -57,3 +57,4 @@ attack_damage_3d = 3
 attack_time_3d = 0.85
 attack_cooldown_3d = 1.1
 loot = Array[ExtResource("2_loot")]([SubResource("loot_coin"), SubResource("loot_wood"), SubResource("loot_wooden_shield"), SubResource("loot_stone_sword"), SubResource("more_wooden_arrow")])
+base_level = 3

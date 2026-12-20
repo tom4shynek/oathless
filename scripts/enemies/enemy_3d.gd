@@ -39,6 +39,8 @@ var spirit_glow: SpiritGlow3D
 ## Who it hunts (the player); set by whoever spawns it.
 var target: Player3D
 var world: ForestWorld
+## Its level (0 = its definition's base_level): set from where it lives (EnemyBands3D) before or after it is added.
+var level: int = 0
 var home: Vector3
 ## Its band is on the move (WildSpawns3D moves `home`): it keeps up, running when `hurry`.
 var hurry: bool = false
@@ -87,7 +89,9 @@ func _ready() -> void:
 	_rng.randomize()
 	if definition == null:
 		return
-	health.reset(definition.max_health_3d)
+	if level <= 0:
+		level = made_for()
+	health.reset(scaled_health())
 	status = StatusEffects.new()
 	status.name = "Status"
 	status.health = health
@@ -127,11 +131,41 @@ func _ready() -> void:
 	marks = EnemyMarks3D.new()
 	marks.name = "Marks"
 	add_child(marks)
-	marks.setup(definition, health)
+	marks.setup(definition, health, self)
 	_visual.rotation.y = _rng.randf() * TAU
 	home = global_position
 	_special_cooldown = _rng.randf_range(0.5, 1.5)
 	_wait = _rng.randf_range(0.5, 2.5)
+
+
+## The level its definition's numbers are made for (an elite shows two above its base, its numbers are already an elite's).
+func made_for() -> int:
+	return definition.base_level + (WorldLevels.ELITE if definition.elite else 0)
+
+
+## How much more it can take than its definition says, by its level above what it is made for: +12 % a level.
+func scaled_health() -> int:
+	return roundi(definition.max_health_3d * (1.0 + 0.12 * maxi(0, level - made_for())))
+
+
+## Its blows: +8 % a level above its base.
+func hit_damage(base: int) -> int:
+	return maxi(1, roundi(base * (1.0 + 0.08 * maxi(0, level - made_for()))))
+
+
+## A new level (a band spawned somewhere stronger, the showcase): health follows.
+func set_level(lv: int) -> void:
+	level = maxi(1, lv)
+	if definition != null and health != null and not is_dead():
+		health.reset(scaled_health())
+	if marks != null:
+		marks.refresh_level()
+
+
+## Experience for killing it, by its level against `player_level`.
+func experience_for(player_level: int) -> int:
+	var base: float = definition.experience() * (1.0 + 0.12 * maxi(0, level - made_for()))
+	return maxi(1, roundi(base * WorldLevels.experience_scale(level, player_level)))
 
 
 func is_dead() -> bool:
@@ -500,11 +534,27 @@ func _sink() -> void:
 
 
 func _drop_loot() -> void:
+	var drops: Dictionary[ItemDefinition, int] = loot_roll(_rng)
+	for item: ItemDefinition in drops:
+		ResourceDrop3D.spill(get_parent(), world, item, drops[item], ResourceDrop3D.mesh_from(item.model_3d),
+			item.model_scale, _loot_at(), 3, _rng)
+
+
+## What it leaves: its own loot (one more of a kind it drops for every 5 levels above what it is made for)
+## and, from level 7, sometimes a find of its level's tier (LevelFinds; elites far more often, never the small game).
+func loot_roll(rng: RandomNumberGenerator) -> Dictionary[ItemDefinition, int]:
+	var out: Dictionary[ItemDefinition, int] = {}
+	var more: int = maxi(0, level - made_for()) / 5
 	for entry: LootEntry in definition.loot:
-		var amount: int = entry.roll(_rng)
+		var amount: int = entry.roll(rng)
 		if amount > 0:
-			ResourceDrop3D.spill(get_parent(), world, entry.item, amount, ResourceDrop3D.mesh_from(entry.item.model_3d),
-				entry.item.model_scale, _loot_at(), 3, _rng)
+			out[entry.item] = out.get(entry.item, 0) + amount + (more if entry.item.max_stack > 1 else 0)
+	var finds: LevelFinds = LevelFinds.get_default()
+	if finds != null and definition.base_level > 1:
+		var got: Dictionary[ItemDefinition, int] = finds.roll(level, finds.elite_chance if definition.elite else finds.foe_chance, rng)
+		for item: ItemDefinition in got:
+			out[item] = out.get(item, 0) + got[item]
+	return out
 
 
 func _loot_at() -> Vector3:

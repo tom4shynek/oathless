@@ -74,3 +74,4 @@ special_cooldown = 3.5
 special_style = "knife"
 special_count = 1
 loot = Array[ExtResource("2_loot")]([SubResource("loot_leather"), SubResource("loot_coin"), SubResource("loot_iron_dagger"), SubResource("loot_hunter_pants"), SubResource("loot_hunter_boots"), SubResource("more_wooden_arrow")])
+base_level = 5

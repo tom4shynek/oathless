@@ -68,3 +68,4 @@ attack_time_3d = 1.5
 attack_hit_at_3d = 0.54
 attack_cooldown_3d = 1.0
 loot = Array[ExtResource("2_loot")]([SubResource("l_forest_heart"), SubResource("l_ancient_bark"), SubResource("l_spirit_essence"), SubResource("l_ancient_fragment"), SubResource("l_guardian_seed"), SubResource("l_forest_guardian_trophy")])
+base_level = 22
