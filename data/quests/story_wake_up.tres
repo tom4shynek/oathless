@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_wake_up"
+giver = "bram"
+display_name = "Wake Up"
+level = 1
+area = "Prologue"
+after = ""
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "water", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 20
+coins = 0
+items = Dictionary[String, int]({"wild_berry": 4})
+offer = PackedStringArray("Ah. You're up. Thought the forest had kept you.", "Found you by the brook three nights back. No pack, no boots worth the name, and a cut on your head like someone meant it.", "You don't remember? No. They never do, the ones the wood spits out.", "Well. First things first. Bring me a bucket from the well. Water, then talk.")
+questions = PackedStringArray("Where am I?", "The Old Homestead. Mine. Edge of the Wildwood. Nearest neighbour's Maud, up the path, and she'd tell you I'm the nearest nuisance.", "Who are you?", "Bram. Kept this place forty years. Kept bees, kept goats, kept my mouth shut. The bees are gone. The goats too.")
+accept = "A bucket. Right."
+decline = "Give me a moment."
+waiting = "The well's right there, lad. Rope, bucket, pull."
+done = PackedStringArray("Good. Cold as a miser's heart, that well.", "Eat these. Then we'll see what you're good for.")
+journal = "You woke in Old Bram's cottage with no memory of how you came to the Wildwood. He wants a bucket of water from the well first."
+summary = "Bring Bram water from the well"

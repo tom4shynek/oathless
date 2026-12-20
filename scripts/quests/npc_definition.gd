@@ -10,6 +10,9 @@ extends Resource
 ## Where they live: a site, a place, a landmark or a pond of the world ("road" = wanders the roads), and how far from it (m).
 @export var home: String = ""
 @export var offset: Vector2 = Vector2.ZERO
+## Stands before the door of the home's cottage (a homestead site): `offset` is then metres out from the
+## front and to the side, and they look out the way the cottage does.
+@export var at_door: bool = false
 ## Their model: assets/source_models/npcs/<model>.gltf, or a creature's (forest_goblin).
 @export var model: String = ""
 @export var scale: float = 1.0

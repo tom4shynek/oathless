@@ -24,6 +24,8 @@ var world: ForestWorld
 var player: Player3D
 var clock: WorldClock
 var log: QuestLog
+## The main story's stations (set before setup; none in tools and tests = every station stands).
+var story: Story
 var talk: DialogueWindow
 var actors: Dictionary[String, NpcActor3D] = {}
 ## "<quest id>|<step>" -> {node, target, kind, label, pos}
@@ -48,6 +50,12 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	log.count_items = func(id: String) -> int: return player.inventory.get_amount(id)
 	log.is_night = func() -> bool: return clock != null and clock.is_night()
 	log.near_place = func(place: String, at: Vector2) -> bool: return _near(place, at, 10.0)
+	log.has_station = func(id: String) -> bool: return story == null or story.is_built(id)
+	if story != null:
+		story.raid_wanted = _raids
+		story.station_built.connect(func(id: String) -> void:
+			log.station_built(id)
+			_refresh_all())
 	log.rewarded.connect(_give)
 	for sig: Signal in [log.taken, log.ready_to_hand_in, log.tracking_changed]:
 		sig.connect(func(_a: Variant = null) -> void: changed.emit())
@@ -73,6 +81,9 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 		add_child(a)
 		a.global_position = _ground(home_of(n))
 		a.rotation.y = (hash(id) % 628) / 100.0
+		if n.at_door:
+			var f: Vector2 = _front(n)
+			a.rotation.y = atan2(f.x, f.y)
 		a.set_player(player)
 		actors[id] = a
 	_refresh_all()
@@ -80,7 +91,16 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 
 ## Where a quest giver stands: free ground near their home.
 func home_of(n: NpcDefinition) -> Vector2:
-	return free_spot(QuestDefinition.spot(world, n.home) + n.offset, 0.9)
+	var home: Vector2 = QuestDefinition.spot(world, n.home)
+	if n.at_door:
+		var f: Vector2 = _front(n)
+		return free_spot(home + f * n.offset.x + f.orthogonal() * n.offset.y, 0.9)
+	return free_spot(home + n.offset, 0.9)
+
+
+## Where the cottage of a homestead looks: to the clearing (as ForestSettlement builds it).
+func _front(n: NpcDefinition) -> Vector2:
+	return (ForestTerrain.CLEARING_C - QuestDefinition.spot(world, n.home)).normalized()
 
 
 ## A walkable spot near `p` with `room` metres free round it.
@@ -155,33 +175,74 @@ func _refresh_all() -> void:
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
 		a.visible = not a.npc.ghost or night
-		a.marker.kind = mark_of(a.npc)
+		var m: Array = _mark(a.npc)
+		a.marker.main = m[1]
+		a.marker.kind = m[0]
 	_place_things()
+	if story != null:  # the stations the current steps ask to build show where they will stand
+		var want: Array[String] = []
+		for qid: String in log.quests:
+			var q: QuestDefinition = QuestDefinition.by_id(qid)
+			if log.state(qid) == "active":
+				var i: int = log.current_step(q)
+				if i < q.objectives.size() and q.objectives[i]["kind"] == "station":
+					want.append(q.objectives[i]["target"])
+		story.set_wanted(want)
 
 
 ## The mark over a giver: ? gold = something to hand in, ! = a quest to take, ? pale = a quest taken, "" = nothing.
+## The beasts the current steps of the main story want driven off a site (Story sends them):
+## [quest id, enemy id, how many still, where].
+func _raids() -> Array:
+	var out: Array = []
+	for qid: String in log.quests:
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		if q == null or not q.main or log.state(qid) != "active":
+			continue
+		var i: int = log.current_step(q)
+		if i >= q.objectives.size():
+			continue
+		var o: Dictionary = q.objectives[i]
+		if o["kind"] == "kill" and world.scatter.sites.has(o.get("place", "")):
+			out.append([qid, o["target"], int(o["count"]) - log.have(q, i), QuestDefinition.spot(world, o["place"])])
+	return out
+
+
 func mark_of(n: NpcDefinition) -> String:
-	var kind: String = ""
+	return _mark(n)[0]
+
+
+## [kind, main]: the mark and whether a quest of the main story gives it (then it is blue). A sign of the
+## main story goes before a side quest's, but a side quest to take or hand in before a main one only waited on.
+func _mark(n: NpcDefinition) -> Array:
+	var found: Array = []  # [kind, main] of every quest of theirs that shows something
 	for qid: String in n.quests:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if q == null:
 			continue
 		match log.state(qid):
 			"ready":
-				return "ready"
+				found.append(["ready", q.main])
 			"active":
-				if kind == "":
-					kind = "waiting"
+				found.append(["waiting", q.main])
 			"":
 				if log.can_take(q):
-					kind = "offer"
+					found.append(["offer", q.main])
 	for qid: String in log.quests:  # someone a quest sends the player to
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if log.state(qid) == "active":
 			var i: int = log.current_step(q)
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "talk" and q.objectives[i]["target"] == n.id:
-				return "ready"
-	return kind
+				found.append(["ready", q.main])
+	var rank: Dictionary = {"waiting": 1, "offer": 2, "ready": 3}
+	var best: Array = ["", false]
+	var score: int = 0
+	for f: Array in found:
+		var v: int = rank[f[0]] * 2 + (1 if f[1] else 0) + (4 if f[1] and f[0] != "waiting" else 0)
+		if v > score:
+			score = v
+			best = f
+	return best
 
 
 ## Puts out the things the current steps ask for, takes away those no longer wanted.
@@ -272,12 +333,12 @@ func pins() -> Array:
 		var a: NpcActor3D = actors[id]
 		if a.visible and a.marker.kind != "":
 			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet"}.get(a.marker.kind, "")
-			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said])
+			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said, 0, a.marker.main])
 	for qid: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if q != null and log.state(qid) == "active":
 			var i: int = log.current_step(q)
-			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1])
+			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1, q.main])
 	return out
 
 
@@ -307,7 +368,9 @@ func where(q: QuestDefinition) -> Vector2:
 func _offer(me: Vector2, _reach: float) -> Dictionary:
 	if talk.is_open:
 		return {}
-	var best: Dictionary = {}
+	var best: Dictionary = story.offer(me) if story != null else {}
+	if not best.is_empty():
+		return best
 	var bd: float = TALK_REACH
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
@@ -326,7 +389,10 @@ func _offer(me: Vector2, _reach: float) -> Dictionary:
 
 
 func _use(offer: Dictionary) -> void:
-	if offer.has("npc"):
+	if offer.has("site"):
+		player.bend_down(0.5)
+		story.build(offer["site"])
+	elif offer.has("npc"):
 		begin_talk(actors[offer["npc"]])
 	elif offer.has("thing") and things.has(offer["thing"]):
 		var t: Dictionary = things[offer["thing"]]
@@ -422,8 +488,8 @@ func _on_answered(choice: String) -> void:
 
 
 func _hand_in(q: QuestDefinition, choice: String) -> void:
-	for o: Dictionary in q.objectives:  # what was brought is given
-		if o["kind"] == "gather":
+	for o: Dictionary in q.objectives:  # what was brought is given (unless it is needed next)
+		if o["kind"] == "gather" and not q.keep_items:
 			player.inventory.remove(o["target"], int(o["count"]))
 	log.hand_in(q, choice)
 	told.emit("completed", q)

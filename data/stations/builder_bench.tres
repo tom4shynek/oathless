@@ -12,3 +12,4 @@ verb = "Craft"
 icon = ExtResource("icon")
 model_3d = "res://assets/source_models/stations/builder_bench.gltf"
 half_size = Vector2(1.9, 0.8)
+build_cost = Dictionary[String, int]({"wood": 12, "stone": 8})

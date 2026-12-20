@@ -4,22 +4,24 @@
 
 [resource]
 script = ExtResource("1")
+main = true
+keep_items = true
 id = "bram_firewood"
 giver = "bram"
 display_name = "Kindling"
 level = 1
-area = "Homestead"
-after = ""
+area = "Prologue"
+after = "story_wake_up"
 needs = ""
-objectives = Array[Dictionary]([{"kind": "gather", "target": "wood", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "dry_grass", "count": 5, "place": "", "model": "", "label": ""}])
+objectives = Array[Dictionary]([{"kind": "gather", "target": "branch", "count": 8, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "stone", "count": 8, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "plant_fiber", "count": 4, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "dry_grass", "count": 3, "place": "", "model": "", "label": ""}])
 xp = 40
-coins = 5
-items = Dictionary[String, int]({"roasted_meat": 2})
-offer = PackedStringArray("Morning, lad. You slept like a felled log.", "Speaking of logs. The pile's low and my back's lower.", "Ten good logs and a handful of dry grass for tinder. The axe is by the stump.")
-questions = PackedStringArray("Where do I find dry grass?", "Meadows, sunny side. Pull it, don't cut it. Grows back quicker.")
-accept = "I'll fetch it."
+coins = 0
+items = Dictionary[String, int]({})
+offer = PackedStringArray("You can't stay by my fire forever. A body needs its own.", "Bare hands, then. Fallen branches, stones off the ground, fibre from the tall grass, a fistful of dry grass for tinder.", "Pick them up with E. The wood gives to anyone who bends down. Keep it all - you'll need every scrap.")
+questions = PackedStringArray("Where do I find dry grass?", "Meadows, sunny side. Pull it, don't cut it. Grows back quicker.", "Why not just lend me an axe?", "Because I've one axe and one back, and both are old. You'll make your own soon enough.")
+accept = "I'll gather it."
 decline = "Later, Bram."
-waiting = "Fire's eating faster than you're bringing."
-done = PackedStringArray("Ha! Now that's a woodpile.", "Here - meat from yesterday. Still mostly warm.")
-journal = "Old Bram's woodpile is low. He wants ten logs and five handfuls of dry grass."
-summary = "Bring Bram wood and dry grass"
+waiting = "Branches, stones, fibre, grass. The wood's full of them."
+done = PackedStringArray("Ha. That's a start of a woodpile.", "Keep hold of it. Now we make you a fire.")
+journal = "Bram wants you to gather by hand what the wood gives freely: branches, stones, plant fibre and dry grass. Keep it - it is for your own fire and bench."
+summary = "Gather branches, stones, fibre and dry grass"

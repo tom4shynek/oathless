@@ -68,6 +68,7 @@ func _run() -> void:
 	await _test_building(world)
 	_test_quests(world)
 	await _test_quest_world(world)
+	await _test_story(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -2899,3 +2900,70 @@ func _test_quest_world(world: ForestWorld) -> void:
 	if world.air != null:
 		world.air.night = 0.0
 	await process_frame
+
+
+## The main story (Story): off = every station stands; a new journey = an empty backpack, no stations; a step that asks
+## for a station shows its blue outline, E builds it from what it costs; blue signs; Bram before his door; saving.
+func _test_story(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var clock: WorldClock = WorldClock.new()
+	root.add_child(clock)
+	clock.setup(world)
+	clock.running = false
+	var stations: WorldStations3D = WorldStations3D.new()
+	root.add_child(stations)
+	stations.setup(world)
+	var story: Story = Story.new()
+	root.add_child(story)
+	story.setup(world, player, stations, null)
+	var qw: QuestWorld3D = QuestWorld3D.new()
+	qw.story = story
+	root.add_child(qw)
+	qw.setup(world, player, clock, null)
+	await process_frame
+	_check("without the story every station stands", story.is_built("furnace") and stations.station("furnace").is_in_group(CraftingStation3D.GROUP))
+	story.begin()
+	var only_berries: bool = true
+	for i: int in player.inventory.size():
+		var st: ItemStack = player.inventory.get_slot(i)
+		only_berries = only_berries and (st == null or st.item.id == "wild_berry")
+	var none: bool = stations.stations.all(func(c: CraftingStation3D) -> bool: return not c.visible and not c.is_in_group(CraftingStation3D.GROUP))
+	_check("a new journey: nothing but berries, no station yet", only_berries and none)
+	var bram: NpcActor3D = qw.actors["bram"]
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()
+	var bp: Vector2 = Vector2(bram.global_position.x, bram.global_position.z)
+	_check("Bram stands before his door, a blue ! over him", (bp - home).dot(front) > 2.5 and bp.distance_to(home) < 9.0 and bram.marker.kind == "offer" and bram.marker.main,
+		"%.1f m out, %s %s" % [(bp - home).dot(front), bram.marker.kind, bram.marker.main])
+	var log: QuestLog = qw.log
+	for id: String in ["story_wake_up", "bram_firewood"]:
+		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
+	var fire_q: QuestDefinition = QuestDefinition.by_id("story_fire")
+	log.take(fire_q)
+	qw._refresh_all()
+	var fire: CraftingStation3D = stations.station("campfire")
+	_check("the step shows the campfire's outline", fire.visible and not fire.is_in_group(CraftingStation3D.GROUP) and story._signs.has("campfire"))
+	var fp: Vector2 = fire.ground()
+	var offer: Dictionary = qw._offer(fp + Vector2(1.5, 0), 1.5)
+	_check("E by the outline offers to build it", offer.get("site", "") == "campfire", str(offer.get("label", "")))
+	var built_early: bool = story.build("campfire")
+	for item: String in fire.definition.build_cost:
+		player.inventory.add(ItemDefinition.by_id(item), fire.definition.build_cost[item])
+	qw._use(offer)
+	var spent: bool = fire.definition.build_cost.keys().all(func(item: String) -> bool: return player.inventory.get_amount(item) == 0)
+	_check("built only with what it costs, then the quest is done", not built_early and story.is_built("campfire") and fire.is_in_group(CraftingStation3D.GROUP) and spent and log.state(fire_q.id) == "ready")
+	_check("a main quest's sign is blue", bram.marker.main and qw.mark_of(bram.npc) == "ready")
+	var pins: Array = qw.pins()
+	_check("its signs on the map are blue", pins.any(func(p: Array) -> bool: return p.size() > 5 and p[5]))
+	var data: Dictionary = JSON.parse_string(JSON.stringify(story.save_state()))
+	var story2: Story = Story.new()
+	root.add_child(story2)
+	story2.load_state(data)
+	var old: Story = Story.new()
+	root.add_child(old)
+	old.load_state({})
+	_check("the story survives saving; old journeys keep every station", story2.enabled and story2.is_built("campfire") and not story2.is_built("workbench") and old.is_built("workbench"))
+	story.enabled = false
+	story.apply()
+	for n: Node in [qw, story, story2, old, stations, clock, player]:
+		n.queue_free()

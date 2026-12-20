@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_fire"
+giver = "bram"
+display_name = "A Fire of Your Own"
+level = 1
+area = "Prologue"
+after = "bram_firewood"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "campfire", "count": 1, "place": "", "model": "", "label": "Build the Campfire"}])
+xp = 50
+coins = 0
+items = Dictionary[String, int]({"raw_meat": 2})
+offer = PackedStringArray("See the stones out in the clearing? That's where my father built his first fire. Good place.", "Stack yours there. Stones in a ring, branches in a cone, grass in the heart.", "Walk up to the blue outline and press E. If you've got enough, it'll stand. If not, it'll tell you.")
+questions = PackedStringArray("Why a fire first?", "Fire's warmth, fire's food, fire's company. A man with a fire isn't lost. Just far from home.")
+accept = "A fire. Yes."
+decline = "Not now."
+waiting = "The clearing, lad. By the old stones."
+done = PackedStringArray("Now that's a proper fire.", "Here - a bit of meat. Hold it over the flames, not in them. People get that wrong.")
+journal = "Build your own campfire in the clearing by the homestead, where Bram's father built his first."
+summary = "Build a campfire in the clearing"

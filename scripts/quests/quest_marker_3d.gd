@@ -9,6 +9,11 @@ extends Node3D
 const SHADER: Shader = preload("res://assets/shaders/world/quest_mark.gdshader")
 const SIZE: float = 0.82  # the quad, metres at scale 1; the sign itself is about 0.5 m tall
 const LIFT: float = 0.34  # from the node (just over the head) to the sign's middle, at scale 1
+## The main story's blue (also MapView.STORY_BLUE).
+const BLUE_TOP: Color = Color(0.62, 0.86, 1.0)
+const BLUE_FOOT: Color = Color(0.12, 0.42, 0.95)
+const BLUE_RIM: Color = Color(0.03, 0.12, 0.42)
+const BLUE_GLOW: Color = Color(0.3, 0.62, 1.0)
 
 ## Which "?" (quest_mark.gdshader `q_style`).
 static var q_style: int = 0
@@ -16,6 +21,11 @@ static var q_style: int = 0
 var kind: String = "":
 	set(v):
 		kind = v
+		_apply()
+## A sign of the main story: the same shapes in deep blue instead of gold.
+var main: bool = false:
+	set(v):
+		main = v
 		_apply()
 var _sign: MeshInstance3D
 var _mat: ShaderMaterial
@@ -65,7 +75,16 @@ func _apply() -> void:
 	_mat.set_shader_parameter("q_style", q_style)
 	_mat.set_shader_parameter("kind", {"offer": 0, "ready": 1, "waiting": 1, "thing": 2}.get(kind, 0))
 	var lit: bool = kind != "waiting"  # a quest taken but not done stays a quiet grey sign
-	_mat.set_shader_parameter("top_col", Color(1.0, 0.93, 0.36) if lit else Color(0.86, 0.85, 0.8))
-	_mat.set_shader_parameter("foot_col", Color(1.0, 0.56, 0.04) if lit else Color(0.6, 0.58, 0.54))
-	_mat.set_shader_parameter("rim_col", Color(0.72, 0.3, 0.0) if lit else Color(0.3, 0.29, 0.27))
+	if main and lit:  # the main story: cold, deep blue, like the Waystone's light
+		_mat.set_shader_parameter("top_col", BLUE_TOP)
+		_mat.set_shader_parameter("foot_col", BLUE_FOOT)
+		_mat.set_shader_parameter("rim_col", BLUE_RIM)
+		_mat.set_shader_parameter("glow_col", BLUE_GLOW)
+		_lamp.light_color = BLUE_GLOW
+	else:
+		_mat.set_shader_parameter("top_col", Color(1.0, 0.93, 0.36) if lit else (Color(0.8, 0.86, 0.94) if main else Color(0.86, 0.85, 0.8)))
+		_mat.set_shader_parameter("foot_col", Color(1.0, 0.56, 0.04) if lit else (Color(0.5, 0.57, 0.66) if main else Color(0.6, 0.58, 0.54)))
+		_mat.set_shader_parameter("rim_col", Color(0.72, 0.3, 0.0) if lit else Color(0.3, 0.29, 0.27))
+		_mat.set_shader_parameter("glow_col", Color(1.0, 0.68, 0.12))
+		_lamp.light_color = Color(1.0, 0.76, 0.32)
 	_lamp.visible = lit

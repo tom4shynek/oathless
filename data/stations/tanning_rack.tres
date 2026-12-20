@@ -12,3 +12,4 @@ verb = "Make"
 icon = ExtResource("icon")
 model_3d = "res://assets/source_models/stations/tanning_rack.gltf"
 half_size = Vector2(1.2, 0.55)
+build_cost = Dictionary[String, int]({"wood": 8, "plant_fiber": 5})

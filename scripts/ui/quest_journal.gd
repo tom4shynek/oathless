@@ -12,6 +12,7 @@ const LEFT: float = 420.0
 const RIGHT: float = 600.0
 const HEIGHT: float = 640.0
 const TABS: PackedStringArray = ["Active", "Ready", "Done"]
+const MAIN_GROUP: String = "Main story"
 
 var log: QuestLog
 var tab: int = 0
@@ -119,14 +120,16 @@ func _refresh() -> void:
 		n.queue_free()
 	var ids: Array[String] = _ids_in(tab)
 	_count.text = "%d of %d quests done" % [_ids_in(2).size(), QuestDefinition.load_all().size()]
-	var groups: Dictionary = {}
+	var groups: Dictionary = {MAIN_GROUP: []}  # the main story first, under its own blue heading
 	for id: String in ids:
 		var q: QuestDefinition = QuestDefinition.by_id(id)
-		groups.get_or_add(q.area, []).append(q)
+		groups.get_or_add(MAIN_GROUP if q.main else q.area, []).append(q)
+	if groups[MAIN_GROUP].is_empty():
+		groups.erase(MAIN_GROUP)
 	if chosen == null and not ids.is_empty():
 		chosen = QuestDefinition.by_id(ids[0])
 	for area: String in groups:
-		var h: Label = UiStyle.text(area.to_upper(), 13, Color(UiStyle.TEXT_DIM, 0.8))
+		var h: Label = UiStyle.text(area.to_upper(), 13, Color(MapView.STORY_BLUE, 0.95) if area == MAIN_GROUP else Color(UiStyle.TEXT_DIM, 0.8))
 		h.custom_minimum_size.y = 26
 		h.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_list.add_child(h)
@@ -151,7 +154,8 @@ func _entry(q: QuestDefinition) -> Control:
 		if on:
 			row.draw_style_box(UiStyle.box(Color(1, 0.85, 0.5, 0.08), Color(UiStyle.SELECTED_BORDER, 0.5), 1, 5), Rect2(Vector2.ZERO, row.size))
 		var tracked: bool = log.tracked.has(q.id)
-		UiStyle.draw_diamond(row, Vector2(14, 17), 5.0, UiStyle.SELECTED_BORDER if tracked else UiStyle.WOOD_DARK, UiStyle.SELECTED_BORDER if tracked else Color(UiStyle.TEXT_DIM, 0.5))
+		var mark: Color = MapView.STORY_BLUE if q.main else UiStyle.SELECTED_BORDER
+		UiStyle.draw_diamond(row, Vector2(14, 17), 5.0, mark if tracked else UiStyle.WOOD_DARK, mark if tracked else Color(mark if q.main else UiStyle.TEXT_DIM, 0.5))
 		var col: Color = UiStyle.TEXT if tab != 2 else UiStyle.TEXT_DIM
 		row.draw_string(MapView.map_font(), Vector2(30, 23), q.display_name, HORIZONTAL_ALIGNMENT_LEFT, LEFT - 110, 19, UiStyle.TITLE if on else col)
 		row.draw_string(ThemeDB.fallback_font, Vector2(LEFT - 60, 23), "Lv %d" % q.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiStyle.TEXT_DIM))
@@ -169,7 +173,8 @@ func _show(q: QuestDefinition) -> void:
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_page.add_child(name_l)
 	var where: String = QuestDefinition.place_name(giver.home) if giver != null else ""
-	_page.add_child(UiStyle.text("Side quest  ·  Level %d  ·  from %s, %s" % [q.level, giver.display_name if giver != null else "?", where], 15, UiStyle.TEXT_DIM))
+	_page.add_child(UiStyle.text("%s  ·  Level %d  ·  from %s, %s" % ["Main story – " + q.area if q.main else "Side quest", q.level, giver.display_name if giver != null else "?", where], 15,
+		MapView.STORY_BLUE if q.main else UiStyle.TEXT_DIM))
 	_page.add_child(UiStyle.rule())
 	var j: Label = UiStyle.text(q.journal, 19, Color(0.93, 0.89, 0.8), true)
 	j.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

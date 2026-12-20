@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_supper"
+giver = "bram"
+display_name = "Something to Eat"
+level = 2
+area = "Prologue"
+after = "story_bench"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "kill", "target": "rabbit", "count": 2, "place": "", "model": "", "label": "Defeat rabbit"}, {"kind": "craft", "target": "roasted_meat", "count": 2, "place": "", "model": "", "label": ""}])
+xp = 60
+coins = 0
+items = Dictionary[String, int]({"healing_bandage": 2})
+offer = PackedStringArray("Berries fill the mouth, not the belly.", "Hares in the meadows - quick, but stupid as turnips. Two of them.", "Then roast the meat at your fire. You'll want food in you before the night.")
+questions = PackedStringArray("With an axe?", "Swing it, lad. The hare won't complain. Well. Not for long.")
+accept = "Two hares."
+decline = "I'm not hungry."
+waiting = "The meadows. Look for the ears."
+done = PackedStringArray("Smells like supper. Smells like living.", "Here, a couple of bandages. For the night. You'll see.")
+journal = "Hunt two hares in the meadows and roast their meat at your campfire."
+summary = "Hunt two hares and roast the meat"

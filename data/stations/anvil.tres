@@ -16,3 +16,4 @@ half_size = Vector2(0.8, 0.6)
 glow = Color(1, 0.65, 0.35, 1)
 glow_energy = 1.3
 glow_at = Vector3(0, 1.6, 0.7)
+build_cost = Dictionary[String, int]({"iron_ingot": 10, "stone": 10})

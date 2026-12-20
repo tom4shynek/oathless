@@ -57,6 +57,7 @@ var quest_tracker: QuestTracker
 var journal: QuestJournal
 ## Home from anywhere: the Waystone's sign on the full map.
 var waystone: WaystoneTravel
+var story: Story
 
 
 func _ready() -> void:
@@ -227,8 +228,13 @@ func _add_quests() -> void:
 	clock.name = "Clock"
 	add_child(clock)
 	clock.setup(world)
+	story = Story.new()
+	story.name = "Story"
+	add_child(story)
+	story.setup(world, player, stations, wild)
 	quests = QuestWorld3D.new()
 	quests.name = "Quests"
+	quests.story = story
 	add_child(quests)
 	quests.setup(world, player, clock, null)
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
@@ -260,6 +266,7 @@ func _add_life() -> void:
 	add_child(events)
 	events.setup(world, player, wild, chests, life)
 	events.tell = func(title: String, words: String) -> void: announcer.announce(title, words)
+	story.tell = events.tell
 
 
 func _add_saver() -> void:
@@ -271,9 +278,12 @@ func _add_saver() -> void:
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
 		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player,
-		"quests": quests, "clock": clock}
+		"quests": quests, "clock": clock, "story": story}
 	saver.setup(world, player, parts)
+	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
+	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
+		story.begin()  # a new journey: the main story from the start
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
 		_recall()
 	SaveGames.state = {}
@@ -286,6 +296,7 @@ func _add_saver() -> void:
 	chests.chest_opened.connect(want)
 	base.changed.connect(saver.want)
 	quests.changed.connect(saver.want)
+	story.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
@@ -295,7 +306,7 @@ func _add_saver() -> void:
 ## A journey from before the hammer gets one.
 func _add_building() -> void:
 	var hammer: ItemDefinition = ItemDefinition.by_id(BuildMode.HAMMER)
-	if hammer != null and not player.inventory.has(hammer.id):
+	if hammer != null and not player.inventory.has(hammer.id) and not story.enabled:  # in the story it is made at the Workbench
 		player.inventory.add(hammer, 1)
 	build_mode = BuildMode.new()
 	build_mode.name = "BuildMode"

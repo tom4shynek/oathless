@@ -60,17 +60,27 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 	return p
 
 
+## What each hearth (in the order given) is made of, to put out the fire of a station not built yet (Story).
+var hearth_nodes: Array[Array] = []
+## The same for the clearing's fire: it burns once the campfire over it is built.
+var clearing_fire: Array = []
+
+
 ## small_fires, hearths: x, height above the ground, z.
 ## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
 func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = [],
 		lamps: Array[Dictionary] = [], small_fires: Array[Vector3] = [], hearths: Array[Vector3] = []) -> void:
+	var before: int = parent.get_child_count()
 	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
+	clearing_fire = parent.get_children().slice(before)
 	for f: Vector2 in fire_spots:
 		_campfire(parent, terrain, f, 1.4)
 	for f: Vector3 in small_fires:
 		_campfire(parent, terrain, Vector2(f.x, f.z), 0.75, f.y)
 	for f: Vector3 in hearths:  # the fire in an oven: a low flame, smoke, light for a few steps
+		var first: int = parent.get_child_count()
 		_campfire(parent, terrain, Vector2(f.x, f.z), 0.3, f.y)
+		hearth_nodes.append(parent.get_children().slice(first))
 	for s: Vector3 in glow_spots:
 		var l: OmniLight3D = OmniLight3D.new()
 		l.light_color = Color("#5ff2d8")

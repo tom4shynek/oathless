@@ -3,9 +3,13 @@ extends Resource
 ## A side quest (data/quests/<id>.tres, written by tools/quests/build_quests.py from
 ## tools/quests/quest_plan.py; change it there).
 ## objectives: each {"kind", "target", "count", "place", "model"} – kinds: kill, gather, go, talk, find, use, build,
-## craft, night, follow (see quest_plan.py). The tracker shows them as lines, ticked off one by one.
+## craft, night, follow, station (see quest_plan.py). The tracker shows them as lines, ticked off one by one.
 
 @export var id: String = ""
+## A quest of the main story: blue signs (over the head, on the maps, in the tracker and journal) instead of gold.
+@export var main: bool = false
+## What "gather" steps asked for stays in the backpack when handed in (it is needed next).
+@export var keep_items: bool = false
 @export var giver: String = ""
 @export var display_name: String = ""
 @export var level: int = 1
@@ -83,6 +87,9 @@ static func line(o: Dictionary) -> String:
 			return "Build %s" % (("%d %s" % [count, target]) if target[0] == target[0].to_upper() else target.replace("_", " "))
 		"night":
 			return "Wait for nightfall"
+		"station":
+			var st: StationDefinition = StationDefinition.load_all().get(target)
+			return "Build the %s" % (st.display_name if st != null else target.replace("_", " "))
 		"follow":
 			var who: NpcDefinition = NpcDefinition.by_id(target)
 			return "Walk with %s to %s" % [who.display_name if who != null else target.capitalize(), place]

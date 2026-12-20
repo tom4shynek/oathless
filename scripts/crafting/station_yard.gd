@@ -108,7 +108,8 @@ func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> 
 	var side: Vector2 = Vector2(cos(yaw), -sin(yaw))
 	_clear(p, def.half_size.x + 0.5)
 	_clear(p + Vector2(sin(yaw), cos(yaw)) * (def.half_size.y + 0.6), 1.0)
-	s.stations.append({"id": def.id, "at": p, "yaw": yaw})
+	var spot: Dictionary = {"id": def.id, "at": p, "yaw": yaw, "obstacles": [s.obstacles.size(), s.obstacles.size()]}
+	s.stations.append(spot)
 	# A row of round obstacles as long as the station.
 	var r: float = def.half_size.y
 	var reach: float = maxf(0.0, def.half_size.x - r)
@@ -117,6 +118,7 @@ func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> 
 		var q: Vector2 = p + side * (lerpf(-reach, reach, float(k) / (n - 1)) if n > 1 else 0.0)
 		s.obstacles.append(Vector3(q.x, q.y, r))
 		s._reserve(q.x, q.y, r + 0.2)
+	spot["obstacles"][1] = s.obstacles.size()  # which of the world's obstacles are this station (Story takes them away while it is not built)
 	# Trodden ground round it and a path to the middle of the yard.
 	t.paint(p, def.half_size.x + 1.7, t.CH_DIRT, 0.85, 0.35)
 	var steps: int = ceili(p.distance_to(middle) / 0.8)
@@ -124,6 +126,7 @@ func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> 
 		t.paint(p.lerp(middle, float(k) / steps), 1.5, t.CH_DIRT, 0.7, 0.2)
 	if FLAMES.has(def.id):
 		var f: Vector3 = Basis(Vector3.UP, yaw) * FLAMES[def.id]
+		spot["hearth"] = s.hearths.size()
 		s.hearths.append(Vector3(p.x + f.x, f.y, p.y + f.z))
 
 

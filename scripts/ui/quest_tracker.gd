@@ -55,7 +55,7 @@ func _draw() -> void:
 		var glow: float = clampf(_flash.get(id, 0.0), 0.0, 1.0)
 		var ready: bool = log.state(id) == "ready"
 		# the quest's number (its zone on the map has the same) and name
-		MapView.quest_badge(self, Vector2(9, y + 11), log.tracked.find(id) + 1, 9.0)
+		MapView.quest_badge(self, Vector2(9, y + 11), log.tracked.find(id) + 1, 9.0, q.main)
 		_text(serif, Vector2(26, y + 17), q.display_name, 20, UiStyle.TITLE.lerp(Color.WHITE, glow * 0.5), shade)
 		y += 26.0
 		if ready:
@@ -78,6 +78,7 @@ func _draw() -> void:
 				var tail: String = ("  %d / %d" % [have, need]) if need > 1 else ""
 				draw_rect(Rect2(27, y + 6, 6, 6), col if done else Color(0, 0, 0, 0), done)
 				draw_rect(Rect2(27, y + 6, 6, 6), col, false, 1.0)
+				words = _fit(font, words, WIDTH - 40.0 - font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, 16)  # the count always shows
 				_text(font, Vector2(40, y + 13), words + tail, 16, col, shade)
 				if done:
 					var w: float = font.get_string_size(words + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
@@ -85,6 +86,16 @@ func _draw() -> void:
 				y += 22.0
 		y += 10.0
 	custom_minimum_size.y = y
+
+
+## `words` shortened with "…" to fit in `room` pixels.
+static func _fit(font: Font, words: String, room: float, fs: int) -> String:
+	if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= room:
+		return words
+	var cut: String = words
+	while cut.length() > 1 and font.get_string_size(cut.strip_edges() + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		cut = cut.left(-1)
+	return cut.strip_edges() + "…"
 
 
 func _text(font: Font, at: Vector2, words: String, fs: int, col: Color, shade: Color) -> void:

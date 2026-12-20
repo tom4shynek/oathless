@@ -20,6 +20,8 @@ const DIR: String = "res://data/stations/"
 @export_file("*.gltf") var model_3d: String = ""
 ## Half width and half depth of what blocks the way (m).
 @export var half_size: Vector2 = Vector2(1.0, 0.5)
+## What it takes to build it in the main story (item id: how many; Story).
+@export var build_cost: Dictionary[String, int] = {}
 
 @export_group("Light")
 @export var glow: Color = Color("#ffb060")

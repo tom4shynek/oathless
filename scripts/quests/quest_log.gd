@@ -21,6 +21,8 @@ var count_items: Callable = func(_id: String) -> int: return 0
 var is_night: Callable = func() -> bool: return false
 ## Does a point lie at a place (a step's "place")? Set by the game; without it any point counts.
 var near_place: Callable = func(_place: String, _at: Vector2) -> bool: return true
+## Does this crafting station stand already? Set by the game (Story); without it every one does.
+var has_station: Callable = func(_id: String) -> bool: return true
 
 ## quest id -> {"state": "active"|"ready"|"done", "steps": [have, ...], "choice": ""}
 var quests: Dictionary = {}
@@ -106,6 +108,11 @@ func built(def: BuildPieceDefinition, near_giver: Callable) -> void:
 		return o["kind"] == "build" and (o["target"] == def.id or o["target"] == def.tab) and near_giver.call(q.giver))
 
 
+## A crafting station was built (Story).
+func station_built(station_id: String) -> void:
+	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "station" and o["target"] == station_id)
+
+
 func crafted(item: ItemDefinition, amount: int) -> void:
 	for _n: int in amount:
 		_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "craft" and o["target"] == item.id)
@@ -123,6 +130,8 @@ func refresh(only: QuestDefinition = null) -> void:
 			if o["kind"] == "gather":
 				_set_step(q, i, mini(count_items.call(o["target"]), int(o.get("count", 1))))
 			elif o["kind"] == "night" and is_night.call():
+				_set_step(q, i, 1)
+			elif o["kind"] == "station" and has_station.call(o["target"]):
 				_set_step(q, i, 1)
 			if current_step(q) == i:
 				break

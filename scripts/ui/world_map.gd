@@ -297,7 +297,7 @@ func _fill_legend() -> void:
 	for c: Node in _legend_box.get_children():
 		_legend_box.remove_child(c)  # out at once, so the sheet is not measured with both legends
 		c.queue_free()
-	for g: Array in [["Quests", [["q_offer", "Quest"], ["q_ready", "Hand in"], ["q_goal", "Quest goal"], ["waystone", "Waystone"]]],
+	for g: Array in [["Quests", [["q_offer", "Quest"], ["q_ready", "Hand in"], ["q_goal", "Quest goal"], ["q_story", "Main story"], ["waystone", "Waystone"]]],
 			["Danger", [["camp", "Goblin camp"], ["keep_bandit", "Lair"], ["encampment", "Encampment"]]],
 			["Around you", [["you", "You"], ["house", "Farm"], ["chest", "Chest"], ["find", "Find"], ["mist", "Unexplored"]]]]:
 		_legend_box.add_child(_heading(g[0]))
@@ -399,6 +399,8 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.find_icon(ci, c, 1.2)
 		"q_offer", "q_ready", "q_goal":
 			MapView.quest_icon(ci, c, kind.substr(2), 0.9)
+		"q_story":
+			MapView.quest_icon(ci, c, "offer", 0.9, true)
 		"house":
 			var s: float = 8.0
 			var body: PackedVector2Array = [c + Vector2(-s, s * 0.9), c + Vector2(-s, -s * 0.1), c + Vector2(0, -s),

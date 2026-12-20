@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue"]
 
 var main: Node3D
 var dir: String = ""
@@ -426,6 +426,37 @@ func _waystone() -> void:
 
 ## The full map with quests taken: their gold zones (near and whole), the tooltip on a place, a lair and a quest giver,
 ## and the legend.
+## A proposal: a glade of the Corrupted Forest before and after its seal is lit, in the steps of BlightHealing.
+func _glade_heal() -> void:
+	_dress()
+	main.announcer.visible = false
+	var c: Vector2 = WorldPlaces.centre("hollow_giant")
+	for e: Enemy3D in main.wild.enemies():
+		if e.ground().distance_to(c) < 70.0:
+			e.queue_free()
+	var heal: BlightHealing = BlightHealing.new(world, c, 50.0)
+	for step: String in ["0_before", "1_calm", "2_silver", "3_spring", "4_living"]:
+		match step:
+			"1_calm": heal.calm()
+			"2_silver": heal.silver()
+			"3_spring": heal.spring()
+			"4_living": heal.living()
+		player.health.heal(100)
+		await _go(c + Vector2(-6.0, 14.0), 34.0)
+		await _physics(90)
+		await _save("heal_%s_a_game" % step)
+		await _low("heal_%s_b_low" % step, c + Vector2(-14.0, 30.0), 3.0, c, 4.0)
+		await _low("heal_%s_c_high" % step, c + Vector2(0.0, 95.0), 70.0, c + Vector2(0.0, -10.0), 0.0)
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	map.set_open(true)
+	map.view.view_size = 420.0
+	map.view.view_center = map._clamp_center(c)
+	await _frames(20)
+	await _save("heal_5_map")
+	map.set_open(false)
+
+
 func _map_quests() -> void:
 	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
 	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
@@ -481,6 +512,94 @@ func _map_quests() -> void:
 		await _save("quests_tip_" + spec[0])
 	map.view.tip_at = Vector2(-1, -1)
 	map.set_open(false)
+
+
+## The Prologue of the main story (Story): a new journey with the story on, Bram before his door with a blue "!",
+## the blue outline of the campfire in the clearing, the yard with only the workbench's outline, built stations, the
+## tracker, journal and map in blue, and the wolves coming by night.
+func _prologue() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	var story: Story = main.story
+	var qw: QuestWorld3D = main.quests
+	var log: QuestLog = qw.log
+	story.begin()
+	log.tracked.clear()
+	main.explored.reveal_all()
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var bram: NpcActor3D = qw.actors["bram"]
+	var bp: Vector2 = Vector2(bram.global_position.x, bram.global_position.z)
+	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()
+	await _go(Vector2(world.spawn_point().x, world.spawn_point().z), 15.0)
+	qw._refresh_all()
+	await _frames(10)
+	await _save("pro_1_start")
+	await _go(bp + Vector2(0, 5.5), 12.0)
+	await _frames(10)
+	await _save("pro_1b_bram_game")
+	await _view("pro_2_bram_door", _clear_eye(bp + front * 6.5 + front.orthogonal() * 2.0, 0.6), 2.2, _ground3(home, 1.6))
+	var take: Callable = func(id: String) -> void:
+		log.take(QuestDefinition.by_id(id))
+	var finish: Callable = func(id: String) -> void:
+		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
+		log.tracked.erase(id)
+	finish.call("story_wake_up")
+	finish.call("bram_firewood")
+	take.call("story_fire")
+	qw._refresh_all()
+	await _physics(4)
+	var fire: Vector2 = main.stations.spots["campfire"]["at"]
+	await _go(fire + Vector2(0, 5.0), 12.0)
+	await _frames(20)
+	await _save("pro_3_campfire_site")
+	await _view("pro_4_campfire_site_close", _clear_eye(fire + Vector2(2.0, 3.5), 0.5), 1.5, _ground3(fire, 0.4))
+	for item: String in ["stone", "branch", "dry_grass", "plant_fiber"]:
+		player.inventory.add(ItemDefinition.by_id(item), 12)
+	story.build("campfire")
+	await _frames(20)
+	await _save("pro_5_campfire_built")
+	log.hand_in(QuestDefinition.by_id("story_fire"))
+	finish.call("story_fire")
+	take.call("story_bench")
+	qw._refresh_all()
+	var yard: Vector2 = home + StationYard.MIDDLE
+	await _go(yard, 22.0)
+	await _frames(20)
+	await _save("pro_6_yard_bench_site")
+	story.build("workbench")
+	await _frames(10)
+	await _save("pro_7_yard_bench_built")
+	take.call("story_supper")
+	finish.call("story_supper")
+	main.journal.chosen = QuestDefinition.by_id("story_bench")
+	main.journal.set_open(true)
+	await _frames(15)
+	await _save("pro_8_journal")
+	main.journal.set_open(false)
+	var map: WorldMap = main.world_map
+	map.set_open(true)
+	await _frames(15)
+	map.view.view_size = 300.0
+	map.view.view_center = map._clamp_center(home + Vector2(-10, 0))
+	await _frames(8)
+	await _save("pro_9_map")
+	map.set_open(false)
+	finish.call("story_bench")
+	finish.call("story_sword")
+	take.call("story_wolves")
+	main.clock.time = WorldClock.DEEP + 0.01
+	await _physics(4)
+	log.refresh()
+	qw._refresh_all()
+	await _go(home + front * 8.0, 18.0)
+	for i: int in 120:
+		await _physics(30)
+		if get_tree().get_nodes_in_group(Enemy3D.GROUP).any(func(e: Node) -> bool:
+			return e is Enemy3D and (e as Enemy3D).definition.id == "wolf" and (e as Node3D).global_position.distance_to(player.global_position) < 14.0):
+			break
+	for i: int in 8:  # they close in
+		await _physics(30)
+	await _save("pro_10_wolves")
+	await _view("pro_11_wolves_low", _clear_eye(home + front * 7.0 + front.orthogonal() * 3.0, 0.5), 2.0, _ground3(home + front * 2.0, 1.0))
 
 
 ## The two ramps up the plateau (ForestTerrain.RAMPS) from their foot and from above, and the well by the cottage.

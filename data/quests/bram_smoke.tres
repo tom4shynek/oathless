@@ -4,22 +4,23 @@
 
 [resource]
 script = ExtResource("1")
+main = true
 id = "bram_smoke"
 giver = "bram"
 display_name = "Smoke on the Hill"
 level = 3
-area = "Homestead"
+area = "Prologue"
 after = "bram_roof"
 needs = ""
 objectives = Array[Dictionary]([{"kind": "go", "target": "ruins", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "find", "target": "smoking_camp", "count": 1, "place": "ruins", "model": "camp_fire_01", "label": "Find the smoking camp"}, {"kind": "kill", "target": "forest_goblin", "count": 4, "place": "ruins", "model": "", "label": "Defeat Goblins"}])
-xp = 150
-coins = 15
+xp = 250
+coins = 20
 items = Dictionary[String, int]({"minor_health_potion": 3})
 offer = PackedStringArray("See that smoke? Up on the plateau, by the old ruins.", "Nobody lives there. Nobody good.", "Have a look. Don't be a hero about it. Well. Be a small hero.")
 questions = PackedStringArray()
 accept = "I'll take a look."
 decline = "Not today."
 waiting = "Smoke's still there. So are they, I'd wager."
-done = PackedStringArray("Goblins. On my hill.", "You did well, lass. Take these - Wren makes them, tastes like a pond, works like a miracle.")
+done = PackedStringArray("Goblins. On my hill.", "And they've a banner with them, you say? Torn, old, with a mark on it...", "...I know that mark. Sit down, lad. There's a story you'd best hear, and a smith you'd best meet.")
 journal = "Smoke rises from the Plateau Ruins. Bram wants to know who made the fire."
 summary = "Find who lit the fire at the Plateau Ruins"

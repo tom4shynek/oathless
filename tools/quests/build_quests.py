@@ -45,7 +45,7 @@ THINGS = {"banner": "the torn war banner", "biscuit": "Biscuit the dog", "black_
           "hobb_strongbox": "Hobb's strongbox", "lissa_ribbon": "Lissa's ribbon", "maud_ring": "Maud's wedding ring", "moonfang_skull": "the skull of Moonfang",
           "pell": "a lost page of Pell's diary", "rook_stash": "Rook's hidden stash", "scarecrow_hat": "the scarecrow's hat", "smoking_camp": "the smoking camp",
           "twelfth_stone": "the twelfth stone"}
-USES = {"acorn_bed": "Plant acorns", "adder_stone": "Touch the adder stone", "beacon": "Light the beacon", "bell_rope": "Ring the old bell",
+USES = {"acorn_bed": "Plant acorns", "bram_chest": "Open Bram's old chest", "adder_stone": "Touch the adder stone", "beacon": "Light the beacon", "bell_rope": "Ring the old bell",
         "bram_bench": "Sit on Bram's bench", "coil": "Burn the serpent coil", "deep_pool": "Look into the deep pool", "grave": "Tend a grave",
         "grave_marker": "Raise a grave marker", "heron_nest": "Mend the heron's nest", "hex_doll": "Burn a hex doll", "pool_cleanse": "Cleanse the pool",
         "ruin_bell": "Toll the ruin bell", "rune": "Read a rune stone", "shrine_blackroot": "Pray at the Blackroot shrine", "shrine_candles": "Light the shrine candles",
@@ -66,6 +66,8 @@ def label(o):
         return "Find " + THINGS.get(base(t), t.replace("_", " "))
     if k == "use":
         return USES.get(base(t), USES.get(t, "Use " + t.replace("_", " ")))
+    if k == "station":
+        return "Build the " + t.replace("_", " ").title().replace("Builder Bench", "Builder's Bench")
     if k == "build":
         return "Build " + (t if t[0].isupper() else BUILDS.get(t, t.replace("_", " ")))
     return ""
@@ -77,6 +79,8 @@ def npc(nid, n):
     out += '[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'
     out += "id = %s\ndisplay_name = %s\ntitle = %s\nhome = %s\noffset = Vector2(%s, %s)\nmodel = %s\nscale = %s\n" % (
         s(nid), s(n["name"]), s(n["title"]), s(home), off[0], off[1], s(n["model"]), SCALE.get(nid, 1.0))
+    if n.get("at_door"):
+        out += "at_door = true\n"
     if nid == "lantern_man":
         out += "ghost = true\n"
     out += "look = %s\nvoice = %s\ngreeting = %s\nidle_lines = %s\nquests = %s\n" % (s(n["look"]), s(n["voice"]), s(n["greeting"]), arr(n["idle"]), arr(n["quests"]))
@@ -101,6 +105,10 @@ def quest(qid, q):
     out += '[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'
     r = q["rewards"]
     qa = [x for pair in q.get("ask", []) for x in pair]
+    if q.get("main"):
+        out += "main = true\n"
+    if q.get("keep"):
+        out += "keep_items = true\n"
     out += "id = %s\ngiver = %s\ndisplay_name = %s\nlevel = %d\narea = %s\nafter = %s\nneeds = %s\n" % (
         s(qid), s(q["giver"]), s(q["name"]), q["level"], s(q["kind"]), s(q.get("chain", "")), s(q.get("needs", "")))
     out += "objectives = Array[Dictionary](%s)\n" % gd(objs)

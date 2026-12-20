@@ -61,6 +61,8 @@ var _hits: Array = []
 ## Quest marks (optional): func() -> Array of [world Vector2, kind, title, line] – kind offer (gold !), ready (gold ?), goal (a gold ring
 ## where a step is to be done), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
 var quest_pins: Callable
+## The main story's blue (the sign over a head is QuestMarker3D.BLUE_*).
+const STORY_BLUE: Color = Color(0.4, 0.68, 1.0)
 
 ## The look (MapLook.LOOKS entry): when the small things show, label inks.
 var look: Dictionary = {}
@@ -290,18 +292,19 @@ func _draw_marks() -> void:
 			var qp: Vector2 = world_to_local(pin[0])
 			var title: String = pin[2] if pin.size() > 2 else ""
 			var words: String = pin[3] if pin.size() > 3 else ""
+			var story: bool = pin.size() > 5 and pin[5]
 			if pin[1] == "goal" and not circle:
-				_goal(qp, pin[4] if pin.size() > 4 else 0, k)
+				_goal(qp, pin[4] if pin.size() > 4 else 0, k, story)
 				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
 			elif _visible(qp, 10.0):
 				var qk: float = k
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
-				quest_icon(_marks, qp, pin[1], qk)
-				_hit(qp, 11.0 * k, title, "Quest goal" if pin[1] == "goal" else "Quest", words, pin[0])
+				quest_icon(_marks, qp, pin[1], qk, story)
+				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] == "goal" else "Quest"), words, pin[0])
 			elif circle and pin[1] == "goal":
 				var qd: Vector2 = (qp - size * 0.5).normalized()
-				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, Color(0.95, 0.72, 0.25))
+				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, STORY_BLUE if story else Color(0.95, 0.72, 0.25))
 	var white: Enemy3D = stag.stag() if stag != null else null
 	if white != null and player != null and is_instance_valid(player) and white.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) < STAG_SENSED:
 		var sp: Vector2 = world_to_local(white.ground())
@@ -334,32 +337,34 @@ func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: V
 
 ## A tracked quest's goal: a soft gold wash over where it is to be done, a fine bright rim under a glow and in its
 ## middle the quest's number (as in the QuestTracker); off the map, a pointer on its edge with the number.
-func _goal(p: Vector2, number: int, k: float) -> void:
-	var gold: Color = Color(1.0, 0.8, 0.34)
+func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
+	var gold: Color = STORY_BLUE if story else Color(1.0, 0.8, 0.34)
 	if not _visible(p, 10.0):
 		var dir: Vector2 = (p - size * 0.5).normalized()
 		var edge: Vector2 = size * 0.5 + dir * minf(absf(size.x * 0.5 / maxf(absf(dir.x), 0.001)), absf(size.y * 0.5 / maxf(absf(dir.y), 0.001))) - dir * 22.0
 		_pointer(edge, dir, gold)
-		quest_badge(_marks, edge - dir * 20.0, number, 10.0)
+		quest_badge(_marks, edge - dir * 20.0, number, 10.0, story)
 		return
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 2.2)
 	var r: float = maxf(GOAL_ZONE * minf(size.x, size.y) / view_size, 22.0 * k)
-	_marks.draw_circle(p, r, Color(1.0, 0.78, 0.32, 0.22 + 0.05 * beat))
-	_marks.draw_arc(p, r + 1.5, 0, TAU, 64, Color(1.0, 0.8, 0.3, 0.25), 6.0, true)
-	_marks.draw_arc(p, r, 0, TAU, 64, Color(1.0, 0.9, 0.6), 1.2, true)
-	quest_badge(_marks, p, number, 12.0 * maxf(k, 1.0))
+	var wash: Color = Color(0.3, 0.58, 1.0) if story else Color(1.0, 0.78, 0.32)
+	_marks.draw_circle(p, r, Color(wash, 0.22 + 0.05 * beat))
+	_marks.draw_arc(p, r + 1.5, 0, TAU, 64, Color(wash, 0.25), 6.0, true)
+	_marks.draw_arc(p, r, 0, TAU, 64, Color(0.75, 0.88, 1.0) if story else Color(1.0, 0.9, 0.6), 1.2, true)
+	quest_badge(_marks, p, number, 12.0 * maxf(k, 1.0), story)
 
 
-## The quest's number on a gold coin, the same on the map and in the QuestTracker.
-static func quest_badge(ci: CanvasItem, p: Vector2, number: int, r: float) -> void:
+## The quest's number on a gold coin (a blue one for the main story), the same on the map and in the QuestTracker.
+static func quest_badge(ci: CanvasItem, p: Vector2, number: int, r: float, story: bool = false) -> void:
 	var font: Font = map_font()
 	var text: String = str(number) if number > 0 else "?"
 	var fs: int = roundi(r * 1.45)
-	var gold: Color = Color(1.0, 0.8, 0.3)
-	var dark: Color = Color(0.13, 0.08, 0.03)
+	var gold: Color = Color(0.36, 0.64, 1.0) if story else Color(1.0, 0.8, 0.3)
+	var dark: Color = Color(0.03, 0.08, 0.2) if story else Color(0.13, 0.08, 0.03)
+	var shine: Color = Color(0.8, 0.92, 1.0, 0.45) if story else Color(1.0, 0.93, 0.6, 0.45)
 	ci.draw_circle(p + Vector2(0, 1.5), r + 1.5, Color(0, 0, 0, 0.35))
 	ci.draw_circle(p, r, gold)
-	ci.draw_circle(p + Vector2(-r * 0.25, -r * 0.3), r * 0.55, Color(1.0, 0.93, 0.6, 0.45))
+	ci.draw_circle(p + Vector2(-r * 0.25, -r * 0.3), r * 0.55, shine)
 	ci.draw_arc(p, r, 0, TAU, 32, dark, 1.6, true)
 	var w: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	ci.draw_string(font, p + Vector2(-w.x * 0.5, fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, dark)
@@ -778,16 +783,16 @@ static func keep_icon(ci: CanvasItem, p: Vector2, kind: String, alive: bool, k: 
 
 ## A small inked diamond: something found in the woods.
 ## A quest mark: "!" a quest to take, "?" one to hand in (gold) or taken (pale), "goal" a gold ring with a dot.
-static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
+static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0, story: bool = false) -> void:
 	k *= 1.35
-	var gold: Color = Color(1.0, 0.78, 0.28)
-	var dark: Color = Color(0.16, 0.09, 0.03, 0.9)
+	var gold: Color = STORY_BLUE if story else Color(1.0, 0.78, 0.28)
+	var dark: Color = Color(0.02, 0.06, 0.18, 0.9) if story else Color(0.16, 0.09, 0.03, 0.9)
 	if kind == "goal":
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, dark, 5.0 * k, true)
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, gold, 2.6 * k, true)
 		ci.draw_circle(p, 2.6 * k, gold)
 		return
-	var col: Color = Color(0.86, 0.84, 0.78) if kind == "waiting" else gold
+	var col: Color = (Color(0.78, 0.85, 0.94) if story else Color(0.86, 0.84, 0.78)) if kind == "waiting" else gold
 	var t: String = "!" if kind == "offer" else "?"
 	var font: Font = map_font()
 	if k < 1.1:  # small (the calmer looks): a gold coin with a dark sign, readable without a big dark blot

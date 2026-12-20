@@ -9,7 +9,7 @@ iOS later.
   the 1056 × 1152 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment, the Corrupted Forest in the north with
   seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones – each twice, the second mirrored under its own name, with outskirts round it), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 19 kinds of animals and enemies (and the rare White Stag that leaves the Enchanting Stone: dropped on a weapon in the backpack it enchants it, +1 to +9) with
-  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M (zoom with the wheel or + / −, small things show only when zoomed in), character and backpack on I, talents on K, the quest journal by its button, three active skills on Q / right mouse / R, the pause menu on Esc, twelve crafting stations by the homestead (E), the Waystone by them (click its sign on the full map to travel home), building with the hammer (key 6): walls, floors and roofs of building materials made at the Builder's Bench, furniture made piece by piece.
+  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M (zoom with the wheel or + / −, small things show only when zoomed in), character and backpack on I, talents on K, the quest journal by its button, three active skills on Q / right mouse / R, the pause menu on Esc, twelve crafting stations by the homestead (E; in a new journey the main story's Prologue has the player build them one by one – `Story`), the Waystone by them (click its sign on the full map to travel home), building with the hammer (key 6): walls, floors and roofs of building materials made at the Builder's Bench, furniture made piece by piece.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -42,6 +42,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . -- --play
 # ... happenings (storm, raiders, hunt, robbed wagon) every 30 s instead of every 4-8 min: add --events=fast
 # ... starting at dusk (night quests, the Lantern Man): add --night
+# ... a new journey without the main story's start (every station stands, the old starting kit): add --unlock-all
 # ... with things in the backpack for trying out (item ids; +N = enchanted, *N = how many): add --give=forestheart_staff,iron_sword+9,enchanting_stone*20
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
@@ -51,7 +52,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -231,6 +232,9 @@ python3 tools/quests/quest_docs.py
   pins from `QuestWorld3D.pins()` are `[where, kind, title, line, number]`), and pointing at a sign shows a dark tooltip (`MapView.tips`: whatever draws a sign calls `_hit()` with its name and words).
   The legend is short, in groups (`WorldMap._fill_legend`): a new kind of sign gets a line there only if hovering it is not enough.
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. Day and night: `WorldClock` (`main.clock`).
+- The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).
+  `Story` (`main.story`) holds what the story gates: which stations stand (`is_built`, a step `("station", id)` shows its outline, E builds it from `StationDefinition.build_cost`), the empty start (`begin()`), raids of a step that kills at a site.
+  Off = everything as before (old journeys, tests, showcase, `--unlock-all`). A person who stands before their cottage's door: `at_door=True`.
 - The Waystone: model `StationYard.WAYSTONE` (placed by `_waystone()` beside the cottage, `sites["waystone"]`), its sign on the map `MapView.waystone_icon`, the click `WorldMap.travel_home`, the journey `WaystoneTravel` (`main.waystone`: gather, the mist eye of `waystone_veil.gdshader`, arrive; a blow breaks it).
 - The plateau by the village is climbed by two ramps, `ForestTerrain.RAMPS` (height and `plateau_mask` through `_with_ramp`, no rim rocks where `ramp_weight` > 0), with paths up them in `WorldPlaces.RAMP_PATHS` (last in `paths()`, so the other paths keep their places).
 - New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in

@@ -1,6 +1,20 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-20 – The main story begins: the Prologue
+
+- **A new journey starts the main story** (`Story`, `scripts/quests/story.gd`, `main.story`, saved as `"story"`): the hero arrives with nothing but a few berries, and none of the twelve crafting stations stands yet.
+  A step of the main story that asks for one (`("station", id)`) shows a **blue outline** where it will stand (`WorldStations3D.show_as`: `"site"`, `assets/shaders/world/blueprint.gdshader`) with a small blue sign; E by it builds it from `StationDefinition.build_cost` (new, item id → count, from the Content Bible ch. 5; the Prologue's three are cheap and gathered by hand).
+  A station not built is not there at all: no model, light, flame (`ForestFx.hearth_nodes`, the clearing's fire `clearing_fire`) or collision (`StationYard` records each station's obstacles).
+  Off for journeys from before the story (no `"story"` entry: every station stands, as before), tests, the showcase, and `--unlock-all`.
+- **The Prologue** (`quest_plan.py`, area "Prologue", `main=True`), Old Bram's nine quests: Wake Up (water from the well), Kindling (branches, stones, fibre, dry grass by hand; `keep=True` = kept for building), A Fire of Your Own (campfire), Bench and Blade (workbench, stone axe and pickaxe – new workbench recipes, with the building hammer),
+  Something to Eat (two hares, roast the meat), Bram's Old Sword (an old chest in the yard → short sword), Wolves at the Fence (by night three wolves come out of the woods to the yard: `Story._raid`, a step "kill" at a site), A Roof for the Wanderer (hammer, Builder's Bench, a shelter, a bed), Smoke on the Hill (it sends the hero out into the world).
+  Bram's old Kindling / Roof / Smoke became these; his Letter and Long Way Round follow after the Prologue.
+- **Blue signs for the main story** (`QuestDefinition.main`): the sign over a head (`QuestMarker3D.main`, deep blue; a main sign goes before a side quest's waiting one), map signs and the goal zone, the number coin in the tracker (`MapView.quest_badge(..., story)`), the journal (its own blue "Main story" group first), a legend line.
+- **Bram stands before his cottage's door** (`NpcDefinition.at_door`: offset out from the door and to the side, facing out), no longer hidden behind it.
+- The tracker shortens a long step with "…" and always shows its count.
+- Showcase part `prologue` (`docs/story/prologue_sheet.jpg`); tests 383 passed (Story: empty start, Bram's blue sign at his door, outline, building only with the cost, blue pins, saving, old journeys).
+
 ## 2026-12-20 – Quests on the map, tooltips, a shorter legend
 
 - The quest signs over people's heads are about a third smaller (`QuestMarker3D.SIZE`, less growth from afar).

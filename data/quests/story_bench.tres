@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_bench"
+giver = "bram"
+display_name = "Bench and Blade"
+level = 2
+area = "Prologue"
+after = "story_fire"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "workbench", "count": 1, "place": "", "model": "", "label": "Build the Workbench"}, {"kind": "craft", "target": "stone_axe", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "stone_pickaxe", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 80
+coins = 5
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Bare hands won't fell a tree. You need tools.", "Put up a workbench in the yard, behind the cottage. A plank on two stumps, nothing grand.", "Then a stone axe and a stone pick. Flint-knapping's in your fingers somewhere, you'll see.")
+questions = PackedStringArray("What do I need for tools?", "Branches for the haft, a good stone for the head, fibre to lash it. Same as every tool since the first one.")
+accept = "Tools. Right."
+decline = "Later."
+waiting = "Bench first, then the axe, then the pick."
+done = PackedStringArray("Now you can take wood from a living tree. Thank it, if you're the kind.", "And the pick's for stone and ore. The hills have plenty. Some of it bites back.")
+journal = "Build a workbench in the yard by the cottage, then make a stone axe and a stone pickaxe at it."
+summary = "Build a workbench, make an axe and a pick"
