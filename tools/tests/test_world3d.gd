@@ -1477,8 +1477,11 @@ func _test_windows(world: ForestWorld) -> void:
 	root.add_child(map)
 	var menu: MenuButtons = MenuButtons.new()
 	root.add_child(menu)
-	menu.setup(player.progression, bag, talents, map)
+	var journal: QuestJournal = QuestJournal.new()
+	root.add_child(journal)
+	menu.setup(player.progression, bag, talents, map, journal)
 	await process_frame
+	_check("the journal has its button and no key (J is for fighting)", menu.get_child_count() == 4 and menu.get_child(3).name == "Journal" and InputMap.action_get_events(QuestJournal.ACTION).is_empty())
 	var opened: Array[bool] = []
 	for k: int in 2:
 		for i: int in 30:  # the window before fades out
@@ -1487,9 +1490,10 @@ func _test_windows(world: ForestWorld) -> void:
 		var window: GameWindow = [bag, talents][k]
 		opened.append(window.is_open)
 		window.set_open(false)
-	_check("the menu buttons open their windows", opened == [true, true] and menu.get_child_count() == 3, str(opened))
+	_check("the menu buttons open their windows", opened == [true, true] and menu.get_child_count() == 4, str(opened))
 	menu.queue_free()
 	map.queue_free()
+	journal.queue_free()
 	for n: Node in [bag, talents, player]:
 		n.queue_free()
 	await process_frame

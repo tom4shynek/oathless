@@ -73,6 +73,7 @@ func apply(mat: ShaderMaterial) -> void:
 		ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
 	mat.set_shader_parameter("ponds", ponds)
 	mat.set_shader_parameter("pond_levels", pond_levels)
+	mat.set_shader_parameter("pond_count", mini(ponds.size(), 12))
 	mat.set_shader_parameter("encamp_c", ForestTerrain.ENCAMP_C)
 	mat.set_shader_parameter("encamp_r", ForestTerrain.ENCAMP_R)
 	mat.set_shader_parameter("encamp_gate", (ForestTerrain.encamp_gate() - ForestTerrain.ENCAMP_C).normalized())

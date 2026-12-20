@@ -1,48 +1,71 @@
 class_name QuestMarker3D
 extends Node3D
 ## The sign over a quest giver's head, seen from afar: a gold "!" = a quest to take, a gold "?" = a quest
-## to hand in, a pale "?" = a quest taken, not done yet. Bobs slowly, always faces the camera,
-## keeps its size on the screen within reason, and fades out close by (the name shows then).
+## to hand in, a pale "?" = a quest taken, not done yet, a small gold diamond = a quest thing. A plain bold
+## shape (quest_mark.gdshader, no font), rich gold with a soft glow and a little warm light on the head.
+## Bobs slowly, always faces the camera, keeps its size on the screen within reason, grows upwards
+## from just over the head (so it never covers it), and fades out close by (the name shows then).
 
-const GOLD: Color = Color(1.0, 0.8, 0.32)
-const PALE: Color = Color(0.78, 0.76, 0.7, 0.75)
+const SHADER: Shader = preload("res://assets/shaders/world/quest_mark.gdshader")
+const SIZE: float = 1.15  # the quad, metres at scale 1; the sign itself is about 0.7 m tall
+const LIFT: float = 0.48  # from the node (just over the head) to the sign's middle, at scale 1
+
+## Which "?" (quest_mark.gdshader `q_style`).
+static var q_style: int = 0
 
 var kind: String = "":
 	set(v):
 		kind = v
 		_apply()
-var _label: Label3D
+var _sign: MeshInstance3D
+var _mat: ShaderMaterial
+var _lamp: OmniLight3D
 var _t: float = 0.0
 
 
 func _ready() -> void:
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.font = MapView.map_font()
-	_label.font_size = 150
-	_label.outline_size = 34
-	_label.outline_modulate = Color(0.08, 0.05, 0.02, 0.9)
-	_label.pixel_size = 0.0034
-	_label.no_depth_test = false
-	_label.fixed_size = false
-	_label.shaded = false
-	add_child(_label)
+	_t = randf() * 10.0
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(SIZE, SIZE)
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	_mat.render_priority = 1
+	_sign = MeshInstance3D.new()
+	_sign.mesh = q
+	_sign.material_override = _mat
+	_sign.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_sign)
+	_lamp = OmniLight3D.new()
+	_lamp.omni_range = 2.8
+	_lamp.shadow_enabled = false
+	_lamp.light_color = Color(1.0, 0.76, 0.32)
+	add_child(_lamp)
 	_apply()
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	_label.position.y = sin(_t * 2.2) * 0.06
+	_sign.position.y = LIFT + sin(_t * 2.2) * 0.05
+	var near: float = 1.0
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:
 		var d: float = cam.global_position.distance_to(global_position)
 		scale = Vector3.ONE * clampf(d / 14.0, 0.8, 3.2) * (0.55 if kind == "thing" else 1.0)
-		_label.modulate.a = (1.0 if kind != "waiting" else PALE.a) * smoothstep(2.5, 5.0, d)
+		near = smoothstep(2.5, 5.0, d)
+	var lit: bool = kind != "waiting"
+	_mat.set_shader_parameter("fade", (1.0 if lit else 0.7) * near)
+	_mat.set_shader_parameter("glow", (0.55 + 0.12 * sin(_t * 2.6)) if lit else 0.0)
+	_lamp.light_energy = 0.8 * (0.92 + 0.08 * sin(_t * 2.6)) * near
 
 
 func _apply() -> void:
-	if _label == null:
+	if _sign == null:
 		return
 	visible = kind != ""
-	_label.text = {"offer": "!", "ready": "?", "waiting": "?", "thing": "◆"}.get(kind, "")
-	_label.modulate = PALE if kind == "waiting" else GOLD
+	_mat.set_shader_parameter("q_style", q_style)
+	_mat.set_shader_parameter("kind", {"offer": 0, "ready": 1, "waiting": 1, "thing": 2}.get(kind, 0))
+	var lit: bool = kind != "waiting"  # a quest taken but not done stays a quiet grey sign
+	_mat.set_shader_parameter("top_col", Color(1.0, 0.93, 0.36) if lit else Color(0.86, 0.85, 0.8))
+	_mat.set_shader_parameter("foot_col", Color(1.0, 0.56, 0.04) if lit else Color(0.6, 0.58, 0.54))
+	_mat.set_shader_parameter("rim_col", Color(0.72, 0.3, 0.0) if lit else Color(0.3, 0.29, 0.27))
+	_lamp.visible = lit

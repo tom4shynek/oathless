@@ -11,7 +11,7 @@ const HAND: Dictionary = {
 	"coin": ["Coins", 20.0, 38.0, 0.0, "gear/coins.glb"],
 }
 ## Pictures of the menu buttons; the third one is the explorer's map: name -> [label, yaw, pitch, roll].
-const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0]}
+const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0], "quest_journal": ["Journal", -24.0, 10.0, -9.0]}
 ## Long thin things are drawn stouter than they are: in a small slot the head must read, not the shaft.
 const BUILD: Dictionary[String, Vector3] = {
 	"arrow": Vector3(2.5, 0.7, 2.5), "bow": Vector3(2.4, 0.72, 1.7), "staff": Vector3(1.65, 0.75, 1.65), "wand": Vector3(1.5, 0.8, 1.5),

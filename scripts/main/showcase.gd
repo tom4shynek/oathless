@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks"]
 
 var main: Node3D
 var dir: String = ""
@@ -393,6 +393,112 @@ func _maps() -> void:
 	await _frames(5)
 	await _save("world_map_zoom")
 	map.set_open(false)
+
+
+## The quest sign over the first quest giver: near and further off by day and at night, low beside him, then its other kinds.
+func _quest_marks() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	player.health.invulnerable = true
+	var qw: QuestWorld3D = main.quests
+	var giver: NpcActor3D = qw.actors["aldous"]
+	var at: Vector2 = Vector2(giver.global_position.x, giver.global_position.z)
+	var head: Vector3 = giver.global_position + Vector3(0, 2.3, 0)
+	for night: bool in [false, true]:
+		if night:
+			main.clock.time = main.clock.DEEP - 0.01
+			await _physics(200)
+		var tag: String = "mark_" + ("night" if night else "day")
+		for far: bool in [false, true]:
+			await _go(_open_side(at, 9.0 if far else 3.0), 26.0 if far else 15.0)
+			player.look_at(Vector3(at.x, player.global_position.y, at.y))
+			await _physics(60)
+			await _save(tag + ("_2_far" if far else "_1_near"))
+		await _view(tag + "_3_low", _open_side(at, 8.0), 1.9, head)
+	# the other signs: "?" to hand in, grey "?" waiting, a quest thing
+	qw.process_mode = Node.PROCESS_MODE_DISABLED  # so it does not put back its own sign
+	var head2: Vector3 = giver.global_position + Vector3(0, 2.6, 0)
+	for v: int in 5:
+		QuestMarker3D.q_style = v
+		giver.marker.kind = "ready"
+		await _go(_open_side(at, 3.0), 15.0)
+		await _physics(30)
+		await _save("mark_q%d_game" % v)
+		await _view("mark_q%d_low" % v, _open_side(at, 6.0), 2.4, head2)
+	QuestMarker3D.q_style = 0
+	for k: String in ["ready", "waiting"]:
+		giver.marker.kind = k
+		await _go(_open_side(at, 3.0), 15.0)
+		await _physics(30)
+		await _save("mark_kind_" + k)
+	qw.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## One MapLook (--look=, painted_tidy if not given) at five steps of zoom round the homestead: what shows when.
+func _map_zoom() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	await _go(Vector2(world.spawn_point().x, world.spawn_point().z), 24.0)
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	var id: String = "painted_tidy"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--look="):
+			id = arg.substr(7)
+	map.use_look(id)
+	MapLook.apply(main.minimap.view, id)
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	map.set_open(true)
+	await _frames(20)
+	var i: int = 0
+	for step: Array in [[ForestTerrain.SIZE, Vector2.ZERO], [760.0, Vector2(20, -60)], [520.0, Vector2(30, -50)], [280.0, Vector2(30, -30)], [150.0, Vector2(30, -20)]]:
+		i += 1
+		map.view.view_size = step[0]
+		map.view.view_center = map._clamp_center(Vector2.ZERO if i == 1 else home + step[1])
+		await _frames(6)
+		await _save("zoom_%d_%dm" % [i, int(step[0])])
+	map.set_open(false)
+	map.use_look(MapLook.DEFAULT)
+	MapLook.apply(main.minimap.view, MapLook.DEFAULT)
+
+
+## Every MapLook on the full map (whole, half, close) and on the minimap, for choosing one.
+func _map_looks() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	await _go(Vector2(world.spawn_point().x, world.spawn_point().z), 24.0)
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	var only: String = ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--looks="):
+			only = arg.substr(8)
+	var n: int = 0
+	for id: String in MapLook.LOOKS:
+		n += 1
+		if only != "" and not id in only.split(","):
+			continue
+		var tag: String = "%s_%s" % [char(64 + n), id]
+		map.use_look(id)
+		MapLook.apply(main.minimap.view, id)
+		await _frames(4)
+		await _save("look_%s_4_minimap" % tag)
+		map.set_open(true)
+		await _frames(20)
+		await _save("look_%s_1_whole" % tag)
+		map.view.view_size = 460.0
+		map.view.view_center = home + Vector2(40, -60)
+		await _frames(6)
+		await _save("look_%s_2_half" % tag)
+		map.view.view_size = 170.0
+		map.view.view_center = home + Vector2(30, -20)
+		await _frames(6)
+		await _save("look_%s_3_close" % tag)
+		map.set_open(false)
+		await _frames(10)
+	map.use_look(MapLook.DEFAULT)
+	MapLook.apply(main.minimap.view, MapLook.DEFAULT)
 
 
 ## The HUD, the backpack with and without armour, tooltips and the talents.

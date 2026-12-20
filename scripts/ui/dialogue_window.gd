@@ -1,6 +1,6 @@
 class_name DialogueWindow
 extends CanvasLayer
-## Talking to someone: the screen narrows to a band (dark bars top and bottom), the camera comes close,
+## Talking to someone: the screen narrows to a band (dark bars top and bottom), the camera stays where it is,
 ## and at the foot a panel with their name and what they say, line by line (the text runs out like
 ## speech; click or Space shows it whole, then goes on). The player answers with 1-4 or a click.
 ## Pages: a greeting with the quests they have (! new, ? to hand in, … taken), an offer with the

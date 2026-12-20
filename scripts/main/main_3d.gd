@@ -214,7 +214,7 @@ func _add_windows() -> void:
 	(player.get_node("Forager") as Forager3D).station_used.connect(func(s: CraftingStation3D) -> void: crafting_window.open_at(s.definition))
 
 
-## Day and night, and the side quests: their people in the world, the talks, the journal (J) and the tracker under the minimap.
+## Day and night, and the side quests: their people in the world, the talks, the journal (its button by the backpack) and the tracker under the minimap.
 func _add_quests() -> void:
 	clock = WorldClock.new()
 	clock.name = "Clock"
@@ -349,8 +349,8 @@ func _add_hud() -> void:
 	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var buttons: MenuButtons = MenuButtons.new()
-	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-246, -92, 222, 70))
-	buttons.setup(player.progression, character_window, talent_window, world_map)
+	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-322, -92, 298, 70))
+	buttons.setup(player.progression, character_window, talent_window, world_map, journal)
 	loot_feed = LootFeed.new()
 	_place(loot_feed, Control.PRESET_BOTTOM_RIGHT, Rect2(-430, -420, 400, 300))
 	loot_feed.setup(player.pickup)

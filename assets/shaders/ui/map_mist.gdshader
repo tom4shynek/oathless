@@ -17,6 +17,9 @@ uniform bool circle = false;
 // How much the mist covers where it is thin and where it is thick.
 uniform float thin = 0.66;
 uniform float thick = 0.92;
+// Its colours where thin and thick (MapLook).
+uniform vec3 mist_dark : source_color = vec3(0.42, 0.49, 0.47);
+uniform vec3 mist_light : source_color = vec3(0.79, 0.81, 0.76);
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -52,7 +55,7 @@ void fragment() {
 		float m = fbm(w * 0.014 + q * 1.3);
 		float fine = fbm(w * 0.045 + q * 1.5 - drift);
 		float body = smoothstep(0.28, 0.7, m * 0.65 + fine * 0.35);
-		vec3 col = mix(vec3(0.42, 0.49, 0.47), vec3(0.79, 0.81, 0.76), body);
+		vec3 col = mix(mist_dark, mist_light, body);
 		float a = smoothstep(-12.0, 26.0, far + (m - 0.5) * 60.0) * mix(thin, thick, body);
 		if (circle) {
 			float d = length(UV - 0.5) * 2.0;

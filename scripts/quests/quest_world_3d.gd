@@ -2,7 +2,7 @@ class_name QuestWorld3D
 extends Node3D
 ## The side quests in the world: every quest giver standing at home (`NpcActor3D` with its mark), the things that
 ## quests ask to find or use (a kit model with a soft gold light, only while that step is the current one), E on
-## them (through `Forager3D.extra_offer`), the talks (`DialogueWindow`, the camera over the shoulder), people who
+## them (through `Forager3D.extra_offer`), the talks (`DialogueWindow`; the game camera stays), people who
 ## walk with the player, places reached, and the rewards. The game's events come in through the `on_*` functions;
 ## the state lives in `log` (QuestLog). Saved as "quests".
 
@@ -34,7 +34,6 @@ var game_camera: Camera3D
 var _talking: NpcActor3D
 var _page: String = ""
 var _quest: QuestDefinition
-var _cam: Camera3D
 var _tick: float = 0.0
 
 
@@ -446,30 +445,17 @@ func _give(xp: int, coins: int, items: Dictionary) -> void:
 			ResourceDrop3D.spill(get_parent(), world, item, left, world.scatter.item_mesh(item), 1.0, player.global_position, 1, rng)
 
 
+## The two turn to each other; the game's own camera stays as it is (no close-up while the people are still plain).
 func _close_camera(a: NpcActor3D) -> void:
 	var at: Vector2 = Vector2(a.global_position.x, a.global_position.z)
 	var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
 	var away: Vector2 = (me - at).normalized() if me.distance_to(at) > 0.2 else Vector2(0, 1)
 	player.face(at - me)
 	a.rotation.y = atan2(away.x, away.y)
-	var eye: Vector2 = at + away * 2.6 + away.orthogonal() * 0.6
-	_cam = Camera3D.new()
-	_cam.fov = 44.0
-	_cam.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_cam)
-	var h: float = a.npc.scale
-	_cam.look_at_from_position(Vector3(eye.x, a.global_position.y + 1.65 * h, eye.y), a.global_position + Vector3(0, 1.3 * h, 0) - Vector3(away.orthogonal().x, 0, away.orthogonal().y) * 0.55)
-	_cam.make_current()
-	player.visible = false  # the talk is between the camera and them
 
 
 func _end_talk() -> void:
 	player.visible = true
-	if _cam != null:
-		_cam.queue_free()
-		_cam = null
-	if game_camera != null:
-		game_camera.make_current()
 	if _talking != null:
 		_talking.talking = false
 		_talking.process_mode = Node.PROCESS_MODE_INHERIT

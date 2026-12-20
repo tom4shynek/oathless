@@ -814,6 +814,46 @@ def talent_book(m, rng):
         box(m, (w - 0.014, y - 0.001, z), (0.02, 0.004, 0.012), "metal_gold", BRASS, bev=0.003)
 
 
+def quest_journal(m, rng):
+    """The traveller's journal: worn brown leather, a strap with a brass buckle, a red ribbon and a quill under the strap."""
+    w, h, t = 0.115, 0.155, 0.03
+    for sy in (-1, 1):
+        box(m, (0, sy * t, 0), (w, 0.006, h), "suede", hide("#7a4a2a"), bev=0.004)
+    box(m, (0.004, 0, 0), (w - 0.01, t - 0.005, h - 0.01), "detail", lambda co, n: mulc(C("#e8d6a8"), 0.72 + 0.3 * math.sin(co.y * 1400) * (abs(n.y) < 0.5)), bev=0.001)
+    tube(m, [Vector((-w, 0, -h)), Vector((-w, 0, h))], [t + 0.005] * 2, "suede", sides=18, colfn=lambda f, th, co: mulc(C("#5c3420"), 0.9), cap0="flat", cap1="flat", cap_mat="suede")
+    for z in (-0.105, 0.105):  # bands on the spine
+        lathe(m, (-w, 0, z), [(t + 0.004, -0.006), (t + 0.009, -0.004), (t + 0.009, 0.004), (t + 0.004, 0.006)], hide("#3c2014"), "suede", n=20)
+    y = -t - 0.0065
+    # a darker panel tooled into the cover, with a little brass compass rose in its middle
+    box(m, (0.006, y + 0.0005, 0.01), (w - 0.03, 0.0015, h - 0.035), "suede", hide("#5c3420"), bev=0.001)
+    c = Vector((-0.025, y - 0.002, 0.065))
+    lathe(m, c, [(0.0, -0.0015), (0.026, -0.0015), (0.026, 0.002), (0.02, 0.004), (0.0, 0.004)], BRASS, "metal_gold", n=24, axis=-Y)
+    for k in range(4):
+        a = k * math.pi / 2
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        s = Vector((-d.z, 0, d.x))
+        tip, side = c + d * 0.036 - Y * 0.004, s * 0.008
+        m.face([m.v(c - Y * 0.006 + side), m.v(tip), m.v(c - Y * 0.006 - side)], [(0, 0), (0.5, 1), (1, 0)], [GOLD] * 3, "metal_gold", [-Y] * 3)
+    gem(m, c - Y * 0.006, -Y, 0.009, C("#58b8f0"), "gloss_berry", 0.7, 8)
+    # the strap round the book and its buckle
+    strap = hide("#3c2414")
+    for sy in (-1, 1):
+        box(m, (0.0, sy * (t + 0.0075), -0.07), (w + 0.004, 0.0025, 0.016), "suede", strap, bev=0.001)
+    box(m, (w + 0.006, 0, -0.07), (0.0035, t + 0.01, 0.016), "suede", strap, bev=0.001)
+    buckle(m, 0.06, y - 0.004, -0.07, 0.02, 0.019)
+    # the red ribbon hanging out at the foot
+    ribbon(m, [(-0.002, -h), (0.0, -h - 0.03), (-0.004, -h - 0.055)], 0.012, 0.0015, "suede", C("#a02820"), C("#7c1a14"), 0.004, 3, at=Vector((0.05, 0, 0)))
+    # the quill, tucked under the strap
+    a, b = Vector((-0.02, y - 0.012, -0.15)), Vector((0.13, y - 0.016, 0.15))
+    d = (b - a).normalized()
+    tube(m, [a, a + d * 0.06, b], [0.0028, 0.0034, 0.0016], "detail", sides=6, colfn=lambda f, th, co: C("#efe4c8"))
+    vane = lambda p, n: mulc(mixc(C("#f4efe2"), C("#9a8c78"), smooth01(NB(p, 60) + 0.3)), 0.85 + 0.2 * max(0, -n.y))
+    pts = [a + d * (0.09 + 0.25 * k / 6) for k in range(7)]
+    for k, half in enumerate((0.008, 0.016, 0.02, 0.021, 0.019, 0.014, 0.006)[:-1]):
+        strip(m, [pts[k], pts[k + 1]], half, "detail", vane, thick=0.0012, side=Vector((-d.z, 0, d.x)))
+    ball(m, a + d * 0.002, 0.004, C("#2a2a30"), "gloss_berry", squash=1.0, sub=1)
+
+
 # ================================================================ processed materials
 
 def leather(m, rng):
@@ -906,7 +946,7 @@ def monster_glue(m, rng):
 CHESTS = [wooden_chest, bandit_chest, ancient_chest, boss_chest, wardens_chest]
 FINDS = [ring_of_vitality, hunters_pendant, forest_amulet, ancient_ring, goblins_lucky_coin, guardians_heart, explorers_map]
 MATERIALS = [leather, copper_ingot, iron_ingot, wood_plank, monster_glue]
-MENU = [backpack, talent_book]
+MENU = [backpack, talent_book, quest_journal]
 
 
 def export_chest(name, b, l, hinge):

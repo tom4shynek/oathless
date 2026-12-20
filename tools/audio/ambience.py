@@ -123,8 +123,8 @@ def forest_day(seconds=48.0):
     wind *= slow_wave(seconds, 3, 0.7) * slow_wave(seconds, 7, 0.3, 1.0)
     buf = wind.copy()
     n = buf.shape[1]
-    kinds = ["warbler", "thrush", "tit", "dove", "woodpecker"]
-    weights = [0.3, 0.25, 0.25, 0.12, 0.08]
+    kinds = ["warbler", "thrush", "tit", "woodpecker"]  # the "dove" (three clean tones) sounded like a machine, not a bird
+    weights = [0.34, 0.29, 0.28, 0.09]
     t = 0.0
     while t < seconds - 0.5:
         kind = rng.choice(kinds, p=weights)

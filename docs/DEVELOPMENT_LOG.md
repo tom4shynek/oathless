@@ -1,5 +1,16 @@
 # OATHLESS – Development Log
 
+## The map's zoom and calm, the journal's button, the quest signs, talks without a close-up (2026-12-20)
+
+- **Zoom on the full map** works again (MapView had turned the mouse off after WorldMap turned it on): wheel, **+ / −** keys, **+ / −** buttons in its corner, a scale bar (10 m … 500 m).
+- **Less at once** (`MapLook`, `scripts/ui/map_look.gd`, the game uses `painted_tidy`: the same painted map): zoomed out only the great places, the encampment, quests and you; under 620 m across goblin camps, lairs, chests, farm and pond names; under 300 m the small finds and small names. Names no longer overlap (the bigger wins), quest pins on the map are small gold coins. The minimap shows everything as before. Six other looks stay in `MapLook.LOOKS` for trying (calm, parchment, watercolour, night slate, woodcut, survey; `--only=map_looks`), pictures `docs/maps/`.
+- Fixed: the map drew only 6 of the 11 ponds (`pond_count` in `world_map.gdshader`).
+- **Journal**: no key any more (J belongs to fighting and gathering), a button by the backpack, talents and map with its own icon (a leather journal with a strap and a quill, `treasure3d.py` `quest_journal`).
+- **Quest signs** (`QuestMarker3D`, `assets/shaders/world/quest_mark.gdshader`): a plain bold "!" / "?" drawn from shapes (no font), rich gold from light yellow to deep amber, a thin amber rim, a soft glow and a little warm light on the head; higher, growing upwards so it never covers the head; pale grey "?" for a quest taken. Four rounder "?" wait in the shader (`QuestMarker3D.q_style` 1-4), the first one is used. `--only=quest_marks`, picture `docs/quests/game_marks.jpg`.
+- **Talks** keep the game's camera (no close-up, the hero stays in the picture); the two turn to each other.
+- **Sound**: the made-up "dove" (three clean tones) is gone from the birds of the day (`tools/audio/ambience.py`).
+- Tests: 370 passed (new: the journal's button and no J).
+
 ## Side quests in the game, day and night (2026-12-20)
 
 - **In the game now**: the 18 quest givers stand at their homes on free ground (`QuestWorld3D`, `scripts/quests/quest_world_3d.gd`, made in `main_3d.gd` `_add_quests()`), with their marks: gold ! = a quest to take, gold ? = to hand in (or someone a quest sends the player to), pale ? = taken.

@@ -1,6 +1,6 @@
 class_name QuestJournal
 extends GameWindow
-## The quest journal (J): a book of two pages. Left, the quests in three tabs (Active, Ready, Done),
+## The quest journal (its button by the backpack, no key of its own): a book of two pages. Left, the quests in three tabs (Active, Ready, Done),
 ## grouped by where they belong, each with its level and a mark whether it is tracked on the screen.
 ## Right, the chosen quest: name, who gave it and where, the journal entry, its steps with
 ## counts (done ones ticked, later ones hidden as "…"), the rewards, and Track / Show on map.
@@ -27,7 +27,7 @@ func action() -> StringName:
 
 
 func keys() -> Array[Key]:
-	return [KEY_J]
+	return []  # J belongs to fighting and gathering
 
 
 func setup(p_log: QuestLog) -> void:
