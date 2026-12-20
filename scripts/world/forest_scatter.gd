@@ -28,6 +28,10 @@ var extras: bool = false
 var srng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## ... and the gatherables theirs.
 var grng: RandomNumberGenerator = RandomNumberGenerator.new()
+## The ring round the homestead's clearing where the Prologue's things lie (HarvestableDefinition.home_patches).
+const HOME_FROM: float = 7.0
+const HOME_TO: float = 55.0
+var _home_seed: int = 4711
 ## Built places by name (homestead, farm, ruins, stone ring), for cameras and tests.
 var sites: Dictionary = {}
 const SURFACE_SHADER: Shader = preload("res://assets/shaders/world/surface.gdshader")
@@ -101,6 +105,7 @@ func _init(t: ForestTerrain, seed_value: int, dir: String = KIT_DIR) -> void:
 		(families[fam] as Array).append(name)
 	extras = families.has("hut")
 	grng.seed = seed_value + 333
+	_home_seed = seed_value + 4711
 
 
 # ---------------------------------------------------------------- helpers
@@ -1031,6 +1036,30 @@ func _gatherables() -> void:
 				grng.randf_range(-terrain.HALF + 5.0, terrain.BOTTOM - 5.0))
 			if _gather_spot(def, p, true) and _patch(def, p) > 0:
 				wanted -= 1
+	_home_supplies()
+
+
+## Things lying about round the homestead's clearing (HarvestableDefinition.home_patches), from a stream of their own
+## so that the rest of the forest keeps its places.
+func _home_supplies() -> void:
+	var keep: int = grng.state
+	var seed_was: int = grng.seed
+	grng.seed = _home_seed
+	var home: Vector2 = terrain.CLEARING_C
+	for def: HarvestableDefinition in HarvestableDefinition.load_all():
+		if def.home_patches <= 0 or not def.harvestable or def.families_3d.is_empty():
+			continue
+		var made: int = 0
+		for i: int in def.home_patches * 40:
+			if made >= def.home_patches:
+				break
+			# half in the clearing's edge and the yard, half further into the wood round it
+			var far: float = HOME_TO if i % 2 == 0 else HOME_TO * 0.5
+			var p: Vector2 = home + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(HOME_FROM, far)
+			if _inside(p.x, p.y, 4.0) and terrain.pond_dist(p) > 2.0 and _patch(def, p) > 0:
+				made += 1
+	grng.seed = seed_was
+	grng.state = keep
 
 
 ## Does this kind occur here? `wild` = away from the named places too, by region and light.

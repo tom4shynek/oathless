@@ -61,10 +61,12 @@ func bind(index: int, item: ItemDefinition) -> void:
 		tool_changed.emit(selected, selected_item())
 
 
-## A new weapon, tool or food takes the first free key by itself.
+## A new weapon, tool or food takes the first free key by itself; a weapon goes to an empty hand (or one holding food).
 func _on_item_added(item: ItemDefinition, _amount: int, _total: int) -> void:
 	if accepts(item) and not slots.has(item) and slots.has(null):
 		bind(slots.find(null), item)
+		if item.weapon != null and (selected_item() == null or selected_item().weapon == null):
+			select(slots.find(item))
 
 
 ## A weapon that went into something else leaves its key; the hand takes the next one.

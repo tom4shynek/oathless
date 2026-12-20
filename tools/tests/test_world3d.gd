@@ -2017,7 +2017,7 @@ func _test_guardian(world: ForestWorld) -> void:
 	for i: int in 400:
 		player.health.reset()
 		await physics_frame
-	_check("at two thirds of its health it calls for help", boss.phase == 1 and hollow.enemies().size() == 3, "phase %d, %d alive" % [boss.phase, hollow.enemies().size()])
+	_check("at two thirds of its health it calls for help", boss.phase == 1 and hollow.enemies().size() == 3, "phase %d, %d alive, lv %d, hp %d/%d" % [boss.phase, hollow.enemies().size(), boss.level, boss.health.current, boss.health.max_health])
 	player.global_position = away
 	for i: int in 240:
 		player.global_position = away
@@ -2930,6 +2930,26 @@ func _test_story(world: ForestWorld) -> void:
 		only_berries = only_berries and (st == null or st.item.id == "wild_berry")
 	var none: bool = stations.stations.all(func(c: CraftingStation3D) -> bool: return not c.visible and not c.is_in_group(CraftingStation3D.GROUP))
 	_check("a new journey: nothing but berries, no station yet", only_berries and none)
+	var near: Dictionary = {}
+	if world.harvest != null:
+		for t: Dictionary in world.harvest.targets:
+			var hid: String = (t["def"] as HarvestableDefinition).id
+			if hid in ["loose_branch", "loose_stone", "loose_plant_fiber", "loose_dry_grass"] and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_TO + 3.0:
+				near[hid] = near.get(hid, 0) + 1
+	_check("enough lies about the homestead for the Prologue", near.get("loose_branch", 0) >= 14 and near.get("loose_stone", 0) >= 14
+		and near.get("loose_plant_fiber", 0) >= 6 and near.get("loose_dry_grass", 0) >= 3, str(near))
+	var glints: LooseGlints = LooseGlints.new()
+	root.add_child(glints)
+	glints.setup(world.harvest, player)
+	player.global_position = Vector3(ForestTerrain.CLEARING_C.x, world.height_at(ForestTerrain.CLEARING_C.x, ForestTerrain.CLEARING_C.y), ForestTerrain.CLEARING_C.y)
+	glints.refresh()
+	_check("things lying about near you twinkle", glints.multimesh.visible_instance_count >= 10, str(glints.multimesh.visible_instance_count))
+	glints.queue_free()
+	var wake: QuestDefinition = QuestDefinition.by_id("story_wake_up")
+	qw._give(0, 0, {"short_sword": 1})
+	_check("Bram's sword comes with the first quest, straight into the hand", wake.items.has("short_sword")
+		and player.tools.selected_item() != null and player.tools.selected_item().id == "short_sword")
+	player.inventory.remove("short_sword", 1)
 	var bram: NpcActor3D = qw.actors["bram"]
 	var home: Vector2 = world.scatter.sites["homestead"]
 	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()

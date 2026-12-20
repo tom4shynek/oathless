@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "enemy_levels"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "enemy_levels"]
 
 var main: Node3D
 var dir: String = ""
@@ -1499,6 +1499,66 @@ func _enemy_levels() -> void:
 	for e: Enemy3D in pack:
 		if is_instance_valid(e):
 			e.queue_free()
+
+
+## The Prologue's first steps: Bram's sword in hand after the water, and the branches, stones, fibre and grass round the camp.
+func _prologue_start() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var qw: QuestWorld3D = main.quests
+	main.story.begin()
+	var wake: QuestDefinition = QuestDefinition.by_id("story_wake_up")
+	qw.log.quests["story_wake_up"] = {"state": "done", "steps": [], "choice": ""}
+	qw._give(0, 0, wake.items)
+	qw.log.take(QuestDefinition.by_id("bram_firewood"))
+	qw._refresh_all()
+	# where the most things lie close together round the camp
+	var loose: Array[Vector2] = []
+	for t: Dictionary in world.harvest.targets:
+		if (t["def"] as HarvestableDefinition).id in ["loose_branch", "loose_stone", "loose_plant_fiber", "loose_dry_grass"] \
+				and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_TO:
+			loose.append(t["pos"])
+	var spots: Array[Vector2] = []
+	for p: Vector2 in loose:
+		var n: int = loose.filter(func(q: Vector2) -> bool: return q.distance_to(p) < 6.0).size()
+		if n >= 4 and spots.all(func(q: Vector2) -> bool: return q.distance_to(p) > 15.0):
+			spots.append(p)
+	print("prologue_start: %d things round the camp, %d rich spots" % [loose.size(), spots.size()])
+	await _go(ForestTerrain.CLEARING_C + Vector2(0, 4), 13.0)
+	await _frames(20)
+	await _save("pro_s1_sword_in_hand")
+	for k: int in mini(3, spots.size()):
+		await _go(spots[k] + Vector2(0, 2.5), 11.0)
+		await _frames(20)
+		await _save("pro_s%d_lying_about" % (k + 2))
+		await _view("pro_s%d_close" % (k + 2), _clear_eye(spots[k] + Vector2(0, 5.0), 0.6), 2.4, _ground3(spots[k], 0.0))
+	await _go(ForestTerrain.CLEARING_C, 40.0)
+	await _frames(20)
+	await _save("pro_s9_camp_from_above")
+
+
+## Things lying about by the camp with their twinkles (LooseGlints), by day and by night.
+func _loose_looks() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	main.story.begin()
+	var best: Vector2 = ForestTerrain.CLEARING_C
+	var most: int = 0
+	for t: Dictionary in world.harvest.targets_near(ForestTerrain.CLEARING_C, 40.0):
+		if (t["def"] as HarvestableDefinition).kind != "loose":
+			continue
+		var n: int = world.harvest.targets_near(t["pos"], 6.0).filter(func(u: Dictionary) -> bool: return (u["def"] as HarvestableDefinition).kind == "loose").size()
+		if n > most:
+			most = n
+			best = t["pos"]
+	await _go(best + Vector2(0, 3.0), 12.0)
+	await _frames(30)
+	await _save("loose_day")
+	main.clock.time = main.clock.DEEP - 0.02
+	await _physics(120)
+	await _go(best + Vector2(0, 3.0), 12.0)
+	await _frames(30)
+	await _save("loose_night")
 
 func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 	var low: Camera3D = Camera3D.new()

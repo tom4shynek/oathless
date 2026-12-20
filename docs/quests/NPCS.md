@@ -12,7 +12,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Slow, kind, dry; calls the player 'lad' or 'lass' and every animal by a name.
 - **Greeting:** *Ah. You're up. Kettle's cold, but the fire's not.*
 - **In passing:** *Wood won't split itself.* · *Smells like rain. My knee says so too.* · *Mind the wolves past the brook.*
-- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 1), Bench and Blade (lv 2), Something to Eat (lv 2), Bram's Old Sword (lv 2), Wolves at the Fence (lv 3), A Roof for the Wanderer (lv 3), Smoke on the Hill (lv 3), A Letter for Maud (lv 2), The Long Way Round (lv 5)
+- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 1), Bench and Blade (lv 2), Something to Eat (lv 2), Bram's Old Chest (lv 2), Wolves at the Fence (lv 3), A Roof for the Wanderer (lv 3), Smoke on the Hill (lv 3), A Letter for Maud (lv 2), The Long Way Round (lv 5)
 
 ## Maud Hollins – Widow of Hollow Farm
 

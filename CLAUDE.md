@@ -52,7 +52,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, enemy_levels; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, enemy_levels; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -242,6 +242,7 @@ python3 tools/quests/quest_docs.py
 - The plateau by the village is climbed by two ramps, `ForestTerrain.RAMPS` (height and `plateau_mask` through `_with_ramp`, no rim rocks where `ramp_weight` > 0), with paths up them in `WorldPlaces.RAMP_PATHS` (last in `paths()`, so the other paths keep their places).
 - New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in
   `data/stations/` + its spot in `StationYard.SPOTS`.
+- Things lying about near the player twinkle (`LooseGlints`, every harvestable of kind `loose`); what the Prologue needs also lies round the homestead (`home_patches`).
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
 - A brook = an entry in `ForestStreams.STREAMS` (from a hill or a pond, points downhill); everything that stands somewhere asks `terrain.brook_dist(p)` to keep out of them. A landmark = `WorldPlaces.LANDMARKS`. A kind of wood = `WorldPlaces.WOODS` + its rules in `ForestScatter` (density, `tree_for`, `_bush_for`).

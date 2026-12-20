@@ -256,6 +256,10 @@ func _add_quests() -> void:
 ## Puts the saved journey back and keeps saving it.
 ## The small life round the player (birds, butterflies, sounds) and what happens by itself (storms, raiders, hunts, robbers).
 func _add_life() -> void:
+	var glints: LooseGlints = LooseGlints.new()
+	glints.name = "LooseGlints"
+	add_child(glints)
+	glints.setup(world.harvest, player)
 	life = AmbientLife.new()
 	life.name = "AmbientLife"
 	add_child(life)

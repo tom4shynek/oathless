@@ -1,6 +1,13 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-20 – Prologue: a sword at once, things to gather by the camp
+
+- Bram gives his old sword for the bucket of water (Wake Up); it goes straight into the hand (`ToolBelt`: a new weapon goes to an empty hand or one holding food). The old chest in the yard (quest 6, now "Bram's Old Chest") holds his old leathers (Scout tunic and boots).
+- Branches, stones, plant fibre and dry grass lie round the homestead's clearing (`HarvestableDefinition.home_patches`, `ForestScatter._home_supplies()` 7–55 m out, open ground too, from a stream of its own): about 28 branches, 28 stones, 15 fibre, 7 grass – enough for the whole Prologue. Before, they grew only in the shade of the woods and never near home.
+- Things lying about (every harvestable of kind "loose") have a small warm twinkle over them within 22 m of the player that now and then flashes (`LooseGlints`, `assets/shaders/world/loose_glint.gdshader`; chosen of six proposals: larger things, a ring of light on the ground and their mixes were the others).
+- Showcase parts `prologue_start` (`docs/story/prologue_start.jpg`) and `loose_looks`; tests 396 passed. Two of the Guardian's fight tests fail now and then (which moves it happens to use, when it calls for help) and pass on the next run.
+
 ## 2026-12-20 – Enemies' levels: the forest grows stronger away from home
 
 - `WorldLevels` (`scripts/world/world_levels.gd`, `world.levels`): the level of any point of the Wildwood. Bands by distance from the Old Homestead (`RINGS`: home 1–3, near woods 3–7, deep wood 7–12, the wild 12+), a little easier on paths and in the south, harder in the north;

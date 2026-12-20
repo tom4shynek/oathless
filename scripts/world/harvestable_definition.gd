@@ -30,6 +30,9 @@ extends Resource
 @export var patch_min: int = 1
 @export var patch_max: int = 3
 @export var patch_radius: float = 2.5
+## Patches round the homestead's clearing besides (HOME_FROM–HOME_TO m from it, open ground too): what the Prologue
+## asks to be gathered by hand lies close to home.
+@export var home_patches: int = 0
 ## Regions of ForestScatter.region(). Empty = everywhere.
 @export var regions: PackedStringArray = []
 ## Shade under the trees, 0 = open, 1 = dense forest.

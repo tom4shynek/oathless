@@ -17,6 +17,7 @@ chip_color = Color(0.5, 0.45, 0.35, 1)
 patch_min = 1
 patch_max = 2
 patch_radius = 2.0
+home_patches = 10
 scale_min = 1.1
 scale_max = 1.4
 patches_per_hectare = 0.9

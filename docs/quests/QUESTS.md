@@ -4,13 +4,13 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
-| 1 | **Wake Up** | Old Bram | 1 | Gather water ×1 | 20 XP, wild_berry ×4 |  |
+| 1 | **Wake Up** | Old Bram | 1 | Gather water ×1 | 20 XP, wild_berry ×4, short_sword ×1 |  |
 | 2 | **Kindling** | Old Bram | 1 | Gather branch ×8<br>Gather stone ×8<br>Gather plant_fiber ×4<br>Gather dry_grass ×3 | 40 XP | Wake Up |
 | 3 | **A Fire of Your Own** | Old Bram | 1 | Wait for nightfall | 50 XP, raw_meat ×2 | Kindling |
 | 4 | **Bench and Blade** | Old Bram | 2 | Wait for nightfall<br>Make stone_axe ×1<br>Make stone_pickaxe ×1 | 80 XP, 5 coins | A Fire of Your Own |
 | 5 | **Something to Eat** | Old Bram | 2 | Defeat rabbit ×2<br>Make roasted_meat ×2 | 60 XP, healing_bandage ×2 | Bench and Blade |
-| 6 | **Bram's Old Sword** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, short_sword ×1 | Something to Eat |
-| 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×3 · homestead | 150 XP, 10 coins, minor_health_potion ×2 | Bram's Old Sword |
+| 6 | **Bram's Old Chest** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
+| 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×3 · homestead | 150 XP, 10 coins, minor_health_potion ×2 | Bram's Old Chest |
 | 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Make block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
 | 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins<br>Defeat Goblins ×4 · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
 | 10 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | Smoke on the Hill |
@@ -104,11 +104,11 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 **While waiting:** The well's right there, lad. Rope, bucket, pull.
 
-**On hand-in:** Good. Cold as a miser's heart, that well. Eat these. Then we'll see what you're good for.
+**On hand-in:** Good. Cold as a miser's heart, that well. Eat these. And take this - my old sword. Carried it a long time ago, for people who didn't deserve it. The wolves have been bold this year. Don't go into the trees with empty hands.
 
-**Journal:** You woke in Old Bram's cottage with no memory of how you came to the Wildwood. He wants a bucket of water from the well first.
+**Journal:** You woke in Old Bram's cottage with no memory of how you came to the Wildwood. He wants a bucket of water from the well first - and he has something for you after.
 
-**Rewards:** 20 XP, wild_berry ×4
+**Rewards:** 20 XP, wild_berry ×4, short_sword ×1
 
 #### Kindling  (level 1, `bram_firewood`)
 
@@ -208,29 +208,29 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 **Rewards:** 60 XP, healing_bandage ×2
 
-#### Bram's Old Sword  (level 2, `story_sword`)
+#### Bram's Old Chest  (level 2, `story_sword`)
 
-*Take Bram's sword from the old chest*
+*Take Bram's old leathers from the chest*
 
 **Offer**
 
 > There's an old chest about the yard. Hasn't been opened since before you were born.
-> My old sword's in it. Carried it a long time ago, for people who didn't deserve it.
-> Take it. The wolves have been bold this year, and an axe is a poor friend at night.
+> My old leathers are in it. Went with the sword, once.
+> Put them on. A sword's no use to a man who bleeds from every bramble.
 
 - *Player:* You were a soldier?  
   *Old:* I was a lot of things. Most of them I'd rather not be again. Go on, fetch it.
-- *Accept:* I'll fetch it.  ·  *Decline:* Keep your sword.
+- *Accept:* I'll fetch it.  ·  *Decline:* Later, Bram.
 
 **Steps:** Open Bram's old chest · homestead
 
 **While waiting:** Somewhere about the yard. The lid sticks.
 
-**On hand-in:** Still sharp. Some things keep. Swing it like you mean it. They'll know if you don't.
+**On hand-in:** Still fits you, near enough. Some things keep. Now you look like someone the wood should worry about.
 
-**Journal:** Bram keeps his old sword in an old chest about the homestead's yard. He wants you to have it.
+**Journal:** Bram keeps his old leathers in an old chest about the homestead's yard. He wants you to have them.
 
-**Rewards:** 60 XP, short_sword ×1
+**Rewards:** 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1
 
 #### Wolves at the Fence  (level 3, `story_wolves`)
 

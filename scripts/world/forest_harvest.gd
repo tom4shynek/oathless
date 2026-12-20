@@ -72,6 +72,20 @@ func _cell(p: Vector2) -> Vector2i:
 
 # ---------------------------------------------------------------- queries
 
+## Every target (alive or not) within `radius` of `at`, from the grid.
+func targets_near(at: Vector2, radius: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var lo: Vector2i = _cell(at - Vector2(radius, radius))
+	var hi: Vector2i = _cell(at + Vector2(radius, radius))
+	for cx: int in range(lo.x, hi.x + 1):
+		for cy: int in range(lo.y, hi.y + 1):
+			for i: int in _grid.get(Vector2i(cx, cy), []):
+				var t: Dictionary = targets[i]
+				if (t["pos"] as Vector2).distance_to(at) <= radius:
+					out.append(t)
+	return out
+
+
 ## The living target a swing from `origin` facing `facing` (both on the ground
 ## plane) would hit: inside reach (to its edge) and the arc, nearest first.
 ## Empty dictionary = nothing. Tools don't see plants and loose things; with
