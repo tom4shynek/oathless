@@ -55,6 +55,8 @@ var clock: WorldClock
 var quests: QuestWorld3D
 var quest_tracker: QuestTracker
 var journal: QuestJournal
+## Home from anywhere: the Waystone's sign on the full map.
+var waystone: WaystoneTravel
 
 
 func _ready() -> void:
@@ -175,6 +177,11 @@ func _add_maps() -> void:
 	world_map.setup(world, player, enemies, explored)
 	world_map.view.wild = wild
 	world_map.view.stag = stag
+	waystone = WaystoneTravel.new()
+	waystone.name = "WaystoneTravel"
+	add_child(waystone)
+	waystone.setup(player, world, camera)
+	world_map.travel_home.connect(waystone.travel)
 
 
 ## Experience for what happens in the world; kills and talents that reach into it.

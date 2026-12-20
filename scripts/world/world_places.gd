@@ -186,9 +186,16 @@ const BLIGHT_PATHS: Array[Array] = [
 ]
 
 
+## Up the plateau's two ramps (ForestTerrain.RAMPS); last, so the other paths keep their places in the list.
+const RAMP_PATHS: Array[Array] = [
+	[Vector2(-6, -12), Vector2(-3.5, -13.5), Vector2(5, -18.6), Vector2(14, -23.8), Vector2(24, -30)],  # by the village
+	[Vector2(88, -6), Vector2(82, -18), Vector2(76, -23.2), Vector2(64, -26.8), Vector2(52, -30.5)],  # from the cave's path
+]
+
+
 static func paths() -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	for p: Array in PATHS + BLIGHT_PATHS:
+	for p: Array in PATHS + BLIGHT_PATHS + RAMP_PATHS:
 		out.append(PackedVector2Array(p))
 	return out
 

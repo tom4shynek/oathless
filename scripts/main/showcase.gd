@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps"]
 
 var main: Node3D
 var dir: String = ""
@@ -393,6 +393,111 @@ func _maps() -> void:
 	await _frames(5)
 	await _save("world_map_zoom")
 	map.set_open(false)
+
+
+## The Waystone by the homestead (--waystone=NN for another proposal): beside it, from the game's camera, at night.
+func _waystone() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	player.health.invulnerable = true
+	var at: Vector2 = world.scatter.sites["waystone"]
+	var stone: Vector3 = _ground3(at, 1.3)
+	var tag: String = "waystone"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--waystone="):
+			tag += "_" + arg.substr(11)
+	var home: Vector2 = world.scatter.sites["homestead"]
+	print("WAYSTONE home ", home, " f ", (ForestTerrain.CLEARING_C - home).normalized(), " stone ", at - home)
+	await _go(_open_side(at + Vector2(0, -30.0), 2.0), 16.0)
+	await _view(tag + "_above", home + Vector2(-2.0, 24.0), 30.0, _ground3(home + Vector2(-2.0, 3.0), 0.0))
+	for night: bool in [false, true]:
+		if night:
+			main.clock.time = main.clock.DEEP - 0.01
+			await _physics(200)
+		var when: String = "night" if night else "day"
+		await _go(_open_side(at + Vector2(0, -30.0), 2.0), 16.0)  # away, so the stone is not cut round the hero
+		await _view("%s_%s_1_side" % [tag, when], _clear_eye(at + Vector2(-5.5, 5.0), 0.6), 1.9, stone)
+		await _go(_open_side(at, 4.0), 16.0)
+		await _physics(40)
+		await _save("%s_%s_2_game" % [tag, when])
+	await _go(_open_side(at + Vector2(0, -30.0), 2.0), 16.0)
+	await _view(tag + "_night_3_yard", _clear_eye(at + Vector2(9.0, 13.0), 0.6), 4.5, _ground3(at + Vector2(-6.0, -4.0), 1.0))
+
+
+## The two ramps up the plateau (ForestTerrain.RAMPS) from their foot and from above, and the well by the cottage.
+func _ramps() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	await _go(_open_side(world.scatter.sites["homestead"] + Vector2(0, -40.0), 2.0), 16.0)
+	var c: Vector2 = ForestTerrain.PLATEAU_C
+	var i: int = 0
+	for a: float in ForestTerrain.RAMPS:
+		i += 1
+		var dir: Vector2 = Vector2.from_angle(a)
+		var foot: Vector2 = c + dir * (ForestTerrain.PLATEAU_R + 22.0)
+		await _view("ramp_%d_foot" % i, _clear_eye(foot + dir.orthogonal() * 4.0, 0.6), 2.2, _ground3(c + dir * (ForestTerrain.PLATEAU_R - 8.0), 1.0))
+		await _view("ramp_%d_above" % i, foot + dir * 14.0 + dir.orthogonal() * 10.0, 22.0, _ground3(c + dir * ForestTerrain.PLATEAU_R, 0.0))
+		var top: Vector2 = c + dir * (ForestTerrain.PLATEAU_R - 10.0)
+		await _go(top, 18.0)
+		await _physics(30)
+		await _save("ramp_%d_walked_up" % i)
+	var well: Vector2 = world.scatter.wells[0]
+	await _view("well", _clear_eye(well + Vector2(3.5, 4.0), 0.6), 2.0, _ground3(well, 1.6))
+
+
+## Home by the Waystone: its sign on the full map (and lit under the mouse), then the journey from far away step by step.
+func _waystone_travel() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	player.health.invulnerable = true
+	var stone: Vector2 = world.scatter.sites["waystone"]
+	var far: Vector2 = stone + Vector2(-140.0, -170.0)
+	var best: int = 999
+	for i: int in 400:  # the most open walkable spot round there
+		var q: Vector2 = stone + Vector2(-140.0, -170.0) + Vector2(fmod(i * 37.0, 80.0) - 40.0, fmod(i * 53.0, 80.0) - 40.0)
+		if not world.is_walkable(q.x, q.y):
+			continue
+		var n: int = 0
+		for o: Vector3 in world.scatter.obstacles:
+			if absf(o.x - q.x) < 9.0 and absf(o.y - q.y) < 9.0:
+				n += 1
+		if n < best:
+			best = n
+			far = q
+	await _go(far, 16.0)
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	map.set_open(true)
+	await _frames(20)
+	await _save("travel_1_map")
+	map.view.view_size = 300.0
+	map.view.view_center = map._clamp_center(stone + Vector2(-50.0, -70.0))
+	map.view.way_hover = true
+	await _frames(6)
+	await _save("travel_2_map_hover")
+	map.view.way_hover = false
+	map.set_open(false)
+	await _frames(10)
+	var travel: WaystoneTravel = main.waystone
+	var t0: int = Time.get_ticks_msec()
+	travel.travel()
+	for at: Array in [[0.5, "3_gather"], [1.3, "4_gather_late"]]:
+		while Time.get_ticks_msec() - t0 < int(at[0] * 1000.0):
+			await get_tree().process_frame
+		await _save("travel_" + at[1])
+	while travel.phase != "veil" or travel.veil() < 0.55:
+		await get_tree().process_frame
+	await _save("travel_5_veil")
+	while player.global_position.distance_to(Vector3(stone.x, player.global_position.y, stone.y)) > 6.0:
+		await get_tree().process_frame
+	await _frames(4)
+	await _save("travel_6_arrive")
+	await get_tree().create_timer(0.35).timeout
+	await _save("travel_7_arrive_late")
+	while travel.busy:
+		await get_tree().process_frame
+	await _frames(30)
+	await _save("travel_8_home")
 
 
 ## The quest sign over the first quest giver: near and further off by day and at night, low beside him, then its other kinds.

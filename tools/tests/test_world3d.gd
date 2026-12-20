@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_skills(world)
 	await _test_windows(world)
 	await _test_crafting(world)
+	await _test_waystone(world)
 	_test_enemy_kit()
 	await _test_tempers(world)
 	await _test_wildlife(world)
@@ -2276,6 +2277,48 @@ func _test_creature_kit() -> void:
 	_check("creature kit: %d light models at real size" % sizes.size(), wrong.is_empty(), ", ".join(wrong))
 
 
+## The Waystone by the homestead and the journey home from far away; a blow on the way breaks it.
+func _test_waystone(world: ForestWorld) -> void:
+	var sites: Dictionary = world.scatter.sites
+	var bad: Array[String] = []
+	for a: float in ForestTerrain.RAMPS:  # the plateau can be walked onto: no cliff, rock or tree up the middle of its ramps
+		var dir: Vector2 = Vector2.from_angle(a)
+		for k: int in 31:
+			var q: Vector2 = ForestTerrain.PLATEAU_C + dir * (ForestTerrain.PLATEAU_R + 16.0 - k)
+			if not world.is_walkable(q.x, q.y):
+				bad.append("%.0f° %d m steep" % [rad_to_deg(a), k])
+			for o: Vector3 in world.scatter.obstacles:
+				if Vector2(o.x, o.y).distance_to(q) < o.z + 0.5:
+					bad.append("%.0f° %d m blocked" % [rad_to_deg(a), k])
+					break
+	var rise: float = world.height_at(ForestTerrain.PLATEAU_C.x, ForestTerrain.PLATEAU_C.y) - world.height_at(-6.0, -12.0)
+	_check("two ramps lead up onto the plateau", bad.is_empty() and rise > 4.0, ", ".join(bad.slice(0, 6)) + " rise %.1f m" % rise)
+	_check("the Waystone stands by the homestead", sites.has("waystone") and (sites["waystone"] as Vector2).distance_to(sites["homestead"]) < 40.0)
+	var player: Player3D = _add_player(world)
+	var travel: WaystoneTravel = WaystoneTravel.new()
+	root.add_child(travel)
+	travel.setup(player, world, null)
+	var far: Vector2 = Vector2(sites["waystone"]) + Vector2(-150.0, -150.0)
+	player.global_position = Vector3(far.x, world.height_at(far.x, far.y), far.y)
+	await travel.travel()
+	var home: Vector2 = sites["waystone"]
+	var d: float = Vector2(player.global_position.x, player.global_position.z).distance_to(home)
+	_check("the Waystone takes you home", d < 5.0 and not travel.busy and player.move_scale == 1.0, "%.1f m" % d)
+	player.global_position = Vector3(far.x, world.height_at(far.x, far.y), far.y)
+	travel.travel()
+	await process_frame
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = 1
+	player.health.damaged.emit(hit)
+	for i: int in 10:
+		await process_frame
+	d = Vector2(player.global_position.x, player.global_position.z).distance_to(far)
+	_check("a blow breaks the journey home", d < 1.0 and not travel.busy and player.move_scale == 1.0, "%.1f m" % d)
+	travel.queue_free()
+	player.queue_free()
+	await process_frame
+
+
 func _check(label: String, ok: bool, detail: String = "") -> void:
 	if ok:
 		_passed += 1
@@ -2591,14 +2634,14 @@ func _test_building(world: ForestWorld) -> void:
 	mode.setup(base, player, cam)
 	var snap: BuildSnap = BuildSnap.new(base)
 	var floor_def: BuildPieceDefinition = defs["floor_boards"]
-	# A free flat cell near the start, with room round it.
+	# A free flat cell near the start, with room round it (a floor would fit on every cell next to it too, so walls and storeys have room).
 	var c: Vector2i = Vector2i.ZERO
 	var start: Vector3 = world.spawn_point()
 	for n: int in 1500:
 		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (10.0 + n * 0.2)
 		c = BaseBuilder.cell_of(q)
 		var good: bool = true
-		for k: Vector2i in [Vector2i.ZERO, Vector2i(1, 0)]:
+		for k: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(2, 0)]:
 			var m: Vector2 = BaseBuilder.cell_middle(c + k)
 			good = good and snap.fit(floor_def, Vector3(m.x, world.height_at(m.x, m.y), m.y), [], {}, 0, Vector3(m.x, 0, m.y))["ok"]
 		if good:

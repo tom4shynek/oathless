@@ -48,6 +48,8 @@ var wild: WildSpawns3D
 var stag: SpiritStag3D
 ## Null = everything is known.
 var explored: ExploredMap
+## The full map lights the Waystone's sign while the mouse is on it (a click there takes you home).
+var way_hover: bool = false
 ## Quest marks (optional): func() -> Array of [world Vector2, kind] – kind offer (gold !), ready (gold ?), goal (a gold ring
 ## where a step is to be done), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
 var quest_pins: Callable
@@ -197,6 +199,12 @@ func _draw_marks() -> void:
 				_place_icon(p, spec[1], k)
 				if show_labels and _minor_shows():
 					_label(p + Vector2(0, 16 * k), spec[0], 15, Color(0.25, 0.18, 0.1))
+	if sites.has("waystone"):  # home, always known
+		var wp: Vector2 = world_to_local(sites["waystone"])
+		if _visible(wp, 12.0):
+			waystone_icon(_marks, wp, k, way_hover)
+			if way_hover:
+				_label(wp + Vector2(0, 21 * k), "Waystone – click to travel home", 16, Color(0.1, 0.22, 0.4))
 	for id: String in WorldPlaces.PLACES:
 		var place: Dictionary = WorldPlaces.PLACES[id]
 		var p: Vector2 = world_to_local(place["at"])
@@ -379,6 +387,25 @@ func _place_icon(p: Vector2, kind: String, k: float) -> void:
 				var a: float = TAU * i / 7.0
 				_marks.draw_circle(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, Color(0.6, 0.58, 0.54))
 				_marks.draw_arc(p + Vector2.from_angle(a) * 7.0 * k, 2.2 * k, 0, TAU, 10, ink, 1.0, true)
+
+
+## The Waystone by the homestead: a dark standing stone with a blue sign in a soft blue halo; `lit` = brighter, larger.
+static func waystone_icon(ci: CanvasItem, p: Vector2, k: float = 1.0, lit: bool = false) -> void:
+	var blue: Color = Color(0.42, 0.74, 1.0)
+	var g: float = 1.25 if lit else 1.0
+	for i: int in 5:  # the halo
+		ci.draw_circle(p, (15.0 - i * 2.3) * k * g, Color(blue, (0.1 if lit else 0.07) + i * 0.025))
+	ci.draw_arc(p, 11.5 * k * g, 0, TAU, 32, Color(blue.lightened(0.3), 0.95 if lit else 0.7), 1.4, true)
+	var stone: PackedVector2Array = [p + Vector2(-4.6, 8.5) * k, p + Vector2(-5.2, -3.0) * k, p + Vector2(-2.0, -10.0) * k,
+		p + Vector2(2.4, -9.0) * k, p + Vector2(5.0, -2.0) * k, p + Vector2(4.4, 8.5) * k]
+	ci.draw_colored_polygon(stone, Color(0.3, 0.32, 0.36))
+	stone.append(stone[0])
+	ci.draw_polyline(stone, INK, 1.4, true)
+	ci.draw_line(p + Vector2(-7.5, 8.6) * k, p + Vector2(7.5, 8.6) * k, INK, 1.6, true)
+	var rune: Color = Color(0.72, 0.9, 1.0) if lit else Color(0.55, 0.82, 1.0)
+	ci.draw_line(p + Vector2(0, -6.0) * k, p + Vector2(0, 5.5) * k, rune, 1.5 * k, true)
+	ci.draw_line(p + Vector2(0, -2.5) * k, p + Vector2(2.6, -5.0) * k, rune, 1.3 * k, true)
+	ci.draw_line(p + Vector2(0, 1.5) * k, p + Vector2(-2.6, -1.0) * k, rune, 1.3 * k, true)
 
 
 ## The ground of a place's or lair's sign in the look's icon kind (`icons`); returns fg (the sign's colour),

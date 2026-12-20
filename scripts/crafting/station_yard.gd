@@ -20,6 +20,14 @@ const LAMP_LIGHT: Vector3 = Vector3(0.7, 1.9, 0.0)
 const FLAMES: Dictionary[String, Vector3] = {"cooking_station": Vector3(-0.62, 0.12, 0.05), "furnace": Vector3(0.0, 1.35, 0.0)}
 const CLEARED: PackedStringArray = ["fence", "fern", "sapling", "bush", "juniper", "dead_bush", "berry_bush", "roots"]
 const MIDDLE: Vector2 = Vector2(-9.2, 3.2)
+## The Waystone (tools/blender/waystone.py) and its blue light: beside the cottage, in front of it on the
+## side away from the well (WAY_SPOT: metres along the cottage's front and to its side), moved only as
+## far as it must to have ROOM round it; its face to the camera.
+## `--waystone=NN` on the command line stands another of the proposals there (for pictures).
+const WAYSTONE: String = "waystone_01"
+const ROOM: float = 1.9
+const WAY_SPOT: Vector2 = Vector2(3.6, 6.4)
+const WAYSTONE_LIGHT: Color = Color("#6cb8ff")
 ## No fence of the cottage runs through the yard.
 const YARD_RADIUS: float = 11.5
 
@@ -52,6 +60,48 @@ func build() -> void:
 		s.obstacles.append(Vector3(p.x, p.y, 0.2))
 		var light: Vector3 = Basis(Vector3.UP, yaw) * LAMP_LIGHT
 		s.lamps.append({"pos": Vector3(p.x + light.x, t.height(p.x, p.y) + light.y, p.y + light.z), "color": Color("#ffb060"), "energy": 4.0, "range": 8.5})
+	_waystone(home)
+
+
+## The stone that takes the player home: cleared ground, a path to the yard, a soft blue light. Its place is `sites["waystone"]`.
+func _waystone(home: Vector2) -> void:
+	var model: String = WAYSTONE
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--waystone="):
+			model = "waystone_" + arg.substr(11)
+	var f: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()  # where the cottage looks (ForestSettlement)
+	var door: Vector2 = home + f * 3.0
+	var p: Vector2 = _open_ground(home + f * WAY_SPOT.x + f.orthogonal() * WAY_SPOT.y)
+	var yaw: float = 0.0
+	_clear(p, 2.6)
+	_clear_fences(p, 3.0)
+	s.place(model, p.x, p.y, 1.0, 0.0, 0.05, yaw)
+	s.obstacles.append(Vector3(p.x, p.y, 1.3))
+	s._reserve(p.x, p.y, 2.2)
+	s.sites["waystone"] = p
+	t.paint(p, 2.6, t.CH_DIRT, 0.6, 0.4)
+	var steps: int = ceili(p.distance_to(door) / 0.8)
+	for k: int in steps + 1:
+		t.paint(p.lerp(door, float(k) / steps), 1.2, t.CH_DIRT, 0.5, 0.2)
+	s.lamps.append({"pos": Vector3(p.x, t.height(p.x, p.y) + 1.6, p.y), "color": WAYSTONE_LIGHT, "energy": 2.2, "range": 7.0})
+
+
+func _open_ground(near: Vector2) -> Vector2:
+	for ring: int in range(0, 16):
+		var r: float = ring * 0.6
+		var n: int = maxi(1, int(r * 3.0))
+		for k: int in n:
+			var q: Vector2 = near + Vector2(0, r).rotated(TAU * k / n)
+			if t.slope(q.x, q.y) > 0.3 or t.brook_dist(q) < 3.0:
+				continue
+			var free: bool = true
+			for o: Vector3 in s.obstacles:
+				if absf(o.x - q.x) < ROOM + 3.0 and absf(o.y - q.y) < ROOM + 3.0 and Vector2(o.x, o.y).distance_to(q) < o.z + ROOM:
+					free = false
+					break
+			if free:
+				return q
+	return near
 
 
 func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> void:

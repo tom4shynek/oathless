@@ -1,5 +1,18 @@
 # OATHLESS – Development Log
 
+
+## 2026-12-20 – The Waystone: home from anywhere
+
+- `tools/blender/waystone.py`: four proposals of the old people's stone with soft blue signs (material `glow_way`): menhir on a dais, standing ring, pillar with a floating crystal, three stones round a spiral. The menhir (`waystone_01`) was chosen; the others are built only with `proposals`.
+- `StationYard._waystone()`: beside the cottage, in front of it by the well (`WAY_SPOT`, moved only as far as it needs room), a trodden path to the door, a blue lamp; `sites["waystone"]`.
+- Full map: the stone's blue sign (always known), lit with a hint under the mouse, a legend row; a click closes the map and starts `WaystoneTravel`.
+- `WaystoneTravel` (`scripts/world/waystone_travel.gd`): 1.6 s of rising blue light round the standing hero (a blow breaks it), blue light closes the screen, he stands by the stone (`reset_physics_interpolation`, camera snap), a ring, sparks and a flash of light, the light opens.
+- The journey's screen: blue mist closes round the hero like an eye with a glowing rim and opens round him by the stone (`assets/shaders/fx/waystone_veil.gdshader`; chosen from light, dusk with the rune, swirl, mist and a pillar of light). Fixed: the camera did not jump with the hero (main makes it after the map, so the journey looks it up).
+- The plateau by the village could not be climbed (cliff and rocks all round): two ramps (`ForestTerrain.RAMPS`, from the village's path in the south-west and the cave's path in the east), paths up them (`WorldPlaces.RAMP_PATHS`), no rim rocks on them.
+- The well's roof was turned inside out (a V); now a gable over the top beam (`wildwood_build.py gen_well`).
+- The building test now looks for a cell with room round it (the forest moved a little with the new paths).
+- Showcase parts `waystone`, `waystone_travel` and `ramps`; tests 374 passed.
+
 ## The map's zoom and calm, the journal's button, the quest signs, talks without a close-up (2026-12-20)
 
 - **Zoom on the full map** works again (MapView had turned the mouse off after WorldMap turned it on): wheel, **+ / −** keys, **+ / −** buttons in its corner, a scale bar (10 m … 500 m).

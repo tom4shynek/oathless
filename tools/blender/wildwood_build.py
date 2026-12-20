@@ -450,7 +450,8 @@ def gen_well(rng, v):
     log_between(m, rng, (-r - 0.25, 0, 1.6), (r + 0.25, 0, 1.6), 0.07, "bark_dead", segs=3, sag=0.0, sides=8)
     log_between(m, rng, (-r - 0.25, 0, 2.2), (r + 0.25, 0, 2.2), 0.06, "bark_dead", segs=3, sag=0.0, sides=7)
     for side in (-1, 1):
-        place(m, _bm_box((1.25, 0.6, 0.045), 0.02), "planks", (0, side * 0.45, 2.48), (side * 0.62, 0, 0),
+        # a gable: the two halves meet over the top beam and fall away outwards
+        place(m, _bm_box((1.25, 0.6, 0.045), 0.02), "planks", (0, side * 0.47, 2.0), (-side * 0.55, 0, 0),
               weathered(rng, "#a89a8c", 0.6), uv=0.9)
     bm = _bm_cyl(0.16, 0.28, 10, 0.19)
     place(m, bm, "planks", (0.25, 0, 1.05), (0, 0, 0), weathered(rng, "#8a7464", 0.1))

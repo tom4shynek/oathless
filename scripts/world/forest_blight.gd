@@ -189,7 +189,7 @@ func _light(p: Vector2, above: float, energy: float, reach: float) -> void:
 
 ## Something glows every few steps along the roads, so that they can be followed in the dark.
 func _roadside() -> void:
-	for road: PackedVector2Array in t.paths.slice(WorldPlaces.PATHS.size()):
+	for road: PackedVector2Array in t.paths.slice(WorldPlaces.PATHS.size(), WorldPlaces.PATHS.size() + WorldPlaces.BLIGHT_PATHS.size()):
 		var side: float = 1.0
 		for i: int in road.size() - 1:
 			var length: float = road[i].distance_to(road[i + 1])

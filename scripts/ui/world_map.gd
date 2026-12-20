@@ -7,6 +7,8 @@ extends CanvasLayer
 ## Owns its key: registers the `toggle_map` action (M) if the project lacks it.
 
 signal toggled(open: bool)
+## The Waystone's sign was clicked: take the player home (WaystoneTravel).
+signal travel_home
 
 const ACTION: StringName = &"toggle_map"
 const MIN_VIEW: float = 50.0
@@ -21,6 +23,7 @@ var _dim: ColorRect
 var _sheet: WoodPanel
 var _where: Label
 var _drag: bool = false
+var _pressed_at: Vector2 = Vector2.ZERO
 var _legend_box: VBoxContainer
 var _col: VBoxContainer
 var _scale_bar: Control
@@ -221,11 +224,32 @@ func _on_map_input(event: InputEvent) -> void:
 		var mb: InputEventMouseButton = event
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_drag = mb.pressed
+			if mb.pressed:
+				_pressed_at = mb.position
+			elif mb.position.distance_to(_pressed_at) < 6.0 and _on_waystone(mb.position):
+				set_open(false)
+				travel_home.emit()
 		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			zoom_by(0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.85, mb.position)
-	elif event is InputEventMouseMotion and _drag:
+	elif event is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = event
+		var over: bool = _on_waystone(mm.position)
+		if over != view.way_hover:
+			view.way_hover = over
+			view.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if over else Control.CURSOR_ARROW
+			view.queue_redraw()
+			view._marks.queue_redraw()
+		if not _drag:
+			return
 		view.view_center = _clamp_center(view.view_center - mm.relative / minf(view.size.x, view.size.y) * view.view_size)
+
+
+## Is the map point `at` (in the view) on the Waystone's sign?
+func _on_waystone(at: Vector2) -> bool:
+	var sites: Dictionary = _world.scatter.sites
+	if not sites.has("waystone"):
+		return false
+	return view.world_to_local(sites["waystone"]).distance_to(at) < 16.0 * view.icon_scale
 
 
 func _legend() -> Control:
@@ -270,9 +294,9 @@ func _fill_legend() -> void:
 		_legend_box.remove_child(c)  # out at once, so the sheet is not measured with both legends
 		c.queue_free()
 	var short: bool = view.look.get("legend", "full") == "short"
-	var rows: Array = [["you", "You"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"],
+	var rows: Array = [["you", "You"], ["waystone", "Waystone – click to go home"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"],
 		["ruin", "A place of note"], ["camp", "Goblin camp"], ["keep_bandit", "Lair: bandits, the dead, beasts..."], ["chest", "Chest you have found"],
-		["find", "Find in the woods"], ["house", "Homestead, farm"], ["mist", "Not explored yet"]] if short else [["you", "You"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"], ["keep_bandit", "Lair: bandits, the dead, beasts..."],
+		["find", "Find in the woods"], ["house", "Homestead, farm"], ["mist", "Not explored yet"]] if short else [["you", "You"], ["waystone", "Waystone – click to go home"], ["camp", "Goblin camp"], ["cleared", "Camp cleared"], ["keep_bandit", "Lair: bandits, the dead, beasts..."],
 			["encampment", "Goblin encampment"], ["wolf", "Wolves, bears"], ["cave", "Cave"], ["ruin", "Ancient ruins"],
 			["shrine", "Corrupted shrine"], ["bandit", "Bandits"], ["battle", "Battlefield"], ["witch", "Witches"], ["hamlet", "Robbers' hamlet"], ["serpent", "Serpent Stones"], ["blight", "The Corrupted Forest"], ["guardian", "The Guardian"], ["grove", "Ancient Grove"], ["chest", "Chest you have found"], ["find", "Find in the woods"], ["q_offer", "Quest to take"], ["q_ready", "Quest to hand in"], ["q_goal", "Where a quest leads"], ["house", "Homestead, farm"], ["roof", "Buildings, ruins"],
 			["trees", "Woodland"], ["meadow", "Meadow, glade"], ["path", "Path"], ["water", "Water"],
@@ -316,6 +340,8 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.keep_icon(ci, c + Vector2(9, 0), "dead", true, 0.8)
 		"you":
 			MapView.player_icon(ci, c, Vector2(0, -1), 0.9)
+		"waystone":
+			MapView.waystone_icon(ci, c, 0.85)
 		"camp":
 			MapView.camp_icon(ci, c, true, 1.0)
 		"cleared":

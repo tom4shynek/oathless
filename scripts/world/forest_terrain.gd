@@ -36,6 +36,10 @@ const TILE: int = 96
 
 const PLATEAU_C: Vector2 = Vector2(34.0, -36.0)
 const PLATEAU_R: float = 34.0
+## Two ramps up the plateau's cliff (directions from its middle, radians): from the village's path in the
+## south-west and from the cave's path in the east. Each a gentle slope RAMP_HALF wide on either side.
+const RAMPS: Array[float] = [2.6, 0.3]
+const RAMP_HALF: float = 3.6
 const HILL_C: Vector2 = Vector2(-46.0, 42.0)
 const HILL_R: float = 42.0
 ## Every heath hill: x, z, radius.
@@ -337,7 +341,30 @@ func plateau_mask(p: Vector2) -> float:
 	if p.distance_to(PLATEAU_C) > PLATEAU_R + 13.0:
 		return crag_mask(p)
 	var d: float = p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0
-	return maxf(1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, d), crag_mask(p))
+	return maxf(_with_ramp(p, 1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, d)), crag_mask(p))
+
+
+## 1 in the middle of a ramp up the plateau, fading to 0 a little past its sides.
+func ramp_weight(p: Vector2) -> float:
+	var q: Vector2 = p - PLATEAU_C
+	var w: float = 0.0
+	for a: float in RAMPS:
+		var dir: Vector2 = Vector2.from_angle(a)
+		var along: float = q.dot(dir)
+		if along < PLATEAU_R - 16.0 or along > PLATEAU_R + 18.0:
+			continue
+		w = maxf(w, 1.0 - smoothstep(RAMP_HALF, RAMP_HALF + 2.6, absf(q.cross(dir))))
+	return w
+
+
+## How much of the plateau's height a point has, the ramps laid in: an even slope from 12 m inside the rim to 12 m out.
+func _with_ramp(p: Vector2, cliff: float) -> float:
+	var w: float = ramp_weight(p)
+	if w <= 0.0:
+		return cliff
+	var slope_: float = clampf((PLATEAU_R + 12.0 - p.distance_to(PLATEAU_C)) / 24.0, 0.0, 1.0)
+	slope_ = slope_ * slope_ * (3.0 - 2.0 * slope_) * 0.35 + slope_ * 0.65  # soft at the top and the foot
+	return lerpf(cliff, slope_, w)
 
 
 func crag_mask(p: Vector2) -> float:
@@ -423,7 +450,7 @@ func _raw_height(p: Vector2) -> float:
 			h += 6.5 * (1.0 - smoothstep(0.0, 1.0, hd)) * (0.85 + 0.15 * n_detail.get_noise_2d(p.y, p.x))
 	if p.distance_to(PLATEAU_C) < PLATEAU_R + 13.0:
 		var top: float = 8.0 + n_base.get_noise_2d(p.x * 2.5, p.y * 2.5) * 1.6
-		h += (1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0)) * top
+		h += _with_ramp(p, 1.0 - smoothstep(PLATEAU_R - 2.2, PLATEAU_R + 2.2, p.distance_to(PLATEAU_C) + n_rim.get_noise_2d(p.x, p.y) * 10.0)) * top
 	if pond_dist(p) < 1.4:
 		for i: int in _ponds.size():
 			var q: Vector4 = _ponds[i]

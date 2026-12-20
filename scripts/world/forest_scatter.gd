@@ -432,7 +432,7 @@ func _cliff_rocks() -> void:
 			for k: int in 3:
 				var off: float = [-2.6, -0.4, 1.8][k] + rng.randf_range(-0.6, 0.6)
 				var p: Vector2 = terrain.PLATEAU_C + dir.rotated(rng.randf_range(-0.03, 0.03)) * (rim + off)
-				if not _inside(p.x, p.y, 2.0) or rng.randf() < 0.15:
+				if not _inside(p.x, p.y, 2.0) or rng.randf() < 0.15 or terrain.ramp_weight(p) > 0.0:
 					continue
 				var fam: String = "rock_tall" if (k == 1 and rng.randf() < 0.5) else "boulder_large"
 				var sc: float = rng.randf_range(1.4, 2.4) if k != 2 else rng.randf_range(0.9, 1.6)
@@ -455,7 +455,7 @@ func _rocks() -> void:
 		var x: float = rng.randf_range(-terrain.WIDE + 2.0, terrain.WIDE - 2.0)
 		var z: float = rng.randf_range(-terrain.HALF + 2.0, terrain.BOTTOM - 2.0)
 		var s: float = terrain.slope(x, z)
-		if s < 0.22 or not _inside(x, z, 2.0) or terrain.place_mask(Vector2(x, z)) > 0.5:
+		if s < 0.22 or not _inside(x, z, 2.0) or terrain.place_mask(Vector2(x, z)) > 0.5 or terrain.ramp_weight(Vector2(x, z)) > 0.0:
 			continue
 		if not _free(x, z, 1.4):
 			continue

@@ -9,7 +9,7 @@ iOS later.
   the 1056 × 1152 m Wildwood world (meadows, ponds, plateau, homesteads, the goblin encampment, the Corrupted Forest in the north with
   seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones – each twice, the second mirrored under its own name, with outskirts round it), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 19 kinds of animals and enemies (and the rare White Stag that leaves the Enchanting Stone: dropped on a weapon in the backpack it enchants it, +1 to +9) with
-  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M (zoom with the wheel or + / −, small things show only when zoomed in), character and backpack on I, talents on K, the quest journal by its button, three active skills on Q / right mouse / R, the pause menu on Esc, twelve crafting stations by the homestead (E), building with the hammer (key 6): walls, floors and roofs of building materials made at the Builder's Bench, furniture made piece by piece.
+  their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M (zoom with the wheel or + / −, small things show only when zoomed in), character and backpack on I, talents on K, the quest journal by its button, three active skills on Q / right mouse / R, the pause menu on Esc, twelve crafting stations by the homestead (E), the Waystone by them (click its sign on the full map to travel home), building with the hammer (key 6): walls, floors and roofs of building materials made at the Builder's Bench, furniture made piece by piece.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -51,7 +51,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -87,6 +87,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds.py
 # the second set (lore_, folk_, war_, hex_, dell_), same folder and options
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds2.py
+# the Waystone by the homestead (waystone_01; `-- proposals` also builds the three other proposals, shown with the showcase's --waystone=NN)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/waystone.py
 # the third set for the bigger world (lost_: tower, stone knight, aqueduct, burnt cottage, lookout, lean-to, cistern, tomb, shrine, walls)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds3.py
 # the sounds of the wood (birds, wind, brook, rain, thunder, wings, crows) → assets/audio, then re-import
@@ -227,6 +229,8 @@ python3 tools/quests/quest_docs.py
   `QuestLog` keeps the state and hears what happens (`killed`, `talked`, `touched`, `reached`, `built`, `crafted`, `refresh`); `QuestWorld3D` (`main.quests`) puts it in the world (givers, quest things, talks, rewards) and the game feeds it through its `on_*` functions; UI: `DialogueWindow` (the game camera stays), `QuestTracker`, `QuestJournal` (no key, a button in `MenuButtons`), `MapView.quest_pins`, the sign over a head `QuestMarker3D` (shapes in `quest_mark.gdshader`).
   The map's look and what shows at which zoom = `MapLook` (`DEFAULT`).
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. Day and night: `WorldClock` (`main.clock`).
+- The Waystone: model `StationYard.WAYSTONE` (placed by `_waystone()` beside the cottage, `sites["waystone"]`), its sign on the map `MapView.waystone_icon`, the click `WorldMap.travel_home`, the journey `WaystoneTravel` (`main.waystone`: gather, the mist eye of `waystone_veil.gdshader`, arrive; a blow breaks it).
+- The plateau by the village is climbed by two ramps, `ForestTerrain.RAMPS` (height and `plateau_mask` through `_with_ramp`, no rim rocks where `ramp_weight` > 0), with paths up them in `WorldPlaces.RAMP_PATHS` (last in `paths()`, so the other paths keep their places).
 - New recipe = `RecipeDefinition` in `data/recipes/` (its window, filters and test follow by themselves). New station = `StationDefinition` in
   `data/stations/` + its spot in `StationYard.SPOTS`.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
