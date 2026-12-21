@@ -323,7 +323,7 @@ const PLACE_WORDS: Dictionary = {
 	"wolf": "Wolves' land – they hunt in packs", "bear": "Bears' land – slow, but they hit hard", "cave": "A cave – spiders in the dark",
 	"ruin": "Ancient ruins – the dead walk here", "shrine": "A corrupted shrine", "bandit": "Bandits' camp", "battle": "An old battlefield – restless dead",
 	"witch": "Witches' hollow", "hamlet": "Robbers' hamlet", "serpent": "Serpent Stones", "blight": "The Corrupted Forest – treants",
-	"guardian": "The Guardian's Hollow – the boss", "grove": "The Ancient Grove – its great chest"}
+	"guardian": "The Guardian's Hollow – the boss", "grove": "The Ancient Grove – its great chest", "mine": "A mine – ore to dig, and those who hold it"}
 const KEEPER_WORDS: Dictionary = {
 	"bandit": "Held by bandits", "dead": "The dead walk here", "spider": "Giant spiders", "slime": "Slimes", "treant": "Treants",
 	"goblin": "Goblins", "beast": "Wild beasts"}
@@ -606,7 +606,7 @@ static func badge(ci: CanvasItem, p: Vector2, r: float, tint: Color) -> Dictiona
 ## A parchment seal with a small drawing: the places of WorldPlaces.
 static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
 	var tint: Color = {"shrine": Color(0.42, 0.22, 0.5), "ruin": Color(0.3, 0.45, 0.42), "cave": Color(0.36, 0.34, 0.33),
-		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4), "guardian": Color(0.2, 0.34, 0.12), "grove": Color(0.5, 0.42, 0.14), "blight": Color(0.17, 0.26, 0.14)}.get(kind, Color(0.55, 0.3, 0.16))
+		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4), "guardian": Color(0.2, 0.34, 0.12), "grove": Color(0.5, 0.42, 0.14), "blight": Color(0.17, 0.26, 0.14), "mine": Color(0.4, 0.3, 0.24)}.get(kind, Color(0.55, 0.3, 0.16))
 	var bd: Dictionary = badge(ci, p, 12.0 * k, tint)
 	var fg: Color = bd["fg"]
 	var hole: Color = bd["hole"]
@@ -635,6 +635,10 @@ static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0)
 			for s: float in [-1.0, 1.0]:
 				ci.draw_polyline(PackedVector2Array([at.call(0, 1), at.call(s * 4.0, -3), at.call(s * 3.5, -8)]), fg, 1.7 * k, true)
 				ci.draw_line(at.call(s * 4.0, -3), at.call(s * 7.5, -5), fg, 1.4 * k, true)
+		"mine":  # two crossed picks
+			for s: float in [-1.0, 1.0]:
+				ci.draw_line(at.call(s * 6.0, 7), at.call(-s * 4.0, -5), fg, 1.8 * k, true)
+				ci.draw_polyline(PackedVector2Array([at.call(-s * 8.5, -1.5), at.call(-s * 6.0, -5.5), at.call(-s * 1.5, -7.5)]), fg, 2.2 * k, true)
 		"bandit":
 			ci.draw_line(at.call(-6, 6), at.call(5, -6), fg, 2.2 * k, true)
 			ci.draw_line(at.call(6, 6), at.call(-5, -6), fg, 2.2 * k, true)

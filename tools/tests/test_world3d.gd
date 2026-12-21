@@ -554,6 +554,17 @@ func _test_combat(world: ForestWorld) -> void:
 	var big: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["band"] == WildSiteLayouts.GOBLINS and s.get("grown", false)).size()
 	_check("goblin camps: 40+ camps away from the spawn, 3 goblins each, 6 in the grown ones", camps.camps.size() >= 40 and far and big >= 8
 		and camps.enemies().size() == (camps.camps.size() + big) * 3, "%d camps (%d grown), %d goblins" % [camps.camps.size(), big, camps.enemies().size()])
+	var in_mine: Array = []
+	for mid: String in ["copper_mine", "iron_mine", "coal_mine"]:
+		var mc: Vector2 = WorldPlaces.centre(mid)
+		var reach: float = float(WorldPlaces.PLACES[mid]["radius"]) + 2.0
+		for c: Vector2 in camps.camps:
+			if c.distance_to(mc) < reach:
+				in_mine.append("camp in " + mid)
+		for site: Dictionary in world.scatter.wild_sites:
+			if (site["at"] as Vector2).distance_to(mc) < reach + float(site["radius"]):
+				in_mine.append("%s in %s" % [site["id"], mid])
+	_check("the mines stand on free ground: no goblin camp or small find in them", in_mine.is_empty(), str(in_mine))
 	var ruins: Vector2 = world.scatter.sites["ruins"]
 	var at_ruins: int = camps.enemies().filter(func(e: Enemy3D) -> bool: return Vector2(e.global_position.x, e.global_position.z).distance_to(ruins) < 16.0).size()
 	var smoke: QuestDefinition = QuestDefinition.by_id("bram_smoke")
@@ -1928,15 +1939,15 @@ func _test_wildlife(world: ForestWorld) -> void:
 	for e: Enemy3D in wild.enemies():
 		kinds[e.definition.id] = true
 		if e.definition.elite:
-			elites[e.definition.id] = elites.get(e.definition.id, []) + [WorldPlaces.at(e.ground(), 2.0)]
+			elites[e.definition.id] = elites.get(e.definition.id, []) + [WorldPlaces.at(e.ground(), 2.0, true)]
 		if e.definition.temper == "aggressive" and e.ground().distance_to(sp) < 35.0:
 			near_danger += 1
 		if not wild._open_ground(e.ground(), 0.1):
 			in_rock.append("%s at %s" % [e.definition.id, e.ground()])
 		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
-	_check("17 kinds of creatures live in the wild", kinds.size() == 17, str(kinds.size()))
+	_check("18 kinds of creatures live in the wild (the goblin shaman since the copper mine)", kinds.size() == 18, str(kinds.size()))
 	_check("elites rule their places", elites == {"alpha_wolf": ["wolf_territory", "moonfang_den"], "giant_bear": ["bear_territory", "grizzly_dell"], "ancient_guardian": ["ancient_ruins", "fallen_spires"],
-		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"]}, str(elites))
+		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"], "goblin_shaman": ["copper_mine"]}, str(elites))
 	var strangers: PackedStringArray = []
 	var treants: int = 0
 	for e: Enemy3D in wild.enemies():
@@ -2881,6 +2892,20 @@ func _test_quests(world: ForestWorld) -> void:
 	bag[q1.objectives[1]["target"]] = 99
 	log.refresh()
 	_check("a quest with all steps done waits to be handed in", log.state(q1.id) == "ready")
+	var list_q: QuestDefinition = quests["tor_ore"]
+	var list_before: Dictionary = log.quests.duplicate(true)
+	if list_q.after != "":
+		log.quests[list_q.after] = {"state": "done", "steps": [], "choice": ""}
+	log.take(list_q)
+	bag["iron_ore"] = 2
+	bag["coal"] = 99
+	log.refresh()
+	var whole: bool = log.step_span(list_q) == Vector2i(0, 3) and log.have(list_q, 0) == 0 and log.have(list_q, 1) == 2 and log.have(list_q, 2) == int(list_q.objectives[2]["count"])
+	var to_mines: bool = list_q.objectives.all(func(o: Dictionary) -> bool: return o["place"] == {"copper_ore": "copper_mine", "iron_ore": "iron_mine", "coal": "coal_mine"}[o["target"]])
+	_check("a list of things to gather shows and counts whole at once; ore asked for points to its mine", whole and to_mines and log.state(list_q.id) == "active",
+		"span %s have %d %d %d" % [log.step_span(list_q), log.have(list_q, 0), log.have(list_q, 1), log.have(list_q, 2)])
+	log.quests = list_before
+	log.tracked.erase(list_q.id)
 	var got: Array = []
 	log.rewarded.connect(func(xp: int, _c: int, _i: Dictionary) -> void: got.append(xp))
 	log.hand_in(q1)
@@ -3043,12 +3068,42 @@ func _test_story(world: ForestWorld) -> void:
 		if oid in ["ore_copper", "ore_iron", "ore_coal"] and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_ORE_TO + 4.0:
 			ores[oid] = ores.get(oid, 0) + 1
 	_check("copper, iron and coal to mine within a walk of home (Chapter I)", ores.get("ore_copper", 0) >= 24 and ores.get("ore_iron", 0) >= 20 and ores.get("ore_coal", 0) >= 8, str(ores))
+	var mines_ok: bool = true
+	var mines_said: String = ""
+	var home_at: Vector2 = world.scatter.sites.get("homestead", ForestTerrain.CLEARING_C)
+	for kind: String in ["copper", "iron", "coal"]:
+		var mid: String = kind + "_mine"
+		var mc: Vector2 = WorldPlaces.centre(mid)
+		var own: int = 0
+		var other: int = 0
+		for t: Dictionary in world.harvest.targets:
+			if (t["pos"] as Vector2).distance_to(mc) < 18.0 and (t["def"] as HarvestableDefinition).kind == "rock":
+				var hid: String = (t["def"] as HarvestableDefinition).id
+				if hid == "ore_" + kind:
+					own += 1
+				elif hid.begins_with("ore_"):
+					other += 1
+		var lv: int = world.levels.level_at(mc)
+		var d: float = mc.distance_to(home_at)
+		mines_said += "%s own %d other %d lv %d at %.0f m; " % [mid, own, other, lv, d]
+		mines_ok = mines_ok and own >= 12 and other <= 1 and lv >= 5 and lv <= 7 and d > 180.0 and d < 260.0 and world.scatter.sites.has(mid) and world.place_name(mc.x, mc.y) == WorldPlaces.PLACES[mid]["name"]
+	var ore_q: QuestDefinition = QuestDefinition.by_id("story_ore")
+	_check("three mines round home (copper, iron, coal), each full of its own ore, guarded at level 5-7; Tor's quest points to them",
+		mines_ok and [ore_q.objectives[0]["place"], ore_q.objectives[1]["place"], ore_q.objectives[2]["place"]] == ["copper_mine", "iron_mine", "coal_mine"], mines_said)
+	var dig: Vector2 = WorldPlaces.centre("iron_mine")
 	var glints: LooseGlints = LooseGlints.new()
 	root.add_child(glints)
 	glints.setup(world.harvest, player)
 	player.global_position = Vector3(ForestTerrain.CLEARING_C.x, world.height_at(ForestTerrain.CLEARING_C.x, ForestTerrain.CLEARING_C.y), ForestTerrain.CLEARING_C.y)
 	glints.refresh()
 	_check("things lying about near you twinkle", glints.multimesh.visible_instance_count >= 10, str(glints.multimesh.visible_instance_count))
+	player.global_position = Vector3(dig.x, world.height_at(dig.x, dig.y), dig.y)
+	glints.refresh()
+	var ore_glints: int = 0  # (a headless run keeps no multimesh transforms: count the ore round the mine, which twinkles over its rock at ORE_LIFT)
+	for t: Dictionary in world.harvest.targets_near(dig, LooseGlints.REACH):
+		ore_glints += 1 if t["alive"] and LooseGlints.ORES.has((t["def"] as HarvestableDefinition).id) else 0
+	ore_glints = mini(ore_glints, glints.multimesh.visible_instance_count) if LooseGlints.ORE_LIFT > LooseGlints.LIFT + 0.5 else 0
+	_check("ore twinkles too, over its rock", ore_glints >= 10, "%d of %d near %s" % [ore_glints, glints.multimesh.visible_instance_count, dig])
 	glints.queue_free()
 	var wake: QuestDefinition = QuestDefinition.by_id("story_wake_up")
 	qw._give(0, 0, {"short_sword": 1})

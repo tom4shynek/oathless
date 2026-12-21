@@ -106,6 +106,8 @@ func _init(seed_value: int) -> void:
 	paths = WorldPlaces.paths()
 	path = paths[0]
 	for id: String in WorldPlaces.PLACES:
+		if WorldPlaces.PLACES[id].get("late", false):
+			continue  # levelled later, as the small finds are (ForestLocations.build_late), so the land round them stays as it was
 		var c: Vector2 = WorldPlaces.centre(id)
 		_places.append(Vector3(c.x, c.y, WorldPlaces.PLACES[id]["radius"]))
 		var outskirts: Dictionary = PlaceOutskirts.OUTSKIRTS.get(WorldPlaces.original(id), {})
@@ -299,7 +301,7 @@ func _pick_openings(seed_value: int) -> void:
 		keep_off.append(Vector3(pond["at"].x, pond["at"].y, pond["size"].x + 4.0))
 	for id: String in WorldPlaces.PLACES:
 		var c: Vector2 = WorldPlaces.centre(id)
-		if c.y < -HALF:
+		if c.y < -HALF or WorldPlaces.PLACES[id].get("late", false):  # the glades lie as before the mines came
 			continue
 		keep_off.append(Vector3(c.x, c.y, float(WorldPlaces.PLACES[id]["radius"]) + 8.0))
 	var made: int = 0
@@ -416,7 +418,7 @@ func _bake_taint(seed_value: int) -> void:
 	var others: Array[Vector3] = []
 	for id: String in WorldPlaces.PLACES:
 		var c: Vector2 = WorldPlaces.centre(id)
-		if c.y < BLIGHT_FROM + 40.0:
+		if c.y < BLIGHT_FROM + 40.0 and not WorldPlaces.PLACES[id].get("late", false):
 			(own if WorldPlaces.PLACES[id]["icon"] == "blight" else others).append(Vector3(c.x, c.y, WorldPlaces.PLACES[id]["radius"]))
 	for pond: Dictionary in WorldPlaces.PONDS:
 		others.append(Vector3(pond["at"].x, pond["at"].y, (pond["size"] as Vector2).x))

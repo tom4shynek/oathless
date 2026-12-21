@@ -28,6 +28,9 @@ const GROUND: Dictionary = {
 	"guardian_hollow": [[ForestTerrain.CH_MUD, 0.9, 0.7], [ForestTerrain.CH_FLOOR, 1.35, 0.9], [ForestTerrain.CH_MOSS, 1.1, 0.5]],
 	"ancient_grove": [[ForestTerrain.CH_MOSS, 1.1, 0.9], [ForestTerrain.CH_FLOOR, 0.9, 0.35]],
 	"serpent_stones": [[ForestTerrain.CH_GRAVEL, 0.8, 0.65], [ForestTerrain.CH_MOSS, 1.2, 0.7]],
+	"copper_mine": [[ForestTerrain.CH_GRAVEL, 1.0, 0.75], [ForestTerrain.CH_DIRT, 0.6, 0.6]],
+	"iron_mine": [[ForestTerrain.CH_DIRT, 1.0, 0.8], [ForestTerrain.CH_GRAVEL, 0.5, 0.6]],
+	"coal_mine": [[ForestTerrain.CH_MUD, 0.9, 0.7], [ForestTerrain.CH_GRAVEL, 0.6, 0.6], [ForestTerrain.CH_FLOOR, 1.3, 0.8]],
 }
 
 ## Flat things no grass should grow through: their radius.
@@ -55,9 +58,24 @@ func build_north() -> void:
 	_build_side(true)
 
 
+## ... and the places added later (WorldPlaces "late": the mines), after the small finds and on random streams that
+## are given back as they were, so that nothing else moves for them.
+func build_late() -> void:
+	var keep: Array[int] = [s.srng.state, s.grng.state]
+	for id: String in WorldPlaces.PLACES:
+		if WorldPlaces.PLACES[id].get("late", false):
+			var c: Vector2 = WorldPlaces.centre(id)
+			var r: float = WorldPlaces.PLACES[id]["radius"]
+			t.flatten(c, r - 2.0, 6.0)
+			t.keep_clear(c, r)
+			_place(id, c, r)
+	s.srng.state = keep[0]
+	s.grng.state = keep[1]
+
+
 func _build_side(north: bool) -> void:
 	for id: String in WorldPlaces.PLACES:
-		if (WorldPlaces.centre(id).y < -t.HALF) != north:
+		if (WorldPlaces.centre(id).y < -t.HALF) != north or WorldPlaces.PLACES[id].get("late", false):
 			continue
 		_place(id, WorldPlaces.centre(id), WorldPlaces.PLACES[id]["radius"])
 

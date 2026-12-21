@@ -80,7 +80,7 @@ func _spot() -> Vector2:
 		var p: Vector2 = me + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(APPEAR_NEAR, APPEAR_FAR)
 		if absf(p.x) > ForestTerrain.WIDE - 12.0 or p.y < -ForestTerrain.TOP + 12.0 or p.y > ForestTerrain.BOTTOM - 12.0:
 			continue
-		if WorldPlaces.at(p, 6.0) != "" or p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + 8.0 or world.terrain.pond_dist(p) < 1.4:
+		if WorldPlaces.at(p, 6.0, true) != "" or p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + 8.0 or world.terrain.pond_dist(p) < 1.4:
 			continue
 		if _open_ground(p, definition.body_radius_3d + 0.6):
 			return p

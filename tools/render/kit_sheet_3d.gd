@@ -18,6 +18,7 @@ const GROUPS: Dictionary = {
 	"wolf": [["wolf"], 300, "Wolf Territory"],
 	"ancient": [["anc"], 300, "Ancient Ruins"],
 	"cave": [["cave"], 300, "Forest Cave"],
+	"mine": [["mine"], 360, "The mines: copper, iron, coal"],
 	"shrine": [["shrine"], 300, "Ancient Forest Shrine"],
 	"rune": [["rune"], 360, "Finds in the woods: what the old people left"],
 	"old": [["old"], 360, "Finds in the woods: abandoned things"],
@@ -42,7 +43,7 @@ const GROUPS: Dictionary = {
 const BUILT: Array[String] = ["hut", "well", "log_pile", "crates", "haystack", "signpost", "fence", "ruin_wall",
 	"ruin_arch", "ruin_pillar", "standing_stone"]
 ## First word of the location sets (tools/blender/locations.py) and of the finds (forest_finds.py, forest_finds2.py, forest_finds3.py).
-const LOCATIONS: Array[String] = ["wolf", "anc", "cave", "shrine", "rune", "old", "camp", "giant", "lore", "folk", "war", "hex", "dell", "lost", "boss", "ironwood", "elder", "mooncap", "forest", "blightwood", "blight", "bramble", "hollow"]
+const LOCATIONS: Array[String] = ["wolf", "anc", "cave", "shrine", "rune", "old", "camp", "giant", "lore", "folk", "war", "hex", "dell", "lost", "mine", "boss", "ironwood", "elder", "mooncap", "forest", "blightwood", "blight", "bramble", "hollow"]
 const ROCKY: Array[String] = ["slab", "stones", "mossy_stone", "paving"]
 const PAD: int = 14
 const LABEL_H: int = 20

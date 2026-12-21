@@ -265,4 +265,4 @@ func _next_heading(from: Vector2) -> Vector2:
 func _roamable(p: Vector2) -> bool:
 	return absf(p.x) < ForestTerrain.WIDE - 20.0 and p.y < ForestTerrain.BOTTOM - 20.0 and p.y > -ForestTerrain.TOP + 20.0 \
 		and world.is_walkable(p.x, p.y) and world.terrain.pond_dist(p) > 1.5 and world.terrain.taint(p) < 0.02 \
-		and WorldPlaces.at(p, PLACE_MARGIN) == "" and p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R + PLACE_MARGIN
+		and WorldPlaces.at(p, PLACE_MARGIN, true) == "" and p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R + PLACE_MARGIN

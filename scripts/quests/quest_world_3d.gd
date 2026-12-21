@@ -351,6 +351,11 @@ func pins() -> Array:
 		if q != null and log.state(qid) == "active":
 			var i: int = log.current_step(q)
 			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1, q.main])
+			var span: Vector2i = log.step_span(q)
+			for k: int in range(span.x, span.y):  # the rest of a list of things, each where it is to be had (ore: its mine)
+				var o: Dictionary = q.objectives[k]
+				if k != i and o.get("place", "") != "" and log.have(q, k) < int(o.get("count", 1)):
+					out.append([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), log.tracked.find(qid) + 1, q.main])
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
 				out.append_array(_hunted(q, q.objectives[i]))
 	return out

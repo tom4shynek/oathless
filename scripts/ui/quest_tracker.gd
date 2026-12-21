@@ -63,12 +63,13 @@ func _draw() -> void:
 			_text(font, Vector2(26, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
 			y += 24.0
 		else:
+			var span: Vector2i = log.step_span(q)
 			var cur: int = log.current_step(q)
 			for i: int in q.objectives.size():
 				var o: Dictionary = q.objectives[i]
-				if i > cur:  # later steps stay hidden
+				if i >= span.y:  # later steps stay hidden (a list of things to gather shows whole)
 					break
-				if i < cur and log.tracked.size() > 3:  # many quests: only what is to do now
+				if i < span.x and log.tracked.size() > 3:  # many quests: only what is to do now
 					continue
 				var need: int = int(o.get("count", 1))
 				var have: int = log.have(q, i)

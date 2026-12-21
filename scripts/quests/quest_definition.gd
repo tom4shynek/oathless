@@ -63,7 +63,7 @@ static func line(o: Dictionary) -> String:
 	var target: String = o.get("target", "")
 	var place: String = QuestDefinition.place_name(o.get("place", ""))
 	if o.get("label", "") != "":
-		return o["label"] + (("  ·  " + place) if place != "" and o["kind"] in ["kill", "find", "use"] else "")
+		return o["label"] + (("  ·  " + place) if place != "" and o["kind"] in ["kill", "find", "use", "gather"] else "")
 	match o.get("kind", ""):
 		"kill":
 			var e: String = target.replace("_", " ").capitalize()
@@ -72,7 +72,8 @@ static func line(o: Dictionary) -> String:
 			return "Defeat %d %s" % [count, e] + (("  ·  " + place) if place != "" else "")
 		"gather":
 			var item: ItemDefinition = ItemDefinition.by_id(target)
-			return "Gather %s" % (item.display_name if item != null else target)
+			var what: String = item.display_name if item != null else target
+			return ("%s  ·  %s" % [what, place]) if place != "" else "Gather " + what  # with its place it is short enough to fit
 		"craft":
 			var made: ItemDefinition = ItemDefinition.by_id(target)
 			return "Make %s" % (made.display_name if made != null else target)

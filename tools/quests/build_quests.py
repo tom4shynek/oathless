@@ -76,6 +76,10 @@ def needed_stations(q, rec, raw, lv):
     return sorted(x for x in need if x not in FIRST), level
 
 
+# Ore a quest asks for is pointed to its mine (WorldPlaces), unless the quest names another place.
+ORE_MINES = {"copper_ore": "copper_mine", "iron_ore": "iron_mine", "coal": "coal_mine"}
+
+
 def s(v):
     return '"%s"' % str(v).replace("\\", "\\\\").replace('"', '\\"')
 
@@ -164,6 +168,10 @@ def quest(qid, q, stations=()):
             d.update(count=o[2], place=o[3])
         elif k in ("gather", "craft", "build"):
             d.update(count=o[2])
+            if len(o) > 3:  # where it is to be had: the map shows it
+                d.update(place=o[3])
+            elif k == "gather" and o[1] in ORE_MINES:  # ore: its mine
+                d.update(place=ORE_MINES[o[1]])
         elif k in ("find", "use"):
             d.update(place=o[2], model=o[3])
         elif k == "follow":

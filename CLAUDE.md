@@ -52,11 +52,11 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
-# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine,rune,old,camp,giant,lore,folk,war,hex,dell,lost,boss,grove,rare,blight)
+# Kit contact sheets → docs/wildwood/ (needs a window; --groups=trees,undergrowth,rocks,wood,built,goblin,wolf,ancient,cave,shrine,rune,old,camp,giant,lore,folk,war,hex,dell,lost,boss,grove,rare,blight,mine)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/kit_sheet_3d.gd
 # The small locations put together from their sets → docs/locations/ (needs a window; --only=forest_cave)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/location_sheet.gd
@@ -90,6 +90,8 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds.py
 # the second set (lore_, folk_, war_, hex_, dell_), same folder and options
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds2.py
+# the mines (mine_: adits, carts, rails, ore crates, heaps, headframe, bloomery ...) into the same folder (only=mine_adit), then bake_footprints.gd
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/mines.py
 # the Waystone by the homestead (waystone_01; `-- proposals` also builds the three other proposals, shown with the showcase's --waystone=NN)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/waystone.py
 # the third set for the bigger world (lost_: tower, stone knight, aqueduct, burnt cottage, lookout, lean-to, cistern, tomb, shrine, walls)
@@ -238,6 +240,7 @@ python3 tools/quests/quest_docs.py
   The map's look and what shows at which zoom = `MapLook` (`DEFAULT`). On the full map a tracked quest's goal is a gold zone with its number on a gold coin, the same as in the tracker (`MapView._goal`, `quest_badge`, `GOAL_ZONE` m;
   pins from `QuestWorld3D.pins()` are `[where, kind, title, line, number]`), and pointing at a sign shows a dark tooltip (`MapView.tips`: whatever draws a sign calls `_hit()` with its name and words).
   The legend is short, in groups (`WorldMap._fill_legend`): a new kind of sign gets a line there only if hovering it is not enough.
+  Gather steps that follow one another are worked on together (`QuestLog.step_span`: shown, counted and pinned at once); ore asked for points to its mine (`ORE_MINES` in `build_quests.py`).
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. A side quest asking for things made at a station waits for it (`QuestDefinition.stations`, worked out by `build_quests.py`, which also raises its level). Day and night: `WorldClock` (`main.clock`).
 - The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).
   `Story` (`main.story`) holds what the story gates: which stations stand (`is_built`, a step `("station", id)` shows its outline, E builds it from `StationDefinition.build_cost`), the empty start (`begin()`), raids of a step that kills at a site.
@@ -251,6 +254,7 @@ python3 tools/quests/quest_docs.py
   `data/stations/` + its spot in `StationYard.SPOTS`.
 - A gatherable added after the forest was laid out gets `own_stream = true` (placed by `ForestScatter._own_streams`, its home patches too), so nothing else moves.
 - Things lying about near the player twinkle (`LooseGlints`, every harvestable of kind `loose`); what the Prologue needs also lies round the homestead (`home_patches`).
+- A place added after the world was laid out gets `"late": true` in `WorldPlaces` (the three mines): the terrain leaves it out, `ForestLocations.build_late()` levels and builds it after everything, and only `WorldPlaces.at(..., true)` sees it, so nothing else moves.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
   where it grows in `ForestScatter`. New place = `WorldPlaces` + `LocationLayouts`.
 - A brook = an entry in `ForestStreams.STREAMS` (from a hill or a pond, points downhill); everything that stands somewhere asks `terrain.brook_dist(p)` to keep out of them. A landmark = `WorldPlaces.LANDMARKS`. A kind of wood = `WorldPlaces.WOODS` + its rules in `ForestScatter` (density, `tree_for`, `_bush_for`).

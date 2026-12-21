@@ -79,6 +79,21 @@ func current_step(q: QuestDefinition) -> int:
 	return q.objectives.size()
 
 
+## Steps that are worked on together: gather steps that follow one another are one shopping list, all shown at once.
+## Returns [first, end) round the current step (just the current step if it is not a gather).
+func step_span(q: QuestDefinition) -> Vector2i:
+	var cur: int = current_step(q) if quests.has(q.id) else 0  # not taken yet: from its first step
+	if cur >= q.objectives.size() or q.objectives[cur]["kind"] != "gather":
+		return Vector2i(cur, mini(cur + 1, q.objectives.size()))
+	var first: int = cur
+	while first > 0 and q.objectives[first - 1]["kind"] == "gather":
+		first -= 1
+	var end: int = cur + 1
+	while end < q.objectives.size() and q.objectives[end]["kind"] == "gather":
+		end += 1
+	return Vector2i(first, end)
+
+
 func have(q: QuestDefinition, index: int) -> int:
 	return quests.get(q.id, {}).get("steps", [])[index] if quests.has(q.id) else 0
 
@@ -139,6 +154,10 @@ func refresh(only: QuestDefinition = null) -> void:
 		var q: QuestDefinition = QuestDefinition.by_id(id)
 		if q == null or (only != null and q != only) or quests[id]["state"] != "active":
 			continue
+		var span: Vector2i = step_span(q)
+		for k: int in range(span.x, span.y):  # a list of things is counted all together
+			if q.objectives[k]["kind"] == "gather":
+				_set_step(q, k, mini(count_items.call(q.objectives[k]["target"]), int(q.objectives[k].get("count", 1))))
 		var i: int = current_step(q)
 		while i < q.objectives.size():
 			var o: Dictionary = q.objectives[i]

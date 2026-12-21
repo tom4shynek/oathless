@@ -1,12 +1,15 @@
 class_name LooseGlints
 extends MultiMeshInstance3D
-## Makes the things lying about (harvestables of kind "loose": branches, stones, fibre, grass, flint, bones ...)
+## Makes the things lying about (harvestables of kind "loose": branches, stones, fibre, grass, flint, bones ...) and ore (ORES)
 ## easier to find: near the player each has a small warm twinkle over it that now and then flashes
 ## (assets/shaders/world/loose_glint.gdshader). `main.get_node("LooseGlints")`.
 
 const REACH: float = 22.0
 const MAX: int = 160
 const LIFT: float = 0.38
+## Ore worth a pickaxe twinkles too, over the top of its rock.
+const ORES: PackedStringArray = ["ore_copper", "ore_iron", "ore_coal", "ore_crystal", "ore_ancient"]
+const ORE_LIFT: float = 1.15
 
 var player: Node3D
 var harvest: ForestHarvest
@@ -45,9 +48,11 @@ func refresh() -> void:
 	for t: Dictionary in harvest.targets_near(me, REACH):
 		if n >= MAX:
 			break
-		if not t["alive"] or (t["def"] as HarvestableDefinition).kind != "loose":
+		var def: HarvestableDefinition = t["def"]
+		var ore: bool = ORES.has(def.id)
+		if not t["alive"] or (def.kind != "loose" and not ore):
 			continue
 		var p: Vector2 = t["pos"]
-		multimesh.set_instance_transform(n, Transform3D(Basis(), Vector3(p.x, harvest.world.height_at(p.x, p.y) + LIFT, p.y)))
+		multimesh.set_instance_transform(n, Transform3D(Basis(), Vector3(p.x, harvest.world.height_at(p.x, p.y) + (ORE_LIFT if ore else LIFT), p.y)))
 		n += 1
 	multimesh.visible_instance_count = n

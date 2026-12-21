@@ -188,7 +188,7 @@ func _hunt() -> bool:
 		var way: PackedVector2Array = []
 		for k: int in range(-10, 13):
 			var p: Vector2 = centre + across * k * 10.0
-			if world.is_walkable(p.x, p.y) and world.terrain.pond_dist(p) > 1.4 and world.terrain.taint(p) < 0.02 and WorldPlaces.at(p, 6.0) == "":
+			if world.is_walkable(p.x, p.y) and world.terrain.pond_dist(p) > 1.4 and world.terrain.taint(p) < 0.02 and WorldPlaces.at(p, 6.0, true) == "":
 				way.append(p)
 		if way.size() < 16:
 			continue
@@ -217,7 +217,7 @@ func _wagon() -> bool:
 		var i: int = clampi(near + (_rng.randi_range(14, 26) * (1 if _rng.randf() < 0.5 else -1)), 1, road.size() - 2)
 		var along: Vector2 = (road[i + 1] - road[i - 1]).normalized()
 		var at: Vector2 = road[i] + along.orthogonal() * (5.0 if _rng.randf() < 0.5 else -5.0)
-		if at.distance_to(_here()) < 50.0 or not world.is_walkable(at.x, at.y) or WorldPlaces.at(at, 8.0) != "" or world.terrain.taint(at) > 0.02 \
+		if at.distance_to(_here()) < 50.0 or not world.is_walkable(at.x, at.y) or WorldPlaces.at(at, 8.0, true) != "" or world.terrain.taint(at) > 0.02 \
 				or world.terrain.brook_dist(at) < 4.0 or world.terrain.place_mask(at) > 0.05 or _near_site(at, 10.0):
 			continue
 		_set_wagon(at, along)

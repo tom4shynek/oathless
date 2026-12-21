@@ -607,11 +607,11 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > Ore.
-> Copper, green rock. Iron, red rock. Coal, black. The hills.
+> Copper, green rock. Iron, red rock. Coal, black. Three old mines round here, one for each. They're on your map.
 > A lot. Keep it. You'll smelt it yourself.
 
 - *Player:* Where do I find it?  
-  *Tor:* Rocks. Hills. The plateau. Bring a pick.
+  *Tor:* Copper mine south, iron west, coal north. Somebody sits in each. Rocks glint when you're close. Bring a pick.
 - *Player:* Why so much?  
   *Tor:* A sword is mostly mistakes.
 - *Accept:* I'll mine.  ·  *Decline:* Later.

@@ -339,6 +339,7 @@ func run() -> void:
 		await _tell(0.1)
 		ForestWildSites.new(self).build()
 		ForestLocations.new(self).build_north()
+		ForestLocations.new(self).build_late()
 	await _bake_cover_grid()
 	lap.call("built")
 	await _tell(0.24, "Growing the forest")
@@ -886,6 +887,12 @@ func _region_at(x: float, z: float) -> String:
 
 ## Grass thick where the sun reaches, forest floor plants under the trees. Strips one
 ## chunk deep are sown on all cores, each from its own random stream, then put together.
+## Inside one of the mines (WorldPlaces "late"), whose ground is worked bare.
+static func _in_mine(p: Vector2) -> bool:
+	var id: String = WorldPlaces.at(p, -1.0, true)
+	return id != "" and WorldPlaces.PLACES[id].get("late", false)
+
+
 func _ground_cover() -> void:
 	var strips: int = ceili(terrain.BOTTOM / CHUNK) - floori(-terrain.TOP / CHUNK)
 	_strips.resize(strips)
@@ -933,8 +940,8 @@ func _sow_strip(k: int) -> void:
 			var p: Vector2 = Vector2(px, pz)
 			if terrain.path_dist(p) < 1.3 or terrain.pond_dist(p) < 1.05 or terrain.slope(px, pz) > 0.35:
 				continue
-			if terrain.place_mask(p) > 0.6 and r.randf() < 0.7:
-				continue  # trampled ground in the camps and ruins
+			if terrain.place_mask(p) > 0.6 and r.randf() < (0.94 if _in_mine(p) else 0.7):
+				continue  # trampled ground in the camps and ruins; the mines are worked bare
 			if p.distance_squared_to(arena) < 196.0 and r.randf() < 0.85:
 				continue  # the Guardian's floor
 			if not _free(px, pz, 0.15):

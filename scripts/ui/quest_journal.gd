@@ -181,7 +181,7 @@ func _show(q: QuestDefinition) -> void:
 	j.custom_minimum_size.x = RIGHT - 20
 	_page.add_child(j)
 	_page.add_child(UiStyle.text("STEPS", 13, Color(UiStyle.TEXT_DIM, 0.8)))
-	var cur: int = log.current_step(q) if log.quests.has(q.id) else 0
+	var cur: int = log.step_span(q).y - 1  # a list of things to gather shows whole
 	for i: int in q.objectives.size():
 		var o: Dictionary = q.objectives[i]
 		var need: int = int(o.get("count", 1))

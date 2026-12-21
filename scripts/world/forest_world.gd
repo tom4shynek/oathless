@@ -182,7 +182,7 @@ func place_name(x: float, z: float) -> String:
 	var sites: Dictionary = scatter.sites
 	if p.distance_to(ForestTerrain.ENCAMP_C) < ForestTerrain.ENCAMP_R + 4.0:
 		return "Goblin Encampment"
-	var place: String = WorldPlaces.at(p)
+	var place: String = WorldPlaces.at(p, 4.0, true)
 	if place != "":
 		return WorldPlaces.PLACES[place]["name"]
 	for key: String in SITE_NAMES:

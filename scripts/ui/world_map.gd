@@ -309,7 +309,7 @@ func _fill_legend() -> void:
 			grid.add_child(_legend_row(e[0], e[1], 16))
 		_legend_box.add_child(grid)
 	_legend_box.add_child(_heading("Dangerous places"))
-	_legend_box.add_child(_icon_strip(["wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "blight", "guardian", "grove"]))
+	_legend_box.add_child(_icon_strip(["wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "mine", "blight", "guardian", "grove"]))
 	_legend_box.add_child(_small_text("Grey sign = cleared", 14))
 	if float(view.look.get("minor_at", 99999.0)) < 99999.0:
 		_legend_box.add_child(_small_text("Zoom in to see camps, lairs and finds", 14))
@@ -391,7 +391,7 @@ func _legend_icon(ci: Control, kind: String) -> void:
 			MapView.camp_icon(ci, c, true, 1.0)
 		"encampment":
 			MapView.encampment_icon(ci, c + Vector2(0, 3), true, 0.85)
-		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "blight", "guardian", "grove":
+		"wolf", "cave", "ruin", "shrine", "bandit", "battle", "witch", "hamlet", "serpent", "mine", "blight", "guardian", "grove":
 			MapView.place_icon(ci, c, kind, 0.95)
 		"chest":
 			MapView.chest_icon(ci, c, 1.1)

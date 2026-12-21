@@ -317,10 +317,10 @@ QUESTS = {
     ),
     "story_ore": dict(
         giver="tor", name="Stone and Ore", level=3, kind="Chapter I", main=True, chain="story_iron", keep=True,
-        objectives=[("gather", "copper_ore", 14), ("gather", "iron_ore", 10), ("gather", "coal", 18)],
+        objectives=[("gather", "copper_ore", 14, "copper_mine"), ("gather", "iron_ore", 10, "iron_mine"), ("gather", "coal", 18, "coal_mine")],
         rewards=dict(xp=120, coin=10, items={"stone": 15}),
-        offer=T("Ore.", "Copper, green rock. Iron, red rock. Coal, black. The hills.", "A lot. Keep it. You'll smelt it yourself."),
-        ask=[("Where do I find it?", "Rocks. Hills. The plateau. Bring a pick."),
+        offer=T("Ore.", "Copper, green rock. Iron, red rock. Coal, black. Three old mines round here, one for each. They're on your map.", "A lot. Keep it. You'll smelt it yourself."),
+        ask=[("Where do I find it?", "Copper mine south, iron west, coal north. Somebody sits in each. Rocks glint when you're close. Bring a pick."),
              ("Why so much?", "A sword is mostly mistakes.")],
         accept="I'll mine.", decline="Later.",
         waiting="Hm. More.",

@@ -1,6 +1,15 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-21 – Three mines round home: copper, iron, coal
+
+- 39 new kit models (`tools/blender/mines.py`, families `mine_*`): three adits, a collapsed adit, headframe, winch, carts, rails, ore crates and heaps, veins in rock, spoil, chute, barrows, sheds, tools, props, bloomery, charcoal stack, washing trough, signs, a lamp. Sheet: `docs/wildwood/wildwood_mine.png`.
+- Three new places (`WorldPlaces`, `LocationLayouts`, pictures `docs/locations/*_mine.jpg`): Copper Mine south (-107, 211, goblins with a shaman), Iron Mine west (-194, -46, bandits), Coal Mine north (38, -215, spiders and skeletons); levels 6, 6, 7; 13 ores of their own kind each (copper 1 iron, iron 1 coal). Own spawn groups `*_mine_*.tres` (own_stream). Map sign: two crossed picks.
+- Nothing else moves: the mines are `"late"` places. Terrain leaves them out of its place list, glades and taint, `ForestLocations.build_late()` levels and builds them after the small finds and the north (random states restored), and `WorldPlaces.at(p, margin, late)` sees them only when asked (map name, events, the stag, wild spawns). The 754 small finds stand exactly where they stood. The ground inside the mines is worked almost bare (`ForestScatter._in_mine`).
+- Tor's story ore quest points to the mines (a gather objective may name a place, 4th element in `quest_plan.py`). Ore twinkles over its rock (`LooseGlints.ORES`).
+- Quests: gather steps that follow one another are one list, shown and counted all at once (`QuestLog.step_span`; tracker, journal). Ore a quest asks for points to its mine (`build_quests.py` `ORE_MINES`): its line reads "Copper Ore · Copper Mine" and each mine still wanted gets a gold zone on the map. Showcase part `quest_lists`.
+- Tests: the mines (own ore, level, distance from home, name), free ground (no goblin camp or small find in them), 18 kinds of creatures (the goblin shaman). 427 passed.
+
 ## 2026-12-20 – Prologue: a sword at once, things to gather by the camp
 
 - Bram gives his old sword for the bucket of water (Wake Up); it goes straight into the hand (`ToolBelt`: a new weapon goes to an empty hand or one holding food). The old chest in the yard (quest 6, now "Bram's Old Chest") holds his old leathers (Scout tunic and boots).

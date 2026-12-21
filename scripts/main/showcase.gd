@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists"]
 
 var main: Node3D
 var dir: String = ""
@@ -175,6 +175,27 @@ func _home_ores() -> void:
 		await _physics(10)
 		await _view(id + "_close", from, 1.6, _ground3(best, 0.4))
 		await _view(id + "_off", best + (ForestTerrain.CLEARING_C - best).normalized() * 9.0, 2.4, _ground3(best, 0.5))
+
+
+## The three mines round home: each from above, from the game's camera among its guards, and all three on the map.
+func _mines() -> void:
+	player.health.invulnerable = true
+	for id: String in ["copper_mine", "iron_mine", "coal_mine"]:
+		var c: Vector2 = WorldPlaces.centre(id)
+		main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+		await _go(c + Vector2(0, 17), 22.0)
+		await _physics(10)
+		await _view(id + "_above", c + Vector2(9, 30), 19.0, _ground3(c + Vector2(0, -3), 0.0))
+		await _view(id + "_low", c + Vector2(-4, 13), 3.2, _ground3(c + Vector2(0, -8), 2.0))
+		main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
+		await _physics(30)
+		await _save(id + "_game")
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	map.set_open(true)
+	await _frames(20)
+	await _save("mines_map")
+	map.set_open(false)
 
 
 ## The main story's Chapter I in the world: the furnace's outline, the burnt farm, Grimble by the back way, a war totem,
@@ -551,6 +572,38 @@ func _glade_heal() -> void:
 	map.view.view_center = map._clamp_center(c)
 	await _frames(20)
 	await _save("heal_5_map")
+	map.set_open(false)
+
+
+## A quest asking for several things shows them all at once in the tracker; ore points to its mine on the map.
+func _quest_lists() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	await _go(home, 24.0)
+	main.explored.reveal_all()
+	var log: QuestLog = main.quests.log
+	log.tracked.clear()
+	for id: String in ["tor_ore", "maud_seed"]:
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null:
+			continue
+		var steps: Array = []
+		steps.resize(q.objectives.size())
+		steps.fill(0)
+		log.quests[id] = {"state": "active", "steps": steps, "choice": ""}
+		log.tracked.append(id)
+	player.inventory.add(ItemDefinition.by_id("iron_ore"), 2)
+	log.refresh()
+	log.tracking_changed.emit()
+	await _physics(10)
+	await _save("lists_tracker")
+	var map: WorldMap = main.world_map
+	map.set_open(true)
+	map.view.view_size = 620.0
+	map.view.view_center = map._clamp_center(home + Vector2(-60, 0))
+	await _frames(20)
+	await _save("lists_map")
 	map.set_open(false)
 
 

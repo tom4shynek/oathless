@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_grp"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/forest_goblin.tres" id="forest_goblin"]
+[ext_resource type="Resource" path="res://data/enemies/goblin_shaman.tres" id="goblin_shaman"]
+
+[resource]
+script = ExtResource("1_grp")
+id = "copper_mine_goblins"
+members = Array[ExtResource("2_def")]([ExtResource("goblin_shaman"), ExtResource("forest_goblin"), ExtResource("forest_goblin"), ExtResource("forest_goblin"), ExtResource("forest_goblin")])
+place = "copper_mine"
+own_stream = true
+spread = 9.0
+respawn_time = 300.0

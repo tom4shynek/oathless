@@ -28,6 +28,10 @@ const PLACES: Dictionary = {
 	"serpent_stones": {"name": "Serpent Stones", "at": Vector2(-282.0, 104.0), "radius": 24.0, "icon": "serpent", "level": 9},
 	"blight_gate": {"name": "Thorngate", "at": Vector2(140.0, -276.0), "radius": 20.0, "icon": "blight", "level": 14},
 	"wardens_rest": {"name": "Wardens' Rest", "at": Vector2(140.0, -313.0), "radius": 15.0, "icon": "blight", "level_of": "blight_gate", "level": 15},
+	# The three mines round home (added 2026-12-21 on free ground, nothing moved for them): copper south, iron west, coal north.
+	"copper_mine": {"name": "Copper Mine", "at": Vector2(-107.0, 211.0), "radius": 20.0, "icon": "mine", "late": true, "level": 6},
+	"iron_mine": {"name": "Iron Mine", "at": Vector2(-194.0, -46.0), "radius": 20.0, "icon": "mine", "late": true, "level": 6},
+	"coal_mine": {"name": "Coal Mine", "at": Vector2(38.0, -215.0), "radius": 20.0, "icon": "mine", "late": true, "level": 7},
 	# The new lands west, east and south of the first square: the great places once more.
 	"fallen_spires": {"name": "Fallen Spires", "at": Vector2(-440.0, -250.0), "radius": 24.0, "icon": "ruin", "copy": "ancient_ruins", "flip": true, "level": 14},
 	"deepdelve": {"name": "Deepdelve Cave", "at": Vector2(-448.0, -40.0), "radius": 22.0, "icon": "cave", "copy": "forest_cave", "flip": true, "level": 13},
@@ -216,8 +220,12 @@ static func offset(id: String, off: Vector2) -> Vector2:
 
 
 ## Id of the place a point lies in (with `margin` metres round its clearing), "" = none.
-static func at(p: Vector2, margin: float = 4.0) -> String:
+## Places added later ("late": the mines) stood on free ground: the passes that laid out the rest (small finds, camps,
+## chests, bands) don't see them, so that nothing of it moved; the names, the map and what happens later do (`late`).
+static func at(p: Vector2, margin: float = 4.0, late: bool = false) -> String:
 	for id: String in PLACES:
+		if not late and PLACES[id].get("late", false):
+			continue
 		if p.distance_to(PLACES[id]["at"]) < float(PLACES[id]["radius"]) + margin:
 			return id
 	return ""
