@@ -169,7 +169,7 @@ func on_built(rec: Dictionary) -> void:
 	var at: Vector3 = rec["pos"]
 	log.built(def, func(giver: String) -> bool:
 		var a: NpcActor3D = actors.get(giver)
-		return a == null or Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(at.x, at.z)) < 40.0)
+		return a == null or Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(at.x, at.z)) < 60.0)
 
 
 # ---------------------------------------------------------------- marks, things, people who walk along

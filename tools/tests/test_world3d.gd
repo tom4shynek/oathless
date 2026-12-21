@@ -3042,7 +3042,7 @@ func _test_story(world: ForestWorld) -> void:
 		var oid: String = (t["def"] as HarvestableDefinition).id
 		if oid in ["ore_copper", "ore_iron", "ore_coal"] and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_ORE_TO + 4.0:
 			ores[oid] = ores.get(oid, 0) + 1
-	_check("copper, iron and coal to mine within a walk of home (Chapter I)", ores.get("ore_copper", 0) >= 6 and ores.get("ore_iron", 0) >= 5 and ores.get("ore_coal", 0) >= 3, str(ores))
+	_check("copper, iron and coal to mine within a walk of home (Chapter I)", ores.get("ore_copper", 0) >= 24 and ores.get("ore_iron", 0) >= 20 and ores.get("ore_coal", 0) >= 8, str(ores))
 	var glints: LooseGlints = LooseGlints.new()
 	root.add_child(glints)
 	glints.setup(world.harvest, player)
@@ -3154,6 +3154,19 @@ func _test_story(world: ForestWorld) -> void:
 	_check("the back way: a gap in the palisade behind the encampment, Grimble outside it", way_open
 		and back_out.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.encamp_wall(back_out) + 8.0
 		and Vector2(qw.actors["grimble"].global_position.x, qw.actors["grimble"].global_position.z).distance_to(back_out) < 6.0)
+	var gate_log: QuestLog = QuestLog.new()
+	gate_log.has_station = func(id: String) -> bool: return id != "furnace"
+	var shiny: QuestDefinition = QuestDefinition.by_id("grimble_shiny")
+	var waits: bool = not gate_log.can_take(shiny)
+	gate_log.has_station = func(_id: String) -> bool: return true
+	_check("a side quest whose things are made at a station waits until it stands, and its level follows it", waits and gate_log.can_take(shiny)
+		and shiny.stations == PackedStringArray(["furnace"]) and shiny.level >= QuestDefinition.by_id("story_furnace").level
+		and QuestDefinition.by_id("wren_brother_fever").stations.has("alchemy_table"))
+	gate_log.free()
+	var gate: BuildPieceDefinition = load("res://data/build/gate_rail.tres")
+	var fence_q: QuestDefinition = QuestDefinition.by_id("maud_fence")
+	_check("Good Fences: fence, gateway and gate all of wooden blocks, as many as it asks for", gate.material != null and gate.material.id == "block_wood"
+		and fence_q.objectives[0]["count"] == 6 * 3 + 3 + 3 and (fence_q.objectives[1]["label"] as String).ends_with("by Maud"))
 	var way: WaystoneTravel = WaystoneTravel.new()
 	var refused: Array[bool] = [false]
 	way.allowed = func() -> bool: return false

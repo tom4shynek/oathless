@@ -18,7 +18,7 @@ Objectives (each one a line in the tracker, ticked off on its own):
    ("go", place)                                  ("talk", npc id)
    ("find", quest thing, place, kit model)        - a thing that stands in the world only for this quest, E takes it
    ("use", quest thing, place, kit model)         - E on a thing in the world (light, ring, lay down, read)
-   ("build", tab or piece id, count)              - with the hammer, within 30 m of the giver
+   ("build", tab or piece id, count)              - with the hammer, within 60 m of the giver
    ("craft", item id, count)                      ("night", "")  - the step can be done only between dusk and dawn
    ("follow", npc id, place)                      - the npc walks there, the player keeps near
    ("station", station id)                        - build a crafting station at its place (the main story's Story; a blue outline, E)
@@ -277,8 +277,8 @@ QUESTS = {
         summary="Drive off the wolves at night",
     ),
     "bram_roof": dict(
-        giver="bram", name="A Roof for the Wanderer", level=3, kind="Prologue", main=True, chain="story_wolves",
-        objectives=[("craft", "building_hammer", 1), ("station", "builder_bench"), ("craft", "block_wood", 20), ("build", "Foundations", 2), ("build", "Walls", 6), ("build", "Roofs", 2)],
+        giver="bram", name="A Roof for the Wanderer", level=3, kind="Prologue", main=True, chain="story_wolves", keep=True,
+        objectives=[("craft", "building_hammer", 1), ("station", "builder_bench"), ("gather", "block_wood", 20), ("build", "Foundations", 2), ("build", "Walls", 6), ("build", "Roofs", 2)],
         rewards=dict(xp=200, coin=15, items={"block_thatch": 20, "bed": 1}),
         offer=T("You can't sleep on my floor forever. My dog wants it back.", "Make yourself a hammer at the workbench. Then a Builder's Bench by the yard, and wood blocks at it.",
                 "Two floors, six walls, a roof. Doesn't need to be pretty. Mine wasn't, first time.", "Build it near here. I'll come and laugh at it."),
@@ -484,14 +484,14 @@ QUESTS = {
         journal="Wolves have taken two of Maud's sheep. Hunt five and bring her two pelts.", summary="Hunt wolves for Maud",
     ),
     "maud_fence": dict(
-        giver="maud", name="Good Fences", level=2, kind="Hollow Farm", chain="maud_sheep",
-        objectives=[("craft", "block_wood", 10), ("build", "fence_rail", 6), ("build", "gate_rail", 1)],
+        giver="maud", name="Good Fences", level=2, kind="Hollow Farm", chain="maud_sheep", keep=True,
+        objectives=[("gather", "block_wood", 24), ("build", "fence_rail", 6), ("build", "gateway_rail", 1), ("build", "gate_rail", 1)],
         rewards=dict(xp=100, coin=15, items={"block_wood": 20}),
-        offer=T("The fence. Look at it. My husband built it the year we wed.", "Built it badly, rest him.", "Six rails and a gate, round the fold. You've a hammer, haven't you?"),
+        offer=T("The fence. Look at it. My husband built it the year we wed.", "Built it badly, rest him.", "Six rails, a gateway and a gate, round the sheepfold here by the farm. You've a hammer, haven't you?"),
         accept="I'll mend it.", decline="Not a carpenter.",
         waiting="Sheep can count gaps, you know.",
         done=T("Straight! Straighter than his ever was.", "Take the leftover wood. I'll only burn it."),
-        journal="Maud wants a new fence round her sheepfold: six rail fences and a gate.", summary="Build Maud a fence and a gate",
+        journal="Maud wants a new fence round her sheepfold at Hollow Farm: six rail fences, a gateway and a gate, all of wooden blocks from the Builder's Bench. Build them near her.", summary="Build Maud a fence and a gate at Hollow Farm",
     ),
     "maud_seed": dict(
         giver="maud", name="Seed for Spring", level=3, kind="Hollow Farm",
@@ -974,8 +974,8 @@ QUESTS = {
         journal="Gideon wants the box under the hearth of his burnt house in Ashford.", summary="Find Gideon's box in Ashford",
     ),
     "gideon_bury": dict(
-        giver="gideon", name="Ashes to Earth", level=7, kind="Ashford", chain="gideon_heirloom",
-        objectives=[("craft", "block_stone", 10), ("build", "stone_steps", 1), ("use", "grave_marker_1", "ashford", "old_grave_01"), ("use", "grave_marker_2", "ashford", "old_grave_01"), ("use", "grave_marker_3", "ashford", "old_grave_01")],
+        giver="gideon", name="Ashes to Earth", level=7, kind="Ashford", chain="gideon_heirloom", keep=True,
+        objectives=[("gather", "block_stone", 10), ("build", "stone_steps", 1), ("use", "grave_marker_1", "ashford", "old_grave_01"), ("use", "grave_marker_2", "ashford", "old_grave_01"), ("use", "grave_marker_3", "ashford", "old_grave_01")],
         rewards=dict(xp=200, coin=0, items={"statue": 1}),
         offer=T("Nobody buried them. Nine people. Ashford had nine people.", "I can't lift the stones. My arm.", "Help me mark the graves. That's all. Just mark them."),
         accept="We'll mark them together.", decline="I can't.",
@@ -1044,8 +1044,8 @@ QUESTS = {
         journal="Brother Cuthbert collects fragments of an old chronicle from the Ancient Ruins.", summary="Bring Cuthbert five fragments",
     ),
     "cuthbert_bell_tower": dict(
-        giver="cuthbert", name="Ring for Supper", level=6, kind="Ancient Ruins", chain="cuthbert_fragments",
-        objectives=[("craft", "block_stone", 20), ("build", "Walls", 4), ("build", "pillar_stone", 2), ("use", "ruin_bell", "ancient_ruins", "lore_bell_01")],
+        giver="cuthbert", name="Ring for Supper", level=6, kind="Ancient Ruins", chain="cuthbert_fragments", keep=True,
+        objectives=[("gather", "block_stone", 20), ("build", "Walls", 4), ("build", "pillar_stone", 2), ("use", "ruin_bell", "ancient_ruins", "lore_bell_01")],
         rewards=dict(xp=200, coin=20, items={"candelabra": 1}),
         offer=T("There was a bell here once. The tower fell. The bell, remarkably, did not.", "Build me four walls and two pillars to hang it on.", "Every hermit needs a bell. Otherwise who calls him to supper?"),
         accept="I'll build it.", decline="Ring it yourself.",

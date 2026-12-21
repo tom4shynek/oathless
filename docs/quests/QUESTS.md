@@ -11,7 +11,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 5 | **Something to Eat** | Old Bram | 2 | Defeat rabbit ×2<br>Make roasted_meat ×2 | 60 XP, healing_bandage ×2 | Bench and Blade |
 | 6 | **Bram's Old Chest** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
 | 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×26 · homestead<br>Defeat Alpha Wolf ×1 · homestead | 300 XP, 15 coins, minor_health_potion ×3 | Bram's Old Chest |
-| 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Make block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
+| 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Gather block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
 | 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
 | 10 | **Iron?** | Old Bram | 3 | Speak with Tor Ashby | 60 XP | Smoke on the Hill |
 | 11 | **The Waystone Wakes** | Old Bram | 8 | Tune the Waystone with Bram · waystone | 300 XP, 40 coins, minor_health_potion ×2 | Chief of the Encampment |
@@ -21,7 +21,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 15 | **Burnt Fields** | Maud Hollins | 6 | Look over the burnt haystack · farm_fields<br>Look over the burnt cart · farm_fields<br>Defeat Goblins ×6 · farm_fields<br>Follow the tracks in the ash · farm_fields | 280 XP, 25 coins, herb_stew ×3 | Maud's Pantry |
 | 16 | **The Scared Rock** | Maud Hollins | 6 | Speak with Grimble | 80 XP | Burnt Fields |
 | 17 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
-| 18 | **Good Fences** | Maud Hollins | 2 | Make block_wood ×10<br>Build a fence ×6<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
+| 18 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×24<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
 | 19 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
 | 20 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
 | 21 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
@@ -69,13 +69,13 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 63 | **The Serpent's Coil** | Ingrith | 8 | Go to serpent_stones<br>Burn the serpent coil · serpent_stones<br>Burn the serpent coil · serpent_stones<br>Defeat Giant Spiders ×4 · serpent_stones | 230 XP, 50 coins, ancient_fragment ×3 |  |
 | 64 | **The Old Road North** | Ingrith | 11 | Go to wardens_rest<br>Open the Warden's door · wardens_rest<br>Speak with Ingrith | 450 XP, 80 coins, forestheart_wand ×1 | The Twelfth Stone |
 | 65 | **What the Fire Left** | Gideon Ashe | 6 | Go to ashford<br>Find Gideon's tin box · ashford<br>Defeat Bandits ×5 · ashford | 180 XP, 10 coins, hunters_pendant ×1 |  |
-| 66 | **Ashes to Earth** | Gideon Ashe | 7 | Make block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
+| 66 | **Ashes to Earth** | Gideon Ashe | 7 | Gather block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
 | 67 | **Lissa** | Gideon Ashe | 9 | Go to cutthroat_camp<br>Speak with Rook<br>Go to bandit_hideout<br>Find Lissa's ribbon · bandit_hideout<br>Defeat Bandits ×6 · bandit_hideout | 380 XP, 60 coins, ring_of_vitality ×1 | Ashes to Earth |
 | 68 | **Rainy Day** | Rook | 6 | Go to cutthroat_camp<br>Find Rook's hidden stash · cutthroat_camp | 150 XP, 50 coins, iron_dagger ×1 |  |
 | 69 | **Wanted** | Rook | 8 | Speak with Captain Aldous Grey<br>Speak with Rook | 200 XP | Rainy Day |
 | 70 | **A New Name** | Rook | 9 | Walk with rook to ashford<br>Speak with Gideon Ashe | 300 XP, 30 coins, wolf_pelt ×3 | Wanted · rook_atones |
 | 71 | **The Broken Chronicle** | Brother Cuthbert | 4 | Gather ancient_fragment ×5 | 140 XP, 30 coins, bookcase ×1 |  |
-| 72 | **Ring for Supper** | Brother Cuthbert | 6 | Make block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
+| 72 | **Ring for Supper** | Brother Cuthbert | 6 | Gather block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
 | 73 | **The Last Page** | Brother Cuthbert | 8 | Go to fallen_spires<br>Gather ancient_fragment ×10<br>Defeat Skeletons ×8 · fallen_spires<br>Speak with Brother Cuthbert | 320 XP, 40 coins, ancient_ring ×1 | Ring for Supper |
 | 74 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
 | 75 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
@@ -284,7 +284,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
   *Old:* Logs cut square. The bench makes ten at a go. Walls eat them like goats eat washing.
 - *Accept:* A house. Right.  ·  *Decline:* I like your floor.
 
-**Steps:** Make building_hammer ×1 → Wait for nightfall → Make block_wood ×20 → Build Foundations ×2 → Build Walls ×6 → Build Roofs ×2
+**Steps:** Make building_hammer ×1 → Wait for nightfall → Gather block_wood ×20 → Build Foundations ×2 → Build Walls ×6 → Build Roofs ×2
 
 **While waiting:** Hammer, bench, blocks. Walls first, then the roof. Unless you're a bird.
 
@@ -510,23 +510,23 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 #### Good Fences  (level 2, `maud_fence`)
 
-*Build Maud a fence and a gate*
+*Build Maud a fence and a gate at Hollow Farm*
 
 **Offer**
 
 > The fence. Look at it. My husband built it the year we wed.
 > Built it badly, rest him.
-> Six rails and a gate, round the fold. You've a hammer, haven't you?
+> Six rails, a gateway and a gate, round the sheepfold here by the farm. You've a hammer, haven't you?
 
 - *Accept:* I'll mend it.  ·  *Decline:* Not a carpenter.
 
-**Steps:** Make block_wood ×10 → Build a fence ×6 → Build a gate ×1
+**Steps:** Gather block_wood ×24 → Build a fence ×6 → Build gateway rail ×1 → Build a gate ×1
 
 **While waiting:** Sheep can count gaps, you know.
 
 **On hand-in:** Straight! Straighter than his ever was. Take the leftover wood. I'll only burn it.
 
-**Journal:** Maud wants a new fence round her sheepfold: six rail fences and a gate.
+**Journal:** Maud wants a new fence round her sheepfold at Hollow Farm: six rail fences, a gateway and a gate, all of wooden blocks from the Builder's Bench. Build them near her.
 
 **Rewards:** 100 XP, 15 coins, block_wood ×20
 
@@ -1620,7 +1620,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 - *Accept:* We'll mark them together.  ·  *Decline:* I can't.
 
-**Steps:** Make block_stone ×10 → Build stone steps ×1 → Raise a grave marker · ashford → Raise a grave marker · ashford → Raise a grave marker · ashford
+**Steps:** Gather block_stone ×10 → Build stone steps ×1 → Raise a grave marker · ashford → Raise a grave marker · ashford → Raise a grave marker · ashford
 
 **While waiting:** Nine names. I remember all nine.
 
@@ -1762,7 +1762,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 - *Accept:* I'll build it.  ·  *Decline:* Ring it yourself.
 
-**Steps:** Make block_stone ×20 → Build Walls ×4 → Build a stone pillar ×2 → Toll the ruin bell · ancient_ruins
+**Steps:** Gather block_stone ×20 → Build Walls ×4 → Build a stone pillar ×2 → Toll the ruin bell · ancient_ruins
 
 **While waiting:** Four walls, two pillars. Stone, if you love me.
 

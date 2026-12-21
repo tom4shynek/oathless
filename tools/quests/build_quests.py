@@ -11,6 +11,70 @@ import quest_plan as Q  # noqa: E402
 
 SCALE = {"tansy": 0.74, "mother_elm": 1.14, "grimble": 1.0, "hobb": 0.97}
 
+# ---------------------------------------------------------------- which stations a side quest needs
+# A side quest is offered only once the stations its things are made at stand (in the main story they are built one by
+# one), and its level is at least the level at which the story builds them. The stations' levels come from the story's
+# own steps ("station" objectives); stations the story does not build yet stand at LATER.
+LATER = {"alchemy_table": 9, "armor_station": 9, "enchanting_table": 10, "arcane_station": 20}
+FIRST = ("campfire", "workbench", "builder_bench")
+
+
+def _recipes():
+    import glob
+    import re
+    rec = {}
+    for f in glob.glob(os.path.join(ROOT, "data", "recipes", "*.tres")):
+        t = open(f).read()
+        ext = {m.group(2): m.group(1) for m in re.finditer(r'path="res://data/items/([^"]+)\.tres" id="([^"]+)"', t)}
+        res = re.search(r'result = ExtResource\("([^"]+)"\)', t)
+        st = re.search(r'stations = PackedStringArray\(([^)]*)\)', t)
+        if not res or ext.get(res.group(1)) is None:
+            continue
+        ing = [ext.get(a, a) for a, _n in re.findall(r'ExtResource\("([^"]+)"\): (\d+)', t)]
+        rec.setdefault(ext[res.group(1)], []).append((re.findall(r'"([^"]+)"', st.group(1)) if st else [], ing))
+    raw = set()
+    for sub in ("harvestables", "enemies"):  # what chests may hold is no sure way to get it
+        for f in glob.glob(os.path.join(ROOT, "data", sub, "*.tres")):
+            raw.update(re.findall(r'path="res://data/items/([^"]+)\.tres"', open(f).read()))
+    return rec, raw
+
+
+def station_levels():
+    lv = {sid: 1 for sid in FIRST}
+    for q in Q.QUESTS.values():
+        if q.get("main"):
+            for o in q["objectives"]:
+                if o[0] == "station":
+                    lv[o[1]] = min(lv.get(o[1], 99), q["level"])
+    for sid, l in LATER.items():
+        lv.setdefault(sid, l)
+    return lv
+
+
+def needed_stations(q, rec, raw, lv):
+    """(stations, level): the stations the cheapest way to everything the quest asks for is made at."""
+    def get(item, seen):
+        if item in raw or item not in rec or item in seen:
+            return 0, set()
+        best = None
+        for sts, ing in rec[item]:
+            at = min(sts, key=lambda x: lv.get(x, 99)) if sts else None
+            level, need = (lv.get(at, 99), {at}) if at else (0, set())
+            for i in ing:
+                l2, n2 = get(i, seen | {item})
+                level = max(level, l2)
+                need |= n2
+            if best is None or level < best[0]:
+                best = (level, need)
+        return best
+    need, level = set(), 0
+    for o in q["objectives"]:
+        if o[0] in ("gather", "craft", "build"):
+            l2, n2 = get(o[1], frozenset())
+            need |= n2
+            level = max(level, l2)
+    return sorted(x for x in need if x not in FIRST), level
+
 
 def s(v):
     return '"%s"' % str(v).replace("\\", "\\\\").replace('"', '\\"')
@@ -89,11 +153,13 @@ def npc(nid, n):
     return out
 
 
-def quest(qid, q):
+def quest(qid, q, stations=()):
     objs = []
     for o in q["objectives"]:
         k = o[0]
         d = {"kind": k, "target": o[1], "count": 1, "place": "", "model": "", "label": label(o)}
+        if k == "build":  # it counts only near the one who asked
+            d["label"] += " by " + Q.NPCS[q["giver"]]["name"].split(" ")[0]
         if k == "kill":
             d.update(count=o[2], place=o[3])
         elif k in ("gather", "craft", "build"):
@@ -113,6 +179,8 @@ def quest(qid, q):
         out += "keep_items = true\n"
     out += "id = %s\ngiver = %s\ndisplay_name = %s\nlevel = %d\narea = %s\nafter = %s\nneeds = %s\n" % (
         s(qid), s(q["giver"]), s(q["name"]), q["level"], s(q["kind"]), s(q.get("chain", "")), s(q.get("needs", "")))
+    if stations:
+        out += "stations = %s\n" % arr(stations)
     out += "objectives = Array[Dictionary](%s)\n" % gd(objs)
     out += "xp = %d\ncoins = %d\nitems = Dictionary[String, int](%s)\n" % (r.get("xp", 0), r.get("coin", 0), gd(r.get("items", {})))
     out += "offer = %s\nquestions = %s\naccept = %s\ndecline = %s\nwaiting = %s\ndone = %s\njournal = %s\nsummary = %s\n" % (
@@ -128,8 +196,16 @@ def main():
         os.makedirs(os.path.join(ROOT, "data", sub), exist_ok=True)
     for nid, n in Q.NPCS.items():
         open(os.path.join(ROOT, "data", "npcs", nid + ".tres"), "w").write(npc(nid, n))
+    rec, raw = _recipes()
+    lv = station_levels()
     for qid, q in Q.QUESTS.items():
-        open(os.path.join(ROOT, "data", "quests", qid + ".tres"), "w").write(quest(qid, q))
+        stations = []
+        if not q.get("main"):
+            stations, level = needed_stations(q, rec, raw, lv)
+            if level > q["level"]:
+                print("  %s waits for %s: level %d -> %d" % (qid, ", ".join(stations), q["level"], level))
+                q = dict(q, level=level)
+        open(os.path.join(ROOT, "data", "quests", qid + ".tres"), "w").write(quest(qid, q, stations))
     print("%d people and %d quests written" % (len(Q.NPCS), len(Q.QUESTS)))
 
 

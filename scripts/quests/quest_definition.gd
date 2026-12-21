@@ -19,6 +19,8 @@ extends Resource
 @export var after: String = ""
 ## "night" = given (and some steps done) only between dusk and dawn; another quest's choice id = only after that choice.
 @export var needs: String = ""
+## Stations the things it asks for are made at (written by build_quests.py): offered only once they stand.
+@export var stations: PackedStringArray = []
 @export var objectives: Array[Dictionary] = []
 @export var xp: int = 0
 @export var coins: int = 0

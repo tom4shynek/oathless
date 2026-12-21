@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+keep_items = true
 id = "maud_fence"
 giver = "maud"
 display_name = "Good Fences"
@@ -11,15 +12,15 @@ level = 2
 area = "Hollow Farm"
 after = "maud_sheep"
 needs = ""
-objectives = Array[Dictionary]([{"kind": "craft", "target": "block_wood", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "fence_rail", "count": 6, "place": "", "model": "", "label": "Build a fence"}, {"kind": "build", "target": "gate_rail", "count": 1, "place": "", "model": "", "label": "Build a gate"}])
+objectives = Array[Dictionary]([{"kind": "gather", "target": "block_wood", "count": 24, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "fence_rail", "count": 6, "place": "", "model": "", "label": "Build a fence by Maud"}, {"kind": "build", "target": "gateway_rail", "count": 1, "place": "", "model": "", "label": "Build gateway rail by Maud"}, {"kind": "build", "target": "gate_rail", "count": 1, "place": "", "model": "", "label": "Build a gate by Maud"}])
 xp = 100
 coins = 15
 items = Dictionary[String, int]({"block_wood": 20})
-offer = PackedStringArray("The fence. Look at it. My husband built it the year we wed.", "Built it badly, rest him.", "Six rails and a gate, round the fold. You've a hammer, haven't you?")
+offer = PackedStringArray("The fence. Look at it. My husband built it the year we wed.", "Built it badly, rest him.", "Six rails, a gateway and a gate, round the sheepfold here by the farm. You've a hammer, haven't you?")
 questions = PackedStringArray()
 accept = "I'll mend it."
 decline = "Not a carpenter."
 waiting = "Sheep can count gaps, you know."
 done = PackedStringArray("Straight! Straighter than his ever was.", "Take the leftover wood. I'll only burn it.")
-journal = "Maud wants a new fence round her sheepfold: six rail fences and a gate."
-summary = "Build Maud a fence and a gate"
+journal = "Maud wants a new fence round her sheepfold at Hollow Farm: six rail fences, a gateway and a gate, all of wooden blocks from the Builder's Bench. Build them near her."
+summary = "Build Maud a fence and a gate at Hollow Farm"

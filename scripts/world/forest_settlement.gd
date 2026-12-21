@@ -82,10 +82,9 @@ func _put_long(name: String, p: Vector2, yaw: float, half_len: float, along: Vec
 func build() -> void:
 	_homestead(t.CLEARING_C, 16.0, 24.0, true, "homestead")
 	_homestead(Vector2(16.0, 52.0), 4.0, 16.0, false, "farm")
-	# Hollow Farm's lower fields, towards the encampment (the main story's Chapter I burns them): open ground.
+	# Hollow Farm's lower fields, towards the encampment (the main story's Chapter I burns them): no trees, grass as anywhere.
 	s.sites["farm_fields"] = Vector2(37.0, 46.0)
 	s._reserve(37.0, 46.0, 11.0, "tree")
-	s._reserve(37.0, 46.0, 9.0)
 	_plateau_ruins()
 	_stone_ring()
 	_pond_ruin()

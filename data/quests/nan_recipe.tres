@@ -11,6 +11,7 @@ level = 7
 area = "Crone's Bog"
 after = ""
 needs = ""
+stations = PackedStringArray("cooking_station")
 objectives = Array[Dictionary]([{"kind": "gather", "target": "raw_meat", "count": 3, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "glowcap", "count": 2, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "wild_berry", "count": 5, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "herb_stew", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "talk", "target": "nan", "count": 1, "place": "", "model": "", "label": ""}])
 xp = 150
 coins = 0

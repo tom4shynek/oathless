@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+keep_items = true
 id = "gideon_bury"
 giver = "gideon"
 display_name = "Ashes to Earth"
@@ -11,7 +12,7 @@ level = 7
 area = "Ashford"
 after = "gideon_heirloom"
 needs = ""
-objectives = Array[Dictionary]([{"kind": "craft", "target": "block_stone", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "stone_steps", "count": 1, "place": "", "model": "", "label": "Build stone steps"}, {"kind": "use", "target": "grave_marker_1", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_2", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_3", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}])
+objectives = Array[Dictionary]([{"kind": "gather", "target": "block_stone", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "build", "target": "stone_steps", "count": 1, "place": "", "model": "", "label": "Build stone steps by Gideon"}, {"kind": "use", "target": "grave_marker_1", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_2", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}, {"kind": "use", "target": "grave_marker_3", "count": 1, "place": "ashford", "model": "old_grave_01", "label": "Raise a grave marker"}])
 xp = 200
 coins = 0
 items = Dictionary[String, int]({"statue": 1})

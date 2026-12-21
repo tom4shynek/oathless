@@ -35,6 +35,8 @@ func can_take(q: QuestDefinition) -> bool:
 		return false
 	if q.after != "" and quests.get(q.after, {}).get("state", "") != "done":
 		return false
+	if not Array(q.stations).all(func(id: String) -> bool: return has_station.call(id)):
+		return false
 	if q.needs == "night":
 		return is_night.call()
 	if q.needs != "":

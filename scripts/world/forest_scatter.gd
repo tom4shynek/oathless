@@ -1070,9 +1070,9 @@ func _own_streams() -> void:
 
 ## Outcrops of ore within a walk of the homestead (the main story's Chapter I mines there first): HOME_ORES, between
 ## HOME_ORE_FROM and HOME_ORE_TO m from the clearing, clear of the built places, from a stream of their own.
-const HOME_ORES: Dictionary[String, int] = {"ore_copper": 6, "ore_iron": 5, "ore_coal": 3}
-const HOME_ORE_FROM: float = 40.0
-const HOME_ORE_TO: float = 150.0
+const HOME_ORES: Dictionary[String, int] = {"ore_copper": 24, "ore_iron": 20, "ore_coal": 8}
+const HOME_ORE_FROM: float = 28.0
+const HOME_ORE_TO: float = 130.0
 
 
 func _home_ores() -> void:

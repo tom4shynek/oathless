@@ -145,7 +145,7 @@ PIECES = [
     ("gateway_rail", "build_gate_01", "Fence Gateway", "Posts for a gate in a rail fence.", "Fences", "fence", "build", ("block_wood", 3), {"gateway": True}),
     ("gateway_palisade", "build_gate_02", "Palisade Gateway", "A gateway in a palisade, under antlers and a banner.", "Fences", "fence", "build", ("block_wood", 6), {"gateway": True}),
 ] + [
-    ("gate_rail", "build_gate_leaf_01", "Rail Gate", "Hangs in a fence gateway. E opens it.", "Fences", "gate", "build", {"wood_plank": 3, "plant_fiber": 1}),
+    ("gate_rail", "build_gate_leaf_01", "Rail Gate", "Hangs in a fence gateway. E opens it.", "Fences", "gate", "build", ("block_wood", 3)),
     ("gate_palisade", "build_gate_leaf_02", "Palisade Gate", "Hangs in a palisade gateway. E opens it.", "Fences", "gate", "build", {"wood": 5, "plant_fiber": 2}),
     # ---- furniture
     ("table", "furn_table_01", "Kitchen Table", "A square table, a meal on it.", "Furniture", "free", "furniture", {"wood_plank": 4}),

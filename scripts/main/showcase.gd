@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores"]
 
 var main: Node3D
 var dir: String = ""
@@ -157,6 +157,24 @@ func _encampment() -> void:
 	await _frames(20)
 	await _save("encamp_map")
 	map.set_open(false)
+
+
+## The ore near home: the nearest iron and copper outcrops to the clearing, close and from a little off.
+func _home_ores() -> void:
+	for id: String in ["ore_iron", "ore_copper"]:
+		var best: Vector2 = Vector2.INF
+		for t: Dictionary in world.harvest.targets:
+			var p: Vector2 = t["pos"]
+			if (t["def"] as HarvestableDefinition).id == id and p.distance_to(ForestTerrain.CLEARING_C) < best.distance_to(ForestTerrain.CLEARING_C):
+				best = p
+		if best == Vector2.INF:
+			continue
+		print("%s nearest %.0f m from the clearing" % [id, best.distance_to(ForestTerrain.CLEARING_C)])
+		var from: Vector2 = best + (ForestTerrain.CLEARING_C - best).normalized() * 3.2
+		await _go(from, 20.0)
+		await _physics(10)
+		await _view(id + "_close", from, 1.6, _ground3(best, 0.4))
+		await _view(id + "_off", best + (ForestTerrain.CLEARING_C - best).normalized() * 9.0, 2.4, _ground3(best, 0.5))
 
 
 ## The main story's Chapter I in the world: the furnace's outline, the burnt farm, Grimble by the back way, a war totem,
