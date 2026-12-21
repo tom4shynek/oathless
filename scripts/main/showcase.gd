@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "enemy_levels"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "enemy_levels"]
 
 var main: Node3D
 var dir: String = ""
@@ -1559,6 +1559,37 @@ func _loose_looks() -> void:
 	await _go(best + Vector2(0, 3.0), 12.0)
 	await _frames(30)
 	await _save("loose_night")
+
+
+## Where the hares by the camp are (prints them) and how they look from the game's camera.
+func _hares() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	var qw: QuestWorld3D = main.quests
+	for id: String in ["story_wake_up", "bram_firewood", "story_fire", "story_bench"]:
+		qw.log.quests[id] = {"state": "done", "steps": [], "choice": ""}
+	qw.log.take(QuestDefinition.by_id("story_supper"))
+	qw._refresh_all()
+	var sp: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	await _go(sp, 15.0)
+	await _physics(240)
+	var near: Array = []
+	for e: Enemy3D in main.wild.enemies():
+		if e.definition.id == "rabbit":
+			var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
+			if p.distance_to(sp) < 110.0:
+				near.append(e)
+				print("hare %.0f m at (%.0f, %.0f) state %d visible %s awake %s home %.0f m" % [p.distance_to(sp), p.x, p.y, e.state, e.is_visible_in_tree(), e.process_mode != Node.PROCESS_MODE_DISABLED,
+					Vector2(e.home.x, e.home.z).distance_to(sp)])
+	print("hares within 110 m: %d" % near.size())
+	near.sort_custom(func(a: Enemy3D, b: Enemy3D) -> bool: return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	for k: int in mini(2, near.size()):
+		var h: Enemy3D = near[k]
+		await _go(Vector2(h.global_position.x, h.global_position.z) + Vector2(0, 7.0), 13.0)
+		await _frames(3)
+		await _save("hare_%d" % k)
+	await _go(sp, 60.0)
+	await _frames(10)
+	await _save("hares_above")
 
 func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 	var low: Camera3D = Camera3D.new()

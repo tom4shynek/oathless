@@ -10,7 +10,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 | 4 | **Bench and Blade** | Old Bram | 2 | Wait for nightfall<br>Make stone_axe ×1<br>Make stone_pickaxe ×1 | 80 XP, 5 coins | A Fire of Your Own |
 | 5 | **Something to Eat** | Old Bram | 2 | Defeat rabbit ×2<br>Make roasted_meat ×2 | 60 XP, healing_bandage ×2 | Bench and Blade |
 | 6 | **Bram's Old Chest** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
-| 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×3 · homestead | 150 XP, 10 coins, minor_health_potion ×2 | Bram's Old Chest |
+| 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×26 · homestead<br>Defeat Alpha Wolf ×1 · homestead | 300 XP, 15 coins, minor_health_potion ×3 | Bram's Old Chest |
 | 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Make block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
 | 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins<br>Defeat Goblins ×4 · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
 | 10 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | Smoke on the Hill |
@@ -239,22 +239,22 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 **Offer**
 
 > Hear that? Not yet. You will.
-> Every night this month they come down to the fence. Three of them. Grey, thin, and getting braver.
+> Every night this month they come down to the fence. More each time, and the big grey one behind them.
 > Wait for dark. Stand by the yard. Don't let them past the well.
 
 - *Player:* Why don't they go for you?  
   *Old:* Old meat. And I've a lamp they don't like. But lamps go out.
 - *Accept:* Let them come.  ·  *Decline:* Not tonight.
 
-**Steps:** Wait for nightfall → Defeat Wolves ×3 · homestead
+**Steps:** Wait for nightfall → Defeat Wolves ×26 · homestead → Defeat Alpha Wolf ×1 · homestead
 
 **While waiting:** Dark's when they come. Keep the sword in your hand.
 
-**On hand-in:** That's three that won't be back. You've a fighter's hands, lad. I wonder whose. Here, these were Wren's. Drink one if the next ones bite.
+**On hand-in:** Whole pack, and the old grey leader with them. They won't be back. You've a fighter's hands, lad. I wonder whose. Here, these were Wren's. Drink one if the next ones bite.
 
 **Journal:** Wolves come to the homestead's fence by night. Wait for dark and drive off the three of them.
 
-**Rewards:** 150 XP, 10 coins, minor_health_potion ×2
+**Rewards:** 300 XP, 15 coins, minor_health_potion ×3
 
 #### A Roof for the Wanderer  (level 3, `bram_roof`)
 

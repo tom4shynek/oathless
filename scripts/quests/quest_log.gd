@@ -14,7 +14,7 @@ signal rewarded(xp: int, coins: int, items: Dictionary)
 signal tracking_changed()
 
 ## How many quests the tracker shows at once.
-const TRACKED_MAX: int = 3
+const TRACKED_MAX: int = 8
 ## Steps that count things in the backpack ask it through this (item id -> how many); set by the game.
 var count_items: Callable = func(_id: String) -> int: return 0
 ## Night now? Set by the game (the sky).
@@ -84,9 +84,22 @@ func have(q: QuestDefinition, index: int) -> int:
 # ---------------------------------------------------------------- what happens in the world
 
 ## An enemy of this kind died at `at` (counts for a step with a place only there).
+## Kill steps that follow one another are one fight: a kill counts for whichever of them wants it
+## (the pack's leader may fall before its last wolf).
 func killed(enemy_id: String, at: Vector2) -> void:
-	_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool:
-		return o["kind"] == "kill" and o["target"] == enemy_id and (o.get("place", "") == "" or near_place.call(o["place"], at)))
+	for id: String in quests.keys():
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		if q == null or quests[id]["state"] != "active":
+			continue
+		var i: int = current_step(q)
+		while i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
+			var o: Dictionary = q.objectives[i]
+			if o["target"] == enemy_id and have(q, i) < int(o["count"]) and (o.get("place", "") == "" or near_place.call(o["place"], at)):
+				_set_step(q, i, have(q, i) + 1)
+				refresh(q)
+				_check_ready(q)
+				break
+			i += 1
 
 
 func talked(npc_id: String) -> void:

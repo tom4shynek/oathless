@@ -20,6 +20,10 @@ const THINGS_DIR: String = "res://assets/source_models/wildwood/%s.gltf"
 ## Quest things not modelled yet stand in as kit pieces that look alike.
 const STAND_IN: Dictionary = {"quest_bundle_01": "camp_stuff_01", "quest_box_01": "camp_stuff_02", "quest_hat_01": "camp_stuff_03", "quest_seed_01": "camp_stuff_03"}
 
+## A tracked kill step shows the nearest of its foes on the maps: this many, within this far.
+const HUNT_SHOWN: int = 4
+const HUNT_REACH: float = 80.0
+
 var world: ForestWorld
 var player: Player3D
 var clock: WorldClock
@@ -226,7 +230,7 @@ func _mark(n: NpcDefinition) -> Array:
 			"active":
 				found.append(["waiting", q.main])
 			"":
-				if log.can_take(q):
+				if offers(n, q):
 					found.append(["offer", q.main])
 	for qid: String in log.quests:  # someone a quest sends the player to
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
@@ -339,7 +343,50 @@ func pins() -> Array:
 		if q != null and log.state(qid) == "active":
 			var i: int = log.current_step(q)
 			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1, q.main])
+			if i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
+				out.append_array(_hunted(q, q.objectives[i]))
 	return out
+
+
+## Up to HUNT_SHOWN living foes a tracked kill step wants, near the player: small marks on the maps ("hunt").
+func _hunted(q: QuestDefinition, o: Dictionary) -> Array:
+	var out: Array = []
+	if player == null:
+		return out
+	var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	var found: Array = []
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.AWAKE):
+		var e: Enemy3D = n as Enemy3D
+		if e == null or e.is_dead() or e.definition == null or e.definition.id != o["target"]:
+			continue
+		var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
+		if p.distance_to(me) < HUNT_REACH:
+			found.append(p)
+	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(me) < b.distance_to(me))
+	for p: Vector2 in found.slice(0, HUNT_SHOWN):
+		out.append([p, "hunt", e_name(o["target"]), q.display_name, 0, q.main])
+	return out
+
+
+## Where the nearest living `enemy_id` is (awake or asleep), INF if none lives anywhere.
+func nearest_foe(enemy_id: String) -> Vector2:
+	if player == null:
+		return Vector2.INF
+	var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	var best: Vector2 = Vector2.INF
+	for n: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
+		var e: Enemy3D = n as Enemy3D
+		if e == null or e.is_dead() or e.definition == null or e.definition.id != enemy_id:
+			continue
+		var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
+		if best == Vector2.INF or p.distance_to(me) < best.distance_to(me):
+			best = p
+	return best
+
+
+static func e_name(id: String) -> String:
+	var path: String = "res://data/enemies/%s.tres" % id
+	return (load(path) as EnemyDefinition).display_name if ResourceLoader.exists(path) else id.capitalize()
 
 
 ## Where the quest's current step is to be done (or its giver, when it is ready or the step is anywhere).
@@ -357,6 +404,9 @@ func where(q: QuestDefinition) -> Vector2:
 		var t: NpcActor3D = actors[o["target"]]
 		return Vector2(t.global_position.x, t.global_position.z)
 	var place: String = o.get("place", "")
+	if place == "" and o["kind"] == "kill":
+		var foe: Vector2 = nearest_foe(o["target"])
+		return foe if foe != Vector2.INF else home
 	if place == "" and o["kind"] == "go":
 		place = o["target"]
 	return QuestDefinition.spot(world, place) if place != "" else home
@@ -420,13 +470,31 @@ func begin_talk(a: NpcActor3D) -> void:
 	_greet()
 
 
+## Whether `n` offers `q` now. A person gives one side quest at a time: the first of theirs that can be
+## taken, and only while none of their others is under way (the main story's quests are not held back).
+func offers(n: NpcDefinition, q: QuestDefinition) -> bool:
+	if not log.can_take(q):
+		return false
+	if q.main:
+		return true
+	for qid: String in n.quests:
+		var o: QuestDefinition = QuestDefinition.by_id(qid)
+		if o == null or o.main or o == q:
+			continue
+		if log.state(qid) in ["active", "ready"]:
+			return false
+		if n.quests.find(qid) < n.quests.find(q.id) and log.state(qid) == "" and log.can_take(o):
+			return false
+	return true
+
+
 ## The quests this giver has for the player now: to hand in, to take, taken.
 func quests_of(n: NpcDefinition) -> Array:
 	var out: Array = []
 	for want: String in ["ready", "", "active"]:
 		for qid: String in n.quests:
 			var q: QuestDefinition = QuestDefinition.by_id(qid)
-			if q == null or log.state(qid) != want or (want == "" and not log.can_take(q)):
+			if q == null or log.state(qid) != want or (want == "" and not offers(n, q)):
 				continue
 			out.append([q, want])
 	return out

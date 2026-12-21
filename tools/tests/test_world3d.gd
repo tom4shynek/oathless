@@ -2037,7 +2037,7 @@ func _test_guardian(world: ForestWorld) -> void:
 	for n: Node in hollow.get_children():
 		if n is ResourceDrop3D and not loot.has((n as ResourceDrop3D).item.id):
 			loot.append((n as ResourceDrop3D).item.id)
-	_check("it leaves the Forest Heart and its other treasures", loot.has("forest_heart") and loot.size() == 6, ", ".join(loot))
+	_check("it leaves the Forest Heart and its other treasures", ["forest_heart", "ancient_bark", "spirit_essence", "ancient_fragment", "guardian_seed", "forest_guardian_trophy"].all(func(id: String) -> bool: return loot.has(id)) and loot.size() <= 7, ", ".join(loot))  # a 7th may be a find of his level (LevelFinds)
 	_check("the gate opens when it falls", hollow.is_open() and hollow.fallen)
 	for i: int in 420:
 		await physics_frame
@@ -2889,6 +2889,17 @@ func _test_quest_world(world: ForestWorld) -> void:
 	qw._on_answered("complete")
 	_check("handing in takes the things and gives the rewards", qw.log.state(q.id) == "done" and player.inventory.get_amount("wood") == wood0 - 15 and told.has("completed:aldous_oil") and qw.talk.is_open == false and not paused,
 		"wood %d -> %d" % [wood0, player.inventory.get_amount("wood")])
+	var hobb: NpcDefinition = NpcDefinition.by_id("hobb")
+	var first_offers: Array = qw.quests_of(hobb).filter(func(e: Array) -> bool: return e[1] == "")
+	qw.log.take(QuestDefinition.by_id("hobb_wagon"))
+	var while_busy: Array = qw.quests_of(hobb).filter(func(e: Array) -> bool: return e[1] == "")
+	_check("a giver offers one side quest at a time", first_offers.size() == 1 and while_busy.is_empty() and qw.mark_of(hobb) == "waiting", "%d, %d" % [first_offers.size(), while_busy.size()])
+	var bandit: Enemy3D = _spawn_enemy(world, load("res://data/enemies/forest_bandit.tres"), player, player.global_position + Vector3(30.0, 0.0, 0.0))
+	var aim: Vector2 = qw.where(QuestDefinition.by_id("hobb_wagon"))
+	_check("a kill step anywhere points at the nearest such foe, not at the giver", aim.distance_to(Vector2(bandit.global_position.x, bandit.global_position.z)) < 1.0, str(aim))
+	bandit.queue_free()
+	qw.log.quests.erase("hobb_wagon")
+	qw.log.tracked.erase("hobb_wagon")
 	var maud: QuestDefinition = QuestDefinition.by_id("maud_sheep")
 	qw.log.take(maud)
 	var spot: Vector2 = QuestDefinition.spot(world, maud.objectives[0]["place"]) if maud.objectives[0]["place"] != "" else Vector2.ZERO
@@ -2991,6 +3002,21 @@ func _test_story(world: ForestWorld) -> void:
 	root.add_child(old)
 	old.load_state({})
 	_check("the story survives saving; old journeys keep every station", story2.enabled and story2.is_built("campfire") and not story2.is_built("workbench") and old.is_built("workbench"))
+	var waves: WaveStory = WaveStory.new()
+	var sizes: Array = []
+	for killed: int in [0, 3, 7, 12, 18, 20]:
+		sizes.append(waves._wave("story_wolves", "wolf", 26 - killed, Vector2.ZERO).size())
+	_check("the wolves come in five waves, ever more, the leader with the last", sizes == [3, 4, 5, 6, 9, 7], str(sizes))
+	waves.free()
+	var wolves: QuestDefinition = QuestDefinition.by_id("story_wolves")
+	log.quests[wolves.id] = {"state": "active", "steps": [1, 20, 0], "choice": ""}
+	var yard: Vector2 = QuestDefinition.spot(world, "homestead")
+	log.killed("alpha_wolf", yard)
+	var leader_counts: bool = log.have(wolves, 2) == 1 and log.current_step(wolves) == 1
+	for k: int in 6:
+		log.killed("wolf", yard)
+	_check("the leader may fall before the last wolf, and still counts", leader_counts and log.state(wolves.id) == "ready", "%s %s" % [leader_counts, log.state(wolves.id)])
+	log.quests.erase(wolves.id)
 	story.enabled = false
 	story.apply()
 	for n: Node in [qw, story, story2, old, stations, clock, player]:
@@ -3048,3 +3074,11 @@ func _test_levels(world: ForestWorld) -> void:
 		and LevelFinds.get_default() != null and LevelFinds.get_default().roll(3, 1.0, rng).is_empty() and not LevelFinds.get_default().roll(15, 1.0, rng).is_empty())
 	e.queue_free()
 
+
+
+## Story that only counts the beasts a wave would send (for the test of the waves).
+class WaveStory extends Story:
+	func _raid(_enemy: String, count: int, _at: Vector2) -> Array:
+		var out: Array = []
+		out.resize(count)
+		return out

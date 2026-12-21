@@ -68,6 +68,8 @@ func _draw() -> void:
 				var o: Dictionary = q.objectives[i]
 				if i > cur:  # later steps stay hidden
 					break
+				if i < cur and log.tracked.size() > 3:  # many quests: only what is to do now
+					continue
 				var need: int = int(o.get("count", 1))
 				var have: int = log.have(q, i)
 				var done: bool = have >= need

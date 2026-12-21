@@ -301,7 +301,7 @@ func _draw_marks() -> void:
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
 				quest_icon(_marks, qp, pin[1], qk, story)
-				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] == "goal" else "Quest"), words, pin[0])
+				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] == "goal" else ("To hunt" if pin[1] == "hunt" else "Quest")), words, pin[0])
 			elif circle and pin[1] == "goal":
 				var qd: Vector2 = (qp - size * 0.5).normalized()
 				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, STORY_BLUE if story else Color(0.95, 0.72, 0.25))
@@ -800,6 +800,10 @@ static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0,
 	k *= 1.35
 	var gold: Color = STORY_BLUE if story else Color(1.0, 0.78, 0.28)
 	var dark: Color = Color(0.02, 0.06, 0.18, 0.9) if story else Color(0.16, 0.09, 0.03, 0.9)
+	if kind == "hunt":  # a foe a tracked quest wants killed: a small gold dot with a dark rim
+		ci.draw_circle(p, 4.6 * k, dark)
+		ci.draw_circle(p, 3.2 * k, gold)
+		return
 	if kind == "goal":
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, dark, 5.0 * k, true)
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, gold, 2.6 * k, true)

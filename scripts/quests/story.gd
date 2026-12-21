@@ -16,6 +16,13 @@ signal changed
 const SITE_REACH: float = 3.2
 ## How far from the place the beasts of a raid start, metres.
 const RAID_FROM: float = 32.0
+## Raids that come in waves: quest id -> how many of each wave, and who leads the last one.
+const WAVES: Dictionary = {"story_wolves": [3, 4, 5, 6, 8]}
+const LEADER: Dictionary = {"story_wolves": "alpha_wolf"}
+## Beasts of a raid are this many levels above what they are made for (they came hungry).
+const RAID_LEVELS: int = 4
+## Seconds between one wave falling and the next coming out of the woods.
+const WAVE_PAUSE: float = 6.0
 ## Kept of what a new journey's backpack holds (the rest is earned in the story).
 const KEPT: PackedStringArray = ["wild_berry"]
 
@@ -31,6 +38,7 @@ var _wanted: Array[String] = []
 var _signs: Dictionary[String, QuestMarker3D] = {}
 var _raids: Dictionary[String, Array] = {}  # quest id -> the beasts sent
 var _tick: float = 0.0
+var _calm: Dictionary[String, float] = {}  # quest id -> seconds till its next wave
 ## What QuestWorld3D says a raid is for: [quest id, enemy id, how many, place] while such a step is on.
 var raid_wanted: Callable = func() -> Array: return []
 
@@ -144,8 +152,11 @@ func _process(delta: float) -> void:
 		var alive: Array = (_raids.get(qid, []) as Array).filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy3D).is_dead())
 		_raids[qid] = alive
 		if alive.is_empty() and int(want[2]) > 0:
-			_raids[qid] = _raid(want[1], int(want[2]), want[3])
-			alive = _raids[qid]
+			_calm[qid] = _calm.get(qid, WAVE_PAUSE * 0.5) - 1.0
+			if _calm[qid] <= 0.0:
+				_calm[qid] = WAVE_PAUSE
+				_raids[qid] = _wave(qid, want[1], int(want[2]), want[3])
+				alive = _raids[qid]
 		# Come so far, they go for the player if he stands by the yard (by night he is hard to notice).
 		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
 		var to: Vector2 = _yard(want[3])
@@ -159,7 +170,30 @@ static func _yard(at: Vector2) -> Vector2:
 	return at + (ForestTerrain.CLEARING_C - at).normalized() * 7.0
 
 
-## A band of `enemy` coming out of the woods to `place`.
+## The next wave of quest `qid`'s raid when `left` of `enemy` are still wanted: a whole raid at once
+## if it has no waves; else the wave those still wanted fall in, the leader with the last.
+func _wave(qid: String, enemy: String, left: int, at: Vector2) -> Array:
+	if not WAVES.has(qid) or enemy == LEADER.get(qid, ""):
+		return _raid(enemy, left, at)
+	var sizes: Array = WAVES[qid]
+	var total: int = 0
+	for n: int in sizes:
+		total += n
+	var killed: int = total - left
+	var upto: int = 0
+	for k: int in sizes.size():
+		upto += int(sizes[k])
+		if killed < upto:
+			var band: Array = _raid(enemy, upto - killed, at)
+			if k == sizes.size() - 1 and LEADER.has(qid):
+				band.append_array(_raid(LEADER[qid], 1, at))
+			if k > 0:
+				tell.call("Wave %d of %d" % [k + 1, sizes.size()], "More come out of the dark." if k < sizes.size() - 1 else "The leader of the pack comes with them.")
+			return band
+	return _raid(enemy, left, at)
+
+
+## A band of `enemy` coming out of the woods to `place`, hungrier than the wood about (RAID_LEVELS).
 func _raid(enemy: String, count: int, at: Vector2) -> Array:
 	var def: EnemyDefinition = load("res://data/enemies/%s.tres" % enemy) as EnemyDefinition
 	if def == null:
@@ -176,7 +210,10 @@ func _raid(enemy: String, count: int, at: Vector2) -> Array:
 	var members: Array[EnemyDefinition] = []
 	for i: int in count:
 		members.append(def)
-	return wild.add_travellers(members, PackedVector2Array([from, to]), 1.8, true, 2.5)
+	var band: Array[Enemy3D] = wild.add_travellers(members, PackedVector2Array([from, to]), 1.8, true, 2.5)
+	for e: Enemy3D in band:
+		e.set_level(e.made_for() + RAID_LEVELS)
+	return band
 
 
 func save_state() -> Dictionary:
