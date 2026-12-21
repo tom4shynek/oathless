@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://4ewxr48yfgy5"
-path="res://.godot/imported/anvil.gltf-bc7fe01a4983f794232de97a208bcb11.scn"
+uid="uid://cnbjkg3l6swe5"
+path="res://.godot/imported/story_burnt_01.gltf-9c3262567fe3049d750cda59485951fd.scn"
 
 [deps]
 
-source_file="res://assets/source_models/stations/anvil.gltf"
-dest_files=["res://.godot/imported/anvil.gltf-bc7fe01a4983f794232de97a208bcb11.scn"]
+source_file="res://assets/source_models/wildwood/story_burnt_01.gltf"
+dest_files=["res://.godot/imported/story_burnt_01.gltf-9c3262567fe3049d750cda59485951fd.scn"]
 
 [params]
 

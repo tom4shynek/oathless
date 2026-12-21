@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_weapons"
+giver = "tor"
+display_name = "The Weapon Bench"
+level = 5
+area = "Chapter I"
+after = "story_hides"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "weapon_station", "count": 1, "place": "", "model": "", "label": "Build the Weapon Station"}, {"kind": "craft", "target": "copper_sword", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "forged_copper_sword", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 220
+coins = 20
+items = Dictionary[String, int]({"minor_health_potion": 2})
+offer = PackedStringArray("Bench.", "Iron in the vice, timber under it. By the yard, where the blue lines are.", "A copper sword first. Then fold it. Fold it again. That's the one you keep.")
+questions = PackedStringArray("Why fold it?", "So it bends and doesn't break. Like people should.")
+accept = "I'll forge it."
+decline = "Later."
+waiting = "I don't hear the hammer."
+done = PackedStringArray("Hm.", "...Good blade.", "Maud's been asking for you. Something about bread. Go.")
+journal = "Build a weapon bench by the yard - it wants iron from your furnace. Make a copper sword, then fold it into a forged copper sword - your first good blade."
+summary = "Build the weapon bench, forge a sword"

@@ -207,7 +207,7 @@ func _raids() -> Array:
 		if i >= q.objectives.size():
 			continue
 		var o: Dictionary = q.objectives[i]
-		if o["kind"] == "kill" and world.scatter.sites.has(o.get("place", "")):
+		if o["kind"] == "kill" and world.scatter.sites.has(o.get("place", "")) and not (o["place"] as String).begins_with("encampment"):
 			out.append([qid, o["target"], int(o["count"]) - log.have(q, i), QuestDefinition.spot(world, o["place"])])
 	return out
 
@@ -268,14 +268,22 @@ func _place_things() -> void:
 			continue
 		var o: Dictionary = want[key]
 		var seed_off: Vector2 = Vector2.from_angle(float(hash(o["target"]) % 628) / 100.0) * (6.0 + float(hash(o["target"]) % 7))
-		var at: Vector2 = free_spot(QuestDefinition.spot(world, o["place"]) + seed_off, 0.6)
+		var bare: bool = o.get("model", "") == "-"  # nothing to put there: the step is done at a thing that stands (the Waystone)
+		var place_at: Vector2 = QuestDefinition.spot(world, o["place"])
+		if (o["place"] as String).begins_with("encampment_"):  # by a watchtower or the hut: towards the middle, inside the palisade
+			seed_off = (ForestTerrain.ENCAMP_C - place_at).normalized() * 5.0 + seed_off.normalized() * 1.5
+		var at: Vector2 = place_at + Vector2(0.0, 2.6) if bare else free_spot(place_at + seed_off, 0.6)
 		var node: Node3D = Node3D.new()
 		add_child(node)
 		node.global_position = _ground(at)
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		var model: String = STAND_IN.get(o.get("model", ""), o.get("model", ""))
 		var mesh: Mesh = world.scatter.kit_mesh(model) if model != "" and ResourceLoader.exists(THINGS_DIR % model) else null
-		if mesh == null:
+		if bare:
+			mesh = BoxMesh.new()
+			(mesh as BoxMesh).size = Vector3(0.6, 2.0, 0.6)
+			mi.visible = false
+		elif mesh == null:
 			var box: BoxMesh = BoxMesh.new()
 			box.size = Vector3(0.5, 0.35, 0.4)
 			mesh = box

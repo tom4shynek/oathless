@@ -20,8 +20,8 @@ uniform vec4 ponds[12];
 uniform float pond_levels[12];
 uniform int pond_count = 1;
 // The encampment's palisade ring, open at the gate.
-uniform vec2 encamp_c = vec2(84.0, 44.0);
-uniform float encamp_r = 19.0;
+uniform vec2 encamp_c = vec2(100.7, 41.0);
+uniform float encamp_r = 40.0;
 uniform vec2 encamp_gate = vec2(-1.0, 0.0);
 // What the rect shows: centre (world x, z) and metres across its shorter side.
 uniform vec2 view_center = vec2(0.0);
@@ -159,6 +159,11 @@ vec3 tree_sign(vec2 w, float m_per_px) {
 	return best;
 }
 
+// The encampment's palisade from its middle in the direction a (ForestTerrain.encamp_r).
+float encamp_wall(float a) {
+	return encamp_r * (0.86 + 0.07 * sin(2.0 * a + 1.3) + 0.05 * sin(3.0 * a + 0.4) + 0.04 * sin(5.0 * a + 2.1) + 0.025 * sin(7.0 * a + 0.7));
+}
+
 void fragment() {
 	float short_side = min(rect_size.x, rect_size.y);
 	vec2 local = (UV - 0.5) * rect_size / short_side;
@@ -276,14 +281,15 @@ void fragment() {
 		col = mix(col, ink, roof * (1.0 - smoothstep(0.6, 0.8, b)) * 0.8);
 		// The palisade: a ring of stakes with the gate open, two gate posts.
 		vec2 to_c = w - encamp_c;
-		float rd = abs(length(to_c) - encamp_r);
-		float gate_arc = acos(clamp(dot(normalize(to_c + vec2(1e-4)), encamp_gate), -1.0, 1.0)) * encamp_r;
+		float wr = encamp_wall(atan(to_c.y, to_c.x));
+		float rd = abs(length(to_c) - wr);
+		float gate_arc = acos(clamp(dot(normalize(to_c + vec2(1e-4)), encamp_gate), -1.0, 1.0)) * wr;
 		float wall = (1.0 - smoothstep(0.55, 0.55 + 1.2 * m_per_px, rd)) * step(2.7, gate_arc);
 		float stakes = 0.8 + 0.2 * step(0.5, fract(atan(to_c.y, to_c.x) * encamp_r / 0.8));
 		col = mix(col, mix(c_roof, ink, 0.3) * stakes, wall);
 		col = mix(col, ink, wall * (1.0 - smoothstep(0.0, 0.5 + m_per_px, abs(rd - 0.55))) * 0.6);
 		for (float s = -1.0; s <= 1.0; s += 2.0) {
-			vec2 post = encamp_c + encamp_gate * encamp_r + vec2(-encamp_gate.y, encamp_gate.x) * 2.3 * s;
+			vec2 post = encamp_c + encamp_gate * encamp_wall(atan(encamp_gate.y, encamp_gate.x)) + vec2(-encamp_gate.y, encamp_gate.x) * 2.3 * s;
 			float pd2 = length(w - post);
 			col = mix(col, ink, 1.0 - smoothstep(0.7, 0.7 + 1.2 * m_per_px, pd2));
 		}

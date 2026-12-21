@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_iron"
+giver = "bram"
+display_name = "Iron?"
+level = 3
+area = "Chapter I"
+after = "bram_smoke"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "tor", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 60
+coins = 0
+items = Dictionary[String, int]({})
+offer = PackedStringArray("That mark on the banner. Antlers round a blade. I carried a blade under it once.", "The Company. Captain Aldous Grey's men. They swore an oath to this wood, and they broke it, and the wood has not forgotten.", "If goblins are carrying their colours now, something's stirring that I don't like. And a stone axe won't answer it.", "Go and see Tor at the smithy, round the back of the yard. Big man. Says one word an hour. Make it count.")
+questions = PackedStringArray("What oath?", "Another night, lad. It's a long story and I'm a short-winded man. Iron first.", "Who's Tor?", "Smith. Came here after the war with a hammer and no past. Like you, near enough.")
+accept = "I'll find Tor."
+decline = "Not yet."
+waiting = "The smithy. Follow the sound of nothing much."
+done = PackedStringArray("(Tor) Iron?", "(Tor) ...Bram sent you. Goblins. Hm.", "(Tor) You'll need a blade. I'll need ore.")
+journal = "The banner from the hill bears the mark of the Company, the soldiers who broke an oath to the Wildwood. Bram sends you to Tor the smith: a stone axe won't do for what is coming."
+summary = "Talk to Tor the smith"

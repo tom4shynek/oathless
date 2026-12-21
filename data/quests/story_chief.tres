@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_chief"
+giver = "grimble"
+display_name = "Chief of the Encampment"
+level = 8
+area = "Chapter I"
+after = "story_totems"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "kill", "target": "goblin_chief", "count": 1, "place": "", "model": "", "label": "Defeat Goblin Chief"}, {"kind": "find", "target": "company_banner", "count": 1, "place": "encampment_hut", "model": "story_banner_03", "label": "Find the Company's old banner"}])
+xp = 500
+coins = 60
+items = Dictionary[String, int]({"minor_health_potion": 3})
+offer = PackedStringArray("The Chief sits by the big fire. Biggest goblin. Loudest goblin.", "The flag is in his long hut, at the back. He sleeps under it.", "Grimble will wait here. Being a rock. A brave rock.")
+questions = PackedStringArray()
+accept = "The Chief falls."
+decline = "Not today."
+waiting = "Grimble heard shouting. Was it the Chief? Was it you?"
+done = PackedStringArray("You have it! The antler flag!", "Take it to the old man. Old men know old flags.", "And - thank you. From the rock.")
+journal = "Defeat the goblin chief by the great fire of the encampment, then take the old banner from his long hut."
+summary = "Defeat the chief, take the banner"

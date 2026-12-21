@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hud5qc1qu1yt"
-path="res://.godot/imported/anvil.png-fbbd4092b465be7ca95b80928849aa44.ctex"
+uid="uid://cv63wyjke4fbl"
+path="res://.godot/imported/chapter1_world.jpg-dfebd475b2d937caf958669166983842.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/anvil.png"
-dest_files=["res://.godot/imported/anvil.png-fbbd4092b465be7ca95b80928849aa44.ctex"]
+source_file="res://docs/story/chapter1_world.jpg"
+dest_files=["res://.godot/imported/chapter1_world.jpg-dfebd475b2d937caf958669166983842.ctex"]
 
 [params]
 

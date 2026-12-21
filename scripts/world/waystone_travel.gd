@@ -9,6 +9,8 @@ extends Node
 signal started
 signal arrived
 signal broken
+## The Waystone does not know the hero yet (the main story's Chapter I tunes it).
+signal refused
 
 const BLUE: Color = Color(0.45, 0.76, 1.0)
 const GATHER: float = 1.6
@@ -28,6 +30,8 @@ var _veil: ColorRect
 var _light: OmniLight3D
 var _rising: CPUParticles3D
 var _broken: bool = false
+## Whether the stone knows the hero (main: the main story's "The Waystone Wakes" is done, or the story is off).
+var allowed: Callable = func() -> bool: return true
 
 
 func setup(p: Player3D, w: ForestWorld, cam: FollowCamera3D) -> void:
@@ -59,6 +63,9 @@ func can_travel() -> bool:
 
 ## The whole journey home; awaitable.
 func travel() -> void:
+	if not allowed.call():
+		refused.emit()
+		return
 	if not can_travel():
 		return
 	busy = true

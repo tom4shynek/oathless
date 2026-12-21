@@ -161,15 +161,19 @@ func _test_expansion(world: ForestWorld) -> void:
 	var c: Vector2 = ForestTerrain.ENCAMP_C
 	var counts: Dictionary = world.scatter.counts
 	_check("encampment built from the goblin kit", world.scatter.sites.has("encampment")
-		and counts.get("gob_palisade", 0) >= 25 and counts.get("gob_gate", 0) == 1 and counts.get("gob_longhut", 0) == 1
-		and counts.get("gob_tower", 0) >= 2 and counts.get("gob_tent", 0) >= 5 and counts.get("gob_totem", 0) >= 2,
+		and counts.get("gob_palisade", 0) >= 50 and counts.get("gob_gate", 0) == 1 and counts.get("gob_longhut", 0) == 1
+		and counts.get("gob_tower", 0) >= 4 and counts.get("gob_tent", 0) >= 16 and counts.get("gob_totem", 0) >= 2,
 		"%d palisade, %d tents" % [counts.get("gob_palisade", 0), counts.get("gob_tent", 0)])
 	var no_trees: bool = true
 	for tr: Vector3 in world.scatter.trees:
-		no_trees = no_trees and Vector2(tr.x, tr.y).distance_to(c) > ForestTerrain.ENCAMP_R - 1.0
+		no_trees = no_trees and Vector2(tr.x, tr.y).distance_to(c) > ForestTerrain.encamp_wall(Vector2(tr.x, tr.y)) - 1.0
 	_check("no trees inside the palisade", no_trees)
 	var fires: Array = world.scatter.fire_spots.filter(func(f: Vector2) -> bool: return f.distance_to(c) < ForestTerrain.ENCAMP_R)
-	_check("a camp fire burns in the encampment", fires.size() == 1)
+	_check("a great fire and lesser fires burn in the encampment", fires.size() >= 4, str(fires.size()))
+	var rs: Array[float] = []
+	for k: int in 36:
+		rs.append(ForestTerrain.encamp_r(k * TAU / 36.0))
+	_check("the encampment is twice as wide as it was (19 m) and its wall is no ring drawn with compasses", rs.min() > 25.0 and rs.max() - rs.min() > 6.0, "%.1f-%.1f m" % [rs.min(), rs.max()])
 	var gate: Vector2 = ForestTerrain.encamp_gate()
 	var out: Vector2 = (gate - c).normalized()
 	var clear: bool = true
@@ -182,7 +186,7 @@ func _test_expansion(world: ForestWorld) -> void:
 	var walled: bool = true
 	for k: int in 8:  # the palisade blocks everywhere else
 		var a: float = out.angle() + PI * 0.25 + k * PI * 1.5 / 7.0
-		var q: Vector2 = c + Vector2.from_angle(a) * ForestTerrain.ENCAMP_R
+		var q: Vector2 = c + Vector2.from_angle(a) * ForestTerrain.encamp_r(a)
 		var hit: bool = false
 		for o: Vector3 in world.scatter.obstacles:
 			if Vector2(o.x, o.y).distance_to(q) < o.z + 0.35:
@@ -313,7 +317,19 @@ func _test_moves(world: ForestWorld) -> void:
 	player.world = world
 	root.add_child(player)
 	var m: Vector3 = ForestTerrain.MEADOWS[0]
-	var start: Vector3 = Vector3(m.x, world.height_at(m.x, m.y), m.y)
+	var at: Vector2 = Vector2(m.x, m.y)
+	for k: int in 200:  # open ground there: nothing in the way of the run east and the roll south
+		var q: Vector2 = Vector2(m.x, m.y) + Vector2.from_angle(k * 2.4) * (k * 0.12)
+		var free: bool = true
+		for o: Vector3 in world.scatter.obstacles:
+			var r: Vector2 = Vector2(o.x, o.y) - q
+			if r.x > -2.0 and r.x < 16.0 and r.y > -2.0 and r.y < 8.0:
+				free = false
+				break
+		if free:
+			at = q
+			break
+	var start: Vector3 = Vector3(at.x, world.height_at(at.x, at.y), at.y)
 	player.global_position = start
 	await physics_frame
 	var clips: Array = [&"idle", &"walk", &"run", &"run_back", &"roll", &"slash", &"slash_back", &"zap", &"pick", &"hurt", &"die"]
@@ -538,6 +554,13 @@ func _test_combat(world: ForestWorld) -> void:
 	var big: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["band"] == WildSiteLayouts.GOBLINS and s.get("grown", false)).size()
 	_check("goblin camps: 40+ camps away from the spawn, 3 goblins each, 6 in the grown ones", camps.camps.size() >= 40 and far and big >= 8
 		and camps.enemies().size() == (camps.camps.size() + big) * 3, "%d camps (%d grown), %d goblins" % [camps.camps.size(), big, camps.enemies().size()])
+	var ruins: Vector2 = world.scatter.sites["ruins"]
+	var at_ruins: int = camps.enemies().filter(func(e: Enemy3D) -> bool: return Vector2(e.global_position.x, e.global_position.z).distance_to(ruins) < 16.0).size()
+	var smoke: QuestDefinition = QuestDefinition.by_id("bram_smoke")
+	var old_smoke: QuestLog = QuestLog.new()  # a journey saved at the goblins it no longer asks for: ready to hand in
+	old_smoke.load_state({"quests": {"bram_smoke": {"state": "active", "steps": [1, 1, 2]}}})
+	_check("the Plateau Ruins, where the story first sends the player, hold three bands; Smoke on the Hill only asks to find the fire",
+			at_ruins >= 9 and old_smoke.state("bram_smoke") == "ready" and smoke.objectives.size() == 2 and smoke.objectives.all(func(o: Dictionary) -> bool: return o.get("kind", "") != "kill"), "%d goblins at the ruins, %s" % [at_ruins, smoke.objectives])
 	await physics_frame
 	var calm: bool = true
 	for e: Enemy3D in camps.enemies():
@@ -562,7 +585,7 @@ func _test_stronghold(world: ForestWorld) -> void:
 	var gs: EnemyDefinition = load("res://data/enemies/goblin_mage.tres")
 	var chief_def: EnemyDefinition = load("res://data/enemies/goblin_chief.tres")
 	camps.members = [gw, gw, gs]
-	camps.stronghold_members = [gw, gw, gs]
+	camps.stronghold_members = [gw, gw, gw, gs]
 	camps.stronghold_elites = [chief_def, load("res://data/enemies/goblin_shaman.tres")]
 	root.add_child(camps)
 	camps.setup(world, player)
@@ -572,11 +595,11 @@ func _test_stronghold(world: ForestWorld) -> void:
 		if camps.stronghold_camps.has(e.camp):
 			in_hold += 1
 			var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
-			if p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R:
+			if p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.encamp_wall(p):
 				in_hold -= 100
 		if e.definition == chief_def:
 			chief = e
-	_check("encampment: 4 bands, 14 goblins inside the palisade", camps.stronghold_camps.size() == 4 and in_hold == 14, str(in_hold))
+	_check("encampment: 12 bands, 50 goblins inside the palisade", camps.stronghold_camps.size() == 12 and in_hold == 50, str(in_hold))
 	_check("woodland camps spread over the bigger world", camps.camps.size() - camps.stronghold_camps.size() >= 22,
 		str(camps.camps.size() - camps.stronghold_camps.size()))
 	_check("the chieftain guards the encampment fire", chief != null and camps.stronghold_camps.has(chief.camp)
@@ -1517,7 +1540,7 @@ func _test_crafting(world: ForestWorld) -> void:
 		var front: Vector3 = s.global_position + s.global_basis.z * (s.definition.half_size.y + 0.9)
 		if s.ground().distance_to(home) > 18.0 or not world.is_walkable(front.x, front.z) or CraftingStation3D.nearest(root.get_tree(), Vector2(front.x, front.z), 1.5) != s:
 			lost.append(s.definition.id)
-	_check("all 12 stations stand by the homestead, each used from its front", yard.stations.size() == 12 and kinds.size() == 12 and lost.is_empty(), ", ".join(lost))
+	_check("all 11 stations stand by the homestead, each used from its front", yard.stations.size() == 11 and kinds.size() == 11 and lost.is_empty(), ", ".join(lost))
 
 	var crafting: Crafting = Crafting.new()
 	root.add_child(crafting)
@@ -1548,7 +1571,7 @@ func _test_crafting(world: ForestWorld) -> void:
 			if not kinds.has(id):
 				bad.append("%s at %s" % [r.id, id])
 	for id: String in kinds:
-		if crafting.at_station(id).size() < 2 and not id in ["anvil", "enchanting_table"]:
+		if crafting.at_station(id).size() < 2 and not id in ["enchanting_table"]:
 			bad.append(id + " knows too little")
 	_check("every recipe can be made from things the world gives", crafting.recipes.size() >= 110 and bad.is_empty(), ", ".join(bad))
 
@@ -2128,7 +2151,7 @@ func _test_item_kit() -> void:
 
 ## The crafting stations: all there, standing on the ground, life-sized and light.
 func _test_stations() -> void:
-	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "anvil", "enchanting_table", "cooking_station", "weapon_station", "armor_station", "arcane_station", "builder_bench"]
+	var ids: PackedStringArray = ["workbench", "campfire", "furnace", "tanning_rack", "alchemy_table", "enchanting_table", "cooking_station", "weapon_station", "armor_station", "arcane_station", "builder_bench"]
 	var bad: PackedStringArray = []
 	for id: String in ids:
 		var scene: PackedScene = load("res://assets/source_models/stations/%s.gltf" % id) as PackedScene
@@ -3065,6 +3088,59 @@ func _test_story(world: ForestWorld) -> void:
 	older.load_state({"quests": {"maud_sheep": {"state": "active", "steps": [3, 0]}, "hobb_wagon": {"state": "active", "steps": [0, 0, 0]}}, "tracked": ["hobb_wagon"]})
 	_check("an older journey's quests under way are all followed on screen", older.tracked.has("maud_sheep") and older.tracked.has("hobb_wagon"), str(older.tracked))
 	older.free()
+	# Chapter I: Ashes and Iron.
+	var ch1: Array[String] = ["story_iron", "story_ore", "story_furnace", "story_hides", "story_weapons", "story_pantry", "story_burnt", "story_scared_rock", "story_back_way", "story_totems", "story_chief", "story_waystone"]
+	var chained: bool = QuestDefinition.by_id("story_iron").after == "bram_smoke"
+	for k: int in ch1.size():
+		var cq: QuestDefinition = QuestDefinition.by_id(ch1[k])
+		chained = chained and cq != null and cq.main and (k == 0 or cq.after == ch1[k - 1]) and NpcDefinition.by_id(cq.giver).quests.has(cq.id)
+	var built_in_ch1: Array[String] = []
+	for id: String in ch1:
+		for o: Dictionary in QuestDefinition.by_id(id).objectives:
+			if o["kind"] == "station":
+				built_in_ch1.append(o["target"])
+	_check("Chapter I: twelve main quests, one after another, from Smoke on the Hill to the Waystone; furnace, tanning rack, weapon station and cooking station are built in it",
+		chained and built_in_ch1 == ["furnace", "tanning_rack", "weapon_station", "cooking_station"], str(built_in_ch1))
+	var forged: RecipeDefinition = load("res://data/recipes/forged_copper_sword.tres")
+	_check("the weapon station forges the first uncommon blade; there is no anvil any more", forged.stations.has("weapon_station") and not ResourceLoader.exists("res://data/stations/anvil.tres"))
+	for id: String in ch1.slice(0, 6):
+		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
+	log.quests["story_burnt"] = {"state": "active", "steps": [1, 1, 0, 0], "choice": ""}
+	log.quests["story_chief"] = {"state": "active", "steps": [0, 0], "choice": ""}
+	var raids: Array = qw._raids()
+	_check("goblins come back to the burnt farm, but no second chief is sent to the encampment",
+		raids.size() == 1 and raids[0][0] == "story_burnt" and raids[0][1] == "forest_goblin", str(raids))
+	log.quests.erase("story_burnt")
+	log.quests.erase("story_chief")
+	log.quests["story_totems"] = {"state": "active", "steps": [0, 0, 0], "choice": ""}
+	log.quests["story_waystone"] = {"state": "active", "steps": [0], "choice": ""}
+	qw._refresh_all()
+	var totem: Dictionary = qw.things.get("story_totems|0", {})
+	var stone_thing: Dictionary = qw.things.get("story_waystone|0", {})
+	_check("a war totem stands by a watchtower of the encampment; the Waystone is tuned where it stands",
+		not totem.is_empty() and (totem["pos"] as Vector2).distance_to(world.scatter.sites["encampment_tower_1"]) < 16.0
+		and not stone_thing.is_empty() and (stone_thing["pos"] as Vector2).distance_to(world.scatter.sites["waystone"]) < 3.0)
+	for key: String in ["story_totems", "story_waystone"]:
+		log.quests.erase(key)
+	qw._refresh_all()
+	var back_in: Vector2 = world.scatter.sites["encampment_backway"]
+	var back_out: Vector2 = world.scatter.sites["encampment_back_out"]
+	var way_open: bool = true
+	for k: int in 11:
+		var q: Vector2 = back_in.lerp(back_out, k / 10.0)
+		for o: Vector3 in world.scatter.obstacles:
+			if Vector2(o.x, o.y).distance_to(q) < o.z + 0.3:
+				way_open = false
+	_check("the back way: a gap in the palisade behind the encampment, Grimble outside it", way_open
+		and back_out.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.encamp_wall(back_out) + 8.0
+		and Vector2(qw.actors["grimble"].global_position.x, qw.actors["grimble"].global_position.z).distance_to(back_out) < 6.0)
+	var way: WaystoneTravel = WaystoneTravel.new()
+	var refused: Array[bool] = [false]
+	way.allowed = func() -> bool: return false
+	way.refused.connect(func() -> void: refused[0] = true)
+	way.travel()
+	_check("the Waystone does not take you home before Bram tunes it", refused[0] and not way.busy)
+	way.free()
 	story.enabled = false
 	story.apply()
 	for n: Node in [qw, story, story2, old, stations, clock, player]:

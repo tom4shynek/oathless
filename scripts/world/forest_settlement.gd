@@ -82,6 +82,10 @@ func _put_long(name: String, p: Vector2, yaw: float, half_len: float, along: Vec
 func build() -> void:
 	_homestead(t.CLEARING_C, 16.0, 24.0, true, "homestead")
 	_homestead(Vector2(16.0, 52.0), 4.0, 16.0, false, "farm")
+	# Hollow Farm's lower fields, towards the encampment (the main story's Chapter I burns them): open ground.
+	s.sites["farm_fields"] = Vector2(37.0, 46.0)
+	s._reserve(37.0, 46.0, 11.0, "tree")
+	s._reserve(37.0, 46.0, 9.0)
 	_plateau_ruins()
 	_stone_ring()
 	_pond_ruin()
@@ -203,35 +207,62 @@ func _lone_ruin() -> void:
 	t.paint(p, 3.5, t.CH_MOSS, 0.5, 0.3)
 
 
-## The goblin encampment in the east: a ring of sharpened-log palisade with a
-## skull-hung gate towards the side path, two watchtowers inside the gate, the
-## chief's long hut at the back facing a big fire pit, hide tents round the
-## fire, totems, banners, drying racks, bone piles, spike barricades outside.
+## The goblin encampment in the east: a palisade of sharpened logs that wanders in and out round it
+## (`ForestTerrain.encamp_wall`), a skull-hung gate towards the side path, watchtowers along the wall, the
+## chief's long hut at the back facing a big fire pit, rings of hide tents with fires of their own, totems,
+## banners, drying racks, bone piles, spike barricades outside.
 func _goblin_encampment() -> void:
 	var c: Vector2 = t.ENCAMP_C
 	var R: float = t.ENCAMP_R
 	var gate: Vector2 = t.encamp_gate()
 	var g: Vector2 = (gate - c).normalized()  # towards the gate (out)
 	var side: Vector2 = g.orthogonal()
+	var wall: Callable = func(dir: Vector2) -> float: return t.encamp_r(dir.angle())
 	s.sites["encampment"] = c
-	t.paint(c, R + 1.0, t.CH_DIRT, 0.62, 0.15)
-	t.paint(c, R * 0.6, t.CH_DIRT, 0.85, 0.3)
+	for k: int in 24:  # the trodden ground follows the wall
+		var dir: Vector2 = Vector2.from_angle(k * TAU / 24.0)
+		t.paint(c + dir * wall.call(dir) * 0.6, wall.call(dir) * 0.55, t.CH_DIRT, 0.62, 0.15)
+	t.paint(c, R * 0.35, t.CH_DIRT, 0.85, 0.3)
 	t.paint(c + g * 1.5, 4.0, t.CH_GRAVEL, 0.6, 0.3)
 	t.paint(gate, 4.0, t.CH_DIRT, 0.9, 0.3)
-	for k: int in 5:
-		t.paint(c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(4.0, R - 3.0), rng.randf_range(1.5, 3.0), t.CH_MUD, 0.55, 0.3)
-	# Palisade ring with the gap for the gate.
-	var gate_half: float = 2.9 / R
-	var step: float = 3.45 / R
-	var a: float = g.angle() + gate_half + step * 0.5
-	var stop: float = g.angle() + TAU - gate_half - step * 0.5
-	while a <= stop + 0.001:
-		var out: Vector2 = Vector2.from_angle(a)
-		var q: Vector2 = c + out * R
+	for k: int in 12:
+		var dir: Vector2 = Vector2.from_angle(rng.randf() * TAU)
+		t.paint(c + dir * rng.randf_range(4.0, wall.call(dir) - 3.0), rng.randf_range(1.5, 3.5), t.CH_MUD, 0.55, 0.3)
+	# The back way (the main story's Chapter I): a gap in the palisade at the back, to one side of the long hut,
+	# hidden from the woods by thorns; Grimble waits outside it.
+	var back: Vector2 = (-g).rotated(0.75)
+	var back_at: Vector2 = c + back * wall.call(back)
+	s.sites["encampment_backway"] = c + back * (wall.call(back) - 5.0)
+	s.sites["encampment_back_out"] = c + back * (wall.call(back) + 13.0)
+	for d: float in [0.0, 4.0, 8.0, 12.0, 15.0]:  # the way out and Grimble's hiding place stay clear
+		var q: Vector2 = back_at + back * d
+		s._reserve(q.x, q.y, 2.6)
+		s._reserve(q.x, q.y, 3.0, "tree")
+	for k: int in 2:  # thorns either side of the way out, not across it
+		var th: Vector2 = back_at + back * 3.0 + back.orthogonal() * (k * 2 - 1) * 3.2
+		_put_long(_pick("gob_spikes"), th, _along(back.orthogonal()), 1.6, back.orthogonal(), 0.7, 1.0, 0.05, false)
+	# The palisade, a run of stakes round the wandering line, with the gaps for the gate and the back way.
+	var gate_a: float = g.angle()
+	var a: float = gate_a + 2.9 / wall.call(g)
+	var stop: float = gate_a + TAU - 2.9 / wall.call(g)
+	while true:
+		var r0: float = t.encamp_r(a)
+		var da: float = 3.45 / r0
+		var mid: float = a + da * 0.5
+		if mid + da * 0.5 > stop + 0.02:
+			break
+		var p0: Vector2 = c + Vector2.from_angle(a) * r0
+		var p1: Vector2 = c + Vector2.from_angle(a + da) * t.encamp_r(a + da)
+		var q: Vector2 = (p0 + p1) * 0.5
+		var along: Vector2 = (p1 - p0).normalized()
+		var out: Vector2 = -along.orthogonal()
+		if out.dot(q - c) < 0.0:
+			out = -out
 		var roll: float = rng.randf()
 		var name: String = "gob_palisade_01" if roll < 0.6 else ("gob_palisade_02" if roll < 0.85 else "gob_palisade_03")
-		_put_long(name, q, _face(out), 1.8, out.orthogonal(), 0.45, 1.0, 0.0, false)  # the map draws the ring
-		a += step
+		if q.distance_to(back_at) > 4.2:
+			_put_long(name, q, _face(out), 1.8, along, 0.45, 1.0, 0.0, false)  # the map draws the wall
+		a += da
 	s.place("gob_gate_01", gate.x, gate.y, 1.0, 0.0, 0.0, _face(g))
 	for k: int in 2:  # only the posts block: the opening stays walkable
 		var post: Vector2 = gate + side * (k * 2 - 1) * 2.3
@@ -245,45 +276,66 @@ func _goblin_encampment() -> void:
 	_put(_pick("gob_banner"), gate + g * 2.2 + side * 3.4, _face(g), 0.4, 1.0, 0.1)
 	_put(_pick("gob_banner"), gate + g * 2.2 - side * 3.4, _face(g), 0.4, 1.0, 0.1)
 	# Chief's long hut at the back, door to the fire and the gate.
-	var hut: Vector2 = c - g * (R * 0.5)
+	var hut: Vector2 = c - g * (wall.call(-g) * 0.55)
 	_put_long("gob_longhut_01", hut, _face(g), 3.9, g, 2.5, 1.0, 0.1)
-	# Fire pit in the middle.
+	s.sites["encampment_hut"] = hut
+	# The great fire pit in the middle.
 	var fire: Vector2 = c + g * 1.5
 	_put("gob_firepit_01", fire, _face(side), 1.1, 1.0, 0.03)
 	s.fire_spots.append(fire)
 	s.sites["encampment_fire"] = fire
-	# Watchtowers either side, just inside the gate, ladders to the middle.
-	for k: int in 2:
-		var tw: Vector2 = c + g.rotated((k * 2 - 1) * 0.62) * (R - 4.0)
+	# Watchtowers along the wall: two by the gate, two at the far sides.
+	var towers: Array[float] = [0.42, -0.42, 2.0, -2.0]
+	for k: int in towers.size():
+		var dir: Vector2 = g.rotated(towers[k])
+		var tw: Vector2 = c + dir * (wall.call(dir) - 4.0)
 		_put("gob_tower_01", tw, _face(c - tw), 1.6, 1.0, 0.05)
 		s.sites["encampment_tower_%d" % k] = tw
 	# Totems on the way in.
 	for k: int in 2:
-		_put(_pick("gob_totem"), c + g * 7.5 + side * (k * 2 - 1) * 3.0, _face(g), 0.6, 1.0, 0.1)
-	# Tents round the fire, leaving the gate lane and the long hut clear.
+		_put(_pick("gob_totem"), c + g * 9.5 + side * (k * 2 - 1) * 3.2, _face(g), 0.6, 1.0, 0.1)
+	# Lesser fires, each with its ring of tents, round the great one.
+	var hearths: Array[Vector2] = []
+	for k: int in 5:
+		var dir: Vector2 = g.rotated(1.05 + k * (TAU - 2.1) / 4.0)
+		var hp: Vector2 = c + dir * wall.call(dir) * 0.55
+		if s._free(hp.x, hp.y, 2.0):
+			_put("gob_firepit_01", hp, rng.randf() * TAU, 1.1, 0.8, 0.03)
+			s.fire_spots.append(hp)
+			hearths.append(hp)
+			s.sites["encampment_hearth_%d" % k] = hp
 	var tents: int = 0
-	var ta: float = rng.randf() * TAU
-	for i: int in 40:
-		if tents >= 8:
-			break
-		ta += 0.83 + rng.randf_range(-0.12, 0.12)
-		var dir: Vector2 = Vector2.from_angle(ta)
+	for hp: Vector2 in hearths:
+		var ta: float = rng.randf() * TAU
+		for i: int in 14:
+			ta += 1.25 + rng.randf_range(-0.15, 0.15)
+			var tp: Vector2 = hp + Vector2.from_angle(ta) * rng.randf_range(5.5, 7.0)
+			var dir: Vector2 = (tp - c).normalized()
+			if absf(angle_difference(dir.angle(), g.angle())) < 0.3 or tp.distance_to(c) > wall.call(dir) - 3.5 or not s._free(tp.x, tp.y, 2.6):
+				continue
+			_put(_pick("gob_tent"), tp, _face(hp - tp), 2.1, rng.randf_range(0.92, 1.08), 0.08)
+			tents += 1
+	var ta2: float = rng.randf() * TAU
+	for i: int in 30:  # and a ring round the great fire
+		ta2 += 0.9 + rng.randf_range(-0.12, 0.12)
+		var dir: Vector2 = Vector2.from_angle(ta2)
 		if absf(angle_difference(dir.angle(), g.angle())) < 0.75 or absf(angle_difference(dir.angle(), (-g).angle())) < 0.6:
 			continue
-		var tp: Vector2 = c + dir * rng.randf_range(R * 0.56, R * 0.72)
-		if not s._free(tp.x, tp.y, 2.6):
-			continue
-		_put(_pick("gob_tent"), tp, _face(fire - tp), 2.1, rng.randf_range(0.92, 1.08), 0.08)
-		tents += 1
+		var tp: Vector2 = c + dir * rng.randf_range(9.0, 11.5)
+		if s._free(tp.x, tp.y, 2.6):
+			_put(_pick("gob_tent"), tp, _face(fire - tp), 2.1, rng.randf_range(0.92, 1.08), 0.08)
+			tents += 1
 	# Yard clutter between the tents and the wall.
-	var clutter: Array[String] = ["crates", "log_pile", "crates",
-		"gob_rack", "gob_rack", "gob_bones", "gob_bones", "gob_bones", "gob_banner", "gob_banner"]
+	var clutter: Array[String] = ["crates", "log_pile", "crates", "crates", "log_pile",
+		"gob_rack", "gob_rack", "gob_rack", "gob_rack", "gob_bones", "gob_bones", "gob_bones", "gob_bones", "gob_bones", "gob_bones",
+		"gob_banner", "gob_banner", "gob_banner", "gob_banner", "gob_totem"]
 	for fam: String in clutter:
 		for k: int in 30:
-			var q: Vector2 = c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(R * 0.35, R - 2.5)
-			if absf(angle_difference((q - c).angle(), g.angle())) < 0.35:
+			var dir: Vector2 = Vector2.from_angle(rng.randf() * TAU)
+			var q: Vector2 = c + dir * rng.randf_range(wall.call(dir) * 0.3, wall.call(dir) - 2.5)
+			if absf(angle_difference(dir.angle(), g.angle())) < 0.25:
 				continue
-			var r: float = {"gob_rack": 1.5, "gob_bones": 0.7, "gob_banner": 0.4, "crates": 1.0, "log_pile": 1.3}[fam]
+			var r: float = {"gob_rack": 1.5, "gob_bones": 0.7, "gob_banner": 0.4, "crates": 1.0, "log_pile": 1.3, "gob_totem": 0.6}[fam]
 			if not s._free(q.x, q.y, r + 0.6):
 				continue
 			_put(_pick(fam), q, _face(c - q) if fam != "gob_bones" else rng.randf() * TAU, r, 1.0, 0.05, fam != "gob_bones")

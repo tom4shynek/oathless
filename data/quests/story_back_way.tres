@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_back_way"
+giver = "grimble"
+display_name = "The Back Way"
+level = 6
+area = "Chapter I"
+after = "story_scared_rock"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "follow", "target": "grimble", "count": 1, "place": "encampment_backway", "model": "", "label": ""}])
+xp = 160
+coins = 20
+items = Dictionary[String, int]({"shaman_wand": 1})
+offer = PackedStringArray("The shamans put up war totems. Big ones. Skulls and fire. Since then - so many goblins. All angry. All the time.", "The totems make them brave. Brave goblins are stupid goblins. Stupid goblins burn farms.", "Grimble knows a hole in the palisade. Behind the thorns. Come. Quiet. Quieter than that.")
+questions = PackedStringArray("Why help me?", "The Chief threw Grimble out. For one goat. ONE. Grimble remembers.")
+accept = "Lead the way."
+decline = "It's a trap."
+waiting = "Quiet!"
+done = PackedStringArray("Here. Through here. Grimble goes no further.", "Take the wand. Grimble stole it. From a shaman. He was mean.", "Grimble will be a rock again now. Out here. Far away.")
+journal = "Grimble leads you to a gap in the back of the encampment's palisade, hidden by thorns."
+summary = "Follow Grimble to the back way"

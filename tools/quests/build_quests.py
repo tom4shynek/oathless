@@ -44,13 +44,15 @@ THINGS = {"banner": "the torn war banner", "biscuit": "Biscuit the dog", "black_
           "cub": "the lost bear cub", "fenwick_lines": "Fenwick's fishing lines", "gideon_box": "Gideon's tin box", "grimble_goat": "Grimble's goat",
           "hobb_strongbox": "Hobb's strongbox", "lissa_ribbon": "Lissa's ribbon", "maud_ring": "Maud's wedding ring", "moonfang_skull": "the skull of Moonfang",
           "pell": "a lost page of Pell's diary", "rook_stash": "Rook's hidden stash", "scarecrow_hat": "the scarecrow's hat", "smoking_camp": "the smoking camp",
-          "twelfth_stone": "the twelfth stone"}
+          "twelfth_stone": "the twelfth stone", "company_banner": "the Company's old banner"}
 USES = {"acorn_bed": "Plant acorns", "bram_chest": "Open Bram's old chest", "adder_stone": "Touch the adder stone", "beacon": "Light the beacon", "bell_rope": "Ring the old bell",
         "bram_bench": "Sit on Bram's bench", "coil": "Burn the serpent coil", "deep_pool": "Look into the deep pool", "grave": "Tend a grave",
         "grave_marker": "Raise a grave marker", "heron_nest": "Mend the heron's nest", "hex_doll": "Burn a hex doll", "pool_cleanse": "Cleanse the pool",
         "ruin_bell": "Toll the ruin bell", "rune": "Read a rune stone", "shrine_blackroot": "Pray at the Blackroot shrine", "shrine_candles": "Light the shrine candles",
         "shrine_oak": "Pray at the Elder Oak", "shrine_stones": "Pray at the Serpent Stones", "standard": "Raise the standard", "trap": "Check a trap",
-        "vigil_stone": "Keep vigil at the stone", "warden_door": "Open the Warden's door", "watch_post": "Keep watch at the post"}
+        "vigil_stone": "Keep vigil at the stone", "warden_door": "Open the Warden's door", "watch_post": "Keep watch at the post",
+        "burnt_haystack": "Look over the burnt haystack", "burnt_cart": "Look over the burnt cart", "goblin_tracks": "Follow the tracks in the ash",
+        "war_totem": "Bring down a war totem", "waystone_tune": "Tune the Waystone with Bram"}
 BUILDS = {"fence_rail": "a fence", "gate_rail": "a gate", "pillar_stone": "a stone pillar", "stone_steps": "stone steps"}
 
 

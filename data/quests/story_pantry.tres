@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_pantry"
+giver = "maud"
+display_name = "Maud's Pantry"
+level = 5
+area = "Chapter I"
+after = "story_weapons"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "cooking_station", "count": 1, "place": "", "model": "", "label": "Build the Cooking Station"}, {"kind": "craft", "target": "herb_stew", "count": 3, "place": "", "model": "", "label": ""}])
+xp = 160
+coins = 15
+items = Dictionary[String, int]({"berry_snack": 4})
+offer = PackedStringArray("There you are. Tor says you've a sword now. Tor says six words a year, so I'm impressed.", "A sword won't feed you. Put up a proper hearth by your yard - a pot, a hook, a bit of iron.", "Then make me three stews. Greens, meat, water. The farm hands are eating bark.")
+questions = PackedStringArray("Can't I cook at my fire?", "You can burn things at your fire. Cooking's different.")
+accept = "Three stews."
+decline = "Not now, Maud."
+waiting = "Greens, meat, water. And salt if you love me."
+done = PackedStringArray("Now that's a stew.", "...Smoke. Do you smell it? That's not my chimney. That's the fields.")
+journal = "Maud wants a cooking station by your yard and three herb stews for the farm hands."
+summary = "Build a cooking station, cook stew"

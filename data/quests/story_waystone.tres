@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_waystone"
+giver = "bram"
+display_name = "The Waystone Wakes"
+level = 8
+area = "Chapter I"
+after = "story_chief"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "waystone_tune", "count": 1, "place": "waystone", "model": "-", "label": "Tune the Waystone with Bram"}])
+xp = 300
+coins = 40
+items = Dictionary[String, int]({"minor_health_potion": 2})
+offer = PackedStringArray("So it is the Company's. Antlers round a blade. I'd hoped never to see it again.", "There's one who'd know how it came to goblin hands. Aldous Grey, the old captain. He keeps the Beacon Tower, far to the east, and his own counsel.", "It's a long road. You'll want a short way back. The old stone by the yard - the Waystone. Put your hand on it with me, and it'll know you.", "After that, any time you're lost, look for it on your map. It'll bring you home.")
+questions = PackedStringArray("What is the Waystone?", "Older than the Company, older than me. It remembers the ones who belong here. Now it'll remember you.")
+accept = "Show me."
+decline = "Later, Bram."
+waiting = "The stone, lad. Hand on it. It won't bite."
+done = PackedStringArray("There. Feel that? It knows you now.", "Rest a while. Then take that banner east, to the Beacon Tower. Aldous will want to see it. Or he'll want to burn it. Either way.")
+journal = "Bram recognises the banner: the Company's, Captain Aldous Grey's. Before you take it to Aldous, he shows you how to tune the Waystone by the yard - then the full map can bring you home from anywhere."
+summary = "Tune the Waystone with Bram"

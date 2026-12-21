@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_scared_rock"
+giver = "maud"
+display_name = "The Scared Rock"
+level = 6
+area = "Chapter I"
+after = "story_burnt"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "grimble", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 80
+coins = 0
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Behind the goblin camp, where the palisade turns its back on the woods.", "There's a rock there that isn't a rock. It has ears. One and a half.", "His name's Grimble. Be kind. He's more frightened of them than we are.")
+questions = PackedStringArray()
+accept = "I'll find the rock."
+decline = "Later."
+waiting = "Look for the rock that shivers."
+done = PackedStringArray("(Grimble) Grimble is not here. Grimble is a rock.", "(Grimble) ...", "(Grimble) A rock that knows the back way. A rock that HATES the new totems.")
+journal = "Maud says a goblin outcast called Grimble hides by the back of the goblin encampment, pretending to be a rock. He may know why the goblins have grown bold."
+summary = "Find Grimble behind the encampment"

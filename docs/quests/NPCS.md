@@ -12,7 +12,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Slow, kind, dry; calls the player 'lad' or 'lass' and every animal by a name.
 - **Greeting:** *Ah. You're up. Kettle's cold, but the fire's not.*
 - **In passing:** *Wood won't split itself.* · *Smells like rain. My knee says so too.* · *Mind the wolves past the brook.*
-- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 1), Bench and Blade (lv 2), Something to Eat (lv 2), Bram's Old Chest (lv 2), Wolves at the Fence (lv 3), A Roof for the Wanderer (lv 3), Smoke on the Hill (lv 3), A Letter for Maud (lv 2), The Long Way Round (lv 5)
+- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 1), Bench and Blade (lv 2), Something to Eat (lv 2), Bram's Old Chest (lv 2), Wolves at the Fence (lv 3), A Roof for the Wanderer (lv 3), Smoke on the Hill (lv 3), Iron? (lv 3), The Waystone Wakes (lv 8), A Letter for Maud (lv 2), The Long Way Round (lv 5)
 
 ## Maud Hollins – Widow of Hollow Farm
 
@@ -24,7 +24,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Quick, blunt, warm under it; counts everything.
 - **Greeting:** *If you've come to eat, you've come to work. Both, ideally.*
 - **In passing:** *Seven sheep. Were nine.* · *That fence won't mend itself.* · *Bread's tomorrow.*
-- **Quests:** Seven Sheep (lv 2), Good Fences (lv 2), Seed for Spring (lv 3), The Scarecrow Walks (lv 4), Under the Mire (lv 5)
+- **Quests:** Maud's Pantry (lv 5), Burnt Fields (lv 6), The Scared Rock (lv 6), Seven Sheep (lv 2), Good Fences (lv 2), Seed for Spring (lv 3), The Scarecrow Walks (lv 4), Under the Mire (lv 5)
 
 ## Tor Ashby – Smith
 
@@ -36,7 +36,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Few words, all of them about metal.
 - **Greeting:** *Iron?*
 - **In passing:** *Good iron sings.* · *Copper's soft. So are most people.* · *Hm.*
-- **Quests:** Iron in the Hill (lv 3), Hot Air (lv 4), The Broken Blade (lv 6), Masterwork (lv 9)
+- **Quests:** Stone and Ore (lv 3), The Furnace (lv 4), The Weapon Bench (lv 5), Iron in the Hill (lv 5), Hot Air (lv 4), The Broken Blade (lv 6), Masterwork (lv 9)
 
 ## Wren – Herb-gatherer
 
@@ -72,7 +72,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Quiet, practical, judges you by your boots.
 - **Greeting:** *You walk loud. Wolves hear that.*
 - **In passing:** *Snow's early this year.* · *Hides don't tan themselves.* · *Something big walks the north ridge.*
-- **Quests:** Hides Before Snow (lv 3), Sprung (lv 4), Moonfang (lv 7), The Bear Widow (lv 9)
+- **Quests:** Hides for Winter (lv 4), Hides Before Snow (lv 3), Sprung (lv 4), Moonfang (lv 7), The Bear Widow (lv 9)
 
 ## Tansy – Farmer's daughter
 
@@ -198,13 +198,13 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 
 ![Grimble](npc_grimble.jpg)
 
-- **Lives:** encampment (-38, +22 m)
+- **Lives:** encampment_back_out (+0, +0 m)
 - **Model:** `forest_goblin`
 - **Look:** A small goblin with one ear torn off, a cloak made of a flour sack, a lantern bigger than his head.
 - **Voice:** Squeaky, sly, refers to himself as 'Grimble'; terrified of his old chief.
 - **Greeting:** *Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock.*
 - **In passing:** *Chief threw Grimble out. For eating. One goat. ONE.* · *Shiny? You have shiny?* · *Grimble knows the back way.*
-- **Quests:** Shiny! (lv 3), The Back Way (lv 5), Chief Grimble (lv 8)
+- **Quests:** The Back Way (lv 6), Totems Down (lv 7), Chief of the Encampment (lv 8), Shiny! (lv 3), Chief Grimble (lv 8)
 
 ## The Lantern Man – Ghost of the Field of Crows
 

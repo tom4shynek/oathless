@@ -34,7 +34,7 @@ script = ExtResource("3")
 [node name="Enemies" type="Node3D" parent="."]
 script = ExtResource("10_camps")
 members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gm")])
-stronghold_members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gm")])
+stronghold_members = Array[Resource]([ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("11_gw"), ExtResource("12_gm")])
 stronghold_elites = Array[Resource]([ExtResource("13_gc"), ExtResource("14_gs")])
 
 [node name="Wildlife" type="Node3D" parent="."]

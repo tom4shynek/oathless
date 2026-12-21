@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_furnace"
+giver = "tor"
+display_name = "The Furnace"
+level = 4
+area = "Chapter I"
+after = "story_ore"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "furnace", "count": 1, "place": "", "model": "", "label": "Build the Furnace"}, {"kind": "craft", "target": "iron_ingot", "count": 5, "place": "", "model": "", "label": ""}, {"kind": "craft", "target": "copper_ingot", "count": 7, "place": "", "model": "", "label": ""}])
+xp = 150
+coins = 10
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Furnace.", "Stone, and coal to wake it. By the yard, where the blue lines are.", "Then ingots. Iron and copper. Watch the colour, not the clock.")
+questions = PackedStringArray("How hot?", "Hot enough that the iron forgets it was a rock.")
+accept = "A furnace."
+decline = "Not now."
+waiting = "It's not hot yet."
+done = PackedStringArray("Good ingots. Mostly.", "A blade needs a grip. Grip needs leather. Edric, the trapper. Tell him Tor sent you. He'll ignore that.")
+journal = "Build a furnace by the yard and smelt the ore: five iron ingots and seven copper ingots."
+summary = "Build the furnace, smelt ingots"

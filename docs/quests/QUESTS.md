@@ -1,6 +1,6 @@
 # Side quests – the whole list (proposal)
 
-Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 quests, 18 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
+Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 quests, 18 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
@@ -12,70 +12,81 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 | 6 | **Bram's Old Chest** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
 | 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×26 · homestead<br>Defeat Alpha Wolf ×1 · homestead | 300 XP, 15 coins, minor_health_potion ×3 | Bram's Old Chest |
 | 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Make block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
-| 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins<br>Defeat Goblins ×4 · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
-| 10 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | Smoke on the Hill |
-| 11 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
-| 12 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
-| 13 | **Good Fences** | Maud Hollins | 2 | Make block_wood ×10<br>Build a fence ×6<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
-| 14 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
-| 15 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
-| 16 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
-| 17 | **Iron in the Hill** | Tor Ashby | 3 | Gather copper_ore ×8<br>Gather iron_ore ×4<br>Gather coal ×6 | 100 XP, 20 coins, copper_sword ×1 |  |
-| 18 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
-| 19 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
-| 20 | **Masterwork** | Tor Ashby | 9 | Gather hardwood ×4<br>Gather treant_core ×1<br>Gather iron_ingot ×6<br>Make guardian_blade ×1 | 500 XP, 80 coins, enchanting_stone ×2 | The Broken Blade |
-| 21 | **What Opens in the Dark** | Wren | 2 | Wait for nightfall<br>Gather moonflower ×5 | 70 XP, 10 coins, health_potion ×2 |  · night |
-| 22 | **Fever** | Wren | 4 | Gather bloodroot ×3<br>Gather venom_sac ×2<br>Make health_potion ×1<br>Speak with Wren | 160 XP, 20 coins, forest_amulet ×1 | What Opens in the Dark |
-| 23 | **Light Underground** | Wren | 4 | Go to forest_cave<br>Gather glowcap ×6<br>Defeat Giant Spiders ×3 · forest_cave | 140 XP, 20 coins, mushroom_soup ×3 |  |
-| 24 | **Red Roots** | Wren | 5 | Go to heron_water<br>Gather bloodroot ×6<br>Defeat Wild Boars ×3 | 130 XP, 25 coins, healing_bandage ×5 |  |
-| 25 | **The Herbarium** | Wren | 7 | Gather frost_fern ×1<br>Gather spirit_bloom ×1<br>Gather mooncap ×1<br>Gather nightshade ×1<br>Gather forest_bloom ×1 | 300 XP, 50 coins, ancient_elixir ×1 | Fever |
-| 26 | **The Thief in Grey** | Fenwick Moss | 3 | Mend the heron's nest · mirror_tarn<br>Find Fenwick's fishing lines · mirror_tarn | 80 XP, 10 coins, roasted_meat ×3 |  |
-| 27 | **The Drowned Bell** | Fenwick Moss | 5 | Wait for nightfall<br>Go to silver_lake<br>Ring the old bell · silver_lake<br>Defeat Skeletons ×4 · silver_lake | 170 XP, 30 coins, spirit_essence ×2 |  · night |
-| 28 | **The Old King** | Fenwick Moss | 8 | Gather raw_meat ×5<br>Gather spider_silk ×3<br>Look into the deep pool · mirror_tarn<br>Defeat Giant Bear ×1 | 280 XP, 45 coins, bear_skin ×1 | The Thief in Grey |
-| 29 | **Hides Before Snow** | Edric Tamsworth | 3 | Gather small_hide ×6<br>Gather animal_hide ×3 | 90 XP, 25 coins, leather ×4 |  |
-| 30 | **Sprung** | Edric Tamsworth | 4 | Check a trap · trapper_cabin<br>Check a trap · wolf_territory<br>Check a trap · frost_mere<br>Defeat Alpha Wolf ×1 | 150 XP, 30 coins, stalker_bow ×1 | Hides Before Snow |
-| 31 | **Moonfang** | Edric Tamsworth | 7 | Go to moonfang_den<br>Defeat Alpha Wolves ×3 · moonfang_den<br>Find the skull of Moonfang · moonfang_den | 260 XP, 50 coins, wolf_trophy ×1, wolf_pelt ×4 | Sprung |
-| 32 | **The Bear Widow** | Edric Tamsworth | 9 | Go to grizzly_dell<br>Find the lost bear cub · grizzly_dell<br>Walk with edric to trapper_cabin | 320 XP, 40 coins, bear_claw_dagger ×1 |  |
-| 33 | **Where's Biscuit?** | Tansy | 2 | Go to grizzly_dell<br>Find Biscuit the dog · grizzly_dell<br>Go to south_farm | 80 XP, 3 coins, berry_snack ×5 |  |
-| 34 | **Hide and Seek** | Tansy | 1 | Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm | 40 XP, wooden_shield ×1 | Where's Biscuit? |
-| 35 | **Knight of the Farm** | Tansy | 5 | Make wooden_sword ×1<br>Defeat Goblins ×6 · south_farm<br>Speak with Tansy | 180 XP, 20 coins, banner_green ×1 | Hide and Seek |
-| 36 | **The Overturned Wagon** | Hobb | 4 | Defeat Bandits ×4<br>Find Hobb's strongbox · road<br>Speak with Hobb | 150 XP, 60 coins, lantern_post ×1 |  |
-| 37 | **Pots for Everyone** | Hobb | 2 | Speak with Maud Hollins<br>Speak with Wren<br>Speak with Edric Tamsworth | 90 XP, 30 coins, clay_pots ×1 |  |
-| 38 | **Curiosities** | Hobb | 6 | Gather crystal_shard ×3<br>Gather monster_essence ×3<br>Gather spider_silk ×5 | 160 XP, 90 coins |  |
-| 39 | **The Luck of Goblins** | Hobb | 7 | Go to encampment<br>Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
-| 40 | **The Beacon Burns** | Captain Aldous Grey | 4 | Gather resin ×6<br>Gather wood ×15<br>Gather coal ×4<br>Light the beacon · beacon_tower | 130 XP, 25 coins, iron_shield ×1 |  |
-| 41 | **Colours of the Company** | Captain Aldous Grey | 6 | Go to old_battlefield<br>Find the torn war banner · old_battlefield<br>Find the torn war banner · field_of_crows<br>Defeat Skeletons ×8 | 240 XP, 40 coins, banner_red ×2 | The Beacon Burns |
-| 42 | **Roll Call** | Captain Aldous Grey | 8 | Tend a grave · old_battlefield<br>Tend a grave · old_battlefield<br>Tend a grave · field_of_crows<br>Tend a grave · field_of_crows<br>Speak with Captain Aldous Grey | 300 XP, 50 coins, reinforced_iron_helm ×1 | Colours of the Company |
-| 43 | **The Lantern on the Field** | Captain Aldous Grey | 9 | Wait for nightfall<br>Go to field_of_crows<br>Speak with The Lantern Man | 200 XP | Roll Call · night |
-| 44 | **Small Lights** | Sister Ysolde | 5 | Gather resin ×4<br>Gather plant_fiber ×4<br>Light the shrine candles · ancient_forest_shrine | 110 XP, 15 coins, candles ×2 |  |
-| 45 | **Four Promises** | Sister Ysolde | 7 | Pray at the Blackroot shrine · blackroot_shrine<br>Pray at the Serpent Stones · serpent_stones<br>Pray at the Elder Oak · elder_oak<br>Defeat Blighted Treants ×3 | 260 XP, 30 coins, spirit_bloom ×3, runed_staff ×1 | Small Lights |
-| 46 | **The Black Seed** | Sister Ysolde | 10 | Go to thornheart<br>Defeat Elder Treant ×1 · thornheart<br>Find the black seed · thornheart<br>Speak with Mother Elm | 420 XP, 40 coins, primal_essence ×2 | Four Promises |
-| 47 | **Vigil** | Sister Ysolde | 6 | Wait for nightfall<br>Keep vigil at the stone · ancient_forest_shrine<br>Defeat Corrupted Treants ×4 · ancient_forest_shrine | 180 XP, 10 coins, spirit_essence ×2 |  · night |
-| 48 | **Eye of Newt, Hold the Newt** | Nan Greaves | 6 | Gather slime_gel ×5<br>Gather nightshade ×3<br>Gather mooncap ×2 | 140 XP, health_potion ×3, monster_glue ×2 |  |
-| 49 | **Sour Sisters** | Nan Greaves | 8 | Go to witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow | 250 XP, storm_wand ×1 | Eye of Newt, Hold the Newt |
-| 50 | **The Adder's Bite** | Nan Greaves | 9 | Go to adder_stones<br>Touch the adder stone · adder_stones<br>Defeat Goblin Shamans ×2 | 280 XP, 20 coins, crystal_shard ×4, enchanting_stone ×1 | Sour Sisters |
-| 51 | **Nan's Secret Stew** | Nan Greaves | 7 | Gather raw_meat ×3<br>Gather glowcap ×2<br>Gather wild_berry ×5<br>Make herb_stew ×1<br>Speak with Nan Greaves | 150 XP, ancient_elixir ×1 |  |
-| 52 | **Rubbings** | Ingrith | 5 | Read a rune stone · old_stones<br>Read a rune stone · serpent_stones<br>Read a rune stone · stone_ring<br>Gather coal ×3 | 150 XP, 40 coins, forest_amulet ×1 |  |
-| 53 | **The Twelfth Stone** | Ingrith | 7 | Go to old_road<br>Find the twelfth stone · fallen_spires<br>Build stone steps ×1 | 260 XP, 60 coins, ancient_stone ×2 | Rubbings |
-| 54 | **The Serpent's Coil** | Ingrith | 8 | Go to serpent_stones<br>Burn the serpent coil · serpent_stones<br>Burn the serpent coil · serpent_stones<br>Defeat Giant Spiders ×4 · serpent_stones | 230 XP, 50 coins, ancient_fragment ×3 |  |
-| 55 | **The Old Road North** | Ingrith | 11 | Go to wardens_rest<br>Open the Warden's door · wardens_rest<br>Speak with Ingrith | 450 XP, 80 coins, forestheart_wand ×1 | The Twelfth Stone |
-| 56 | **What the Fire Left** | Gideon Ashe | 6 | Go to ashford<br>Find Gideon's tin box · ashford<br>Defeat Bandits ×5 · ashford | 180 XP, 10 coins, hunters_pendant ×1 |  |
-| 57 | **Ashes to Earth** | Gideon Ashe | 7 | Make block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
-| 58 | **Lissa** | Gideon Ashe | 9 | Go to cutthroat_camp<br>Speak with Rook<br>Go to bandit_hideout<br>Find Lissa's ribbon · bandit_hideout<br>Defeat Bandits ×6 · bandit_hideout | 380 XP, 60 coins, ring_of_vitality ×1 | Ashes to Earth |
-| 59 | **Rainy Day** | Rook | 6 | Go to cutthroat_camp<br>Find Rook's hidden stash · cutthroat_camp | 150 XP, 50 coins, iron_dagger ×1 |  |
-| 60 | **Wanted** | Rook | 8 | Speak with Captain Aldous Grey<br>Speak with Rook | 200 XP | Rainy Day |
-| 61 | **A New Name** | Rook | 9 | Walk with rook to ashford<br>Speak with Gideon Ashe | 300 XP, 30 coins, wolf_pelt ×3 | Wanted · rook_atones |
-| 62 | **The Broken Chronicle** | Brother Cuthbert | 4 | Gather ancient_fragment ×5 | 140 XP, 30 coins, bookcase ×1 |  |
-| 63 | **Ring for Supper** | Brother Cuthbert | 6 | Make block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
-| 64 | **The Last Page** | Brother Cuthbert | 8 | Go to fallen_spires<br>Gather ancient_fragment ×10<br>Defeat Skeletons ×8 · fallen_spires<br>Speak with Brother Cuthbert | 320 XP, 40 coins, ancient_ring ×1 | Ring for Supper |
-| 65 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
-| 66 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
-| 67 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
-| 68 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
-| 69 | **The Back Way** | Grimble | 5 | Walk with grimble to encampment<br>Find Grimble's goat · encampment | 160 XP, 20 coins, shaman_wand ×1 | Shiny! |
-| 70 | **Chief Grimble** | Grimble | 8 | Go to encampment<br>Defeat Goblin Chief ×1 · encampment<br>Speak with Grimble | 350 XP, 50 coins, reinforced_club ×1 | The Back Way |
-| 71 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern on the Field · night |
-| 72 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line · night |
+| 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
+| 10 | **Iron?** | Old Bram | 3 | Speak with Tor Ashby | 60 XP | Smoke on the Hill |
+| 11 | **The Waystone Wakes** | Old Bram | 8 | Tune the Waystone with Bram · waystone | 300 XP, 40 coins, minor_health_potion ×2 | Chief of the Encampment |
+| 12 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | Smoke on the Hill |
+| 13 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
+| 14 | **Maud's Pantry** | Maud Hollins | 5 | Wait for nightfall<br>Make herb_stew ×3 | 160 XP, 15 coins, berry_snack ×4 | The Weapon Bench |
+| 15 | **Burnt Fields** | Maud Hollins | 6 | Look over the burnt haystack · farm_fields<br>Look over the burnt cart · farm_fields<br>Defeat Goblins ×6 · farm_fields<br>Follow the tracks in the ash · farm_fields | 280 XP, 25 coins, herb_stew ×3 | Maud's Pantry |
+| 16 | **The Scared Rock** | Maud Hollins | 6 | Speak with Grimble | 80 XP | Burnt Fields |
+| 17 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
+| 18 | **Good Fences** | Maud Hollins | 2 | Make block_wood ×10<br>Build a fence ×6<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
+| 19 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
+| 20 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
+| 21 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
+| 22 | **Stone and Ore** | Tor Ashby | 3 | Gather copper_ore ×14<br>Gather iron_ore ×10<br>Gather coal ×18 | 120 XP, 10 coins, stone ×15 | Iron? |
+| 23 | **The Furnace** | Tor Ashby | 4 | Wait for nightfall<br>Make iron_ingot ×5<br>Make copper_ingot ×7 | 150 XP, 10 coins | Stone and Ore |
+| 24 | **The Weapon Bench** | Tor Ashby | 5 | Wait for nightfall<br>Make copper_sword ×1<br>Make forged_copper_sword ×1 | 220 XP, 20 coins, minor_health_potion ×2 | Hides for Winter |
+| 25 | **Iron in the Hill** | Tor Ashby | 5 | Gather copper_ore ×8<br>Gather iron_ore ×4<br>Gather coal ×6 | 100 XP, 20 coins, copper_sword ×1 | The Weapon Bench |
+| 26 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
+| 27 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
+| 28 | **Masterwork** | Tor Ashby | 9 | Gather hardwood ×4<br>Gather treant_core ×1<br>Gather iron_ingot ×6<br>Make guardian_blade ×1 | 500 XP, 80 coins, enchanting_stone ×2 | The Broken Blade |
+| 29 | **What Opens in the Dark** | Wren | 2 | Wait for nightfall<br>Gather moonflower ×5 | 70 XP, 10 coins, health_potion ×2 |  · night |
+| 30 | **Fever** | Wren | 4 | Gather bloodroot ×3<br>Gather venom_sac ×2<br>Make health_potion ×1<br>Speak with Wren | 160 XP, 20 coins, forest_amulet ×1 | What Opens in the Dark |
+| 31 | **Light Underground** | Wren | 4 | Go to forest_cave<br>Gather glowcap ×6<br>Defeat Giant Spiders ×3 · forest_cave | 140 XP, 20 coins, mushroom_soup ×3 |  |
+| 32 | **Red Roots** | Wren | 5 | Go to heron_water<br>Gather bloodroot ×6<br>Defeat Wild Boars ×3 | 130 XP, 25 coins, healing_bandage ×5 |  |
+| 33 | **The Herbarium** | Wren | 7 | Gather frost_fern ×1<br>Gather spirit_bloom ×1<br>Gather mooncap ×1<br>Gather nightshade ×1<br>Gather forest_bloom ×1 | 300 XP, 50 coins, ancient_elixir ×1 | Fever |
+| 34 | **The Thief in Grey** | Fenwick Moss | 3 | Mend the heron's nest · mirror_tarn<br>Find Fenwick's fishing lines · mirror_tarn | 80 XP, 10 coins, roasted_meat ×3 |  |
+| 35 | **The Drowned Bell** | Fenwick Moss | 5 | Wait for nightfall<br>Go to silver_lake<br>Ring the old bell · silver_lake<br>Defeat Skeletons ×4 · silver_lake | 170 XP, 30 coins, spirit_essence ×2 |  · night |
+| 36 | **The Old King** | Fenwick Moss | 8 | Gather raw_meat ×5<br>Gather spider_silk ×3<br>Look into the deep pool · mirror_tarn<br>Defeat Giant Bear ×1 | 280 XP, 45 coins, bear_skin ×1 | The Thief in Grey |
+| 37 | **Hides for Winter** | Edric Tamsworth | 4 | Wait for nightfall<br>Make leather ×3 | 140 XP, 15 coins, animal_hide ×2 | The Furnace |
+| 38 | **Hides Before Snow** | Edric Tamsworth | 3 | Gather small_hide ×6<br>Gather animal_hide ×3 | 90 XP, 25 coins, leather ×4 |  |
+| 39 | **Sprung** | Edric Tamsworth | 4 | Check a trap · trapper_cabin<br>Check a trap · wolf_territory<br>Check a trap · frost_mere<br>Defeat Alpha Wolf ×1 | 150 XP, 30 coins, stalker_bow ×1 | Hides Before Snow |
+| 40 | **Moonfang** | Edric Tamsworth | 7 | Go to moonfang_den<br>Defeat Alpha Wolves ×3 · moonfang_den<br>Find the skull of Moonfang · moonfang_den | 260 XP, 50 coins, wolf_trophy ×1, wolf_pelt ×4 | Sprung |
+| 41 | **The Bear Widow** | Edric Tamsworth | 9 | Go to grizzly_dell<br>Find the lost bear cub · grizzly_dell<br>Walk with edric to trapper_cabin | 320 XP, 40 coins, bear_claw_dagger ×1 |  |
+| 42 | **Where's Biscuit?** | Tansy | 2 | Go to grizzly_dell<br>Find Biscuit the dog · grizzly_dell<br>Go to south_farm | 80 XP, 3 coins, berry_snack ×5 |  |
+| 43 | **Hide and Seek** | Tansy | 1 | Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm | 40 XP, wooden_shield ×1 | Where's Biscuit? |
+| 44 | **Knight of the Farm** | Tansy | 5 | Make wooden_sword ×1<br>Defeat Goblins ×6 · south_farm<br>Speak with Tansy | 180 XP, 20 coins, banner_green ×1 | Hide and Seek |
+| 45 | **The Overturned Wagon** | Hobb | 4 | Defeat Bandits ×4<br>Find Hobb's strongbox · road<br>Speak with Hobb | 150 XP, 60 coins, lantern_post ×1 |  |
+| 46 | **Pots for Everyone** | Hobb | 2 | Speak with Maud Hollins<br>Speak with Wren<br>Speak with Edric Tamsworth | 90 XP, 30 coins, clay_pots ×1 |  |
+| 47 | **Curiosities** | Hobb | 6 | Gather crystal_shard ×3<br>Gather monster_essence ×3<br>Gather spider_silk ×5 | 160 XP, 90 coins |  |
+| 48 | **The Luck of Goblins** | Hobb | 7 | Go to encampment<br>Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
+| 49 | **The Beacon Burns** | Captain Aldous Grey | 4 | Gather resin ×6<br>Gather wood ×15<br>Gather coal ×4<br>Light the beacon · beacon_tower | 130 XP, 25 coins, iron_shield ×1 |  |
+| 50 | **Colours of the Company** | Captain Aldous Grey | 6 | Go to old_battlefield<br>Find the torn war banner · old_battlefield<br>Find the torn war banner · field_of_crows<br>Defeat Skeletons ×8 | 240 XP, 40 coins, banner_red ×2 | The Beacon Burns |
+| 51 | **Roll Call** | Captain Aldous Grey | 8 | Tend a grave · old_battlefield<br>Tend a grave · old_battlefield<br>Tend a grave · field_of_crows<br>Tend a grave · field_of_crows<br>Speak with Captain Aldous Grey | 300 XP, 50 coins, reinforced_iron_helm ×1 | Colours of the Company |
+| 52 | **The Lantern on the Field** | Captain Aldous Grey | 9 | Wait for nightfall<br>Go to field_of_crows<br>Speak with The Lantern Man | 200 XP | Roll Call · night |
+| 53 | **Small Lights** | Sister Ysolde | 5 | Gather resin ×4<br>Gather plant_fiber ×4<br>Light the shrine candles · ancient_forest_shrine | 110 XP, 15 coins, candles ×2 |  |
+| 54 | **Four Promises** | Sister Ysolde | 7 | Pray at the Blackroot shrine · blackroot_shrine<br>Pray at the Serpent Stones · serpent_stones<br>Pray at the Elder Oak · elder_oak<br>Defeat Blighted Treants ×3 | 260 XP, 30 coins, spirit_bloom ×3, runed_staff ×1 | Small Lights |
+| 55 | **The Black Seed** | Sister Ysolde | 10 | Go to thornheart<br>Defeat Elder Treant ×1 · thornheart<br>Find the black seed · thornheart<br>Speak with Mother Elm | 420 XP, 40 coins, primal_essence ×2 | Four Promises |
+| 56 | **Vigil** | Sister Ysolde | 6 | Wait for nightfall<br>Keep vigil at the stone · ancient_forest_shrine<br>Defeat Corrupted Treants ×4 · ancient_forest_shrine | 180 XP, 10 coins, spirit_essence ×2 |  · night |
+| 57 | **Eye of Newt, Hold the Newt** | Nan Greaves | 6 | Gather slime_gel ×5<br>Gather nightshade ×3<br>Gather mooncap ×2 | 140 XP, health_potion ×3, monster_glue ×2 |  |
+| 58 | **Sour Sisters** | Nan Greaves | 8 | Go to witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow | 250 XP, storm_wand ×1 | Eye of Newt, Hold the Newt |
+| 59 | **The Adder's Bite** | Nan Greaves | 9 | Go to adder_stones<br>Touch the adder stone · adder_stones<br>Defeat Goblin Shamans ×2 | 280 XP, 20 coins, crystal_shard ×4, enchanting_stone ×1 | Sour Sisters |
+| 60 | **Nan's Secret Stew** | Nan Greaves | 7 | Gather raw_meat ×3<br>Gather glowcap ×2<br>Gather wild_berry ×5<br>Make herb_stew ×1<br>Speak with Nan Greaves | 150 XP, ancient_elixir ×1 |  |
+| 61 | **Rubbings** | Ingrith | 5 | Read a rune stone · old_stones<br>Read a rune stone · serpent_stones<br>Read a rune stone · stone_ring<br>Gather coal ×3 | 150 XP, 40 coins, forest_amulet ×1 |  |
+| 62 | **The Twelfth Stone** | Ingrith | 7 | Go to old_road<br>Find the twelfth stone · fallen_spires<br>Build stone steps ×1 | 260 XP, 60 coins, ancient_stone ×2 | Rubbings |
+| 63 | **The Serpent's Coil** | Ingrith | 8 | Go to serpent_stones<br>Burn the serpent coil · serpent_stones<br>Burn the serpent coil · serpent_stones<br>Defeat Giant Spiders ×4 · serpent_stones | 230 XP, 50 coins, ancient_fragment ×3 |  |
+| 64 | **The Old Road North** | Ingrith | 11 | Go to wardens_rest<br>Open the Warden's door · wardens_rest<br>Speak with Ingrith | 450 XP, 80 coins, forestheart_wand ×1 | The Twelfth Stone |
+| 65 | **What the Fire Left** | Gideon Ashe | 6 | Go to ashford<br>Find Gideon's tin box · ashford<br>Defeat Bandits ×5 · ashford | 180 XP, 10 coins, hunters_pendant ×1 |  |
+| 66 | **Ashes to Earth** | Gideon Ashe | 7 | Make block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
+| 67 | **Lissa** | Gideon Ashe | 9 | Go to cutthroat_camp<br>Speak with Rook<br>Go to bandit_hideout<br>Find Lissa's ribbon · bandit_hideout<br>Defeat Bandits ×6 · bandit_hideout | 380 XP, 60 coins, ring_of_vitality ×1 | Ashes to Earth |
+| 68 | **Rainy Day** | Rook | 6 | Go to cutthroat_camp<br>Find Rook's hidden stash · cutthroat_camp | 150 XP, 50 coins, iron_dagger ×1 |  |
+| 69 | **Wanted** | Rook | 8 | Speak with Captain Aldous Grey<br>Speak with Rook | 200 XP | Rainy Day |
+| 70 | **A New Name** | Rook | 9 | Walk with rook to ashford<br>Speak with Gideon Ashe | 300 XP, 30 coins, wolf_pelt ×3 | Wanted · rook_atones |
+| 71 | **The Broken Chronicle** | Brother Cuthbert | 4 | Gather ancient_fragment ×5 | 140 XP, 30 coins, bookcase ×1 |  |
+| 72 | **Ring for Supper** | Brother Cuthbert | 6 | Make block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
+| 73 | **The Last Page** | Brother Cuthbert | 8 | Go to fallen_spires<br>Gather ancient_fragment ×10<br>Defeat Skeletons ×8 · fallen_spires<br>Speak with Brother Cuthbert | 320 XP, 40 coins, ancient_ring ×1 | Ring for Supper |
+| 74 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
+| 75 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
+| 76 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
+| 77 | **The Back Way** | Grimble | 6 | Walk with grimble to encampment_backway | 160 XP, 20 coins, shaman_wand ×1 | The Scared Rock |
+| 78 | **Totems Down** | Grimble | 7 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3 | 330 XP, 30 coins, minor_health_potion ×3 | The Back Way |
+| 79 | **Chief of the Encampment** | Grimble | 8 | Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut | 500 XP, 60 coins, minor_health_potion ×3 | Totems Down |
+| 80 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
+| 81 | **Chief Grimble** | Grimble | 8 | Go to encampment<br>Defeat Goblin Chief ×1<br>Speak with Grimble | 350 XP, 50 coins, reinforced_club ×1 | Chief of the Encampment |
+| 82 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern on the Field · night |
+| 83 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line · night |
 
 ---
 
@@ -295,15 +306,67 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 - *Accept:* I'll take a look.  ·  *Decline:* Not today.
 
-**Steps:** Go to ruins → Find the smoking camp · ruins → Defeat Goblins ×4 · ruins
+**Steps:** Go to ruins → Find the smoking camp · ruins
 
-**While waiting:** Smoke's still there. So are they, I'd wager.
+**While waiting:** Smoke's still there. Mind the goblins: a whole pack of them, by the look of it.
 
 **On hand-in:** Goblins. On my hill. And they've a banner with them, you say? Torn, old, with a mark on it... ...I know that mark. Sit down, lad. There's a story you'd best hear, and a smith you'd best meet.
 
 **Journal:** Smoke rises from the Plateau Ruins. Bram wants to know who made the fire.
 
 **Rewards:** 250 XP, 20 coins, minor_health_potion ×3
+
+#### Iron?  (level 3, `story_iron`)
+
+*Talk to Tor the smith*
+
+**Offer**
+
+> That mark on the banner. Antlers round a blade. I carried a blade under it once.
+> The Company. Captain Aldous Grey's men. They swore an oath to this wood, and they broke it, and the wood has not forgotten.
+> If goblins are carrying their colours now, something's stirring that I don't like. And a stone axe won't answer it.
+> Go and see Tor at the smithy, round the back of the yard. Big man. Says one word an hour. Make it count.
+
+- *Player:* What oath?  
+  *Old:* Another night, lad. It's a long story and I'm a short-winded man. Iron first.
+- *Player:* Who's Tor?  
+  *Old:* Smith. Came here after the war with a hammer and no past. Like you, near enough.
+- *Accept:* I'll find Tor.  ·  *Decline:* Not yet.
+
+**Steps:** Speak with Tor Ashby
+
+**While waiting:** The smithy. Follow the sound of nothing much.
+
+**On hand-in:** (Tor) Iron? (Tor) ...Bram sent you. Goblins. Hm. (Tor) You'll need a blade. I'll need ore.
+
+**Journal:** The banner from the hill bears the mark of the Company, the soldiers who broke an oath to the Wildwood. Bram sends you to Tor the smith: a stone axe won't do for what is coming.
+
+**Rewards:** 60 XP
+
+#### The Waystone Wakes  (level 8, `story_waystone`)
+
+*Tune the Waystone with Bram*
+
+**Offer**
+
+> So it is the Company's. Antlers round a blade. I'd hoped never to see it again.
+> There's one who'd know how it came to goblin hands. Aldous Grey, the old captain. He keeps the Beacon Tower, far to the east, and his own counsel.
+> It's a long road. You'll want a short way back. The old stone by the yard - the Waystone. Put your hand on it with me, and it'll know you.
+> After that, any time you're lost, look for it on your map. It'll bring you home.
+
+- *Player:* What is the Waystone?  
+  *Old:* Older than the Company, older than me. It remembers the ones who belong here. Now it'll remember you.
+- *Accept:* Show me.  ·  *Decline:* Later, Bram.
+
+**Steps:** Tune the Waystone with Bram · waystone
+
+**While waiting:** The stone, lad. Hand on it. It won't bite.
+
+**On hand-in:** There. Feel that? It knows you now. Rest a while. Then take that banner east, to the Beacon Tower. Aldous will want to see it. Or he'll want to burn it. Either way.
+
+**Journal:** Bram recognises the banner: the Company's, Captain Aldous Grey's. Before you take it to Aldous, he shows you how to tune the Waystone by the yard - then the full map can bring you home from anywhere.
+
+**Rewards:** 300 XP, 40 coins, minor_health_potion ×2
 
 #### A Letter for Maud  (level 2, `bram_letter`)
 
@@ -350,6 +413,76 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 **Rewards:** 200 XP, hunters_pendant ×1
 
 ### Maud Hollins – Widow of Hollow Farm
+
+#### Maud's Pantry  (level 5, `story_pantry`)
+
+*Build a cooking station, cook stew*
+
+**Offer**
+
+> There you are. Tor says you've a sword now. Tor says six words a year, so I'm impressed.
+> A sword won't feed you. Put up a proper hearth by your yard - a pot, a hook, a bit of iron.
+> Then make me three stews. Greens, meat, water. The farm hands are eating bark.
+
+- *Player:* Can't I cook at my fire?  
+  *Maud:* You can burn things at your fire. Cooking's different.
+- *Accept:* Three stews.  ·  *Decline:* Not now, Maud.
+
+**Steps:** Wait for nightfall → Make herb_stew ×3
+
+**While waiting:** Greens, meat, water. And salt if you love me.
+
+**On hand-in:** Now that's a stew. ...Smoke. Do you smell it? That's not my chimney. That's the fields.
+
+**Journal:** Maud wants a cooking station by your yard and three herb stews for the farm hands.
+
+**Rewards:** 160 XP, 15 coins, berry_snack ×4
+
+#### Burnt Fields  (level 6, `story_burnt`)
+
+*Look over the burnt fields*
+
+**Offer**
+
+> The haystacks. The cart. They've burnt the lower fields.
+> Goblins. In daylight. They've never come so close.
+> Go and look. If they're still about - well. You've a sword now.
+
+- *Player:* Is anyone hurt?  
+  *Maud:* The sheep ran. The hands ran. I'd have run, if I'd been quicker.
+- *Accept:* I'll look.  ·  *Decline:* Not yet.
+
+**Steps:** Look over the burnt haystack · farm_fields → Look over the burnt cart · farm_fields → Defeat Goblins ×6 · farm_fields → Follow the tracks in the ash · farm_fields
+
+**While waiting:** Mind the embers. And the goblins in them.
+
+**On hand-in:** Tracks? Small feet, going north. ...There's a goblin who hides by the old palisade. Grimble. Eats my turnips and thinks I don't know. If anyone knows why they've grown so bold, it's him. Go and frighten him. Gently.
+
+**Journal:** Goblins burnt the lower fields of Hollow Farm. Look over what is left, deal with any who are still about, and find where their tracks lead.
+
+**Rewards:** 280 XP, 25 coins, herb_stew ×3
+
+#### The Scared Rock  (level 6, `story_scared_rock`)
+
+*Find Grimble behind the encampment*
+
+**Offer**
+
+> Behind the goblin camp, where the palisade turns its back on the woods.
+> There's a rock there that isn't a rock. It has ears. One and a half.
+> His name's Grimble. Be kind. He's more frightened of them than we are.
+
+- *Accept:* I'll find the rock.  ·  *Decline:* Later.
+
+**Steps:** Speak with Grimble
+
+**While waiting:** Look for the rock that shivers.
+
+**On hand-in:** (Grimble) Grimble is not here. Grimble is a rock. (Grimble) ... (Grimble) A rock that knows the back way. A rock that HATES the new totems.
+
+**Journal:** Maud says a goblin outcast called Grimble hides by the back of the goblin encampment, pretending to be a rock. He may know why the goblins have grown bold.
+
+**Rewards:** 80 XP
 
 #### Seven Sheep  (level 2, `maud_sheep`)
 
@@ -467,7 +600,81 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 ### Tor Ashby – Smith
 
-#### Iron in the Hill  (level 3, `tor_ore`)
+#### Stone and Ore  (level 3, `story_ore`)
+
+*Mine copper, iron and coal*
+
+**Offer**
+
+> Ore.
+> Copper, green rock. Iron, red rock. Coal, black. The hills.
+> A lot. Keep it. You'll smelt it yourself.
+
+- *Player:* Where do I find it?  
+  *Tor:* Rocks. Hills. The plateau. Bring a pick.
+- *Player:* Why so much?  
+  *Tor:* A sword is mostly mistakes.
+- *Accept:* I'll mine.  ·  *Decline:* Later.
+
+**Steps:** Gather copper_ore ×14 → Gather iron_ore ×10 → Gather coal ×18
+
+**While waiting:** Hm. More.
+
+**On hand-in:** Good ore. Heavy. Keep it. Now you build a fire hot enough to eat it.
+
+**Journal:** Tor wants you to mine copper ore, iron ore and coal - plenty of each, for you will smelt it yourself.
+
+**Rewards:** 120 XP, 10 coins, stone ×15
+
+#### The Furnace  (level 4, `story_furnace`)
+
+*Build the furnace, smelt ingots*
+
+**Offer**
+
+> Furnace.
+> Stone, and coal to wake it. By the yard, where the blue lines are.
+> Then ingots. Iron and copper. Watch the colour, not the clock.
+
+- *Player:* How hot?  
+  *Tor:* Hot enough that the iron forgets it was a rock.
+- *Accept:* A furnace.  ·  *Decline:* Not now.
+
+**Steps:** Wait for nightfall → Make iron_ingot ×5 → Make copper_ingot ×7
+
+**While waiting:** It's not hot yet.
+
+**On hand-in:** Good ingots. Mostly. A blade needs a grip. Grip needs leather. Edric, the trapper. Tell him Tor sent you. He'll ignore that.
+
+**Journal:** Build a furnace by the yard and smelt the ore: five iron ingots and seven copper ingots.
+
+**Rewards:** 150 XP, 10 coins
+
+#### The Weapon Bench  (level 5, `story_weapons`)
+
+*Build the weapon bench, forge a sword*
+
+**Offer**
+
+> Bench.
+> Iron in the vice, timber under it. By the yard, where the blue lines are.
+> A copper sword first. Then fold it. Fold it again. That's the one you keep.
+
+- *Player:* Why fold it?  
+  *Tor:* So it bends and doesn't break. Like people should.
+- *Accept:* I'll forge it.  ·  *Decline:* Later.
+
+**Steps:** Wait for nightfall → Make copper_sword ×1 → Make forged_copper_sword ×1
+
+**While waiting:** I don't hear the hammer.
+
+**On hand-in:** Hm. ...Good blade. Maud's been asking for you. Something about bread. Go.
+
+**Journal:** Build a weapon bench by the yard - it wants iron from your furnace. Make a copper sword, then fold it into a forged copper sword - your first good blade.
+
+**Rewards:** 220 XP, 20 coins, minor_health_potion ×2
+
+#### Iron in the Hill  (level 5, `tor_ore`)
 
 *Bring Tor ore and coal*
 
@@ -740,6 +947,30 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 **Rewards:** 280 XP, 45 coins, bear_skin ×1
 
 ### Edric Tamsworth – Trapper
+
+#### Hides for Winter  (level 4, `story_hides`)
+
+*Build a tanning rack, tan leather*
+
+**Offer**
+
+> Tor sent you? Tor doesn't send. Tor points.
+> Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience.
+> I'll show you the knots for a rack. Put it up by your yard - I won't have you dripping on my floor.
+
+- *Player:* Where do I get hides?  
+  *Edric:* Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother.
+- *Accept:* Show me.  ·  *Decline:* Another time.
+
+**Steps:** Wait for nightfall → Make leather ×3
+
+**While waiting:** Hides don't tan themselves. Neither do hunters.
+
+**On hand-in:** Good. Supple. You didn't hurry it. Take these too. And watch the north road - the goblins have been bold.
+
+**Journal:** Edric the trapper teaches you to build a tanning rack. Put it up by the yard and tan three pieces of leather.
+
+**Rewards:** 140 XP, 15 coins, animal_hide ×2
 
 #### Hides Before Snow  (level 3, `edric_pelts`)
 
@@ -1633,6 +1864,74 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 ### Grimble – Goblin outcast
 
+#### The Back Way  (level 6, `story_back_way`)
+
+*Follow Grimble to the back way*
+
+**Offer**
+
+> The shamans put up war totems. Big ones. Skulls and fire. Since then - so many goblins. All angry. All the time.
+> The totems make them brave. Brave goblins are stupid goblins. Stupid goblins burn farms.
+> Grimble knows a hole in the palisade. Behind the thorns. Come. Quiet. Quieter than that.
+
+- *Player:* Why help me?  
+  *Grimble:* The Chief threw Grimble out. For one goat. ONE. Grimble remembers.
+- *Accept:* Lead the way.  ·  *Decline:* It's a trap.
+
+**Steps:** Walk with grimble to encampment_backway
+
+**While waiting:** Quiet!
+
+**On hand-in:** Here. Through here. Grimble goes no further. Take the wand. Grimble stole it. From a shaman. He was mean. Grimble will be a rock again now. Out here. Far away.
+
+**Journal:** Grimble leads you to a gap in the back of the encampment's palisade, hidden by thorns.
+
+**Rewards:** 160 XP, 20 coins, shaman_wand ×1
+
+#### Totems Down  (level 7, `story_totems`)
+
+*Bring down the three war totems*
+
+**Offer**
+
+> Three totems. Skulls on poles, fire in the middle. By the watchtowers.
+> Kick them over. Spill the fire. The shamans will howl.
+> Then the goblins remember they are small. Small goblins stay home.
+
+- *Accept:* Three totems.  ·  *Decline:* Not yet.
+
+**Steps:** Bring down a war totem · encampment_tower_1 → Bring down a war totem · encampment_tower_2 → Bring down a war totem · encampment_tower_3
+
+**While waiting:** Fire still burning. Grimble can smell it.
+
+**On hand-in:** No more fire! Grimble heard the howling from here! But the Chief... the Chief has the old flag. The one with antlers. He says it makes him a king of men. Take it from him. Please. Grimble does not like kings.
+
+**Journal:** Grimble says the shamans' war totems make the goblins bold. Bring down the three that stand by the encampment's watchtowers.
+
+**Rewards:** 330 XP, 30 coins, minor_health_potion ×3
+
+#### Chief of the Encampment  (level 8, `story_chief`)
+
+*Defeat the chief, take the banner*
+
+**Offer**
+
+> The Chief sits by the big fire. Biggest goblin. Loudest goblin.
+> The flag is in his long hut, at the back. He sleeps under it.
+> Grimble will wait here. Being a rock. A brave rock.
+
+- *Accept:* The Chief falls.  ·  *Decline:* Not today.
+
+**Steps:** Defeat Goblin Chief ×1 → Find the Company's old banner · encampment_hut
+
+**While waiting:** Grimble heard shouting. Was it the Chief? Was it you?
+
+**On hand-in:** You have it! The antler flag! Take it to the old man. Old men know old flags. And - thank you. From the rock.
+
+**Journal:** Defeat the goblin chief by the great fire of the encampment, then take the old banner from his long hut.
+
+**Rewards:** 500 XP, 60 coins, minor_health_potion ×3
+
 #### Shiny!  (level 3, `grimble_shiny`)
 
 *Bring Grimble shiny things*
@@ -1655,43 +1954,21 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 72 qu
 
 **Rewards:** 90 XP, minor_health_potion ×2
 
-#### The Back Way  (level 5, `grimble_back_way`)
-
-*Follow Grimble into the encampment*
-
-**Offer**
-
-> Grimble knows the back way. Through the thorns. No guards!
-> Grimble left his blanket. And his goat. The goat is called Dinner. NOT for eating.
-> Come. Quiet. Quieter than that.
-
-- *Accept:* Lead the way.  ·  *Decline:* It's a trap.
-
-**Steps:** Walk with grimble to encampment → Find Grimble's goat · encampment
-
-**While waiting:** Quiet!
-
-**On hand-in:** Dinner! Grimble's goat! Grimble missed you! Take the wand. Grimble stole it. From the shaman. He was mean.
-
-**Journal:** Grimble shows you the back way into the goblin encampment to fetch his goat.
-
-**Rewards:** 160 XP, 20 coins, shaman_wand ×1
-
 #### Chief Grimble  (level 8, `grimble_revenge`)
 
 *Make Grimble chief*
 
 **Offer**
 
-> The Chief threw Grimble out. For one goat. ONE.
-> If the Chief is gone... someone has to be chief.
+> The old Chief is gone. But goblins find a new chief quick. Big one. Mean one.
+> If the new Chief is gone too... someone has to be chief.
 > Grimble has a hat ready. A nice hat.
 
 - *Player:* Will you be a better chief?  
   *Grimble:* Grimble will make a rule: no eating goats. And no throwing out. And more shiny.
 - *Accept:* Long live Chief Grimble.  ·  *Decline:* One chief is like another.
 
-**Steps:** Go to encampment → Defeat Goblin Chief ×1 · encampment → Speak with Grimble
+**Steps:** Go to encampment → Defeat Goblin Chief ×1 → Speak with Grimble
 
 **While waiting:** Grimble is practising his speech.
 

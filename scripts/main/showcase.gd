@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1"]
 
 var main: Node3D
 var dir: String = ""
@@ -129,6 +129,85 @@ func _places() -> void:
 	await _go(ForestTerrain.ENCAMP_C + Vector2(0, 5), 34.0)
 	await _physics(30)
 	await _save("encampment")
+
+
+## The goblin encampment, twice as wide with a wall that wanders: from above, the gate, inside among its bands, on the map.
+func _encampment() -> void:
+	var c: Vector2 = ForestTerrain.ENCAMP_C
+	var gate: Vector2 = ForestTerrain.encamp_gate()
+	var out: Vector2 = (gate - c).normalized()
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	await _go(gate + out * 30.0, 30.0)
+	await _physics(30)
+	await _view("encamp_above", c + out * 62.0 + out.orthogonal() * 30.0, 55.0, _ground3(c, 0.0))
+	await _view("encamp_above_back", c - out * 60.0 - out.orthogonal() * 25.0, 50.0, _ground3(c, 0.0))
+	await _view("encamp_gate", gate + out * 16.0 + out.orthogonal() * 4.0, 4.0, _ground3(gate - out * 6.0, 2.0))
+	await _view("encamp_inside", c + out * 18.0 - out.orthogonal() * 8.0, 3.5, _ground3(c - out * 10.0, 1.5))
+	var count: int = 0
+	for e: Enemy3D in main.enemies.enemies():
+		if Vector2(e.global_position.x, e.global_position.z).distance_to(c) < ForestTerrain.ENCAMP_R:
+			count += 1
+	print("goblins in the encampment: %d" % count)
+	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
+	var map: WorldMap = main.world_map
+	main.explored.reveal_all()
+	map.set_open(true)
+	map.view.view_size = 160.0
+	map.view.view_center = c
+	await _frames(20)
+	await _save("encamp_map")
+	map.set_open(false)
+
+
+## The main story's Chapter I in the world: the furnace's outline, the burnt farm, Grimble by the back way, a war totem,
+## the Company's banner in the chief's hut, the Waystone to tune.
+func _chapter1() -> void:
+	var qw: QuestWorld3D = main.quests
+	var log: QuestLog = qw.log
+	var sites: Dictionary = world.scatter.sites
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.story.enabled = true
+	main.story.built.clear()
+	for id: String in ["campfire", "workbench", "builder_bench"]:
+		main.story.built[id] = true
+	var show: Callable = func(qid: String, steps: Array, shot: String, from: Vector2, up: float, height: float) -> void:
+		for id: String in log.quests.keys():
+			log.quests.erase(id)
+		log.quests[qid] = {"state": "active", "steps": steps, "choice": ""}
+		qw._refresh_all()
+		var key: String = "%s|%d" % [qid, steps.find(0)]
+		var at: Vector2 = qw.things[key]["pos"] if qw.things.has(key) else from
+		await _go(at + Vector2(0.0, 12.0), 20.0)
+		await _physics(10)
+		var dir: Vector2 = (from - at).normalized() if from != at else Vector2(0.0, 1.0)
+		await _view(shot, at + dir * up, height, _ground3(at, 0.8))
+	await show.call("story_furnace", [0, 0, 0], "ch1_furnace", sites["homestead"] + Vector2(-14.0, 10.0), 7.0, 3.0)
+	var furnace: CraftingStation3D = main.stations.station("furnace")
+	await _view("ch1_furnace", furnace.ground() + Vector2(4.0, 5.0), 2.6, _ground3(furnace.ground(), 0.8))
+	for k: int in [0, 1, 3]:
+		var steps: Array = [1, 1, 6, 1]
+		steps[k] = 0
+		for j: int in range(k + 1, 4):
+			steps[j] = 0
+		await show.call("story_burnt", steps, "ch1_burnt_%d" % k, sites["farm_fields"] + Vector2(-14.0, 8.0), 7.5, 3.2)
+	for id: String in log.quests.keys():
+		log.quests.erase(id)
+	qw._refresh_all()
+	await _go(sites["encampment_back_out"] + Vector2(0.0, 10.0), 20.0)
+	await _physics(10)
+	var g: NpcActor3D = qw.actors["grimble"]
+	var gp: Vector2 = Vector2(g.global_position.x, g.global_position.z)
+	await _view("ch1_grimble", gp + (sites["encampment_backway"] - gp).normalized() * 9.0 + Vector2(2.0, 0.0), 2.4, _ground3(gp, 0.8))
+	await _view("ch1_back_way", sites["encampment_backway"] - (gp - sites["encampment_backway"]).normalized() * 6.0, 2.2, _ground3(gp, 1.0))
+	await show.call("story_totems", [0, 0, 0], "ch1_totem", ForestTerrain.ENCAMP_C, 7.0, 2.6)
+	await show.call("story_chief", [1, 0], "ch1_banner", ForestTerrain.ENCAMP_C, 6.0, 2.0)
+	await show.call("story_waystone", [0], "ch1_waystone", sites["homestead"], 7.0, 2.4)
+	for id: String in log.quests.keys():
+		log.quests.erase(id)
+	qw._refresh_all()
+	main.story.enabled = false
+	main.story.apply()
+	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## The White Stag: it comes and is told of, its mark on the minimap, up close, running, and what it leaves.

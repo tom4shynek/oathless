@@ -271,6 +271,8 @@ func _add_life() -> void:
 	events.setup(world, player, wild, chests, life)
 	events.tell = func(title: String, words: String) -> void: announcer.announce(title, words)
 	story.tell = events.tell
+	waystone.allowed = func() -> bool: return not story.enabled or quests.log.state("story_waystone") == "done"
+	waystone.refused.connect(func() -> void: events.tell.call("The Waystone", "The old stone does not know you yet."))
 
 
 func _add_saver() -> void:

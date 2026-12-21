@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_burnt"
+giver = "maud"
+display_name = "Burnt Fields"
+level = 6
+area = "Chapter I"
+after = "story_pantry"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "burnt_haystack", "count": 1, "place": "farm_fields", "model": "story_burnt_01", "label": "Look over the burnt haystack"}, {"kind": "use", "target": "burnt_cart", "count": 1, "place": "farm_fields", "model": "story_burnt_03", "label": "Look over the burnt cart"}, {"kind": "kill", "target": "forest_goblin", "count": 6, "place": "farm_fields", "model": "", "label": "Defeat Goblins"}, {"kind": "use", "target": "goblin_tracks", "count": 1, "place": "farm_fields", "model": "story_burnt_02", "label": "Follow the tracks in the ash"}])
+xp = 280
+coins = 25
+items = Dictionary[String, int]({"herb_stew": 3})
+offer = PackedStringArray("The haystacks. The cart. They've burnt the lower fields.", "Goblins. In daylight. They've never come so close.", "Go and look. If they're still about - well. You've a sword now.")
+questions = PackedStringArray("Is anyone hurt?", "The sheep ran. The hands ran. I'd have run, if I'd been quicker.")
+accept = "I'll look."
+decline = "Not yet."
+waiting = "Mind the embers. And the goblins in them."
+done = PackedStringArray("Tracks? Small feet, going north.", "...There's a goblin who hides by the old palisade. Grimble. Eats my turnips and thinks I don't know.", "If anyone knows why they've grown so bold, it's him. Go and frighten him. Gently.")
+journal = "Goblins burnt the lower fields of Hollow Farm. Look over what is left, deal with any who are still about, and find where their tracks lead."
+summary = "Look over the burnt fields"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_hides"
+giver = "edric"
+display_name = "Hides for Winter"
+level = 4
+area = "Chapter I"
+after = "story_furnace"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "tanning_rack", "count": 1, "place": "", "model": "", "label": "Build the Tanning Rack"}, {"kind": "craft", "target": "leather", "count": 3, "place": "", "model": "", "label": ""}])
+xp = 140
+coins = 15
+items = Dictionary[String, int]({"animal_hide": 2})
+offer = PackedStringArray("Tor sent you? Tor doesn't send. Tor points.", "Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience.", "I'll show you the knots for a rack. Put it up by your yard - I won't have you dripping on my floor.")
+questions = PackedStringArray("Where do I get hides?", "Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother.")
+accept = "Show me."
+decline = "Another time."
+waiting = "Hides don't tan themselves. Neither do hunters."
+done = PackedStringArray("Good. Supple. You didn't hurry it.", "Take these too. And watch the north road - the goblins have been bold.")
+journal = "Edric the trapper teaches you to build a tanning rack. Put it up by the yard and tan three pieces of leather."
+summary = "Build a tanning rack, tan leather"

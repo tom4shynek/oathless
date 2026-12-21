@@ -23,6 +23,12 @@ const PLANTS: Dictionary = {
 	"white_blossom": ["White Blossom", 20.0, 16.0], "nightshade": ["Nightshade", 20.0, 14.0], "spirit_bloom": ["Spirit Bloom", 20.0, 20.0], "ancient_flower": ["Ancient Flower", 0.0, 20.0],
 	"fiber_bush": ["Fibre Tussock", 20.0, 16.0], "dry_bush": ["Dry Tussock", 20.0, 16.0],
 }
+## The main story's Chapter I: proposals (whole model names).
+const STORY_CH1: Dictionary = {
+	"story_banner_01": ["A: Oak and Sword", 25.0, 18.0], "story_banner_02": ["B: Broken Ring and Tower", 25.0, 18.0], "story_banner_03": ["C: Antlers and Blade", 25.0, 18.0],
+	"story_wartotem_01": ["A: Hide Drum Totem", 30.0, 14.0], "story_wartotem_02": ["B: Skull Cairn", 30.0, 14.0], "story_wartotem_03": ["C: Antler Frame", 30.0, 14.0],
+	"story_burnt_01": ["Burnt Haystack", 35.0, 28.0], "story_burnt_02": ["Burnt Fence", 35.0, 28.0], "story_burnt_03": ["Burnt Cart", 35.0, 28.0],
+}
 ## The gables of every wall material and the half pieces for the 1.5 m grid (whole model names).
 const BUILD_HALF: Dictionary = {
 	"build_gable_wattle_01": ["Wattle Gable", 30.0, 14.0], "build_gable_wattle_02": ["Wattle Peak Gable", 30.0, 14.0], "build_gable_wattle_03": ["Half Wattle Gable", 30.0, 14.0],
@@ -72,7 +78,7 @@ const ITEMS: Dictionary = {
 }
 const STATIONS: Dictionary = {
 	"workbench": ["Workbench", 24.0, 20.0], "campfire": ["Campfire", 20.0, 22.0], "furnace": ["Furnace", 22.0, 16.0], "tanning_rack": ["Tanning Rack", 22.0, 10.0],
-	"alchemy_table": ["Alchemy Table", 18.0, 18.0], "anvil": ["Anvil", 24.0, 22.0], "enchanting_table": ["Enchanting Table", 10.0, 24.0], "cooking_station": ["Cooking Station", 20.0, 18.0],
+	"alchemy_table": ["Alchemy Table", 18.0, 18.0], "enchanting_table": ["Enchanting Table", 10.0, 24.0], "cooking_station": ["Cooking Station", 20.0, 18.0],
 	"weapon_station": ["Weapon Station", 22.0, 16.0], "armor_station": ["Armor Station", 20.0, 14.0], "arcane_station": ["Arcane Station", 16.0, 20.0],
 	"builder_bench": ["Builder's Bench", 24.0, 18.0],
 }
@@ -176,11 +182,14 @@ func _init() -> void:
 		_run.call_deferred()
 		return
 	if sheet_name != "creatures":
-		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "build_half": BUILD_HALF, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
+		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "build_half": BUILD_HALF, "story_ch1": STORY_CH1, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
 		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name if asked.begins_with("res://") else asked
 	if sheet_name == "items":
 		cell = Vector2i(480, 450)
 		columns = 6
+	if sheet_name == "story_ch1":
+		cell = Vector2i(560, 620)
+		columns = 3
 	if sheet_name == "build_half":
 		cell = Vector2i(420, 380)
 		columns = 6
@@ -246,7 +255,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) else id))
+	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) and not STORY_CH1.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D
@@ -349,7 +358,7 @@ func _ground_shot(vp: SubViewport) -> Image:
 func _camp_shot(vp: SubViewport) -> Image:
 	var places: Dictionary = {
 		"tanning_rack": [Vector3(-4.6, 0, -1.6), 18.0], "workbench": [Vector3(-1.75, 0, -1.9), 6.0], "cooking_station": [Vector3(1.4, 0, -1.9), -4.0], "furnace": [Vector3(4.4, 0, -1.6), -14.0],
-		"alchemy_table": [Vector3(-3.6, 0, 1.1), 22.0], "enchanting_table": [Vector3(-1.2, 0, 1.0), 8.0], "campfire": [Vector3(1.5, 0, 1.2), 0.0], "anvil": [Vector3(3.7, 0, 1.3), -16.0],
+		"alchemy_table": [Vector3(-3.6, 0, 1.1), 22.0], "enchanting_table": [Vector3(-1.2, 0, 1.0), 8.0], "campfire": [Vector3(1.5, 0, 1.2), 0.0],
 		"weapon_station": [Vector3(-7.4, 0, -0.6), 30.0], "arcane_station": [Vector3(6.6, 0, 0.9), -22.0], "armor_station": [Vector3(7.4, 0, -2.2), -24.0],
 		"bush_03": [Vector3(-8.6, 0, -3.8), 0.0], "fern_01": [Vector3(-3.1, 0, -3.3), 0.0], "stump_01": [Vector3(-0.2, 0, -3.6), 0.0], "boulder_01": [Vector3(9.4, 0, -5.0), 0.0], "fern_04": [Vector3(2.9, 0, -3.4), 0.0],
 	}

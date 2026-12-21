@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+keep_items = true
+id = "story_ore"
+giver = "tor"
+display_name = "Stone and Ore"
+level = 3
+area = "Chapter I"
+after = "story_iron"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "copper_ore", "count": 14, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "iron_ore", "count": 10, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "coal", "count": 18, "place": "", "model": "", "label": ""}])
+xp = 120
+coins = 10
+items = Dictionary[String, int]({"stone": 15})
+offer = PackedStringArray("Ore.", "Copper, green rock. Iron, red rock. Coal, black. The hills.", "A lot. Keep it. You'll smelt it yourself.")
+questions = PackedStringArray("Where do I find it?", "Rocks. Hills. The plateau. Bring a pick.", "Why so much?", "A sword is mostly mistakes.")
+accept = "I'll mine."
+decline = "Later."
+waiting = "Hm. More."
+done = PackedStringArray("Good ore. Heavy.", "Keep it. Now you build a fire hot enough to eat it.")
+journal = "Tor wants you to mine copper ore, iron ore and coal - plenty of each, for you will smelt it yourself."
+summary = "Mine copper, iron and coal"

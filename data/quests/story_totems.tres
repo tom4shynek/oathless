@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_totems"
+giver = "grimble"
+display_name = "Totems Down"
+level = 7
+area = "Chapter I"
+after = "story_back_way"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "war_totem_1", "count": 1, "place": "encampment_tower_1", "model": "story_wartotem_02", "label": "Bring down a war totem"}, {"kind": "use", "target": "war_totem_2", "count": 1, "place": "encampment_tower_2", "model": "story_wartotem_02", "label": "Bring down a war totem"}, {"kind": "use", "target": "war_totem_3", "count": 1, "place": "encampment_tower_3", "model": "story_wartotem_02", "label": "Bring down a war totem"}])
+xp = 330
+coins = 30
+items = Dictionary[String, int]({"minor_health_potion": 3})
+offer = PackedStringArray("Three totems. Skulls on poles, fire in the middle. By the watchtowers.", "Kick them over. Spill the fire. The shamans will howl.", "Then the goblins remember they are small. Small goblins stay home.")
+questions = PackedStringArray()
+accept = "Three totems."
+decline = "Not yet."
+waiting = "Fire still burning. Grimble can smell it."
+done = PackedStringArray("No more fire! Grimble heard the howling from here!", "But the Chief... the Chief has the old flag. The one with antlers. He says it makes him a king of men.", "Take it from him. Please. Grimble does not like kings.")
+journal = "Grimble says the shamans' war totems make the goblins bold. Bring down the three that stand by the encampment's watchtowers."
+summary = "Bring down the three war totems"

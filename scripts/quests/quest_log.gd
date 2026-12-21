@@ -218,6 +218,8 @@ func load_state(data: Dictionary) -> void:
 		var steps: Array = s.get("steps", [])
 		steps.resize(q.objectives.size())
 		quests[id] = {"state": s.get("state", "active"), "steps": steps.map(func(v: Variant) -> int: return int(v) if v != null else 0), "choice": s.get("choice", "")}
+		if quests[id]["state"] == "active" and current_step(q) >= q.objectives.size():  # a step it no longer has was all that was left
+			quests[id]["state"] = "ready"
 	tracked.clear()
 	for id: String in data.get("tracked", []):
 		if quests.has(id) and quests[id]["state"] != "done":

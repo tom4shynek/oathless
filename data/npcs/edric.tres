@@ -15,4 +15,4 @@ look = "Lean, scarred cheek, short brown beard, a hood and a mantle of wolf fur,
 voice = "Quiet, practical, judges you by your boots."
 greeting = "You walk loud. Wolves hear that."
 idle_lines = PackedStringArray("Snow's early this year.", "Hides don't tan themselves.", "Something big walks the north ridge.")
-quests = PackedStringArray("edric_pelts", "edric_traps", "edric_moonfang", "edric_bear_widow")
+quests = PackedStringArray("story_hides", "edric_pelts", "edric_traps", "edric_moonfang", "edric_bear_widow")

@@ -50,8 +50,9 @@ const POND_R: Vector2 = Vector2(12.0, 8.5)
 const CLEARING_C: Vector2 = Vector2(4.0, 10.0)
 const CLEARING_R: float = 13.0
 ## The goblin encampment (palisade ring) and where its side path leaves the main path.
-const ENCAMP_C: Vector2 = Vector2(84.0, 44.0)
-const ENCAMP_R: float = 19.0
+const ENCAMP_C: Vector2 = Vector2(100.7, 41.0)
+## The farthest the encampment's palisade reaches; the wall itself wanders in and out (`encamp_wall`).
+const ENCAMP_R: float = 40.0
 ## Open meadows: x, z, radius.
 const MEADOWS: Array[Vector3] = [Vector3(-84, -8, 22), Vector3(38, 98, 20), Vector3(-28, -98, 17),
 	Vector3(96, -48, 20), Vector3(-72, 92, 18), Vector3(34, -206, 20), Vector3(-200, -56, 22), Vector3(206, 30, 20),
@@ -264,9 +265,21 @@ func _field(f: PackedFloat32Array, p: Vector2) -> float:
 	return lerpf(lerpf(f[k], f[k + 1], tx), lerpf(f[k + RES], f[k + RES + 1], tx), tz)
 
 
-## The encampment's gate: on the palisade ring, facing the side path (west).
+## How far the palisade stands from the encampment's middle in the direction `angle` (no ring drawn with
+## compasses: the goblins drove their stakes where the ground let them). The map's shader has the same sum.
+static func encamp_r(angle: float) -> float:
+	return ENCAMP_R * (0.86 + 0.07 * sin(2.0 * angle + 1.3) + 0.05 * sin(3.0 * angle + 0.4) + 0.04 * sin(5.0 * angle + 2.1) + 0.025 * sin(7.0 * angle + 0.7))
+
+
+## How far the palisade stands from the middle in the direction of p.
+static func encamp_wall(p: Vector2) -> float:
+	return encamp_r((p - ENCAMP_C).angle())
+
+
+## The encampment's gate: on the palisade, facing the side path (west).
 static func encamp_gate() -> Vector2:
-	return ENCAMP_C + Vector2(-1.0, 0.18).normalized() * ENCAMP_R
+	var dir: Vector2 = Vector2(-1.0, 0.18).normalized()
+	return ENCAMP_C + dir * encamp_r(dir.angle())
 
 
 ## The fixed meadows plus GLADES small glades in the woods, away from the
@@ -320,7 +333,11 @@ func opening_mask(p: Vector2) -> float:
 
 ## 1 inside the encampment ring, fading out over its cleared margin.
 func encamp_mask(p: Vector2) -> float:
-	return 1.0 - smoothstep(ENCAMP_R + 1.0, ENCAMP_R + 7.0, p.distance_to(ENCAMP_C))
+	var d: float = p.distance_to(ENCAMP_C)
+	if d > ENCAMP_R + 8.0:
+		return 0.0
+	var wall: float = encamp_wall(p)
+	return 1.0 - smoothstep(wall + 1.0, wall + 7.0, d)
 
 
 ## Keeps trees, rocks and thickets off a small site (raises the place mask there).
@@ -463,7 +480,8 @@ func _raw_height(p: Vector2) -> float:
 	var ed: float = p.distance_to(ENCAMP_C)
 	if ed < ENCAMP_R + 14.0:
 		var flat: float = n_base.get_noise_2d(ENCAMP_C.x, ENCAMP_C.y) * 2.4 + 0.4
-		h = lerpf(h, flat + n_detail.get_noise_2d(p.x, p.y) * 0.12, 1.0 - smoothstep(ENCAMP_R + 2.0, ENCAMP_R + 14.0, ed))
+		var wall: float = encamp_wall(p)
+		h = lerpf(h, flat + n_detail.get_noise_2d(p.x, p.y) * 0.12, 1.0 - smoothstep(wall + 2.0, wall + 14.0, ed))
 	for i: int in _places.size():
 		var q: Vector3 = _places[i]
 		var d: float = Vector2(p.x - q.x, p.y - q.y).length()

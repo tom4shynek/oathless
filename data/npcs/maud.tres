@@ -15,4 +15,4 @@ look = "Strong woman of forty, red cheeks, grey headscarf, rolled sleeves, a lon
 voice = "Quick, blunt, warm under it; counts everything."
 greeting = "If you've come to eat, you've come to work. Both, ideally."
 idle_lines = PackedStringArray("Seven sheep. Were nine.", "That fence won't mend itself.", "Bread's tomorrow.")
-quests = PackedStringArray("maud_sheep", "maud_fence", "maud_seed", "maud_scarecrow", "maud_wedding_ring")
+quests = PackedStringArray("story_pantry", "story_burnt", "story_scared_rock", "maud_sheep", "maud_fence", "maud_seed", "maud_scarecrow", "maud_wedding_ring")

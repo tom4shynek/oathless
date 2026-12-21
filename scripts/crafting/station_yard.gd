@@ -10,7 +10,7 @@ extends RefCounted
 ## Station, offset from the cottage (m), yaw in degrees (0 = front to the camera).
 const SPOTS: Array[Array] = [
 	["tanning_rack", Vector2(-12.6, -1.6), 22.0], ["workbench", Vector2(-9.2, -3.0), 8.0], ["furnace", Vector2(-5.9, -2.6), -6.0],
-	["anvil", Vector2(-6.9, 1.5), -14.0], ["weapon_station", Vector2(-16.0, -2.0), 30.0], ["armor_station", Vector2(-17.2, 1.9), 52.0],
+	["weapon_station", Vector2(-16.0, -2.0), 30.0], ["armor_station", Vector2(-17.2, 1.9), 52.0],
 	["alchemy_table", Vector2(-14.9, 5.6), 48.0], ["enchanting_table", Vector2(-13.0, 9.4), 26.0], ["arcane_station", Vector2(-10.6, 5.6), 8.0],
 	["cooking_station", Vector2(-5.4, 8.4), -16.0], ["builder_bench", Vector2(-3.0, 12.6), -8.0],
 ]

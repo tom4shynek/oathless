@@ -1,8 +1,9 @@
 """Writes the gear in four tiers into data/: weapons, shields, armour sets, their items and recipes, the arrows and the
 materials they ask for. Change a number here and run it again, never in those files:
   python3 tools/gear/build_gear.py      (any Python; then Godot --import)
-A tier is made from the one before it. Common to rare weapons are made at the weapon station, armour at the armor
-station, everything epic at the arcane station."""
+A tier is made from the one before it. Weapons and shields are made at the weapon station (the main story's Chapter I
+builds it), armour at the armor station, everything epic at
+the arcane station."""
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data")
@@ -149,7 +150,7 @@ def item(id_, name, words, rarity, category, model, stack=1, scale=1.0, weapon=F
 def recipe(id_, order, station, needs, xp, amount=1):
     things = [id_] + [n for n in needs if n != id_]
     ex = [("Script", "scripts/crafting/recipe_definition.gd", "1"), ("Script", "scripts/items/item_definition.gd", "2")] + [("Resource", "data/items/%s.tres" % t, t) for t in things]
-    write("recipes/%s.tres" % id_, "RecipeDefinition", ex, [], [("script", 'ExtResource("1")'), ("id", val(id_)), ("order", order), ("stations", 'PackedStringArray("%s")' % station), ("result", 'ExtResource("%s")' % id_),
+    write("recipes/%s.tres" % id_, "RecipeDefinition", ex, [], [("script", 'ExtResource("1")'), ("id", val(id_)), ("order", order), ("stations", "PackedStringArray(%s)" % ", ".join('"%s"' % s for s in ((station,) if isinstance(station, str) else station))), ("result", 'ExtResource("%s")' % id_),
           ("amount", amount), ("ingredients", 'Dictionary[ExtResource("2"), int]({\n%s\n})' % ",\n".join('ExtResource("%s"): %d' % n for n in needs.items())), ("experience", xp)])
 
 
@@ -172,11 +173,11 @@ def main():
             write("weapons/%s.tres" % id_, "WeaponDefinition", [("Script", "scripts/combat/weapon_definition.gd", "1")], [],
                   [("script", 'ExtResource("1")')] + [(k, ("&" if k == "anim_3d" else "") + val(v)) for k, v in pp.items()])
             item(id_, name, words, t, "weapon", "weapons/" + id_, weapon=True)
-            recipe(id_, order, "arcane_station" if t == 3 else "weapon_station", needs_of(needs, tiers[t - 1][0] if t else None), XP[t])
+            recipe(id_, order, "arcane_station" if t == 3 else "weapon_station" if t == 2 else "weapon_station", needs_of(needs, tiers[t - 1][0] if t else None), XP[t])
             order += 1
     for t, (id_, name, words, defense, more, material, needs) in enumerate(SHIELDS):
         item(id_, name, words, t, "equipment", "weapons/" + id_, scale=0.7, worn=("shield", material, dict({"defense": float(defense)}, **more)))
-        recipe(id_, order + t, "arcane_station" if t == 3 else "weapon_station", needs_of(needs, SHIELDS[t - 1][0] if t else None), XP[t])
+        recipe(id_, order + t, "arcane_station" if t == 3 else "weapon_station" if t == 2 else "weapon_station", needs_of(needs, SHIELDS[t - 1][0] if t else None), XP[t])
     order = 100
     for line, (material, words_, defense, extra, sets) in ARMOR.items():
         for t, (sid, name, words, names, bonus, needs) in enumerate(sets):

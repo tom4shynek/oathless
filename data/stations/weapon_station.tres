@@ -16,4 +16,4 @@ glow = Color(1, 0.76, 0.45, 1)
 glow_energy = 1.1
 glow_at = Vector3(0.4, 1.6, 0.6)
 fine_filters = true
-build_cost = Dictionary[String, int]({"wood": 10, "stone": 6, "plant_fiber": 2})
+build_cost = Dictionary[String, int]({"wood": 10, "stone": 6, "iron_ingot": 4})

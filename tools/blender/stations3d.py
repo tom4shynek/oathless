@@ -1,6 +1,6 @@
 """The 8 crafting stations of the forest (Content Bible, chapter 5), built from the kit's own timber, granite,
 hides and crystals. Front = Blender -Y = Godot +Z, feet at z = 0. Run headless:
-  Blender -b --factory-startup --python tools/blender/stations3d.py -- [textures] [only=anvil,furnace]
+  Blender -b --factory-startup --python tools/blender/stations3d.py -- [textures] [only=workbench,furnace]
 -> assets/source_models/stations/<station id>.gltf"""
 import math
 import os
@@ -631,57 +631,6 @@ def loft(m, rings, mat, col, at=Vector(), yaw=0.0, sharp=35):
     place(m, bm, mat, at, (0, 0, yaw), col, uv=0.4, sharp=math.radians(sharp))
 
 
-def anvil(rng):
-    """A forged anvil on a banded oak block set in stones, with hammer, tongs, a hot blade and a quenching tub."""
-    m = M()
-    ring = lambda f, th, co: mulc(C("#d8ccbc"), 0.6 + 0.4 * min(1, co.z / 0.4))  # noqa: E731
-    tube(m, [Vector((0, 0, -0.05)), Vector((0, 0, 0.15)), Vector((0.005, 0, 0.36)), Vector((0, 0, 0.52))], [0.345, 0.315, 0.295, 0.29], "bark_oak", sides=16, colfn=ring, cap1="flat", rfn=lambda i, th: 1 + 0.04 * math.sin(th * 5) + 0.02 * math.sin(th * 9))
-    for z, r in ((0.13, 0.333), (0.42, 0.306)):
-        hoop(m, (0, 0, z), r, 0.045, 24, thick=0.012)
-        for k in range(6):
-            a = k * math.tau / 6 + 0.3
-            ball(m, Vector((math.cos(a) * (r + 0.014), math.sin(a) * (r + 0.014), z)), 0.012, STEEL, "metal_iron", sub=1)
-    for k in range(10):
-        a = k * math.tau / 10 + rng.uniform(-0.1, 0.1)
-        stone(m, rng, (math.cos(a) * 0.45, math.sin(a) * 0.45, 0.06), (0.125, 0.095, rng.uniform(0.07, 0.1)), a + math.pi / 2, moss=0.45, tilt=0.12)
-    worn = lambda co, n: mixc(mulc(C("#36373b"), 0.8 + 0.6 * noise.noise(co * 11)), C("#9a9da2"), smooth01((n.z - 0.7) * 3) * smooth01((co.z - 0.8) * 20) * 0.8)  # noqa: E731
-    at = Vector((0.0, 0, 0.525))
-    loft(m, [(0.2, 0.125, 0, 0), (0.2, 0.125, 0.035, 0), (0.165, 0.1, 0.06, 0), (0.1, 0.066, 0.11, 0), (0.095, 0.062, 0.16, 0), (0.15, 0.078, 0.205, 0.01), (0.235, 0.085, 0.235, 0.02), (0.24, 0.085, 0.325, 0.02)], "metal_iron", worn, at)
-    loft(m, [(0.04, 0.07, 0.225, -0.235), (0.045, 0.072, 0.31, -0.235)], "metal_iron", worn, at)
-    bm = bmesh.new()  # horn
-    rows = []
-    for j in range(9):
-        t = j / 8
-        x = -0.27 - 0.27 * t
-        r = 0.066 * (1 - t) ** 0.65 + 0.005
-        rows.append([bm.verts.new((x, math.cos(a) * r, 0.262 + 0.045 * t + math.sin(a) * r * 0.72)) for a in [k * math.tau / 14 for k in range(14)]])
-    for a, b in zip(rows, rows[1:]):
-        for k in range(14):
-            bm.faces.new((a[k], a[(k + 1) % 14], b[(k + 1) % 14], b[k]))
-    bm.faces.new(rows[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    place(m, bm, "metal_iron", at, col=worn, uv=0.4)
-    place(m, _bm_box((0.013, 0.013, 0.001), 0), "detail", at + Vector((0.21, 0.02, 0.3262)), col=lambda co, n: C("#060606"))
-    top = at.z + 0.325
-    for sx in (-1, 1):  # spikes holding the foot
-        for sy in (-1, 1):
-            tube(m, [at + Vector((sx * 0.185, sy * 0.145, -0.02)), at + Vector((sx * 0.175, sy * 0.12, 0.05))], [0.01, 0.013], "metal_iron", sides=6, colfn=lambda f, th, co: IRON, cap1="flat", cap_mat="metal_iron")
-    hot = lambda p, n: mixc(C("#ff9a30"), C("#5a2018"), smooth01((p.x - 0.0) * 4.5))  # noqa: E731
-    strip(m, [(-0.13, -0.02, top + 0.004), (-0.02, -0.015, top + 0.004)], 0.019, "glow_ember", lambda p, n: C("#ff7a20"), 0.005)
-    strip(m, [(-0.02, -0.015, top + 0.004), (0.2, -0.005, top + 0.004)], 0.02, "metal_iron", hot, 0.005)
-    strip(m, [(0.2, -0.005, top + 0.004), (0.34, 0.0, top + 0.004)], 0.01, "metal_iron", lambda p, n: IRON, 0.005)
-    hammer(m, rng, (0.3, -0.17, top + 0.032), (-0.93, 0.5, 0), L=0.36, head=(0.045, 0.05, 0.034))
-    # Tongs hung on the block, the tub, stock on the ground.
-    for s in (-1, 1):
-        tube(m, [Vector((s * 0.035 + 0.05, -0.36, 0.06)), Vector((s * 0.022 + 0.05, -0.345, 0.3)), Vector((-s * 0.004 + 0.05, -0.335, 0.4)), Vector((-s * 0.028 + 0.05, -0.335, 0.46)), Vector((-s * 0.008 + 0.05, -0.335, 0.52))],
-             [0.008, 0.009, 0.01, 0.01, 0.008], "metal_iron", sides=6, colfn=lambda f, th, co: C("#4c4d52"), cap0="flat", cap1="flat", cap_mat="metal_iron")
-    bucket(m, rng, (0.74, -0.12, 0), 0.2, 0.36)
-    for k in range(4):
-        place(m, _bm_box((0.045, 0.11, 0.024), 0.01, 1), "metal_iron", (-0.66 + (k % 2) * 0.12 + (0.06 if k > 2 else 0), -0.28, 0.026 + (k // 2) * 0.05), (0, 0, 0.25 + 0.2 * (k // 2)), iron(C("#6c6e74")))
-    moss_tufts(m, rng, [(0.3, 0.5, 0), (-0.45, 0.35, 0)], 4)
-    return m
-
-
 def enchanting_table(rng):
     """Root-legged altar: a rune ring round an ancient disc, a great crystal held by roots, shards and candles."""
     m = M()
@@ -838,7 +787,7 @@ def cooking_station(rng):
     return m
 
 
-STATIONS = [workbench, campfire, furnace, tanning_rack, alchemy_table, anvil, enchanting_table, cooking_station]
+STATIONS = [workbench, campfire, furnace, tanning_rack, alchemy_table, enchanting_table, cooking_station]
 
 
 def main():
