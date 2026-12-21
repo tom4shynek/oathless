@@ -1,6 +1,17 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – Stations carried and put up anywhere, the Crafting page, storage chests
+
+- Every crafting station is a thing in the backpack and a building piece (`BuildPieceDefinition.station`, tab Stations): made at the Workbench (cost = `StationDefinition.build_cost`), put up from its key on the bar or with Build in the backpack's menu (`BuildMode.start`, no hammer needed), taken down with the hammer back into the backpack, saved with the other pieces. The fixed places by the homestead and the blue outlines are gone; the clearing's old fireplace blocks no more.
+- Free pieces (stations, chests, furniture, decorations) turn by 15° (R, Q back) and by 1° (Shift + wheel, or the trackpad); the angle stands by the pointer.
+- The main story teaches the recipes: a step that asks for a station makes its recipe known ("New recipe"), and it is done when the first one is put up (`Story.teach`, `on_placed`). Armor Station, Alchemy Table, Enchanting Table and Arcane Station have no quest yet and stay unknown in a story journey.
+- The Crafting page (C, its own button): what is made by hand anywhere, now the campfire and the workbench (`data/crafting/hand.tres`, recipes at `"hand"`).
+- Storage Chest (10 wood, 4 plant fibre at the Workbench): 24 places, E opens it beside the backpack (`StorageWindow`: drag, Shift + click or right click, Take all, Sort, "Store what's there already"); comes back to the backpack only when empty.
+- Old journeys: stations stand where they stood, now to be carried off (tried on copies of seven saved journeys, also those from before building was saved).
+- Later: making and building could take materials from chests nearby.
+- Showcase part `carried`, picture `docs/building/stations_carried.jpg`.
+
 ## 2026-12-21 – Three mines round home: copper, iron, coal
 
 - 39 new kit models (`tools/blender/mines.py`, families `mine_*`): three adits, a collapsed adit, headframe, winch, carts, rails, ore crates and heaps, veins in rock, spoil, chute, barrows, sheds, tools, props, bloomery, charcoal stack, washing trough, signs, a lamp. Sheet: `docs/wildwood/wildwood_mine.png`.

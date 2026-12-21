@@ -92,7 +92,7 @@ static func line(o: Dictionary) -> String:
 			return "Wait for nightfall"
 		"station":
 			var st: StationDefinition = StationDefinition.load_all().get(target)
-			return "Build the %s" % (st.display_name if st != null else target.replace("_", " "))
+			return "Make and place the %s" % (st.display_name if st != null else target.replace("_", " "))
 		"follow":
 			var who: NpcDefinition = NpcDefinition.by_id(target)
 			return "Walk with %s to %s" % [who.display_name if who != null else target.capitalize(), place]

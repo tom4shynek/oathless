@@ -137,7 +137,7 @@ def label(o):
     if k == "use":
         return USES.get(base(t), USES.get(t, "Use " + t.replace("_", " ")))
     if k == "station":
-        return "Build the " + t.replace("_", " ").title().replace("Builder Bench", "Builder's Bench")
+        return "Make and place the " + t.replace("_", " ").title().replace("Builder Bench", "Builder's Bench")
     if k == "build":
         return "Build " + (t if t[0].isupper() else BUILDS.get(t, t.replace("_", " ")))
     return ""

@@ -8,7 +8,7 @@ extends Resource
 
 const FOLDER: String = "res://data/build/"
 ## Tabs of the build menu, in order.
-const TABS: PackedStringArray = ["Foundations", "Walls", "Roofs", "Fences", "Furniture", "Lights", "Decor"]
+const TABS: PackedStringArray = ["Foundations", "Walls", "Roofs", "Fences", "Furniture", "Lights", "Decor", "Stations"]
 ## A whole piece: a floor covers CELL x CELL, a wall is CELL long (m).
 const CELL: float = 3.0
 ## The grid the pieces snap to (m): half a piece, so half walls, half floors and narrow roofs fill a house of 4.5 m.
@@ -27,6 +27,10 @@ const RISE: float = 2.0
 ## Model of the wildwood kit (assets/source_models/wildwood/<model>.gltf).
 @export var model: String = ""
 @export var tab: String = "Decor"
+## A crafting station (its StationDefinition's id): what stands there is a working station with its own model.
+@export var station: String = ""
+## A chest that keeps this many stacks of things (0 = keeps nothing).
+@export var storage: int = 0
 ## floor, wall, gable, pillar, roof, ridge, small, door, gate, fence, free, wall_mount
 @export var snap: String = "free"
 ## A wall half as wide (1.5 m): two of them fill an edge.
@@ -52,6 +56,19 @@ const RISE: float = 2.0
 @export var light_color: Color = Color("#ffb060")
 
 static var _all: Dictionary[String, BuildPieceDefinition] = {}
+
+
+## The piece an item is put up as by itself, without the hammer (a station, a chest, a bed ...); null = none.
+static func of_item(thing: ItemDefinition) -> BuildPieceDefinition:
+	var def: BuildPieceDefinition = by_id(thing.id) if thing != null else null
+	return def if def != null and def.material == null else null
+
+
+## Where it (or its material) is made: "the Workbench".
+func maker() -> String:
+	var path: String = "res://data/recipes/%s.tres" % (material.id if material != null else id)
+	var at: String = (load(path) as RecipeDefinition).stations[0] if ResourceLoader.exists(path) else ""
+	return "the Crafting page" if at == "hand" else "the " + StationDefinition.load_all()[at].display_name if StationDefinition.load_all().has(at) else ""
 
 
 ## Every piece by id, loaded once.

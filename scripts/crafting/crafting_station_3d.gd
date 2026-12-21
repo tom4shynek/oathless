@@ -1,12 +1,13 @@
 class_name CraftingStation3D
 extends Node3D
-## A station in the world: its model and light. What blocks the way is in the
-## world's obstacles; Forager3D finds it through the group and reports its use.
+## A station in the world: its model and light, inside the piece the player put up (BaseBuilder, which
+## also blocks the way with it and lights its fire). Forager3D finds it through the group and reports its use.
 
 const GROUP: StringName = &"crafting_stations"
 const DRAW_DISTANCE: float = 80.0
 
 var definition: StationDefinition
+var mesh: MeshInstance3D
 
 
 func setup(def: StationDefinition) -> void:
@@ -18,7 +19,8 @@ func _ready() -> void:
 	var model: Node3D = (load(definition.model_3d) as PackedScene).instantiate()
 	add_child(model)
 	for n: Node in model.find_children("*", "MeshInstance3D", true, false):
-		(n as MeshInstance3D).visibility_range_end = DRAW_DISTANCE
+		mesh = n as MeshInstance3D
+		mesh.visibility_range_end = DRAW_DISTANCE
 	if definition.glow_energy > 0.0:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = definition.glow

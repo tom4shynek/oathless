@@ -16,3 +16,5 @@ glow = Color(1.0, 0.604, 0.282, 1)
 glow_energy = 1.6
 glow_at = Vector3(-0.55, 0.7, 0.8)
 build_cost = Dictionary[String, int]({"wood": 10, "stone": 8, "iron_ingot": 1})
+flame_size = 0.3
+flame_at = Vector3(-0.62, 0.12, 0.05)

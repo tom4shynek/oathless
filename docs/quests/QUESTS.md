@@ -149,13 +149,13 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 #### A Fire of Your Own  (level 1, `story_fire`)
 
-*Build a campfire in the clearing*
+*Make a campfire and put it up*
 
 **Offer**
 
-> See the stones out in the clearing? That's where my father built his first fire. Good place.
-> Stack yours there. Stones in a ring, branches in a cone, grass in the heart.
-> Walk up to the blue outline and press E. If you've got enough, it'll stand. If not, it'll tell you.
+> My father built his first fire out in the clearing there. Good place. But it's your fire - put it where you like.
+> Stones in a ring, branches in a cone, grass in the heart. You need no bench for that, only hands.
+> Make it on your Crafting page. Then find it in your pack, say "Build", and set it down.
 
 - *Player:* Why a fire first?  
   *Old:* Fire's warmth, fire's food, fire's company. A man with a fire isn't lost. Just far from home.
@@ -163,11 +163,11 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Steps:** Wait for nightfall
 
-**While waiting:** The clearing, lad. By the old stones.
+**While waiting:** Stones, branches, dry grass. Then set it down where you'd like to sit.
 
 **On hand-in:** Now that's a proper fire. Here - a bit of meat. Hold it over the flames, not in them. People get that wrong.
 
-**Journal:** Build your own campfire in the clearing by the homestead, where Bram's father built his first.
+**Journal:** Make your own campfire: open Crafting (C), then right click the campfire in the backpack and choose Build. Put it up where you like - the clearing by the homestead is a good place.
 
 **Rewards:** 50 XP, raw_meat ×2
 
@@ -178,7 +178,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > Bare hands won't fell a tree. You need tools.
-> Put up a workbench in the yard, behind the cottage. A plank on two stumps, nothing grand.
+> Put up a workbench. A plank on two stumps, nothing grand. Your own hands will do, same as the fire. Set it wherever you mean to work.
 > Then a stone axe and a stone pick. Flint-knapping's in your fingers somewhere, you'll see.
 
 - *Player:* What do I need for tools?  
@@ -191,7 +191,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Now you can take wood from a living tree. Thank it, if you're the kind. And the pick's for stone and ore. The hills have plenty. Some of it bites back.
 
-**Journal:** Build a workbench in the yard by the cottage, then make a stone axe and a stone pickaxe at it.
+**Journal:** Make a workbench on the Crafting page (C) and put it up where you like, then make a stone axe and a stone pickaxe at it.
 
 **Rewards:** 80 XP, 5 coins
 
@@ -274,7 +274,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > You can't sleep on my floor forever. My dog wants it back.
-> Make yourself a hammer at the workbench. Then a Builder's Bench by the yard, and wood blocks at it.
+> Make yourself a hammer at the workbench. A Builder's Bench too, you know how now. Then wood blocks at that one.
 > Two floors, six walls, a roof. Doesn't need to be pretty. Mine wasn't, first time.
 > Build it near here. I'll come and laugh at it.
 
@@ -290,7 +290,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Well now. It leans a bit. ...They all lean a bit. Here, a bed. And thatch, for when the rain finds the holes.
 
-**Journal:** Bram wants you to build a shelter of your own near the homestead: a hammer, a Builder's Bench, then two floors, six walls and a roof.
+**Journal:** Bram wants you to build a shelter of your own near the homestead: a hammer and a Builder's Bench (both made at the Workbench), then two floors, six walls and a roof.
 
 **Rewards:** 200 XP, 15 coins, block_thatch ×20, bed ×1
 
@@ -421,7 +421,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > There you are. Tor says you've a sword now. Tor says six words a year, so I'm impressed.
-> A sword won't feed you. Put up a proper hearth by your yard - a pot, a hook, a bit of iron.
+> A sword won't feed you. Put up a proper hearth at your place - a pot, a hook, a bit of iron.
 > Then make me three stews. Greens, meat, water. The farm hands are eating bark.
 
 - *Player:* Can't I cook at my fire?  
@@ -434,7 +434,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Now that's a stew. ...Smoke. Do you smell it? That's not my chimney. That's the fields.
 
-**Journal:** Maud wants a cooking station by your yard and three herb stews for the farm hands.
+**Journal:** Maud wants you to make a cooking station (at the Workbench), put it up where you like, and cook three herb stews for the farm hands.
 
 **Rewards:** 160 XP, 15 coins, berry_snack ×4
 
@@ -633,7 +633,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > Furnace.
-> Stone, and coal to wake it. By the yard, where the blue lines are.
+> Stone, and coal to wake it. Your workbench will do for the making. Set it where you like. Not by the straw.
 > Then ingots. Iron and copper. Watch the colour, not the clock.
 
 - *Player:* How hot?  
@@ -646,7 +646,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Good ingots. Mostly. A blade needs a grip. Grip needs leather. Edric, the trapper. Tell him Tor sent you. He'll ignore that.
 
-**Journal:** Build a furnace by the yard and smelt the ore: five iron ingots and seven copper ingots.
+**Journal:** Make a furnace at the Workbench, put it up where you like and smelt the ore: five iron ingots and seven copper ingots.
 
 **Rewards:** 150 XP, 10 coins
 
@@ -657,7 +657,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 **Offer**
 
 > Bench.
-> Iron in the vice, timber under it. By the yard, where the blue lines are.
+> Iron in the vice, timber under it. Make it at your workbench. Put it where there's room to swing.
 > A copper sword first. Then fold it. Fold it again. That's the one you keep.
 
 - *Player:* Why fold it?  
@@ -670,7 +670,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Hm. ...Good blade. Maud's been asking for you. Something about bread. Go.
 
-**Journal:** Build a weapon bench by the yard - it wants iron from your furnace. Make a copper sword, then fold it into a forged copper sword - your first good blade.
+**Journal:** Make a weapon bench at the Workbench - it wants iron from your furnace - and put it up where you like. Make a copper sword, then fold it into a forged copper sword - your first good blade.
 
 **Rewards:** 220 XP, 20 coins, minor_health_potion ×2
 
@@ -956,7 +956,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 > Tor sent you? Tor doesn't send. Tor points.
 > Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience.
-> I'll show you the knots for a rack. Put it up by your yard - I won't have you dripping on my floor.
+> I'll show you the knots for a rack. Make it at your bench, put it up at your place - I won't have you dripping on my floor.
 
 - *Player:* Where do I get hides?  
   *Edric:* Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother.
@@ -968,7 +968,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **On hand-in:** Good. Supple. You didn't hurry it. Take these too. And watch the north road - the goblins have been bold.
 
-**Journal:** Edric the trapper teaches you to build a tanning rack. Put it up by the yard and tan three pieces of leather.
+**Journal:** Edric the trapper teaches you to make a tanning rack. Make it at the Workbench, put it up where you like and tan three pieces of leather.
 
 **Rewards:** 140 XP, 15 coins, animal_hide ×2
 

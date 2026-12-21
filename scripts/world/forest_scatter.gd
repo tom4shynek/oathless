@@ -64,7 +64,6 @@ var fire_spots: Array[Vector2] = []
 ## ... and the smaller ones of the wild camps.
 var small_fires: Array[Vector3] = []
 ## Fires in ovens, the same way.
-var hearths: Array[Vector3] = []
 ## Crafting stations: {id, at, yaw} (StationYard).
 var stations: Array[Dictionary] = []
 ## Wells to draw water from.

@@ -11,3 +11,4 @@ model = "furn_chest_01"
 tab = "Furniture"
 snap = "free"
 menu_order = 760
+storage = 24

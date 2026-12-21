@@ -1,19 +1,20 @@
 class_name Story
 extends Node
 ## The main story's hold on the world (docs: Content Bible ch. 19). A new journey begins with it on:
-## the player arrives with nothing but a few berries, and of the crafting stations by the homestead
-## none stands until a quest of the main story asks for it. Then it is a blue outline where it will
-## stand (WorldStations3D.show_as "site"); E on it with what it takes (StationDefinition.build_cost)
-## builds it. It also sends the beasts a step of the main story asks to drive off from a homestead
+## the player arrives with nothing but a few berries and no crafting station stands. The campfire and the
+## workbench he makes with his own hands (the Crafting page); how to make the others the main story's quests teach
+## him one by one (`known`), then he makes them at the Workbench, carries them and puts them up where he likes
+## (BuildMode). It also sends the beasts a step of the main story asks to drive off from a homestead
 ## ("kill" at a site: they come out of the woods when the step begins).
 ##
-## Off (every station stands, as before): journeys from before the story, tests and the showcase,
+## Off (every station stands and every recipe is known): journeys from before the story, tests and the showcase,
 ## and `--unlock-all` on the command line.
 
 signal station_built(id: String)
 signal changed
 
-const SITE_REACH: float = 3.2
+## Stations made without a workbench, known from the start.
+const BY_HAND: PackedStringArray = ["campfire", "workbench"]
 ## How far from the place the beasts of a raid start, metres.
 const RAID_FROM: float = 32.0
 ## Raids that come in waves: quest id -> how many of each wave, and who leads the last one.
@@ -29,15 +30,15 @@ const WAVE_PAUSE: float = 6.0
 const KEPT: PackedStringArray = ["wild_berry"]
 
 var enabled: bool = false
+## Stations put up at least once (one taken down again counts: he can make it anew any time).
 var built: Dictionary[String, bool] = {}
-var stations: WorldStations3D
+## Stations whose recipe a quest has taught.
+var known: Dictionary[String, bool] = {}
 var player: Player3D
 var wild: WildSpawns3D
 var world: ForestWorld
 ## Says something on the screen: tell.call(title, words).
 var tell: Callable = func(_t: String, _w: String) -> void: pass
-var _wanted: Array[String] = []
-var _signs: Dictionary[String, QuestMarker3D] = {}
 var _raids: Dictionary[String, Array] = {}  # quest id -> the beasts sent
 var _tick: float = 0.0
 var _calm: Dictionary[String, float] = {}  # quest id -> seconds till its next wave
@@ -45,10 +46,9 @@ var _calm: Dictionary[String, float] = {}  # quest id -> seconds till its next w
 var raid_wanted: Callable = func() -> Array: return []
 
 
-func setup(p_world: ForestWorld, p_player: Player3D, p_stations: WorldStations3D, p_wild: WildSpawns3D) -> void:
+func setup(p_world: ForestWorld, p_player: Player3D, p_wild: WildSpawns3D) -> void:
 	world = p_world
 	player = p_player
-	stations = p_stations
 	wild = p_wild
 
 
@@ -56,11 +56,11 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_stations: WorldStations3D
 func begin() -> void:
 	enabled = true
 	built.clear()
+	known.clear()
 	for i: int in player.inventory.size():
 		var stack: ItemStack = player.inventory.get_slot(i)
 		if stack != null and not KEPT.has(stack.item.id):
 			player.inventory.remove_at(i, stack.amount)
-	apply()
 	changed.emit()
 
 
@@ -68,80 +68,38 @@ func is_built(id: String) -> bool:
 	return not enabled or built.has(id)
 
 
-## The stations the current steps of the main story want built (QuestWorld3D).
-func set_wanted(ids: Array[String]) -> void:
-	if ids == _wanted:
+## Does the player know how to make this station? The first two anybody can (by hand); the others a quest of the main
+## story teaches when it asks for one, and what is taught stays. Those no quest teaches yet stay unknown.
+func is_known(id: String) -> bool:
+	return is_built(id) or known.has(id) or BY_HAND.has(id)
+
+
+## May this recipe be shown and made? (Crafting.knows: only stations are ever kept back.)
+func knows_recipe(r: RecipeDefinition) -> bool:
+	return r.result.category != "station" or is_known(r.result.id)
+
+
+## The stations the current steps of the main story ask for (QuestWorld3D): their recipes are known from now on.
+func teach(ids: Array[String]) -> void:
+	for id: String in ids:
+		if known.has(id) or not enabled:
+			continue
+		known[id] = true
+		if not built.has(id):
+			var def: StationDefinition = StationDefinition.load_all()[id]
+			tell.call("New recipe: " + def.display_name, "Make it on the Crafting page (C), then put it up where you like" if BY_HAND.has(id) \
+				else "Make it at the Workbench, then put it up where you like")
+		changed.emit()
+
+
+## A piece was put up (BuildMode.placed). The first station of its kind is what a quest waited for.
+func on_placed(rec: Dictionary) -> void:
+	var id: String = (rec["def"] as BuildPieceDefinition).station
+	if not enabled or id == "" or built.has(id):
 		return
-	_wanted = ids
-	apply()
-
-
-func apply() -> void:
-	if stations == null:
-		return
-	for s: CraftingStation3D in stations.stations:
-		var id: String = s.definition.id
-		var state: String = "built" if is_built(id) else ("site" if _wanted.has(id) else "")
-		stations.show_as(id, state)
-		var sign: QuestMarker3D = _signs.get(id)
-		if state == "site" and sign == null:
-			sign = QuestMarker3D.new()
-			sign.name = "Site_" + id
-			add_child(sign)
-			sign.main = true
-			sign.kind = "thing"
-			sign.global_position = s.global_position + Vector3(0, 2.4, 0)
-			_signs[id] = sign
-		elif state != "site" and sign != null:
-			sign.queue_free()
-			_signs.erase(id)
-
-
-## The station site within reach of `me`, as Forager3D offers things (through QuestWorld3D).
-func offer(me: Vector2) -> Dictionary:
-	if not enabled:
-		return {}
-	for id: String in _wanted:
-		var s: CraftingStation3D = stations.station(id) if not built.has(id) else null
-		if s != null and s.distance_to(me) < SITE_REACH:
-			return {"name": "site|" + id, "extra": true, "site": id, "pos": s.ground(), "label": "Build the " + s.definition.display_name}
-	return {}
-
-
-## What building it still lacks: item id -> how many more.
-func missing(id: String) -> Dictionary[String, int]:
-	var out: Dictionary[String, int] = {}
-	var s: CraftingStation3D = stations.station(id)
-	if s == null:
-		return out
-	for item: String in s.definition.build_cost:
-		var lack: int = s.definition.build_cost[item] - player.inventory.get_amount(item)
-		if lack > 0:
-			out[item] = lack
-	return out
-
-
-## E on a site: builds it if everything is in the backpack, or says what is missing.
-func build(id: String) -> bool:
-	var s: CraftingStation3D = stations.station(id)
-	if s == null or built.has(id):
-		return false
-	var lack: Dictionary[String, int] = missing(id)
-	if not lack.is_empty():
-		var words: PackedStringArray = []
-		for item: String in lack:
-			var def: ItemDefinition = ItemDefinition.by_id(item)
-			words.append("%d %s" % [lack[item], def.display_name if def != null else item])
-		tell.call("Not yet", "Still needed: " + ", ".join(words))
-		return false
-	for item: String in s.definition.build_cost:
-		player.inventory.remove(item, s.definition.build_cost[item])
 	built[id] = true
-	apply()
-	tell.call(s.definition.display_name, "Built. Press E by it to use it.")
 	station_built.emit(id)
 	changed.emit()
-	return true
 
 
 func _process(delta: float) -> void:
@@ -221,7 +179,7 @@ func _raid(enemy: String, count: int, at: Vector2) -> Array:
 
 
 func save_state() -> Dictionary:
-	return {"enabled": enabled, "built": built.keys()}
+	return {"enabled": enabled, "built": built.keys(), "known": known.keys()}
 
 
 ## A journey from before the story has no entry: then it stays off and every station stands.
@@ -230,4 +188,6 @@ func load_state(state: Dictionary) -> void:
 	built.clear()
 	for id: Variant in state.get("built", []):
 		built[str(id)] = true
-	apply()
+	known.clear()
+	for id: Variant in state.get("known", []):
+		known[str(id)] = true

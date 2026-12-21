@@ -13,3 +13,4 @@ icon = ExtResource("icon")
 model_3d = "res://assets/source_models/stations/campfire.gltf"
 half_size = Vector2(0.95, 0.6)
 build_cost = Dictionary[String, int]({"stone": 5, "branch": 4, "dry_grass": 3})
+flame_size = 1.0

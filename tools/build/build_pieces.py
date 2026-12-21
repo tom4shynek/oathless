@@ -7,6 +7,7 @@ and the building hammer (item + weapon). Change pieces here, never in the .tres.
   python3 tools/build/build_pieces.py     (then re-import in Godot)
 Icons: assets/icons/<id>.png from tools/render/build_icons.gd (run this again afterwards so the items name them)."""
 import os
+import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -28,6 +29,10 @@ MATERIALS = [
     ("block_slate", "build_block_11", "Slates", "Thin split slate. Slate roofs.", {"stone": 4, "wood_plank": 1}),
     ("block_turf", "build_block_12", "Turf", "Sods of grass on birch bark. Turf roofs.", {"dry_grass": 3, "greenleaf": 2, "bark": 1}),
 ]
+
+# The crafting stations, in the order they come (name, words and what they cost: data/stations); BY_HAND = made anywhere, the rest at the Workbench.
+STATIONS = ["campfire", "workbench", "builder_bench", "furnace", "tanning_rack", "weapon_station", "cooking_station", "armor_station", "alchemy_table", "enchanting_table", "arcane_station"]
+BY_HAND = ("campfire", "workbench")
 
 # id, kit model, name, description, tab, snap, item category, recipe {item: n} or (building material, how many), extra
 # snap: floor | wall | gable | pillar | roof | ridge | small | door | gate | fence | free | wall_mount
@@ -159,7 +164,7 @@ PIECES = [
     ("wall_shelf", "furn_shelf_01", "Wall Shelf", "Two shelves of jars and herbs on a wall.", "Furniture", "wall_mount", "furniture", {"wood_plank": 2, "plant_fiber": 1}),
     ("bookcase", "furn_bookcase_01", "Bookcase", "Shelves full of old books.", "Furniture", "free", "furniture", {"wood_plank": 5, "leather": 2}),
     ("dresser", "furn_cupboard_01", "Dresser", "Doors below, plates and jugs above.", "Furniture", "free", "furniture", {"wood_plank": 5, "iron_ingot": 1}),
-    ("storage_chest", "furn_chest_01", "Iron-bound Chest", "A heavy chest for a corner.", "Furniture", "free", "furniture", {"wood_plank": 3, "iron_ingot": 2}),
+    ("storage_chest", "furn_chest_01", "Storage Chest", "Keeps 24 stacks of what you don't want to carry. Can be taken up again when it is empty.", "Furniture", "free", "furniture", {"wood": 10, "plant_fiber": 4}, {"storage": 24, "at": "workbench"}),
     ("wardrobe", "furn_wardrobe_01", "Wardrobe", "Tall, dark, antlers carved on its crown.", "Furniture", "free", "furniture", {"wood_plank": 6, "iron_ingot": 1}),
     ("desk", "furn_desk_01", "Writing Desk", "Books, ink, a quill and two candles.", "Furniture", "free", "furniture", {"wood_plank": 4, "leather": 1}),
     # ---- lights
@@ -230,7 +235,7 @@ def item(id_, name, desc, category, stack, weapon=None):
     write("data/items/%s.tres" % id_, out)
 
 
-def recipe(id_, order, ingredients, amount=1):
+def recipe(id_, order, ingredients, amount=1, at="builder_bench"):
     out = '[gd_resource type="Resource" script_class="RecipeDefinition" format=3]\n\n'
     out += '[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]\n'
     out += '[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]\n'
@@ -238,7 +243,7 @@ def recipe(id_, order, ingredients, amount=1):
     for m in ingredients:
         assert os.path.exists(os.path.join(ROOT, "data", "items", m + ".tres")), m
         out += '[ext_resource type="Resource" path="res://data/items/%s.tres" id="%s"]\n' % (m, m)
-    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\norder = %d\nstations = PackedStringArray("builder_bench")\nresult = ExtResource("result")\namount = %d\n' % (id_, order, amount)
+    out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\norder = %d\nstations = PackedStringArray("%s")\nresult = ExtResource("result")\namount = %d\n' % (id_, order, at, amount)
     out += 'ingredients = Dictionary[ExtResource("2"), int]({\n' + ",\n".join('ExtResource("%s"): %d' % (m, n) for m, n in ingredients.items()) + "\n})\nexperience = 1\n"
     write("data/recipes/%s.tres" % id_, out)
 
@@ -252,6 +257,10 @@ def piece(id_, model, tab, snap, extra, order, material=None, cost=0):
     out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\nitem = ExtResource("item")\nmodel = "%s"\ntab = "%s"\nsnap = "%s"\nmenu_order = %d\n' % (id_, model, tab, snap, order)
     if material:
         out += 'material = ExtResource("material")\ncost = %d\n' % cost
+    if "station" in extra:
+        out += 'station = "%s"\n' % extra["station"]
+    if "storage" in extra:
+        out += "storage = %d\n" % extra["storage"]
     if extra.get("half"):
         out += "half = true\n"
     if "top" in extra:
@@ -294,8 +303,17 @@ def main():
                 os.remove(stale)
             piece(id_, model, tab, snap, extra, 600 + k, ingredients[0], ingredients[1])
         else:
-            recipe(id_, 600 + k, ingredients)
+            recipe(id_, 600 + k, ingredients, at=extra.get("at", "builder_bench"))
             piece(id_, model, tab, snap, extra, 600 + k)
+    # The crafting stations: made like any other thing, carried, put up as pieces of the tab "Stations".
+    for k, id_ in enumerate(STATIONS):
+        text = open(os.path.join(ROOT, "data", "stations", id_ + ".tres")).read()
+        name = re.search(r'^display_name = "(.*)"', text, re.M).group(1)
+        desc = re.search(r'^description = "(.*)"', text, re.M).group(1)
+        cost = {m: int(n) for m, n in re.findall(r'"(\w+)": (\d+)', re.search(r"build_cost = .*?\((\{.*?\})\)", text, re.S).group(1))}
+        item(id_, name, desc, "station", 5)
+        recipe(id_, 20 + k, cost, at="hand" if id_ in BY_HAND else "workbench")
+        piece(id_, "", "Stations", "free", {"station": id_}, 900 + k)
     # The building hammer: the tool that opens building mode.
     write("data/weapons/building_hammer.tres", '[gd_resource type="Resource" script_class="WeaponDefinition" format=3]\n\n'
           '[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'

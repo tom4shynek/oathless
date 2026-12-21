@@ -10,6 +10,8 @@ signal crafted(recipe: RecipeDefinition, times: int)
 var inventory: Inventory
 var equipment: Equipment
 var recipes: Array[RecipeDefinition] = []
+## func(recipe) -> bool: does the player know it yet? (Story keeps back the stations its quests teach.)
+var knows: Callable = func(_r: RecipeDefinition) -> bool: return true
 
 
 func setup(p_inventory: Inventory, p_equipment: Equipment = null) -> void:
@@ -19,7 +21,7 @@ func setup(p_inventory: Inventory, p_equipment: Equipment = null) -> void:
 
 
 func at_station(station_id: String) -> Array[RecipeDefinition]:
-	return recipes.filter(func(r: RecipeDefinition) -> bool: return r.stations.has(station_id))
+	return recipes.filter(func(r: RecipeDefinition) -> bool: return r.stations.has(station_id) and knows.call(r))
 
 
 func recipe(id: String) -> RecipeDefinition:

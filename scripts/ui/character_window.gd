@@ -5,6 +5,9 @@ extends GameWindow
 ## right the backpack and the action bar. Things are dragged between all of
 ## them; right click does the obvious (wear, take in hand, eat, take off).
 
+## Build chosen on a thing that can be put up (a station, a chest, furniture): BuildMode takes over.
+signal build_wanted(item: ItemDefinition)
+
 const ACTION: StringName = &"toggle_backpack"
 const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
 const COLUMNS: int = 10
@@ -23,8 +26,9 @@ const F_ALL: PackedStringArray = []
 const F_GEAR: PackedStringArray = ["weapon", "tool", "equipment", "ammo"]
 const F_FOOD: PackedStringArray = ["food", "potion"]
 const F_MATERIALS: PackedStringArray = ["resource", "material", "plant", "quest"]
+const F_BUILD: PackedStringArray = ["build", "station", "furniture", "light", "decoration"]
 const FILTERS: Dictionary[String, PackedStringArray] = {
-	"All": F_ALL, "Gear": F_GEAR, "Food": F_FOOD, "Materials": F_MATERIALS,
+	"All": F_ALL, "Gear": F_GEAR, "Food": F_FOOD, "Materials": F_MATERIALS, "Building": F_BUILD,
 }
 
 var player: Player3D
@@ -406,6 +410,8 @@ func open_menu(index: int, at: Vector2) -> void:
 		entries.append(["hold", "Take in hand"])
 	elif item.heals > 0:
 		entries.append(["eat", "Use" if item.category == "potion" else "Eat"])
+	elif BuildPieceDefinition.of_item(item) != null:
+		entries.append(["build", "Build"])
 	if stack.amount > 1:
 		entries.append(["split", "Split"])
 	if item.category != "quest":
@@ -428,6 +434,11 @@ func _on_menu(what: String) -> void:
 			_hold(stack.item)
 		"eat":
 			player.eat(stack.item)
+		"build":
+			menu.close()
+			set_open(false)
+			build_wanted.emit(stack.item)
+			return
 		"split":
 			player.inventory.split(_menu_slot)
 		"discard":

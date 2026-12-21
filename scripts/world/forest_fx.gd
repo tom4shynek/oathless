@@ -60,27 +60,14 @@ static func _particles(parent: Node3D, name: String, amount: int, lifetime: floa
 	return p
 
 
-## What each hearth (in the order given) is made of, to put out the fire of a station not built yet (Story).
-var hearth_nodes: Array[Array] = []
-## The same for the clearing's fire: it burns once the campfire over it is built.
-var clearing_fire: Array = []
-
-
-## small_fires, hearths: x, height above the ground, z.
-## fire_spots: more camp fires (x, z) besides the clearing's, e.g. the goblin encampment's.
+## small_fires: x, height above the ground, z.
+## fire_spots: camp fires (x, z), e.g. the goblin encampment's. The player's own burn in what he puts up (light_fire).
 func build(parent: Node3D, terrain: ForestTerrain, glow_spots: Array[Vector3], fire_spots: Array[Vector2] = [],
-		lamps: Array[Dictionary] = [], small_fires: Array[Vector3] = [], hearths: Array[Vector3] = []) -> void:
-	var before: int = parent.get_child_count()
-	_campfire(parent, terrain, ForestTerrain.CLEARING_C + Vector2(1.5, 1.0))
-	clearing_fire = parent.get_children().slice(before)
+		lamps: Array[Dictionary] = [], small_fires: Array[Vector3] = []) -> void:
 	for f: Vector2 in fire_spots:
 		_campfire(parent, terrain, f, 1.4)
 	for f: Vector3 in small_fires:
 		_campfire(parent, terrain, Vector2(f.x, f.z), 0.75, f.y)
-	for f: Vector3 in hearths:  # the fire in an oven: a low flame, smoke, light for a few steps
-		var first: int = parent.get_child_count()
-		_campfire(parent, terrain, Vector2(f.x, f.z), 0.3, f.y)
-		hearth_nodes.append(parent.get_children().slice(first))
 	for s: Vector3 in glow_spots:
 		var l: OmniLight3D = OmniLight3D.new()
 		l.light_color = Color("#5ff2d8")
@@ -115,10 +102,32 @@ static func _fade_far(l: OmniLight3D) -> void:
 
 func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float = 1.0, lift: float = 0.0) -> void:
 	fires.append(c2)
-	var c: Vector3 = Vector3(c2.x, terrain.height(c2.x, c2.y) + lift, c2.y)
+	_flames(parent, Vector3(c2.x, terrain.height(c2.x, c2.y) + lift, c2.y), size)
+
+
+## A fire in something the player put up (a campfire; a low flame in an oven: size 0.3), at `at` in its own space.
+func light_fire(holder: Node3D, at: Vector3, size: float) -> void:
+	var fire: Node3D = _flames(holder, at, size)
+	fires.append(_spot_of(fire))
+	fire.tree_exiting.connect(_put_out.bind(fire))
+
+
+## What it burns in was taken down.
+func _put_out(fire: Node3D) -> void:
+	var i: int = fires.find(_spot_of(fire))
+	if i >= 0:
+		fires.remove_at(i)
+	flicker_lights = flicker_lights.filter(func(l: OmniLight3D) -> bool: return is_instance_valid(l) and not fire.is_ancestor_of(l))
+
+
+static func _spot_of(fire: Node3D) -> Vector2:
+	return Vector2(fire.global_position.x, fire.global_position.z)
+
+
+func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
 	var fire: Node3D = Node3D.new()
 	fire.name = "Campfire" if size == 1.0 else "CampfireBig"
-	fire.position = c
+	fire.position = at
 	fire.scale = Vector3.ONE * size
 	parent.add_child(fire)
 	# Flames: additive, rising, shrinking.
@@ -197,6 +206,7 @@ func _campfire(parent: Node3D, terrain: ForestTerrain, c2: Vector2, size: float 
 	_fade_far(light)
 	fire.add_child(light)
 	flicker_lights.append(light)
+	return fire
 
 
 func _fireflies(parent: Node3D, terrain: ForestTerrain) -> void:

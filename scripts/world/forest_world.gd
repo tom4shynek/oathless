@@ -94,7 +94,7 @@ func _ready() -> void:
 	fx_root.name = "Fx"
 	add_child(fx_root)
 	if not skip.contains("fx"):
-		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires, scatter.hearths)
+		fx.build(fx_root, terrain, scatter.glow_spots, scatter.fire_spots, scatter.lamps, scatter.small_fires)
 	if environment != null:
 		air = BlightAir.new()
 		air.name = "BlightAir"
@@ -310,10 +310,11 @@ func _add_obstacles() -> void:
 			root.add_child(body)
 			bodies[cell] = body
 		var shape: CylinderShape3D = CylinderShape3D.new()
-		shape.radius = o.z
+		shape.radius = maxf(o.z, 0.01)
 		shape.height = 8.0
 		var cs: CollisionShape3D = CollisionShape3D.new()
 		cs.shape = shape
+		cs.disabled = o.z <= 0.0
 		cs.position = Vector3(o.x, terrain.height(o.x, o.y) + 2.0, o.y)
 		(bodies[cell] as StaticBody3D).add_child(cs)
 		obstacle_shapes.append(cs)

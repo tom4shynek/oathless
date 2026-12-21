@@ -214,6 +214,50 @@ func remove_at(index: int, amount: int = 1) -> bool:
 	return true
 
 
+## Hands the stack in slot `index` over to another inventory (a chest): into its slot `at` (what lies there comes
+## back, the same things join), or wherever there is room (-1). False = nothing could go.
+func hand_over(index: int, to: Inventory, at: int = -1) -> bool:
+	var stack: ItemStack = get_slot(index)
+	if stack == null or to == self:
+		return false
+	var there: ItemStack = to.get_slot(at)
+	if at < 0:
+		if stack.enchant > 0 or stack.item.max_stack == 1:  # a weapon goes whole, its enchantment with it
+			at = to._slots.find(null)
+			if at < 0:
+				return false
+		else:
+			var gone: int = stack.amount - to.add(stack.item, stack.amount)
+			return gone > 0 and remove_at(index, gone)
+	elif there != null and there.item.id == stack.item.id and there.space_left() > 0:
+		var moved: int = mini(stack.amount, there.space_left())
+		there.amount += moved
+		to._came(at, there.item, moved)
+		return remove_at(index, moved)
+	_slots[index] = there
+	to._slots[at] = stack
+	_went(index, stack)
+	to._came(at, stack.item, stack.amount)
+	if there != null:
+		to._went(at, there)
+		_came(index, there.item, there.amount)
+	return true
+
+
+func _came(index: int, item: ItemDefinition, amount: int) -> void:
+	slot_changed.emit(index)
+	var total: int = get_amount(item.id)
+	item_added.emit(item, amount, total)
+	changed.emit(item.id, total)
+
+
+func _went(index: int, stack: ItemStack) -> void:
+	slot_changed.emit(index)
+	var total: int = get_amount(stack.item.id)
+	item_removed.emit(stack.item.id, stack.amount, total)
+	changed.emit(stack.item.id, total)
+
+
 ## Puts half of a stack into the first empty slot.
 func split(index: int) -> bool:
 	var stack: ItemStack = get_slot(index)
@@ -230,7 +274,7 @@ func split(index: int) -> bool:
 
 ## Joins stacks and orders them: weapons and tools, things to wear, food, the rest by kind and name.
 func sort() -> void:
-	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "potion", "quest", "resource", "material", "plant"]
+	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "potion", "quest", "resource", "material", "plant", "station", "furniture", "light", "decoration", "build"]
 	var totals: Dictionary[String, int] = {}
 	var items: Array[ItemDefinition] = []
 	var levels: Dictionary[String, Array] = {}  # enchanted weapons keep their level, the best first

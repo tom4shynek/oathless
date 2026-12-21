@@ -20,8 +20,9 @@ func _init(builder: BaseBuilder) -> void:
 
 
 ## `ground` = where the cursor's ray meets the ground; `ray` = [from, dir] for pieces high up; `hit` = what the ray hit
-## among the built pieces ({collider, position} or {}); `turn` = how many times R was pressed; `me` = the player.
-func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary, turn: int, me: Vector3) -> Dictionary:
+## among the built pieces ({collider, position} or {}); `turn` = how many times R was pressed; `me` = the player;
+## `fine` = degrees more for what stands freely (Shift + wheel).
+func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary, turn: int, me: Vector3, fine: float = 0.0) -> Dictionary:
 	var out: Dictionary
 	match def.snap:
 		"floor":
@@ -39,7 +40,7 @@ func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary
 		"wall_mount":
 			out = _mount(hit)
 		_:
-			out = _free(def, ground, turn)
+			out = _free(def, ground, turn, fine)
 	if not out.get("ok", false):
 		return out
 	var p: Vector3 = out["pos"]
@@ -338,12 +339,12 @@ func _mount(hit: Dictionary) -> Dictionary:
 	return {"ok": true, "why": "", "pos": pos, "yaw": wall["yaw"] + (0.0 if side > 0.0 else PI), "key": "", "on": wall["key"]}
 
 
-func _free(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
+func _free(def: BuildPieceDefinition, ground: Vector3, turn: int, fine: float) -> Dictionary:
 	var y: float = base.floor_at(ground.x, ground.z)
 	if y == -INF:
 		y = world.height_at(ground.x, ground.z)
 	var pos: Vector3 = Vector3(snappedf(ground.x, 0.1), y, snappedf(ground.z, 0.1))
-	return {"ok": true, "why": "", "pos": pos, "yaw": BaseBuilder.GRID_YAW + deg_to_rad(def.turn_step) * turn, "key": "", "on": ""}
+	return {"ok": true, "why": "", "pos": pos, "yaw": BaseBuilder.GRID_YAW + deg_to_rad(def.turn_step * turn + fine), "key": "", "on": ""}
 
 
 # ---------------------------------------------------------------- the land
@@ -379,7 +380,7 @@ func _blocked(def: BuildPieceDefinition, pos: Vector3, yaw: float) -> bool:
 			size = Vector3(0.36, 1.6, 0.36)
 			mid = Vector3(0, 1.0, 0)
 		"free":
-			var box: AABB = world.scatter.kit_mesh(def.model).get_aabb()
+			var box: AABB = base.mesh_of(def).get_aabb()
 			size = Vector3(box.size.x * 0.7, minf(box.size.y, 1.6), box.size.z * 0.7)
 			mid = Vector3(box.get_center().x, 0.15 + size.y / 2.0, box.get_center().z)
 		_:

@@ -65,6 +65,7 @@ func _run() -> void:
 	await _test_saves(world)
 	_test_pause()
 	await _test_explored(world)
+	await _test_carried_things(world)
 	await _test_building(world)
 	_test_quests(world)
 	await _test_quest_world(world)
@@ -1556,16 +1557,21 @@ func _test_windows(world: ForestWorld) -> void:
 func _test_crafting(world: ForestWorld) -> void:
 	var kinds: Dictionary[String, StationDefinition] = StationDefinition.load_all()
 	var player: Player3D = _add_player(world)
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
 	var yard: WorldStations3D = WorldStations3D.new()
 	root.add_child(yard)
-	yard.setup(world)
+	yard.setup(world, base)
+	yard.stand_in_yard()
+	yard.stand_in_yard()  # twice puts none up twice
 	var home: Vector2 = world.scatter.sites["homestead"]
 	var lost: PackedStringArray = []
 	for s: CraftingStation3D in yard.stations:
 		var front: Vector3 = s.global_position + s.global_basis.z * (s.definition.half_size.y + 0.9)
 		if s.ground().distance_to(home) > 18.0 or not world.is_walkable(front.x, front.z) or CraftingStation3D.nearest(root.get_tree(), Vector2(front.x, front.z), 1.5) != s:
 			lost.append(s.definition.id)
-	_check("all 11 stations stand by the homestead, each used from its front", yard.stations.size() == 11 and kinds.size() == 11 and lost.is_empty(), ", ".join(lost))
+	_check("without the story all 11 stations stand by the homestead, each used from its front", yard.stations.size() == 11 and kinds.size() == 11 and lost.is_empty(), ", ".join(lost))
 
 	var crafting: Crafting = Crafting.new()
 	root.add_child(crafting)
@@ -1593,7 +1599,7 @@ func _test_crafting(world: ForestWorld) -> void:
 			if not sources.has(item.id) or r.ingredients[item] < 1:
 				bad.append("%s wants %s" % [r.id, item.id])
 		for id: String in r.stations:
-			if not kinds.has(id):
+			if not kinds.has(id) and id != "hand":
 				bad.append("%s at %s" % [r.id, id])
 	for id: String in kinds:
 		if crafting.at_station(id).size() < 2 and not id in ["enchanting_table"]:
@@ -1646,7 +1652,7 @@ func _test_crafting(world: ForestWorld) -> void:
 	window.setup(crafting, player)
 	var forager: Forager3D = player.get_node("Forager")
 	forager.station_used.connect(func(s: CraftingStation3D) -> void: window.open_at(s.definition))
-	var bench: CraftingStation3D = yard.get_node("workbench")
+	var bench: CraftingStation3D = yard.station("workbench")
 	var at: Vector3 = bench.global_position + bench.global_basis.z * 1.4
 	player.global_position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
 	await _ticks(6)
@@ -1688,6 +1694,15 @@ func _test_crafting(world: ForestWorld) -> void:
 	await process_frame
 	_check("E closes it, the game goes on", not window.is_open and not paused)
 
+	key.physical_keycode = KEY_C
+	root.push_input(key)
+	await process_frame
+	_check("C opens the Crafting page: the campfire and the workbench, made by hand", window.is_open and window.station.id == "hand"
+		and window._rows.map(func(r: RecipeRow) -> String: return r.recipe.id) == ["campfire", "workbench"])
+	root.push_input(key)
+	await process_frame
+	_check("... and closes it", not window.is_open and not paused)
+
 	var well: Vector2 = world.scatter.wells[0]
 	player.global_position = Vector3(well.x, world.height_at(well.x, well.y + 1.9), well.y + 1.9)
 	await _ticks(6)
@@ -1700,7 +1715,7 @@ func _test_crafting(world: ForestWorld) -> void:
 	_check("a stew warms slowly", player.eat(_item("herb_stew")) and player.health.current == 1)
 	await _ticks(60 * 4)
 	_check("... a third of it after 4 s", player.health.current in [6, 7, 8], str(player.health.current))
-	for n: Node in [window, crafting, yard, player]:
+	for n: Node in [window, crafting, yard, base, player]:
 		n.queue_free()
 	await physics_frame
 
@@ -2664,6 +2679,120 @@ func _test_explored(world: ForestWorld) -> void:
 		n.free()
 
 
+## Stations and chests carried in the backpack: from the bar and the menu into placing without the hammer, any angle,
+## working where they stand, back with the hammer; a chest that keeps things and is taken only empty; saving, old saves.
+func _test_carried_things(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
+	var mode: BuildMode = BuildMode.new()
+	root.add_child(mode)
+	mode.setup(base, player, null)
+	player.gatherer.build_wanted.connect(mode.start)
+	var inv: Inventory = player.inventory
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var spot: Vector2 = home + StationYard.SPOTS[2][1]
+	player.global_position = Vector3(spot.x, world.height_at(spot.x, spot.y), spot.y + 3.5)
+	await physics_frame
+	var furnace: ItemDefinition = _item("furnace")
+	inv.add(furnace, 1)
+	_check("a station takes no key by itself, but can be put on one", not player.tools.slots.has(furnace) and ToolBelt.accepts(furnace))
+	if mode.active:
+		mode.set_active(false)
+	player.tools.bind(9, furnace)
+	player.gatherer.use_slot(9)
+	mode.aim = Vector3(spot.x, 0, spot.y)
+	mode._refresh()
+	_check("its key starts putting it up, no hammer in hand, its front to the camera", mode.single and mode.chosen.id == "furnace" and mode.angle() == 0 and mode.fit["ok"], str(mode.fit))
+	var r: InputEventKey = InputEventKey.new()
+	r.physical_keycode = KEY_R
+	r.pressed = true
+	mode._unhandled_input(r)
+	for i: int in 10:
+		var wheel: InputEventMouseButton = InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+		wheel.shift_pressed = true
+		wheel.pressed = true
+		mode._unhandled_input(wheel)
+	mode._refresh()
+	_check("R and ten times Shift + wheel: 25 degrees", mode.angle() == 25, str(mode.angle()))
+	var up: bool = mode.place()
+	await physics_frame
+	var front: Vector2 = spot + Vector2(sin(deg_to_rad(25.0)), cos(deg_to_rad(25.0))) * 1.6
+	var there: CraftingStation3D = CraftingStation3D.nearest(root.get_tree(), front, 1.5)
+	_check("up it stands, works and blocks the way; the key is free again", up and not mode.active and there != null and there.definition.id == "furnace"
+		and not inv.has("furnace") and not player.tools.slots.has(furnace) and base.pieces[0]["body"].collision_layer & 1 == 1)
+	var chest_item: ItemDefinition = _item("storage_chest")
+	inv.add(chest_item, 1)
+	mode.start(chest_item)
+	mode._refresh()
+	_check("nothing stands in anything else", not mode.fit["ok"] and not mode.place(), str(mode.fit))
+	mode.aim = Vector3(spot.x - 3.3, 0, spot.y)
+	mode._refresh()
+	_check("the chest beside it", mode.place() and base.pieces.size() == 2, str(mode.fit))
+	var chest: Dictionary = base.pieces[1]
+	var store: Inventory = chest["store"]
+	var window: StorageWindow = StorageWindow.new()
+	root.add_child(window)
+	window.setup(player)
+	world.base = base
+	var forager: Forager3D = player.get_node("Forager")
+	forager.store_used.connect(func(rec: Dictionary) -> void: window.open_at(rec["def"], rec["store"]))
+	player.global_position = Vector3(spot.x - 3.3, world.height_at(spot.x - 3.3, spot.y + 1.5), spot.y + 1.5)
+	await _ticks(6)
+	_check("E at the chest is offered", forager.offer.has("store"), str(forager.offer.get("name", "")))
+	(player.input_provider as ScriptedInputProvider).press(InputProvider.INTERACT)
+	await _ticks(3)
+	_check("... and opens it beside the backpack", window.is_open and window.store == store and store.size() == 24 and paused)
+	inv.add(_item("stone"), 40)
+	var sword: int = inv.slot_of("iron_sword")
+	if sword < 0:
+		inv.add(_item("iron_sword"), 1)
+		sword = inv.slot_of("iron_sword")
+	inv.set_enchant(sword, 3)
+	var stones: int = inv.get_amount("stone")
+	for i: int in 20:
+		await process_frame
+	await _drag(window.bag_slot(inv.slot_of("stone")), window.chest_slot(5))
+	await process_frame
+	_check("a stack dragged into the chest lies there, not in the backpack", store.get_slot(5) != null and store.get_slot(5).item.id == "stone" and store.get_amount("stone") + inv.get_amount("stone") == stones)
+	window.send(window.bag_slot(sword))
+	var kept: int = store.slot_of("iron_sword")
+	_check("a sword goes with its enchantment and leaves the bar", kept >= 0 and store.get_slot(kept).enchant == 3 and not inv.has("iron_sword") and not player.tools.slots.has(_item("iron_sword")))
+	window.set_open(false)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(base.save_state()))
+	var laid: int = store.get_amount("stone")
+	player.tools.select(player.tools.slots.find(_item(BuildMode.HAMMER)))
+	mode.set_dismantling(true)
+	mode.hover = chest
+	_check("a chest with things in it stays", mode.active and not mode.take_down() and base.pieces.size() == 2)
+	window.store = store
+	window._take_all()
+	mode.hover = chest
+	_check("emptied it goes back to the backpack, the sword still +3", mode.take_down() and inv.has("storage_chest") and base.pieces.size() == 1 and inv.enchant_of("iron_sword") == 3 and inv.get_amount("stone") == stones)
+	mode.hover = base.pieces[0]
+	_check("the station too, as any wall does", mode.take_down() and inv.has("furnace") and base.pieces.is_empty())
+	base.load_state(saved)
+	var again: Inventory = base.pieces[1]["store"]
+	_check("saved: the station as it stood and what is in the chest", base.knows_stations and base.pieces[0].has("station") and is_equal_approx(wrapf(base.pieces[0]["yaw"], -PI, PI), snappedf(deg_to_rad(25.0), 0.0001))
+		and laid > 0 and again.get_amount("stone") == laid and again.get_slot(again.slot_of("iron_sword")).enchant == 3)
+	base.load_state({"pieces": []})
+	var yard: WorldStations3D = WorldStations3D.new()
+	root.add_child(yard)
+	yard.setup(world, base)
+	var old: bool = not base.knows_stations
+	yard.stand_in_yard(["campfire", "workbench"])
+	mode.hover = base.pieces[0]
+	mode.set_dismantling(true)
+	mode.hover = base.pieces[0]
+	_check("an old journey's stations stand in the yard and can be carried off", old and base.pieces.size() == 2 and mode.take_down() and base.pieces.size() == 1)
+	world.base = null
+	for n: Node in [window, yard, mode, base, player]:
+		n.queue_free()
+	await physics_frame
+
+
 ## Building: the pieces and their recipes, the grid (floors level, walls on edges and on each other, roofs on walls,
 ## doors in doorways), standing on a floor, placing and taking down with the hammer, saving.
 func _test_building(world: ForestWorld) -> void:
@@ -2673,10 +2802,10 @@ func _test_building(world: ForestWorld) -> void:
 		var d: BuildPieceDefinition = defs[id]
 		var made: String = d.material.id if d.material != null else id  # a shape is made of its material, the rest one by one
 		if d.item == null or d.item.icon == null or not ResourceLoader.exists("res://data/recipes/%s.tres" % made) \
-				or not "builder_bench" in (load("res://data/recipes/%s.tres" % made) as RecipeDefinition).stations or not d.tab in BuildPieceDefinition.TABS \
-				or not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model) or (d.material != null and (d.cost <= 0 or d.material.icon == null)):
+				or not (load("res://data/recipes/%s.tres" % made) as RecipeDefinition).stations[0] == ("hand" if id in Story.BY_HAND else "workbench" if d.station != "" or d.storage > 0 else "builder_bench") or not d.tab in BuildPieceDefinition.TABS \
+				or (d.station == "" and not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model)) or (d.material != null and (d.cost <= 0 or d.material.icon == null)):
 			bad.append(id)
-	_check("150 building pieces, each with an icon and a model, made at the Builder's Bench (shapes of their material)", defs.size() >= 150 and bad.is_empty(), ", ".join(bad))
+	_check("150 building pieces, each with an icon and a model, made at the Builder's Bench (shapes of their material; stations and chests at the Workbench)", defs.size() >= 150 and bad.is_empty(), ", ".join(bad))
 	var shapes_ok: bool = true
 	for t: String in ["Foundations", "Walls", "Roofs"]:
 		for d: BuildPieceDefinition in BuildPieceDefinition.of_tab(t):
@@ -3023,25 +3152,33 @@ func _test_story(world: ForestWorld) -> void:
 	root.add_child(clock)
 	clock.setup(world)
 	clock.running = false
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
 	var stations: WorldStations3D = WorldStations3D.new()
 	root.add_child(stations)
-	stations.setup(world)
+	stations.setup(world, base)
+	var crafting: Crafting = Crafting.new()
+	root.add_child(crafting)
+	crafting.setup(player.inventory)
 	var story: Story = Story.new()
 	root.add_child(story)
-	story.setup(world, player, stations, null)
+	story.setup(world, player, null)
+	crafting.knows = story.knows_recipe
 	var qw: QuestWorld3D = QuestWorld3D.new()
 	qw.story = story
 	root.add_child(qw)
 	qw.setup(world, player, clock, null)
 	await process_frame
-	_check("without the story every station stands", story.is_built("furnace") and stations.station("furnace").is_in_group(CraftingStation3D.GROUP))
+	var made_at_bench: Callable = func(id: String) -> bool: return crafting.at_station("workbench").has(crafting.recipe(id))
+	_check("without the story every station's recipe is known", story.is_built("furnace") and made_at_bench.call("furnace") and made_at_bench.call("arcane_station"))
 	story.begin()
 	var only_berries: bool = true
 	for i: int in player.inventory.size():
 		var st: ItemStack = player.inventory.get_slot(i)
 		only_berries = only_berries and (st == null or st.item.id == "wild_berry")
-	var none: bool = stations.stations.all(func(c: CraftingStation3D) -> bool: return not c.visible and not c.is_in_group(CraftingStation3D.GROUP))
-	_check("a new journey: nothing but berries, no station yet", only_berries and none)
+	_check("a new journey: nothing but berries, no station; only fire and bench are known, made by hand", only_berries and stations.stations.is_empty()
+		and crafting.at_station("hand").size() == 2 and not made_at_bench.call("furnace") and not made_at_bench.call("arcane_station") and made_at_bench.call("storage_chest"))
 	var near: Dictionary = {}
 	if world.harvest != null:
 		for t: Dictionary in world.harvest.targets:
@@ -3122,17 +3259,27 @@ func _test_story(world: ForestWorld) -> void:
 	var fire_q: QuestDefinition = QuestDefinition.by_id("story_fire")
 	log.take(fire_q)
 	qw._refresh_all()
-	var fire: CraftingStation3D = stations.station("campfire")
-	_check("the step shows the campfire's outline", fire.visible and not fire.is_in_group(CraftingStation3D.GROUP) and story._signs.has("campfire"))
-	var fp: Vector2 = fire.ground()
-	var offer: Dictionary = qw._offer(fp + Vector2(1.5, 0), 1.5)
-	_check("E by the outline offers to build it", offer.get("site", "") == "campfire", str(offer.get("label", "")))
-	var built_early: bool = story.build("campfire")
-	for item: String in fire.definition.build_cost:
-		player.inventory.add(ItemDefinition.by_id(item), fire.definition.build_cost[item])
-	qw._use(offer)
-	var spent: bool = fire.definition.build_cost.keys().all(func(item: String) -> bool: return player.inventory.get_amount(item) == 0)
-	_check("built only with what it costs, then the quest is done", not built_early and story.is_built("campfire") and fire.is_in_group(CraftingStation3D.GROUP) and spent and log.state(fire_q.id) == "ready")
+	var mode: BuildMode = BuildMode.new()
+	root.add_child(mode)
+	mode.setup(base, player, null)
+	mode.placed.connect(story.on_placed)
+	var fire_r: RecipeDefinition = crafting.recipe("campfire")
+	var early: bool = crafting.craft(fire_r)
+	for item: ItemDefinition in fire_r.ingredients:
+		player.inventory.add(item, fire_r.ingredients[item])
+	_check("the campfire is made by hand from what it costs", not early and crafting.craft(fire_r) and player.inventory.has("campfire") and not player.inventory.has("dry_grass") and log.state(fire_q.id) == "active")
+	var fp: Vector2 = ForestTerrain.CLEARING_C + Vector2(1.5, 1.0)
+	player.global_position = Vector3(fp.x, world.height_at(fp.x, fp.y), fp.y + 3.0)
+	await physics_frame
+	var began: bool = mode.start(ItemDefinition.by_id("campfire")) and mode.active and mode.single
+	mode.aim = Vector3(fp.x, 0, fp.y)
+	mode._refresh()
+	_check("put up in the clearing without the hammer, then the quest is done", began and mode.place() and not mode.active and not player.inventory.has("campfire")
+		and stations.station("campfire") != null and world.is_by_fire(Vector3(fp.x, 0, fp.y), 0.5) == (world.fx != null) and story.is_built("campfire") and log.state(fire_q.id) == "ready", str(mode.fit))
+	log.quests["story_furnace"] = {"state": "active", "steps": [0, 0, 0], "choice": ""}
+	qw._refresh_all()
+	_check("a quest teaches the furnace: the Workbench can make it, and only it", made_at_bench.call("furnace") and not made_at_bench.call("tanning_rack"))
+	log.quests.erase("story_furnace")
 	_check("a main quest's sign is blue", bram.marker.main and qw.mark_of(bram.npc) == "ready")
 	var pins: Array = qw.pins()
 	_check("its signs on the map are blue", pins.any(func(p: Array) -> bool: return p.size() > 5 and p[5]))
@@ -3143,7 +3290,7 @@ func _test_story(world: ForestWorld) -> void:
 	var old: Story = Story.new()
 	root.add_child(old)
 	old.load_state({})
-	_check("the story survives saving; old journeys keep every station", story2.enabled and story2.is_built("campfire") and not story2.is_built("workbench") and old.is_built("workbench"))
+	_check("the story survives saving; old journeys keep every station", story2.enabled and story2.is_built("campfire") and not story2.is_built("workbench") and story2.is_known("furnace") and old.is_built("workbench"))
 	var waves: WaveStory = WaveStory.new()
 	var sizes: Array = []
 	for killed: int in [0, 3, 7, 12, 18, 20]:
@@ -3230,8 +3377,7 @@ func _test_story(world: ForestWorld) -> void:
 	_check("the Waystone does not take you home before Bram tunes it", refused[0] and not way.busy)
 	way.free()
 	story.enabled = false
-	story.apply()
-	for n: Node in [qw, story, story2, old, stations, clock, player]:
+	for n: Node in [mode, crafting, qw, story, story2, old, stations, base, clock, player]:
 		n.queue_free()
 
 

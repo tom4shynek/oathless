@@ -1,6 +1,6 @@
 class_name MenuButtons
 extends HBoxContainer
-## Bottom right: the windows – backpack, talents, map, journal – as slots like the
+## Bottom right: the windows – backpack, crafting, talents, map, journal – as slots like the
 ## action bar's, with their keys. A gold number shows unspent skill points.
 
 const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
@@ -10,10 +10,12 @@ var _progression: Progression
 var _points: Control
 
 
-func setup(progression: Progression, backpack: GameWindow, talents: GameWindow, map: WorldMap, journal: GameWindow = null) -> void:
+func setup(progression: Progression, backpack: GameWindow, talents: GameWindow, map: WorldMap, journal: GameWindow = null, crafting: GameWindow = null) -> void:
 	_progression = progression
 	add_theme_constant_override("separation", 6)
 	_add("Backpack", preload("res://assets/icons/backpack.png"), "I", backpack.toggle)
+	if crafting != null:
+		_add("Crafting", preload("res://assets/icons/crafting.png"), "C", crafting.toggle)
 	var book: ItemSlot = _add("Talents", preload("res://assets/icons/talent_book.png"), "K", talents.toggle)
 	_add("Map", preload("res://assets/icons/explorers_map.png"), "M", map.toggle)
 	if journal != null:

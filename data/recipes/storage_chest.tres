@@ -3,18 +3,18 @@
 [ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/storage_chest.tres" id="result"]
-[ext_resource type="Resource" path="res://data/items/wood_plank.tres" id="wood_plank"]
-[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="iron_ingot"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="plant_fiber"]
 
 [resource]
 script = ExtResource("1")
 id = "storage_chest"
 order = 760
-stations = PackedStringArray("builder_bench")
+stations = PackedStringArray("workbench")
 result = ExtResource("result")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({
-ExtResource("wood_plank"): 3,
-ExtResource("iron_ingot"): 2
+ExtResource("wood"): 10,
+ExtResource("plant_fiber"): 4
 })
 experience = 1

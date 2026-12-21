@@ -11,7 +11,8 @@ const HAND: Dictionary = {
 	"coin": ["Coins", 20.0, 38.0, 0.0, "gear/coins.glb"],
 }
 ## Pictures of the menu buttons; the third one is the explorer's map: name -> [label, yaw, pitch, roll].
-const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0], "quest_journal": ["Journal", -24.0, 10.0, -9.0]}
+const MENU: Dictionary = {"backpack": ["Backpack", -24.0, 13.0, 0.0], "talent_book": ["Talent Book", -24.0, 10.0, -9.0], "quest_journal": ["Journal", -24.0, 10.0, -9.0],
+	"crafting": ["Crafting", 0.0, 6.0, 0.0]}
 ## Long thin things are drawn stouter than they are: in a small slot the head must read, not the shaft.
 const BUILD: Dictionary[String, Vector3] = {
 	"arrow": Vector3(2.5, 0.7, 2.5), "bow": Vector3(2.4, 0.72, 1.7), "staff": Vector3(1.65, 0.75, 1.65), "wand": Vector3(1.5, 0.8, 1.5),
@@ -49,6 +50,15 @@ func _run() -> void:
 
 
 func _model(id: String) -> Node3D:
+	if id == "crafting":  # a hammer and an axe crossed
+		var both: Node3D = Node3D.new()
+		for tool: Array in [["tools/building_hammer.gltf", 42.0, 0.09, PI / 2], ["tools/stone_axe.gltf", -42.0, -0.09, -PI / 2]]:
+			var one: Node3D = (load(MODELS + tool[0]) as PackedScene).instantiate()
+			var box: AABB = (one.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.get_aabb()
+			one.basis = Basis(Vector3.BACK, deg_to_rad(tool[1])) * Basis(Vector3.UP, tool[3]) * Basis.from_scale(Vector3(1.6, 1.0, 1.6) * (0.8 / box.size.y))
+			one.position = Vector3(0, 0, tool[2]) - one.basis * box.get_center()
+			both.add_child(one)
+		return both
 	if MENU.has(id):
 		return (load(MODELS + "items/%s.gltf" % id) as PackedScene).instantiate()
 	return (load(MODELS + HAND[id][4]) as PackedScene).instantiate() if HAND.has(id) else super(id)

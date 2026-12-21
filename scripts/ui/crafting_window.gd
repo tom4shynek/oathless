@@ -2,7 +2,8 @@ class_name CraftingWindow
 extends GameWindow
 ## What a crafting station can make: on the left its recipes, on the right the
 ## chosen one – what it does, what it takes (have / need) and the button. Opens
-## at a station with open_at(); E or Esc closes it. All rules are in Crafting.
+## at a station with open_at(); E or Esc closes it. On its own key (C) or its menu button it is the Crafting page:
+## what he makes with his bare hands anywhere (StationDefinition.HAND). All rules are in Crafting.
 
 const SLOT_SCENE: PackedScene = preload("res://scenes/ui/item_slot.tscn")
 const HEIGHT: float = 736.0
@@ -10,7 +11,7 @@ const LIST_WIDTH: float = 430.0
 const DETAIL_WIDTH: float = 470.0
 ## Item category -> filter (the rest are materials). Shown at stations that make several kinds.
 const GROUPS: Dictionary[String, String] = {"weapon": "Weapons", "tool": "Weapons", "equipment": "Armour", "food": "Food", "potion": "Potions",
-	"build": "Building", "furniture": "Furniture", "light": "Lights", "decoration": "Decor"}
+	"build": "Building", "furniture": "Furniture", "light": "Lights", "decoration": "Decor", "station": "Stations"}
 ## Kind of weapon, material of armour -> the line it belongs to.
 const LINES: Dictionary[String, String] = {
 	"club": "Clubs", "sword": "Blades", "dagger": "Blades", "spear": "Blades", "bow": "Bows", "wand": "Magic", "staff": "Magic",
@@ -59,6 +60,22 @@ func setup(p_crafting: Crafting, p_player: Player3D) -> void:
 			_refresh.call_deferred())
 
 
+func action() -> StringName:
+	return &"toggle_crafting"
+
+
+func keys() -> Array[Key]:
+	return [KEY_C]
+
+
+## The Crafting page.
+func toggle() -> void:
+	if is_open:
+		set_open(false)
+	else:
+		open_at(load(StationDefinition.HAND) as StationDefinition)
+
+
 func open_at(def: StationDefinition) -> void:
 	station = def
 	_group = ""
@@ -67,9 +84,12 @@ func open_at(def: StationDefinition) -> void:
 	set_open(true)
 
 
-## Opens only at a station; inside, the key that opened it closes it.
+## Inside, the key that opened it closes it.
 func _unhandled_input(event: InputEvent) -> void:
-	if is_open and (event.is_action_pressed(InputProvider.INTERACT, false) or event.is_action_pressed(&"ui_cancel")):
+	if event.is_action_pressed(action(), false):
+		toggle()
+		get_viewport().set_input_as_handled()
+	elif is_open and (event.is_action_pressed(InputProvider.INTERACT, false) or event.is_action_pressed(&"ui_cancel")):
 		set_open(false)
 		get_viewport().set_input_as_handled()
 

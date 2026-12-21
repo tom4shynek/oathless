@@ -58,6 +58,7 @@ var journal: QuestJournal
 ## Home from anywhere: the Waystone's sign on the full map.
 var waystone: WaystoneTravel
 var story: Story
+var storage_window: StorageWindow
 
 
 func _ready() -> void:
@@ -87,10 +88,6 @@ func _ready() -> void:
 	chests.name = "Chests"
 	add_child(chests)
 	chests.setup(world, player)
-	stations = WorldStations3D.new()
-	stations.name = "Stations"
-	add_child(stations)
-	stations.setup(world)
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
 	hollow = GuardianHollow3D.new()
@@ -105,6 +102,10 @@ func _ready() -> void:
 	base.name = "Base"
 	add_child(base)
 	base.setup(world, player)
+	stations = WorldStations3D.new()
+	stations.name = "Stations"
+	add_child(stations)
+	stations.setup(world, base)
 	_add_maps()
 	_add_progress()
 	_add_windows()
@@ -220,6 +221,11 @@ func _add_windows() -> void:
 	add_child(crafting_window)
 	crafting_window.setup(crafting, player)
 	(player.get_node("Forager") as Forager3D).station_used.connect(func(s: CraftingStation3D) -> void: crafting_window.open_at(s.definition))
+	storage_window = StorageWindow.new()
+	storage_window.name = "StorageWindow"
+	add_child(storage_window)
+	storage_window.setup(player)
+	(player.get_node("Forager") as Forager3D).store_used.connect(func(rec: Dictionary) -> void: storage_window.open_at(rec["def"], rec["store"]))
 
 
 ## Day and night, and the side quests: their people in the world, the talks, the journal (its button by the backpack) and the tracker under the minimap.
@@ -231,7 +237,8 @@ func _add_quests() -> void:
 	story = Story.new()
 	story.name = "Story"
 	add_child(story)
-	story.setup(world, player, stations, wild)
+	story.setup(world, player, wild)
+	crafting.knows = story.knows_recipe
 	quests = QuestWorld3D.new()
 	quests.name = "Quests"
 	quests.story = story
@@ -277,6 +284,7 @@ func _add_life() -> void:
 
 func _add_saver() -> void:
 	if SaveGames.slot == "":
+		stations.stand_in_yard()
 		return
 	saver = GameSaver.new()
 	saver.name = "Saver"
@@ -290,6 +298,11 @@ func _add_saver() -> void:
 	saver.restore(SaveGames.header, SaveGames.state)
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
 		story.begin()  # a new journey: the main story from the start
+	elif fresh:
+		stations.stand_in_yard()
+	elif not base.knows_stations or not SaveGames.state.has("building"):  # saved when stations had their places: they stand there still, his to carry off now
+		stations.stand_in_yard(story.built.keys() if story.enabled else StationDefinition.load_all().keys())
+	base.knows_stations = true
 	if not SaveGames.state.is_empty() and not SaveGames.state.has("explored"):
 		_recall()
 	SaveGames.state = {}
@@ -318,7 +331,11 @@ func _add_building() -> void:
 	build_mode.name = "BuildMode"
 	add_child(build_mode)
 	build_mode.setup(base, player, camera)
+	build_mode.placed.connect(story.on_placed)
 	build_mode.placed.connect(quests.on_built)
+	build_mode.shows = func(d: BuildPieceDefinition) -> bool: return d.station == "" or story.is_known(d.station) or build_mode.owned(d) > 0
+	character_window.build_wanted.connect(build_mode.start)
+	player.gatherer.build_wanted.connect(build_mode.start)
 	build_menu = BuildMenu.new()
 	build_menu.name = "BuildMenu"
 	_place(build_menu, Control.PRESET_FULL_RECT, Rect2())
@@ -373,8 +390,8 @@ func _add_hud() -> void:
 	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var buttons: MenuButtons = MenuButtons.new()
-	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-322, -92, 298, 70))
-	buttons.setup(player.progression, character_window, talent_window, world_map, journal)
+	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-398, -92, 374, 70))
+	buttons.setup(player.progression, character_window, talent_window, world_map, journal, crafting_window)
 	loot_feed = LootFeed.new()
 	_place(loot_feed, Control.PRESET_BOTTOM_RIGHT, Rect2(-430, -420, 400, 300))
 	loot_feed.setup(player.pickup)
@@ -414,9 +431,9 @@ func _add_hud() -> void:
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, pause_menu, journal]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, journal]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void:
-			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or pause_menu.is_open or journal.is_open)
+			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open)
 			for part: Control in [bar, buttons, hint, quest_tracker]:
 				part.modulate.a = 1.0 if free else 0.0)
 

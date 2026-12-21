@@ -3,7 +3,7 @@ extends Control
 ## The build menu over the action bar while the Building Hammer is in hand: tabs (Foundations, Walls,
 ## Roofs, Fences, Furniture, Lights, Decor), a tile for every piece with how many are in the backpack
 ## (dim at none), the card of the piece under the mouse with what it costs at the Builder's Bench, the
-## keys along the bottom; by the cursor a word: the piece, or why it can't stand there.
+## keys along the bottom (only they show while one thing is put up without the hammer); by the cursor a word: the piece, or why it can't stand there.
 ## Where a tab's shapes are built of materials (walls of logs, of stone, of willow ...), a row of the materials
 ## with how many blocks of each are in the backpack: pick one, its shapes show.
 
@@ -17,6 +17,7 @@ var tab: String = BuildPieceDefinition.TABS[0]
 var material_of: Dictionary[String, ItemDefinition] = {}
 
 var _panel: WoodPanel
+var _parts: Array[Control] = []  # all but the keys: put away while one thing is put up without the hammer
 var _tabs: HBoxContainer
 var _tiles: HFlowContainer
 var _title: Label
@@ -98,6 +99,7 @@ func _ready() -> void:
 	_tiles.add_theme_constant_override("v_separation", 8)
 	_tiles.custom_minimum_size = Vector2(WIDTH, TILE.y)
 	col.add_child(_tiles)
+	_parts.assign(col.get_children())
 	_keys = Control.new()
 	_keys.custom_minimum_size = Vector2(WIDTH, 30)
 	_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,6 +143,8 @@ func show_tab(t: String) -> void:
 	var shown: Array[BuildPieceDefinition] = BuildPieceDefinition.of_tab(t)
 	if material_of.get(t) != null:  # the shapes of the chosen material, then what is made piece by piece (doors, gates)
 		shown = BuildPieceDefinition.of_material(t, material_of[t]) + BuildPieceDefinition.of_material(t, null)
+	if mode != null:
+		shown = shown.filter(mode.shows)
 	for def: BuildPieceDefinition in shown:
 		var tile: BuildTile = BuildTile.new()
 		tile.def = def
@@ -163,7 +167,7 @@ func _fill_materials(t: String) -> void:
 		n.queue_free()
 	_mat_buttons.clear()
 	var mats: Array[ItemDefinition] = BuildPieceDefinition.materials_of(t)
-	_mats.visible = not mats.is_empty()
+	_mats.visible = not mats.is_empty() and not (mode != null and mode.single)
 	if mats.is_empty():
 		material_of.erase(t)
 		return
@@ -215,7 +219,15 @@ func _mark() -> void:
 func _on_toggled(on: bool) -> void:
 	visible = on
 	_card.hide_card()
-	if on:
+	var one: bool = on and mode.single
+	for part: Control in _parts:
+		part.visible = not one
+	_keys.custom_minimum_size.x = 640.0 if one else WIDTH
+	(_keys.get_parent() as Control).custom_minimum_size.x = _keys.custom_minimum_size.x
+	if one:
+		_keys.queue_redraw()
+	elif on:
+		show_tab(tab)
 		_counts()
 		_mark()
 
@@ -243,7 +255,8 @@ func _show_card(tile: BuildTile) -> void:
 		var parts: PackedStringArray = []
 		for item: ItemDefinition in r.ingredients:
 			parts.append("%d %s" % [r.ingredients[item], item.display_name])
-		_card.add_line("Builder's Bench: %s → %d %s" % [", ".join(parts), r.amount, r.result.display_name] if def.material != null else "Builder's Bench: " + ", ".join(parts), UiStyle.TEXT_DIM, 15)
+		var at: String = def.maker().trim_prefix("the ")
+		_card.add_line("%s: %s → %d %s" % [at, ", ".join(parts), r.amount, r.result.display_name] if def.material != null else "%s: %s" % [at, ", ".join(parts)], UiStyle.TEXT_DIM, 15)
 	_card.add_line({"floor": "Fills a cell of the grid", "wall": "Stands on an edge of the grid", "gable": "Stands on a wall, under a roof", "pillar": "Stands on a corner of the grid",
 		"roof": "Covers a cell, on the walls round it (R turns it)", "ridge": "Covers a cell, on the walls round it", "small": "Hangs by a wall, under its top (R turns it)", "door": "Hangs in a doorway", "gate": "Hangs in a gateway",
 		"fence": "Runs along an edge of the grid", "wall_mount": "Hangs on a wall", "free": "Stands anywhere"}.get(def.snap, ""), UiStyle.TEXT_DIM, 15)
@@ -256,7 +269,11 @@ func _draw_keys() -> void:
 	var y: float = 15.0
 	var font: Font = ThemeDB.fallback_font
 	var items: Array[Array] = []
-	if mode != null and mode.chosen != null:
+	if mode != null and mode.single:
+		items = [["lmb", "Place"], ["R", "Turn"], ["Q", "Turn back"], ["Shift + wheel", "Turn finely"], ["rmb", "Put away"]]
+	elif mode != null and mode.chosen != null and mode.chosen.snap == "free":
+		items = [["lmb", "Place"], ["R", "Turn"], ["Q", "Turn back"], ["Shift + wheel", "Turn finely"], ["rmb", "Put away"], ["X", "Take down"], ["Esc", "Leave"]]
+	elif mode != null and mode.chosen != null:
 		items = [["lmb", "Place"], ["R", "Turn"], ["Q", "Turn back"], ["rmb", "Put away"], ["X", "Take down"], ["Tab", "Next tab"], ["Esc", "Leave"]]
 	elif mode != null and mode.dismantling:
 		items = [["lmb", "Take down (it goes back to the backpack)"], ["rmb", "Stop"], ["Esc", "Leave"]]

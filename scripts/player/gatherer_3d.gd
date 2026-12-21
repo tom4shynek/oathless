@@ -18,6 +18,8 @@ signal bolt_fired(bolt: LightningBolt3D)
 signal arrow_shot(arrow: Arrow3D)
 ## A bow in hand and no arrow for it.
 signal no_arrows
+## A station, a chest or a piece of furniture used from the bar: BuildMode puts it up.
+signal build_wanted(item: ItemDefinition)
 
 ## A press waits this long for its turn (s) – over a roll, say.
 const PATIENCE: float = 0.45
@@ -170,6 +172,9 @@ func use_slot(index: int) -> void:
 	var item: ItemDefinition = tools.slots[index] if index >= 0 and index < tools.slots.size() else null
 	if item != null and item.heals > 0:
 		player.eat(item)
+	elif item != null and item.weapon == null and BuildPieceDefinition.of_item(item) != null:
+		if tools.is_available(index):
+			build_wanted.emit(item)
 	else:
 		tools.select(index)
 

@@ -5,7 +5,7 @@ extends RefCounted
 
 const KINDS: Dictionary[String, String] = {
 	"weapon": "Weapon", "tool": "Tool", "food": "Food", "potion": "Potion", "material": "Material", "plant": "Plant", "resource": "Resource",
-	"equipment": "Equipment", "ammo": "Arrows", "quest": "Quest item", "furniture": "Furniture",
+	"equipment": "Equipment", "ammo": "Arrows", "quest": "Quest item", "furniture": "Furniture", "station": "Crafting station", "build": "Building material", "light": "Light", "decoration": "Decoration",
 }
 const RARITIES: PackedStringArray = ["Common", "Uncommon", "Rare", "Epic"]
 
@@ -28,6 +28,8 @@ static func of(item: ItemDefinition, held: ItemDefinition = null) -> Array[Array
 		out.append(["%+d damage of the bow" % item.arrow.damage if item.arrow.damage > 0 else "For any bow", UiStyle.GOOD if item.arrow.damage > 0 else UiStyle.TEXT])
 	if item.heals > 0:
 		out.append_array(healing(item))
+	if item.category == "station" or item.category == "furniture":
+		out.append(["To put it up: right click it in the backpack, Build", UiStyle.CAPTION])
 	return out
 
 

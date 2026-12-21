@@ -6,12 +6,14 @@ extends Node
 ## A closed treasure chest in reach comes first: the same action opens it.
 ## Its offer is {name, chest, pos, guarded}. Next come the crafting stations (the
 ## action reports station_used, the window is not its business) and the well,
-## which gives water.
+## which gives water, and the player's own storage chests (store_used).
 
 ## What can be picked now changed ({} = nothing).
 signal offer_changed(target: Dictionary)
 signal picked(target: Dictionary)
 signal station_used(station: CraftingStation3D)
+## E at a storage chest the player put up (a piece of BaseBuilder with a "store").
+signal store_used(rec: Dictionary)
 ## E on something another system offered (a quest giver, a quest thing): see `extra_offer`.
 signal extra_used(offer: Dictionary)
 
@@ -76,6 +78,9 @@ func _physics_process(delta: float) -> void:
 		if offer.has("station"):
 			player.face((offer["pos"] as Vector2) - me)
 			station_used.emit(offer["station"])
+		elif offer.has("store"):
+			player.face((offer["pos"] as Vector2) - me)
+			store_used.emit(offer["store"])
 		elif offer.has("extra"):
 			player.face((offer["pos"] as Vector2) - me)
 			var used: Dictionary = offer
@@ -94,15 +99,18 @@ func _find_chest(me: Vector2) -> Dictionary:
 	return {} if chest == null else {"name": chest.name, "chest": chest, "pos": chest.ground(), "guarded": chest.is_guarded()}
 
 
-## A crafting station or a well, whichever is nearer.
+## A crafting station, a storage chest or a well, whichever is nearest.
 func _find_fixture(me: Vector2) -> Dictionary:
 	var station: CraftingStation3D = CraftingStation3D.nearest(get_tree(), me, reach)
 	var near: float = station.distance_to(me) if station != null else reach
 	for well: Vector2 in player.world.scatter.wells:
 		if well.distance_to(me) - WELL_RADIUS < near:
 			return {"name": "well", "well": true, "pos": well}
+	var chest: Dictionary = player.world.base.nearest_store(me, near) if player.world.base != null else {}
+	if not chest.is_empty():
+		return {"name": "store|%s" % chest["pos"], "store": chest, "pos": Vector2((chest["pos"] as Vector3).x, (chest["pos"] as Vector3).z)}
 	if station != null:
-		return {"name": station.name, "station": station, "pos": station.ground()}
+		return {"name": "station|%d" % station.get_instance_id(), "station": station, "pos": station.ground()}
 	return {}
 
 

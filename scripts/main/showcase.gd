@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried"]
 
 var main: Node3D
 var dir: String = ""
@@ -198,7 +198,7 @@ func _mines() -> void:
 	map.set_open(false)
 
 
-## The main story's Chapter I in the world: the furnace's outline, the burnt farm, Grimble by the back way, a war totem,
+## The main story's Chapter I in the world: the furnace, the burnt farm, Grimble by the back way, a war totem,
 ## the Company's banner in the chief's hut, the Waystone to tune.
 func _chapter1() -> void:
 	var qw: QuestWorld3D = main.quests
@@ -221,6 +221,8 @@ func _chapter1() -> void:
 		var dir: Vector2 = (from - at).normalized() if from != at else Vector2(0.0, 1.0)
 		await _view(shot, at + dir * up, height, _ground3(at, 0.8))
 	await show.call("story_furnace", [0, 0, 0], "ch1_furnace", sites["homestead"] + Vector2(-14.0, 10.0), 7.0, 3.0)
+	if main.stations.station("furnace") == null:
+		main.stations.stand_in_yard(["furnace"])
 	var furnace: CraftingStation3D = main.stations.station("furnace")
 	await _view("ch1_furnace", furnace.ground() + Vector2(4.0, 5.0), 2.6, _ground3(furnace.ground(), 0.8))
 	for k: int in [0, 1, 3]:
@@ -245,7 +247,6 @@ func _chapter1() -> void:
 		log.quests.erase(id)
 	qw._refresh_all()
 	main.story.enabled = false
-	main.story.apply()
 	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
 
 
@@ -665,7 +666,7 @@ func _map_quests() -> void:
 
 
 ## The Prologue of the main story (Story): a new journey with the story on, Bram before his door with a blue "!",
-## the blue outline of the campfire in the clearing, the yard with only the workbench's outline, built stations, the
+## the empty yard, the Crafting page, the campfire and the workbench put up, the
 ## tracker, journal and map in blue, and the wolves coming by night.
 func _prologue() -> void:
 	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
@@ -673,6 +674,8 @@ func _prologue() -> void:
 	var qw: QuestWorld3D = main.quests
 	var log: QuestLog = qw.log
 	story.begin()
+	for rec: Dictionary in main.base.pieces.duplicate():
+		main.base.remove(rec)
 	log.tracked.clear()
 	main.explored.reveal_all()
 	var home: Vector2 = world.scatter.sites["homestead"]
@@ -697,14 +700,16 @@ func _prologue() -> void:
 	take.call("story_fire")
 	qw._refresh_all()
 	await _physics(4)
-	var fire: Vector2 = main.stations.spots["campfire"]["at"]
+	var fire: Vector2 = ForestTerrain.CLEARING_C + Vector2(1.5, 1.0)
 	await _go(fire + Vector2(0, 5.0), 12.0)
-	await _frames(20)
-	await _save("pro_3_campfire_site")
-	await _view("pro_4_campfire_site_close", _clear_eye(fire + Vector2(2.0, 3.5), 0.5), 1.5, _ground3(fire, 0.4))
 	for item: String in ["stone", "branch", "dry_grass", "plant_fiber"]:
 		player.inventory.add(ItemDefinition.by_id(item), 12)
-	story.build("campfire")
+	main.crafting_window.toggle()
+	await _frames(20)
+	await _save("pro_3_crafting_page")
+	main.crafting_window.make()
+	main.crafting_window.toggle()
+	await _put_up("campfire", fire, 0.0, "pro_4_campfire_placing")
 	await _frames(20)
 	await _save("pro_5_campfire_built")
 	log.hand_in(QuestDefinition.by_id("story_fire"))
@@ -714,8 +719,9 @@ func _prologue() -> void:
 	var yard: Vector2 = home + StationYard.MIDDLE
 	await _go(yard, 22.0)
 	await _frames(20)
-	await _save("pro_6_yard_bench_site")
-	story.build("workbench")
+	await _save("pro_6_yard")
+	main.crafting.craft(main.crafting.recipe("workbench"))
+	await _put_up("workbench", yard + Vector2(0, -3), 20.0)
 	await _frames(10)
 	await _save("pro_7_yard_bench_built")
 	take.call("story_supper")
@@ -1116,6 +1122,84 @@ func _save(shot: String) -> void:
 	await RenderingServer.frame_post_draw
 	_saved += 1
 	get_viewport().get_texture().get_image().save_png(dir.path_join("%02d_%s.png" % [_saved, shot]))
+
+
+## Puts a thing from the backpack up at `at`, turned `degrees` from facing the camera; `shot` = a picture before the click.
+func _put_up(id: String, at: Vector2, degrees: float, shot: String = "") -> void:
+	var mode: BuildMode = main.build_mode
+	mode.start(ItemDefinition.by_id(id))
+	mode.fine = degrees
+	mode.aim = Vector3(at.x, 0, at.y)
+	await _frames(10)
+	if shot != "":
+		await _save(shot)
+	if not mode.place():
+		print("NOT PLACED ", id, " ", mode.fit)
+		mode.set_active(false)
+	mode.aim = null
+	await _frames(25)
+
+
+## Stations carried: the Crafting page, the recipe at the Workbench, Build in the backpack's menu, turning, taking down, the chest.
+func _carried() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	for rec: Dictionary in main.base.pieces.duplicate():
+		main.base.remove(rec)
+	main.story.enabled = true
+	main.story.known = {"furnace": true, "tanning_rack": true} as Dictionary[String, bool]
+	var inv: Inventory = player.inventory
+	for i: int in range(inv.size() - 1, 13, -1):
+		inv.put(i, null)
+	for item: Array in [["stone", 60], ["branch", 20], ["dry_grass", 10], ["plant_fiber", 20], ["coal", 20], ["wood", 40], ["iron_ore", 12], ["copper_ore", 18], ["leather", 5]]:
+		inv.add(ItemDefinition.by_id(item[0]), item[1])
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var yard: Vector2 = home + StationYard.MIDDLE
+	await _go(yard + Vector2(0, 3), 14.0)
+	await _frames(20)
+	await _save("car_1_empty_yard")
+	main.crafting_window.toggle()
+	await _frames(20)
+	await _save("car_2_crafting_page")
+	main.crafting_window.toggle()
+	main.crafting_window.open_at(StationDefinition.load_all()["workbench"])
+	main.crafting_window.choose(main.crafting.recipe("furnace"))
+	await _frames(20)
+	await _save("car_3_workbench")
+	main.crafting_window.set_open(false)
+	for id: String in ["campfire", "workbench", "furnace", "tanning_rack", "storage_chest"]:
+		main.crafting.craft(main.crafting.recipe(id))
+	player.tools.bind(8, ItemDefinition.by_id("furnace"))
+	main.character_window.set_open(true)
+	await _frames(20)
+	var slot: int = inv.slot_of("furnace")
+	var over: ItemSlot = main.character_window.bag_slot(slot)
+	main.character_window.open_menu(slot, over.get_global_rect().get_center())
+	await _frames(5)
+	await _save("car_4_menu_build")
+	main.character_window._on_menu("build")
+	await _frames(15)
+	await _put_up("furnace", yard + Vector2(-3.2, -2.0), 25.0, "car_5_placing_25")
+	await _put_up("workbench", yard + Vector2(0.4, -3.2), -8.0)
+	await _put_up("campfire", yard + Vector2(-1.0, 2.0), 0.0)
+	await _put_up("tanning_rack", yard + Vector2(3.6, -2.0), 340.0)
+	await _put_up("storage_chest", yard + Vector2(3.8, 1.4), 300.0)
+	await _frames(40)
+	await _save("car_6_yard")
+	var chest: Dictionary = main.base.nearest_store(yard + Vector2(3.8, 2.4), 3.0)
+	for id: String in ["iron_ore", "copper_ore", "leather"]:
+		inv.hand_over(inv.slot_of(id), chest["store"])
+	main.storage_window.open_at(chest["def"], chest["store"])
+	await _frames(20)
+	await _save("car_7_chest")
+	main.storage_window.set_open(false)
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
+	main.build_menu.show_tab("Stations")
+	await _frames(10)
+	await _save("car_8_hammer_tab")
+	main.build_mode.set_dismantling(true)
+	main.build_mode.aim = Vector3(yard.x - 3.2, 0, yard.y - 2.0)
+	await _frames(10)
+	await _save("car_9_take_down")
 
 
 ## The yard by the homestead and the window of every station, with a few things to work with.

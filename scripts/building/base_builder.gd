@@ -20,6 +20,8 @@ const LIGHT_REACH: float = 45.0
 
 var world: ForestWorld
 var player: Node3D
+## Stations are pieces in this journey's save (false after loading one from when they had their places by the homestead).
+var knows_stations: bool = true
 ## Every placed piece: {def, pos (Vector3: base, the hinge of a door), yaw, key, cell, edge, node, mesh, body, light, open}.
 var pieces: Array[Dictionary] = []
 ## Cell of the grid -> the floor over it.
@@ -31,6 +33,7 @@ var roofs: Dictionary[Vector2i, Array] = {}
 ## Point of the grid -> the posts standing on it.
 var posts: Dictionary[Vector2i, Array] = {}
 var keys: Dictionary[String, Dictionary] = {}
+var _station_meshes: Dictionary[String, Mesh] = {}
 var _hidden_under: bool = false
 var _tick: float = 0.0
 var _time: float = 0.0
@@ -198,10 +201,47 @@ func add(def: BuildPieceDefinition, pos: Vector3, yaw: float, key: String, open:
 		keys[key] = rec
 	_make(rec)
 	pieces.append(rec)
-	if def.snap == "floor":
+	if def.snap == "floor" or def.station != "" or def.storage > 0:
 		_clear_ground(rec)
 	changed.emit()
 	return rec
+
+
+## The model of a piece: of the kit, or a station's own.
+func mesh_of(def: BuildPieceDefinition) -> Mesh:
+	if def.station == "":
+		return world.scatter.kit_mesh(def.model)
+	if not _station_meshes.has(def.station):
+		var model: Node = (load(StationDefinition.load_all()[def.station].model_3d) as PackedScene).instantiate()
+		_station_meshes[def.station] = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		model.free()
+	return _station_meshes[def.station]
+
+
+## The storage chest in reach ({} = none), from its edge.
+func nearest_store(p: Vector2, reach: float) -> Dictionary:
+	var best: Dictionary = {}
+	var near: float = reach
+	for rec: Dictionary in pieces:
+		if not rec.has("store"):
+			continue
+		var d: float = store_distance(rec, p)
+		if d < near:
+			near = d
+			best = rec
+	return best
+
+
+func store_distance(rec: Dictionary, p: Vector2) -> float:
+	var pos: Vector3 = rec["pos"]
+	var local: Vector3 = Basis(Vector3.UP, rec["yaw"]).inverse() * Vector3(p.x - pos.x, 0.0, p.y - pos.z)
+	var half: Vector3 = mesh_of(rec["def"]).get_aabb().size / 2.0
+	return Vector2(maxf(absf(local.x) - half.x, 0.0), maxf(absf(local.z) - half.z, 0.0)).length()
+
+
+## A chest with something in it has to be emptied before it is taken down.
+static func is_full(rec: Dictionary) -> bool:
+	return rec.has("store") and (rec["store"] as Inventory).free_slots() < (rec["store"] as Inventory).size()
 
 
 func remove(rec: Dictionary) -> void:
@@ -212,7 +252,9 @@ func remove(rec: Dictionary) -> void:
 		for c: Vector2i in rec.get("cells", []):
 			if is_same(floors.get(c, {}), rec):
 				floors.erase(c)
-		_restore_ground(rec)
+	_restore_ground(rec)
+	if rec.has("station"):  # gone at once for whoever looks for one
+		(rec["station"] as Node).remove_from_group(CraftingStation3D.GROUP)
 	for e: String in rec.get("edges", []):
 		(edges.get(e, []) as Array).erase(rec)
 	if def.snap != "floor":
@@ -295,10 +337,28 @@ func _make(rec: Dictionary) -> void:
 		pivot.rotation.y = DOOR_OPEN if rec["open"] else 0.0
 		rec["pivot"] = pivot
 		holder = pivot
-	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.mesh = world.scatter.kit_mesh(def.model)
-	holder.add_child(mi)
+	var mi: MeshInstance3D
+	if def.station != "":
+		var kind: StationDefinition = StationDefinition.load_all()[def.station]
+		var st: CraftingStation3D = CraftingStation3D.new()
+		st.setup(kind)
+		root.add_child(st)
+		mi = st.mesh
+		rec["station"] = st
+		if kind.flame_size > 0.0 and world.fx != null:
+			world.fx.light_fire(root, kind.flame_at, kind.flame_size)
+	else:
+		mi = MeshInstance3D.new()
+		mi.mesh = mesh_of(def)
+		holder.add_child(mi)
 	rec["mesh"] = mi
+	if def.storage > 0:
+		var store: Inventory = Inventory.new()
+		store.name = "Store"
+		store.slot_count = def.storage
+		root.add_child(store)
+		store.slot_changed.connect(func(_i: int) -> void: changed.emit())
+		rec["store"] = store
 	_body(rec, holder, mi.mesh.get_aabb())
 	if def.light_energy > 0.0:
 		var light: OmniLight3D = OmniLight3D.new()
@@ -332,6 +392,9 @@ func _body(rec: Dictionary, holder: Node3D, box: AABB) -> void:
 	elif def.snap == "floor":
 		var fp: Vector2 = def.footprint()
 		_box(body, Vector3(0, -0.1, 0), Vector3(fp.x - 0.1, 0.2, fp.y - 0.1))
+	elif def.station != "":  # what one bumps into, not what sticks out of it
+		var half_size: Vector2 = StationDefinition.load_all()[def.station].half_size
+		_box(body, Vector3(0, box.size.y / 2.0, 0), Vector3(half_size.x * 2.0, box.size.y, half_size.y * 2.0))
 	else:
 		var size: Vector3 = box.size
 		if def.snap == "free":  # furniture is a little smaller than the box round it
@@ -348,18 +411,25 @@ static func _box(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	body.add_child(cs)
 
 
-## Grass and stones in the cell go under the floor, not through it.
+## Grass and stones under a floor, a station or a chest go under it, not through it.
 func _clear_ground(rec: Dictionary) -> void:
-	var lo: Vector2 = Vector2.INF  # in the grid's frame
+	var lo: Vector2 = Vector2.INF  # in the grid's frame, or in the piece's own where it stands freely
 	var hi: Vector2 = -Vector2.INF
-	for c: Vector2i in rec["cells"]:
+	var frame: Transform3D = Transform3D(Basis(Vector3.UP, GRID_YAW), Vector3.ZERO)
+	for c: Vector2i in rec.get("cells", []):
 		lo = lo.min(Vector2(c) * BuildPieceDefinition.STEP - Vector2.ONE * 0.1)
 		hi = hi.max(Vector2(c + Vector2i.ONE) * BuildPieceDefinition.STEP + Vector2.ONE * 0.1)
+	if not rec.has("cells"):
+		frame = Transform3D(Basis(Vector3.UP, rec["yaw"]), rec["pos"])
+		var box: AABB = mesh_of(rec["def"]).get_aabb()
+		lo = Vector2(box.position.x, box.position.z)
+		hi = Vector2(box.end.x, box.end.z)
+	var back: Transform3D = frame.affine_inverse()
 	var hidden: Array = []
 	var chunks: Dictionary = {}
 	for g: Vector2 in [lo, hi, Vector2(lo.x, hi.y), Vector2(hi.x, lo.y)]:
-		var corner: Vector2 = to_world(g)
-		chunks[Vector2i(floori(corner.x / 32.0), floori(corner.y / 32.0))] = true
+		var corner: Vector3 = frame * Vector3(g.x, 0.0, g.y)
+		chunks[Vector2i(floori(corner.x / 32.0), floori(corner.z / 32.0))] = true
 	for key: String in world.scatter.chunk_nodes:
 		var parts: PackedStringArray = key.split("|")
 		if parts.size() < 3 or not chunks.has(Vector2i(parts[1].to_int(), parts[2].to_int())):
@@ -371,8 +441,8 @@ func _clear_ground(rec: Dictionary) -> void:
 		for i: int in mm.instance_count:
 			var t: Transform3D = mm.get_instance_transform(i)
 			var at3: Vector3 = node.global_transform * t.origin
-			var at: Vector2 = to_grid(Vector2(at3.x, at3.z))
-			if at.x > lo.x and at.x < hi.x and at.y > lo.y and at.y < hi.y and t.basis.get_scale().x > 0.0:
+			var at: Vector3 = back * at3
+			if at.x > lo.x and at.x < hi.x and at.z > lo.y and at.z < hi.y and t.basis.get_scale().x > 0.0:
 				hidden.append([node, i, t])
 				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), t.origin))
 	rec["hidden"] = hidden
@@ -431,12 +501,15 @@ func save_state() -> Dictionary:
 	for rec: Dictionary in pieces:
 		var p: Vector3 = rec["pos"]
 		list.append([(rec["def"] as BuildPieceDefinition).id, snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001), snappedf(rec["yaw"], 0.0001), rec["key"], rec["open"], rec.get("on", "")])
-	return {"pieces": list}
+		if rec.has("store"):  # what is in the chest
+			(list[-1] as Array).append((rec["store"] as Inventory).save_state())
+	return {"pieces": list, "stations": true}
 
 
 func load_state(state: Dictionary) -> void:
 	for rec: Dictionary in pieces.duplicate():
 		remove(rec)
+	knows_stations = bool(state.get("stations", false))
 	for entry: Variant in state.get("pieces", []):
 		if not entry is Array or (entry as Array).size() < 7:
 			continue
@@ -447,3 +520,5 @@ func load_state(state: Dictionary) -> void:
 		var rec: Dictionary = add(def, Vector3(float(e[1]), float(e[2]), float(e[3])), float(e[4]), str(e[5]), bool(e[6]))
 		if e.size() > 7 and str(e[7]) != "":
 			rec["on"] = str(e[7])
+		if e.size() > 8 and rec.has("store") and e[8] is Dictionary:
+			(rec["store"] as Inventory).load_state(e[8])

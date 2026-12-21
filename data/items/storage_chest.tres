@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 id = "storage_chest"
-display_name = "Iron-bound Chest"
-description = "A heavy chest for a corner."
+display_name = "Storage Chest"
+description = "Keeps 24 stacks of what you don't want to carry. Can be taken up again when it is empty."
 icon = ExtResource("icon")
 max_stack = 50
 category = "furniture"

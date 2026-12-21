@@ -1,8 +1,8 @@
 class_name StationYard
 extends RefCounted
-## The working yard by the Old Homestead: all crafting stations but the campfire in an arc
-## open to the camera, on trodden ground, with two lamps. For now they simply
-## stand there; later the player is to earn them one by one.
+## The yard by the Old Homestead: trodden ground, two lamps, the Waystone. The player's crafting stations are his to
+## make and put up anywhere (BuildMode); in journeys without the main story, and in those begun when stations still had
+## their places, they stand here in an arc open to the camera (`ForestScatter.stations`, WorldStations3D).
 ##
 ## Runs last in ForestScatter: it only takes plants away and adds its own
 ## things, so nothing else in the world moves.
@@ -16,8 +16,6 @@ const SPOTS: Array[Array] = [
 ]
 const LAMPS: Array[Array] = [[Vector2(-11.0, -1.4), 60.0], [Vector2(-3.6, 5.2), 200.0]]
 const LAMP_LIGHT: Vector3 = Vector3(0.7, 1.9, 0.0)
-## Flames of the stations that burn: where in the model (ForestFx makes them).
-const FLAMES: Dictionary[String, Vector3] = {"cooking_station": Vector3(-0.62, 0.12, 0.05), "furnace": Vector3(0.0, 1.35, 0.0)}
 const CLEARED: PackedStringArray = ["fence", "fern", "sapling", "bush", "juniper", "dead_bush", "berry_bush", "roots"]
 const MIDDLE: Vector2 = Vector2(-9.2, 3.2)
 ## The Waystone (tools/blender/waystone.py) and its blue light: beside the cottage, in front of it on the
@@ -44,13 +42,18 @@ func build() -> void:
 	if not s.sites.has("homestead"):
 		return
 	var home: Vector2 = s.sites["homestead"]
+	var first: int = s.obstacles.size()
 	var kinds: Dictionary[String, StationDefinition] = StationDefinition.load_all()
 	for spot: Array in SPOTS:
 		_stand(kinds[spot[0]], home + spot[1], deg_to_rad(spot[2]), home + MIDDLE)
+	var stood: int = s.obstacles.size()
 	_clear_fences(home + MIDDLE, YARD_RADIUS)
-	# The fire of the clearing is the campfire: the spit comes over it instead of the loose stones.
+	# The clearing's old fireplace is bare ground: the campfire is the player's to put up, there or elsewhere.
 	var fire: Vector2 = t.CLEARING_C + Vector2(1.5, 1.0)
 	_clear(fire, 1.6)
+	for i: int in s.obstacles.size():  # nothing burns there by itself: it blocks no more (the others keep their numbers)
+		if Vector2(s.obstacles[i].x, s.obstacles[i].y).distance_to(fire) < 0.1:
+			s.obstacles[i].z = 0.0
 	s.stations.append({"id": "campfire", "at": fire, "yaw": 0.0})
 	for lamp: Array in LAMPS:
 		var p: Vector2 = home + lamp[0]
@@ -61,6 +64,8 @@ func build() -> void:
 		var light: Vector3 = Basis(Vector3.UP, yaw) * LAMP_LIGHT
 		s.lamps.append({"pos": Vector3(p.x + light.x, t.height(p.x, p.y) + light.y, p.y + light.z), "color": Color("#ffb060"), "energy": 4.0, "range": 8.5})
 	_waystone(home)
+	for i: int in stood - first:  # the lamps and the Waystone kept clear of them; a station blocks the way only where it is put up
+		s.obstacles.remove_at(first)
 
 
 ## The stone that takes the player home: cleared ground, a path to the yard, a soft blue light. Its place is `sites["waystone"]`.
@@ -108,8 +113,7 @@ func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> 
 	var side: Vector2 = Vector2(cos(yaw), -sin(yaw))
 	_clear(p, def.half_size.x + 0.5)
 	_clear(p + Vector2(sin(yaw), cos(yaw)) * (def.half_size.y + 0.6), 1.0)
-	var spot: Dictionary = {"id": def.id, "at": p, "yaw": yaw, "obstacles": [s.obstacles.size(), s.obstacles.size()]}
-	s.stations.append(spot)
+	s.stations.append({"id": def.id, "at": p, "yaw": yaw})
 	# A row of round obstacles as long as the station.
 	var r: float = def.half_size.y
 	var reach: float = maxf(0.0, def.half_size.x - r)
@@ -118,16 +122,11 @@ func _stand(def: StationDefinition, p: Vector2, yaw: float, middle: Vector2) -> 
 		var q: Vector2 = p + side * (lerpf(-reach, reach, float(k) / (n - 1)) if n > 1 else 0.0)
 		s.obstacles.append(Vector3(q.x, q.y, r))
 		s._reserve(q.x, q.y, r + 0.2)
-	spot["obstacles"][1] = s.obstacles.size()  # which of the world's obstacles are this station (Story takes them away while it is not built)
 	# Trodden ground round it and a path to the middle of the yard.
 	t.paint(p, def.half_size.x + 1.7, t.CH_DIRT, 0.85, 0.35)
 	var steps: int = ceili(p.distance_to(middle) / 0.8)
 	for k: int in steps + 1:
 		t.paint(p.lerp(middle, float(k) / steps), 1.5, t.CH_DIRT, 0.7, 0.2)
-	if FLAMES.has(def.id):
-		var f: Vector3 = Basis(Vector3.UP, yaw) * FLAMES[def.id]
-		spot["hearth"] = s.hearths.size()
-		s.hearths.append(Vector3(p.x + f.x, f.y, p.y + f.z))
 
 
 ## Grass, undergrowth and fence posts out of the way; plants to pick are forgotten too.

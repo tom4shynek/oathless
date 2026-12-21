@@ -183,7 +183,7 @@ func _refresh_all() -> void:
 		a.marker.main = m[1]
 		a.marker.kind = m[0]
 	_place_things()
-	if story != null:  # the stations the current steps ask to build show where they will stand
+	if story != null:  # the stations the current steps ask for: he learns to make them
 		var want: Array[String] = []
 		for qid: String in log.quests:
 			var q: QuestDefinition = QuestDefinition.by_id(qid)
@@ -191,7 +191,7 @@ func _refresh_all() -> void:
 				var i: int = log.current_step(q)
 				if i < q.objectives.size() and q.objectives[i]["kind"] == "station":
 					want.append(q.objectives[i]["target"])
-		story.set_wanted(want)
+		story.teach(want)
 
 
 ## The mark over a giver: ? gold = something to hand in, ! = a quest to take, ? pale = a quest taken, "" = nothing.
@@ -431,9 +431,7 @@ func where(q: QuestDefinition) -> Vector2:
 func _offer(me: Vector2, _reach: float) -> Dictionary:
 	if talk.is_open:
 		return {}
-	var best: Dictionary = story.offer(me) if story != null else {}
-	if not best.is_empty():
-		return best
+	var best: Dictionary = {}
 	var bd: float = TALK_REACH
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
@@ -452,10 +450,7 @@ func _offer(me: Vector2, _reach: float) -> Dictionary:
 
 
 func _use(offer: Dictionary) -> void:
-	if offer.has("site"):
-		player.bend_down(0.5)
-		story.build(offer["site"])
-	elif offer.has("npc"):
+	if offer.has("npc"):
 		begin_talk(actors[offer["npc"]])
 	elif offer.has("thing") and things.has(offer["thing"]):
 		var t: Dictionary = things[offer["thing"]]

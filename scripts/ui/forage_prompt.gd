@@ -63,6 +63,12 @@ func _show(target: Dictionary) -> void:
 		_label.text = station.display_name
 		reset_size()
 		return
+	if target.has("store"):
+		var chest: BuildPieceDefinition = (target["store"] as Dictionary)["def"]
+		_icon.texture = chest.item.icon
+		_label.text = "Open the " + chest.item.display_name
+		reset_size()
+		return
 	if target.has("door"):
 		var door: Dictionary = target["door"]
 		_icon.texture = (door["def"] as BuildPieceDefinition).item.icon

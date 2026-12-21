@@ -5,6 +5,9 @@ extends Node3D
 ## and why), a grid shows the cells round it. Left click places it (one piece from the backpack),
 ## R / Q turn it, right click puts it away, X takes pieces down (they come back to the backpack),
 ## Esc leaves for the weapon held before. Where a piece may go is BuildSnap's; the pieces are BaseBuilder's.
+## What stands freely turns by 15 degrees with R and by one with Shift + wheel.
+## start() puts one thing up without the hammer (a station or a chest from the backpack or the action bar): no menu, only
+## the ghost; it ends when there is none left, or with the right button or Esc.
 ## Its keys are taken before the player's (it is added after PlayerInput), so a click never swings the hammer.
 
 signal toggled(on: bool)
@@ -33,6 +36,13 @@ var active: bool = false
 var chosen: BuildPieceDefinition
 var dismantling: bool = false
 var turn: int = 0
+## Degrees more than the steps of `turn`, for what stands freely.
+var fine: float = 0.0
+## Putting up one thing without the hammer (start).
+var single: bool = false
+## func(def) -> bool: does the menu show this piece? (Main: stations the story has not taught yet it does not.)
+var shows: Callable = func(_def: BuildPieceDefinition) -> bool: return true
+var _pan: float = 0.0
 ## The last answer of BuildSnap for the chosen piece ({} = none).
 var fit: Dictionary = {}
 ## The piece under the cursor while taking down ({} = none).
@@ -78,7 +88,10 @@ func setup(builder: BaseBuilder, who: Player3D, cam: Camera3D) -> void:
 	_grid.material_override = _grid_mat
 	_grid.visible = false
 	add_child(_grid)
-	player.tools.tool_changed.connect(func(_i: int, item: ItemDefinition) -> void: set_active(item != null and item.id == HAMMER))
+	player.tools.tool_changed.connect(func(_i: int, item: ItemDefinition) -> void:
+		if single:
+			set_active(false)
+		set_active(item != null and item.id == HAMMER))
 	set_active(player.tools.selected_item() != null and player.tools.selected_item().id == HAMMER)
 
 
@@ -89,14 +102,40 @@ func set_active(on: bool) -> void:
 	if not on:
 		choose(null)
 		set_dismantling(false)
+		single = false
 	toggled.emit(on)
+
+
+## Puts up a thing from the backpack straight away. False = it can't be put up.
+func start(item: ItemDefinition) -> bool:
+	var def: BuildPieceDefinition = BuildPieceDefinition.of_item(item)
+	if def == null or owned(def) <= 0 or player.is_dead():
+		return false
+	if not active:
+		single = true
+		set_active(true)
+	turn = -roundi(rad_to_deg(BaseBuilder.GRID_YAW) / def.turn_step)  # its front to the camera
+	fine = 0.0
+	choose(def)
+	return true
+
+
+## Ends what start() began.
+func _finish_single() -> void:
+	if single:
+		set_active(false)
+
+
+## Which way a free piece looks, in degrees from facing the camera.
+func angle() -> int:
+	return posmod(roundi(rad_to_deg(fit.get("yaw", 0.0))), 360)
 
 
 func choose(def: BuildPieceDefinition) -> void:
 	chosen = def
 	if def != null:
 		dismantling = false
-		_ghost.mesh = world.scatter.kit_mesh(def.model)
+		_ghost.mesh = base.mesh_of(def)
 		_ghost.material_override = _ghost_mat
 	_ghost.visible = false
 	fit = {}
@@ -144,14 +183,33 @@ func _unhandled_input(event: InputEvent) -> void:
 				take_down()
 			_eat()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			if chosen != null:
+			if single:
+				_finish_single()
+			elif chosen != null:
 				choose(null)
 			elif dismantling:
 				set_dismantling(false)
 			_eat()
+		elif mb.shift_pressed and _turns_freely():  # a Mac turns Shift + wheel sideways
+			if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+				fine += 1.0
+				_eat()
+			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN or mb.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+				fine -= 1.0
+				_eat()
+		return
+	var pan: InputEventPanGesture = event as InputEventPanGesture  # two fingers on a trackpad
+	if pan != null and pan.shift_pressed and _turns_freely():
+		_pan += pan.delta.x + pan.delta.y
+		var steps: float = floorf(absf(_pan)) * signf(_pan)
+		fine -= steps
+		_pan -= steps
+		_eat()
 		return
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if single and key.physical_keycode in [KEY_X, KEY_TAB]:
 		return
 	match key.physical_keycode:
 		KEY_R:
@@ -167,13 +225,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			tab_step.emit(-1 if key.shift_pressed else 1)
 			_eat()
 		KEY_ESCAPE:
-			if chosen != null:
+			if single:
+				_finish_single()
+			elif chosen != null:
 				choose(null)
 			elif dismantling:
 				set_dismantling(false)
 			else:
 				leave()
 			_eat()
+
+
+func _turns_freely() -> bool:
+	return chosen != null and chosen.snap == "free"
 
 
 func _eat() -> void:
@@ -207,7 +271,10 @@ func place() -> bool:
 		rec["on"] = fit["on"]
 	_pop(rec["node"])
 	placed.emit(rec)
-	_refresh()
+	if single and owned(chosen) <= 0:
+		_finish_single()
+	else:
+		_refresh()
 	return true
 
 
@@ -218,6 +285,9 @@ func take_down() -> bool:
 	_set_hover({})
 	var all: Array[Dictionary] = base.depends_on(rec)
 	all.append(rec)
+	if all.any(BaseBuilder.is_full):
+		_say("Empty the chest first", false)
+		return false
 	var room: Dictionary[ItemDefinition, int] = {}
 	for r: Dictionary in all:
 		var back: Array = refund(r["def"])
@@ -252,6 +322,8 @@ func _pop(node: Node3D) -> void:
 # ---------------------------------------------------------------- every frame
 
 func _process(_delta: float) -> void:
+	if single and (player.is_dead() or owned(chosen) <= 0):
+		_finish_single()
 	if not active:
 		_ghost.visible = false
 		_grid.visible = false
@@ -272,7 +344,10 @@ func _refresh() -> void:
 			var c: Vector2i = BaseBuilder.cell_of(Vector2(ground.x, ground.z))
 			rec = base.floors.get(c, {})
 		_set_hover(rec)
-		_say(("Take down " + (rec["def"] as BuildPieceDefinition).item.display_name) if not rec.is_empty() else "", true)
+		if BaseBuilder.is_full(rec):
+			_say("Empty the chest first", false)
+		else:
+			_say(("Take down " + (rec["def"] as BuildPieceDefinition).item.display_name) if not rec.is_empty() else "", true)
 		_show_grid(false, ground)
 		return
 	if chosen == null:
@@ -280,16 +355,16 @@ func _refresh() -> void:
 		_show_grid(false, ground)
 		_say("", true)
 		return
-	fit = _snap.fit(chosen, ground, ray, hit, turn, player.global_position)
+	fit = _snap.fit(chosen, ground, ray, hit, turn, player.global_position, fine)
 	var ok: bool = fit["ok"] and owned(chosen) > 0
 	_ghost.visible = true
 	_ghost.global_transform = Transform3D(Basis(Vector3.UP, fit["yaw"]), fit["pos"])
 	if chosen.snap == "door" or chosen.snap == "gate":
 		_ghost.global_transform = Transform3D(Basis(Vector3.UP, fit["yaw"]), fit["pos"])
 	_ghost_mat.set_shader_parameter("tint", GOOD if ok else BAD)
-	var missing: String = ("Needs %d %s: the Builder's Bench makes them" % [chosen.cost, chosen.material.display_name]) if chosen.material != null else "None made yet: the Builder's Bench makes them"
+	var missing: String = ("Needs %d %s, made at %s" % [chosen.cost, chosen.material.display_name, chosen.maker()]) if chosen.material != null else "None in the backpack, made at %s" % chosen.maker()
 	var why: String = fit["why"] if not fit["ok"] else (missing if owned(chosen) <= 0 else "")
-	_say(why if why != "" else "%s  ·  %d" % [chosen.item.display_name, owned(chosen)], why == "")
+	_say(why if why != "" else "%s  ·  %d%s" % [chosen.item.display_name, owned(chosen), "  ·  %d°" % angle() if _turns_freely() else ""], why == "")
 	_show_grid(chosen.is_structure(), fit["pos"], BaseBuilder.turned_size(chosen, fit["yaw"]))
 
 
@@ -312,10 +387,10 @@ func _set_hover(rec: Dictionary) -> void:
 
 ## [from, dir] of the cursor's ray, or [] off the screen.
 func _ray() -> Array:
-	if camera == null:
-		return []
 	if aim is Vector3:  # tests and pictures aim from straight above
 		return [(aim as Vector3) + Vector3(0, 40, 0.001), Vector3.DOWN]
+	if camera == null:
+		return []
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	return [camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)]
 

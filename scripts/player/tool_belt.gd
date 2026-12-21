@@ -9,7 +9,7 @@ signal tool_changed(index: int, item: ItemDefinition)
 ## Other items sit on the keys now.
 signal slots_changed
 
-## Items bound to the keys 1, 2, 3 … (null = empty): weapons and tools to hold, food to eat.
+## Items bound to the keys 1, 2, 3 … (null = empty): weapons and tools to hold, food to eat, things to put up.
 @export var slots: Array[ItemDefinition] = []
 @export var inventory: Inventory
 ## Slot selected at start (0-based).
@@ -42,7 +42,7 @@ func select(index: int) -> bool:
 
 ## Can this kind of item sit on the bar at all?
 static func accepts(item: ItemDefinition) -> bool:
-	return item != null and (item.weapon != null or item.heals > 0)
+	return item != null and (item.weapon != null or item.heals > 0 or BuildPieceDefinition.of_item(item) != null)
 
 
 ## Puts an item on a key (null = clears it); it leaves the key it was on.
@@ -63,18 +63,18 @@ func bind(index: int, item: ItemDefinition) -> void:
 
 ## A new weapon, tool or food takes the first free key by itself; a weapon goes to an empty hand (or one holding food).
 func _on_item_added(item: ItemDefinition, _amount: int, _total: int) -> void:
-	if accepts(item) and not slots.has(item) and slots.has(null):
+	if (item.weapon != null or item.heals > 0) and not slots.has(item) and slots.has(null):
 		bind(slots.find(null), item)
 		if item.weapon != null and (selected_item() == null or selected_item().weapon == null):
 			select(slots.find(item))
 
 
-## A weapon that went into something else leaves its key; the hand takes the next one.
+## A weapon that went into something else, or the last station or chest put up, leaves its key; the hand takes the next one.
 func _on_item_removed(item_id: String, _amount: int, total: int) -> void:
 	if total > 0:
 		return
 	for i: int in slots.size():
-		if slots[i] == null or slots[i].id != item_id or slots[i].weapon == null:
+		if slots[i] == null or slots[i].id != item_id or (slots[i].weapon == null and slots[i].heals > 0):
 			continue
 		slots[i] = null
 		slots_changed.emit()
