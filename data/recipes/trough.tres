@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 id = "trough"
-order = 756
+order = 792
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

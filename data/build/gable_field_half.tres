@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/gable_field_half.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_fieldstone.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "gable_field_half"
+item = ExtResource("item")
+model = "build_gable_field_03"
+tab = "Walls"
+snap = "gable"
+menu_order = 712
+material = ExtResource("material")
+cost = 3
+half = true
+top = 1.00

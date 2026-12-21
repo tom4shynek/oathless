@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1")
 id = "banner_green"
-order = 739
+order = 775
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

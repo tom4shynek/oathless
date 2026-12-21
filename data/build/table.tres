@@ -10,4 +10,4 @@ item = ExtResource("item")
 model = "furn_table_01"
 tab = "Furniture"
 snap = "free"
-menu_order = 713
+menu_order = 749

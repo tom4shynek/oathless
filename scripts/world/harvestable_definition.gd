@@ -33,6 +33,8 @@ extends Resource
 ## Patches round the homestead's clearing besides (HOME_FROM–HOME_TO m from it, open ground too): what the Prologue
 ## asks to be gathered by hand lies close to home.
 @export var home_patches: int = 0
+## Placed from a random stream of its own (added after the forest was laid out: the rest keeps its places).
+@export var own_stream: bool = false
 ## Regions of ForestScatter.region(). Empty = everywhere.
 @export var regions: PackedStringArray = []
 ## Shade under the trees, 0 = open, 1 = dense forest.

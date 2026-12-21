@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1")
 id = "lantern_post"
-order = 730
+order = 766
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

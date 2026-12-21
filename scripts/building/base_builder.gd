@@ -1,8 +1,10 @@
 class_name BaseBuilder
 extends Node3D
 ## What the player has built: every placed piece with its model, the bodies it blocks by, its light,
-## its door that swings. Knows the grid (BuildPieceDefinition.CELL): which cells have a floor and how
-## high, which pieces stand on each edge, one on another. The player stands on the floors
+## its door that swings. Knows the grid (BuildPieceDefinition.STEP, 1.5 m: half a piece): which of its cells have a floor
+## and how high, which pieces stand on each of its edges, one on another (a whole wall stands on two edges, a floor on
+## four cells). Where a piece lies on the grid comes from where it stands and how it is turned, so old journeys' houses
+## (built on a grid of 3 m, every line of which is a line of this one) find their places too. The player stands on the floors
 ## (ForestWorld.stand_height asks floor_at); roofs hide while he is under them. Saved as a list of pieces.
 ## Where a piece may go is BuildSnap's business; placing and taking down from the hammer is BuildMode's.
 
@@ -20,11 +22,14 @@ var world: ForestWorld
 var player: Node3D
 ## Every placed piece: {def, pos (Vector3: base, the hinge of a door), yaw, key, cell, edge, node, mesh, body, light, open}.
 var pieces: Array[Dictionary] = []
+## Cell of the grid -> the floor over it.
 var floors: Dictionary[Vector2i, Dictionary] = {}
-## Edge key ("h|i|j" along x at z = j·CELL, "v|i|j" along z at x = i·CELL) -> the pieces on it, lowest first.
+## Edge key ("h|i|j" along x at z = j·STEP, "v|i|j" along z at x = i·STEP) -> the pieces on it, lowest first.
 var edges: Dictionary[String, Array] = {}
 ## Cell -> roofs over it.
 var roofs: Dictionary[Vector2i, Array] = {}
+## Point of the grid -> the posts standing on it.
+var posts: Dictionary[Vector2i, Array] = {}
 var keys: Dictionary[String, Dictionary] = {}
 var _hidden_under: bool = false
 var _tick: float = 0.0
@@ -59,11 +64,21 @@ static func to_world(g: Vector2) -> Vector2:
 
 static func cell_of(p: Vector2) -> Vector2i:
 	var g: Vector2 = to_grid(p)
-	return Vector2i(floori(g.x / BuildPieceDefinition.CELL), floori(g.y / BuildPieceDefinition.CELL))
+	return Vector2i(floori(g.x / BuildPieceDefinition.STEP), floori(g.y / BuildPieceDefinition.STEP))
 
 
 ## Middle of a cell, in the world.
 static func cell_middle(c: Vector2i) -> Vector2:
+	return to_world((Vector2(c) + Vector2(0.5, 0.5)) * BuildPieceDefinition.STEP)
+
+
+## A block of a whole piece (3 x 3 m, two cells each way) under a point, and its middle: for tools and tests.
+static func block_of(p: Vector2) -> Vector2i:
+	var g: Vector2 = to_grid(p)
+	return Vector2i(floori(g.x / BuildPieceDefinition.CELL), floori(g.y / BuildPieceDefinition.CELL))
+
+
+static func block_middle(c: Vector2i) -> Vector2:
 	return to_world((Vector2(c) + Vector2(0.5, 0.5)) * BuildPieceDefinition.CELL)
 
 
@@ -73,8 +88,8 @@ static func edge_middle(edge: String) -> Vector2:
 	var i: int = parts[1].to_int()
 	var j: int = parts[2].to_int()
 	if parts[0] == "h":
-		return to_world(Vector2((i + 0.5) * BuildPieceDefinition.CELL, j * BuildPieceDefinition.CELL))
-	return to_world(Vector2(i * BuildPieceDefinition.CELL, (j + 0.5) * BuildPieceDefinition.CELL))
+		return to_world(Vector2((i + 0.5) * BuildPieceDefinition.STEP, j * BuildPieceDefinition.STEP))
+	return to_world(Vector2(i * BuildPieceDefinition.STEP, (j + 0.5) * BuildPieceDefinition.STEP))
 
 
 ## The two cells an edge lies between.
@@ -88,20 +103,63 @@ static func cell_edges(c: Vector2i) -> PackedStringArray:
 	return ["h|%d|%d" % [c.x, c.y], "h|%d|%d" % [c.x, c.y + 1], "v|%d|%d" % [c.x, c.y], "v|%d|%d" % [c.x + 1, c.y]]
 
 
+## A piece's outline turned as it stands, in the grid's frame (x, y in m; an edge piece's other side is 0).
+static func turned_size(def: BuildPieceDefinition, yaw: float) -> Vector2:
+	var fp: Vector2 = def.footprint()
+	return fp if posmod(roundi((yaw - GRID_YAW) / (PI / 2.0)), 2) == 0 else Vector2(fp.y, fp.x)
+
+
+## The cells a floor or a roof standing at pos covers.
+static func cells_under(def: BuildPieceDefinition, pos: Vector3, yaw: float) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var s: Vector2 = turned_size(def, yaw)
+	if s.x <= 0.0 or s.y <= 0.0:
+		return out
+	var g: Vector2 = to_grid(Vector2(pos.x, pos.z)) / BuildPieceDefinition.STEP
+	var nx: int = maxi(1, roundi(s.x / BuildPieceDefinition.STEP))
+	var ny: int = maxi(1, roundi(s.y / BuildPieceDefinition.STEP))
+	var x0: int = roundi(g.x - nx / 2.0)
+	var y0: int = roundi(g.y - ny / 2.0)
+	for i: int in nx:
+		for j: int in ny:
+			out.append(Vector2i(x0 + i, y0 + j))
+	return out
+
+
+## The edges a wall, gable or fence standing at pos covers (one for a half, two for a whole one).
+static func edges_under(def: BuildPieceDefinition, pos: Vector3, yaw: float) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var s: Vector2 = turned_size(def, yaw)
+	var g: Vector2 = to_grid(Vector2(pos.x, pos.z)) / BuildPieceDefinition.STEP
+	var n: int = maxi(1, roundi(maxf(s.x, s.y) / BuildPieceDefinition.STEP))
+	if s.x >= s.y:
+		var i0: int = roundi(g.x - n / 2.0)
+		for k: int in n:
+			out.append("h|%d|%d" % [i0 + k, roundi(g.y)])
+	else:
+		var j0: int = roundi(g.y - n / 2.0)
+		for k: int in n:
+			out.append("v|%d|%d" % [roundi(g.x), j0 + k])
+	return out
+
+
+## The point of the grid a post stands on.
+static func point_of(pos: Vector3) -> Vector2i:
+	var g: Vector2 = to_grid(Vector2(pos.x, pos.z)) / BuildPieceDefinition.STEP
+	return Vector2i(roundi(g.x), roundi(g.y))
+
+
 ## Height of the floor under a point, or -INF where there is none.
 func floor_at(x: float, z: float) -> float:
 	var f: Dictionary = floors.get(cell_of(Vector2(x, z)), {})
 	return -INF if f.is_empty() else (f["pos"] as Vector3).y
 
 
-## Top of the highest piece standing on an edge (-INF = none); side -1 / 1 = only what stands on that half of it
-## (whole walls and the half walls of that side), 0 = all.
-func edge_top(edge: String, side: int = 0) -> float:
+## Top of the highest piece standing on an edge (-INF = none).
+func edge_top(edge: String) -> float:
 	var top: float = -INF
 	for p: Dictionary in edges.get(edge, []):
-		var ps: int = p.get("side", 0)
-		if side == 0 or ps == 0 or ps == side:
-			top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
+		top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
 	return top
 
 
@@ -114,23 +172,28 @@ func edge_pieces(edge: String) -> Array:
 ## Puts a piece up (BuildSnap said where). Spends nothing: the caller pays.
 func add(def: BuildPieceDefinition, pos: Vector3, yaw: float, key: String, open: bool = false) -> Dictionary:
 	var rec: Dictionary = {"def": def, "pos": pos, "yaw": yaw, "key": key, "open": open}
-	var parts: PackedStringArray = key.split("|")
 	if def.snap == "floor":
-		rec["cell"] = Vector2i(parts[1].to_int(), parts[2].to_int())
-		floors[rec["cell"]] = rec
+		rec["cells"] = cells_under(def, pos, yaw)
+		for c: Vector2i in rec["cells"]:
+			floors[c] = rec
 	elif def.on_edge():
-		rec["edge"] = "%s|%s|%s" % [parts[1], parts[2], parts[3]]
-		if def.half and parts.size() > 5:
-			rec["side"] = parts[5].to_int()
-		var list: Array = edges.get(rec["edge"], [])
-		list.append(rec)
-		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).y < (b["pos"] as Vector3).y)
-		edges[rec["edge"]] = list
+		rec["edges"] = edges_under(def, pos, yaw)
+		for e: String in rec["edges"]:
+			var list: Array = edges.get(e, [])
+			list.append(rec)
+			list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).y < (b["pos"] as Vector3).y)
+			edges[e] = list
 	elif def.snap == "roof" or def.snap == "ridge" or def.snap == "small":
-		rec["cell"] = Vector2i(parts[1].to_int(), parts[2].to_int())
-		var over: Array = roofs.get(rec["cell"], [])
-		over.append(rec)
-		roofs[rec["cell"]] = over
+		rec["cells"] = cells_under(def, pos, yaw)
+		for c: Vector2i in rec["cells"]:
+			var over: Array = roofs.get(c, [])
+			over.append(rec)
+			roofs[c] = over
+	elif def.snap == "pillar":
+		rec["point"] = point_of(pos)
+		var here: Array = posts.get(rec["point"], [])
+		here.append(rec)
+		posts[rec["point"]] = here
 	if key != "":
 		keys[key] = rec
 	_make(rec)
@@ -145,13 +208,18 @@ func remove(rec: Dictionary) -> void:
 	var def: BuildPieceDefinition = rec["def"]
 	pieces.erase(rec)
 	keys.erase(rec["key"])
-	if rec.has("cell") and def.snap == "floor":
-		floors.erase(rec["cell"])
+	if def.snap == "floor":
+		for c: Vector2i in rec.get("cells", []):
+			if is_same(floors.get(c, {}), rec):
+				floors.erase(c)
 		_restore_ground(rec)
-	if rec.has("edge"):
-		(edges.get(rec["edge"], []) as Array).erase(rec)
-	if rec.has("cell") and roofs.has(rec["cell"]):
-		(roofs[rec["cell"]] as Array).erase(rec)
+	for e: String in rec.get("edges", []):
+		(edges.get(e, []) as Array).erase(rec)
+	if def.snap != "floor":
+		for c: Vector2i in rec.get("cells", []):
+			(roofs.get(c, []) as Array).erase(rec)
+	if rec.has("point"):
+		(posts.get(rec["point"], []) as Array).erase(rec)
 	(rec["node"] as Node3D).queue_free()
 	changed.emit()
 
@@ -165,8 +233,11 @@ func depends_on(rec: Dictionary) -> Array[Dictionary]:
 			continue
 		if p.get("on", "") == rec["key"] and rec["key"] != "":
 			out.append(p)
-		elif def.on_edge() and p.has("edge") and p["edge"] == rec["edge"] and (p["pos"] as Vector3).y > (rec["pos"] as Vector3).y + 0.1:
-			out.append(p)
+		elif def.on_edge() and p.has("edges") and (p["pos"] as Vector3).y > (rec["pos"] as Vector3).y + 0.1:
+			for e: String in p["edges"]:
+				if (rec["edges"] as PackedStringArray).has(e):
+					out.append(p)
+					break
 	return out
 
 
@@ -259,7 +330,8 @@ func _body(rec: Dictionary, holder: Node3D, box: AABB) -> void:
 		_box(body, Vector3(-1.5, 1.2, 0), Vector3(0.35, 2.4, 0.35))
 		_box(body, Vector3(1.5, 1.2, 0), Vector3(0.35, 2.4, 0.35))
 	elif def.snap == "floor":
-		_box(body, Vector3(0, -0.1, 0), Vector3(2.9, 0.2, 2.9))
+		var fp: Vector2 = def.footprint()
+		_box(body, Vector3(0, -0.1, 0), Vector3(fp.x - 0.1, 0.2, fp.y - 0.1))
 	else:
 		var size: Vector3 = box.size
 		if def.snap == "free":  # furniture is a little smaller than the box round it
@@ -278,9 +350,11 @@ static func _box(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 
 ## Grass and stones in the cell go under the floor, not through it.
 func _clear_ground(rec: Dictionary) -> void:
-	var c: Vector2i = rec["cell"]
-	var lo: Vector2 = Vector2(c) * BuildPieceDefinition.CELL - Vector2.ONE * 0.1  # in the grid's frame
-	var hi: Vector2 = lo + Vector2.ONE * (BuildPieceDefinition.CELL + 0.2)
+	var lo: Vector2 = Vector2.INF  # in the grid's frame
+	var hi: Vector2 = -Vector2.INF
+	for c: Vector2i in rec["cells"]:
+		lo = lo.min(Vector2(c) * BuildPieceDefinition.STEP - Vector2.ONE * 0.1)
+		hi = hi.max(Vector2(c + Vector2i.ONE) * BuildPieceDefinition.STEP + Vector2.ONE * 0.1)
 	var hidden: Array = []
 	var chunks: Dictionary = {}
 	for g: Vector2 in [lo, hi, Vector2(lo.x, hi.y), Vector2(hi.x, lo.y)]:

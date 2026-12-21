@@ -11,6 +11,6 @@ item = ExtResource("item")
 model = "build_fence_01"
 tab = "Fences"
 snap = "fence"
-menu_order = 707
+menu_order = 743
 material = ExtResource("material")
 cost = 3

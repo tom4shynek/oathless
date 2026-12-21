@@ -222,4 +222,7 @@ func load_state(data: Dictionary) -> void:
 	for id: String in data.get("tracked", []):
 		if quests.has(id) and quests[id]["state"] != "done":
 			tracked.append(id)
+	for id: String in quests:  # journeys from when fewer were followed: the rest of what is under way too
+		if tracked.size() < TRACKED_MAX and quests[id]["state"] != "done" and not tracked.has(id):
+			tracked.append(id)
 	tracking_changed.emit()

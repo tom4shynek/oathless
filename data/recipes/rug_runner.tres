@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 id = "rug_runner"
-order = 736
+order = 772
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

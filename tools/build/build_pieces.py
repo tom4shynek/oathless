@@ -32,7 +32,8 @@ MATERIALS = [
 # id, kit model, name, description, tab, snap, item category, recipe {item: n} or (building material, how many), extra
 # snap: floor | wall | gable | pillar | roof | ridge | small | door | gate | fence | free | wall_mount
 # extra: half = a half-width wall (1.5 m, two on an edge), top = height (m) where it is not the snap's own,
-#        small = "lean" (half a cell) or "corner" (a quarter) for the small roofs
+#        small = "lean" (half a cell) or "corner" (a quarter) for the small roofs,
+#        size = (along, deep) in metres where the piece is not a whole 3 m one (half floors, narrow and short roofs)
 PIECES = [
     # ---- foundations
     ("floor_boards", "build_floor_01", "Plank Floor", "A floor of oak boards on a stone footing. Walls stand on its edges.", "Foundations", "floor", "build", ("block_wood", 8)),
@@ -61,12 +62,12 @@ PIECES = [
     ("ridge_thatch", "build_ridge_thatch_01", "Thatched Ridge", "Both slopes over one cell, with a bound ridge.", "Roofs", "ridge", "build", ("block_thatch", 12)),
     ("roof_shingle", "build_roof_shingle_01", "Shingle Roof", "One slope of split oak shingles.", "Roofs", "roof", "build", ("block_shingle", 10)),
     ("ridge_shingle", "build_ridge_shingle_01", "Shingle Ridge", "Both slopes of shingles over one cell.", "Roofs", "ridge", "build", ("block_shingle", 12)),
-    ("gable_log", "build_gable_log_01", "Log Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_wood", 6)),
-    ("gable_stone", "build_gable_stone_01", "Stone Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_stone", 6)),
-    ("gable_timber", "build_gable_timber_01", "Timbered Gable", "Closes the end of a roof slope. R turns it.", "Roofs", "gable", "build", ("block_timber", 6)),
-    ("peak_log", "build_peak_log_01", "Log Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_wood", 8)),
-    ("peak_stone", "build_peak_stone_01", "Stone Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_stone", 8)),
-    ("peak_timber", "build_peak_timber_01", "Timbered Peak Gable", "Closes the end of a ridge roof.", "Roofs", "gable", "build", ("block_timber", 8)),
+    ("gable_log", "build_gable_log_01", "Log Gable", "Closes the end of a roof slope. R turns it.", "Walls", "gable", "build", ("block_wood", 6)),
+    ("gable_stone", "build_gable_stone_01", "Stone Gable", "Closes the end of a roof slope. R turns it.", "Walls", "gable", "build", ("block_stone", 6)),
+    ("gable_timber", "build_gable_timber_01", "Timbered Gable", "Closes the end of a roof slope. R turns it.", "Walls", "gable", "build", ("block_timber", 6)),
+    ("peak_log", "build_peak_log_01", "Log Peak Gable", "Closes the end of a ridge roof.", "Walls", "gable", "build", ("block_wood", 8)),
+    ("peak_stone", "build_peak_stone_01", "Stone Peak Gable", "Closes the end of a ridge roof.", "Walls", "gable", "build", ("block_stone", 8)),
+    ("peak_timber", "build_peak_timber_01", "Timbered Peak Gable", "Closes the end of a ridge roof.", "Walls", "gable", "build", ("block_timber", 8)),
     # ---- the second set: half walls, walls of half height, new wall materials
 ] + [
     (mid + suffix, model, name, desc, "Walls", "wall", "build", (block, cost), extra)
@@ -110,6 +111,32 @@ PIECES = [
            ("roof_%s_small_valley", "build_%s_%s", "07" if basics else "05", "Small %s Roof Valley", "A small roof's corner going in.", "small", 3, {"small": "corner"}),
            ("ridge_%s_end", "build_%s_%s", "08" if basics else "06", "%s Ridge End", "Ends a ridge roof in a hip instead of a gable.", "ridge", 10, {})]
         + ([] if basics else [("roof_%s_pyramid", "build_%s_%s", "07", "%s Pyramid Roof", "Four steep slopes to a point over one cell: for a tower, a well, a hut.", "ridge", 14, {})])
+    )
+]+ [
+    # ---- the third set: gables of every wall material (in the Walls tab), half gables, half floors, narrow and short roofs
+    ("gable_" + mat + suffix, "build_gable_%s_%s" % (mat, v), name % word, desc, "Walls", "gable", "build", (block, cost), extra)
+    for (mat, block, word) in (("wattle", "block_wattle", "Wattle"), ("field", "block_fieldstone", "Fieldstone"), ("boards", "block_boards", "Board"),
+                               ("dark", "block_blackstone", "Blackstone"), ("willow", "block_willow", "Willow"))
+    for (suffix, v, name, desc, cost, extra) in (
+        ("", "01", "%s Gable", "Closes the end of a roof slope. R turns it.", 6, {}),
+        ("_peak", "02", "%s Peak Gable", "Closes the end of a ridge roof.", 8, {}),
+        ("_half", "03", "Half %s Gable", "Closes the end of a slope on a half wall (1.5 m). R turns it.", 3, {"half": True, "top": 1.0}),
+    )
+] + [
+    ("gable_%s_half" % mat, "build_halfgable_%s_01" % mat, "Half %s Gable" % word, "Closes the end of a slope on a half wall (1.5 m). R turns it.", "Walls", "gable", "build", (block, 3), {"half": True, "top": 1.0})
+    for (mat, block, word) in (("log", "block_wood", "Log"), ("stone", "block_stone", "Stone"), ("timber", "block_timber", "Timbered"))
+] + [
+    ("floor_boards_half", "build_halffloor_01", "Half Plank Floor", "Oak boards over half a cell (3 x 1.5 m). R turns it.", "Foundations", "floor", "build", ("block_wood", 4), {"size": (3.0, 1.5)}),
+    ("floor_flagstone_half", "build_halffloor_02", "Half Flagstone Floor", "Flagstones over half a cell (3 x 1.5 m). R turns it.", "Foundations", "floor", "build", ("block_stone", 4), {"size": (3.0, 1.5)}),
+    ("floor_cobble_half", "build_halffloor_03", "Half Cobbled Floor", "Cobbles over half a cell (3 x 1.5 m). R turns it.", "Foundations", "floor", "build", ("block_stone", 3), {"size": (3.0, 1.5)}),
+] + [
+    (id_ % mat, "build_halfroof_%s_%s" % (mat, v), name % word, desc, "Roofs", snap, "build", (block, cost), extra)
+    for (mat, block, word) in (("thatch", "block_thatch", "Thatched"), ("shingle", "block_shingle", "Shingle"), ("slate", "block_slate", "Slate"),
+                               ("turf", "block_turf", "Turf"), ("boards", "block_boards", "Board"))
+    for (id_, v, name, desc, snap, cost, extra) in (
+        ("roof_%s_narrow", "01", "Narrow %s Roof", "A slope 1.5 m wide along the eave: closes a house 4.5 m long.", "roof", 5, {"size": (1.5, 3.0)}),
+        ("roof_%s_short", "02", "Short %s Roof", "A slope over half a cell, half as high: for a house 4.5 m deep.", "roof", 5, {"size": (3.0, 1.5)}),
+        ("ridge_%s_narrow", "03", "Narrow %s Ridge", "Both slopes of a ridge, 1.5 m long.", "ridge", 6, {"size": (1.5, 3.0)}),
     )
 ] + [
     # ---- fences
@@ -231,6 +258,8 @@ def piece(id_, model, tab, snap, extra, order, material=None, cost=0):
         out += "top = %.2f\n" % extra["top"]
     if "small" in extra:
         out += 'small = "%s"\n' % extra["small"]
+    if "size" in extra:
+        out += "size = Vector2(%.2f, %.2f)\n" % extra["size"]
     if "turn" in extra:
         out += "turn_step = %.1f\n" % extra["turn"]
     if extra.get("solid", True) is False:

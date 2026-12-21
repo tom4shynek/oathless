@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 id = "rug_woven"
-order = 735
+order = 771
 stations = PackedStringArray("builder_bench")
 result = ExtResource("result")
 amount = 1

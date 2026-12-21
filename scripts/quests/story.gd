@@ -21,6 +21,8 @@ const WAVES: Dictionary = {"story_wolves": [3, 4, 5, 6, 8]}
 const LEADER: Dictionary = {"story_wolves": "alpha_wolf"}
 ## Beasts of a raid are this many levels above what they are made for (they came hungry).
 const RAID_LEVELS: int = 4
+## Metres from the yard within which a raid that has come goes for the player.
+const RAID_NOTICE: float = 50.0
 ## Seconds between one wave falling and the next coming out of the woods.
 const WAVE_PAUSE: float = 6.0
 ## Kept of what a new journey's backpack holds (the rest is earned in the story).
@@ -157,11 +159,11 @@ func _process(delta: float) -> void:
 				_calm[qid] = WAVE_PAUSE
 				_raids[qid] = _wave(qid, want[1], int(want[2]), want[3])
 				alive = _raids[qid]
-		# Come so far, they go for the player if he stands by the yard (by night he is hard to notice).
+		# Come so far, they wait by the yard and go for the player as soon as he is anywhere about the homestead.
 		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
 		var to: Vector2 = _yard(want[3])
 		for e: Enemy3D in alive:
-			if Vector2(e.home.x, e.home.z).distance_to(to) < 14.0 and me.distance_to(to) < 18.0 and not player.is_dead():
+			if Vector2(e.home.x, e.home.z).distance_to(to) < 14.0 and me.distance_to(to) < RAID_NOTICE and not player.is_dead():
 				e.provoke(player)
 
 
@@ -187,7 +189,9 @@ func _wave(qid: String, enemy: String, left: int, at: Vector2) -> Array:
 			var band: Array = _raid(enemy, upto - killed, at)
 			if k == sizes.size() - 1 and LEADER.has(qid):
 				band.append_array(_raid(LEADER[qid], 1, at))
-			if k > 0:
+			if k == 0:
+				tell.call("Wolves at the fence", "They come out of the dark to the homestead's yard.")
+			else:
 				tell.call("Wave %d of %d" % [k + 1, sizes.size()], "More come out of the dark." if k < sizes.size() - 1 else "The leader of the pack comes with them.")
 			return band
 	return _raid(enemy, left, at)

@@ -21,6 +21,22 @@ const PLANTS: Dictionary = {
 	"greenleaf": ["Greenleaf", 20.0, 28.0], "bloodroot": ["Bloodroot", 20.0, 22.0], "moonflower": ["Moonflower", 20.0, 18.0], "glowcap": ["Glowcap Mushroom", 20.0, 12.0],
 	"sunpetal": ["Sunpetal", 20.0, 18.0], "thornweed": ["Thornweed", 20.0, 16.0], "frost_fern": ["Frost Fern", 20.0, 24.0], "wild_berry": ["Wild Berry", 20.0, 20.0],
 	"white_blossom": ["White Blossom", 20.0, 16.0], "nightshade": ["Nightshade", 20.0, 14.0], "spirit_bloom": ["Spirit Bloom", 20.0, 20.0], "ancient_flower": ["Ancient Flower", 0.0, 20.0],
+	"fiber_bush": ["Fibre Tussock", 20.0, 16.0], "dry_bush": ["Dry Tussock", 20.0, 16.0],
+}
+## The gables of every wall material and the half pieces for the 1.5 m grid (whole model names).
+const BUILD_HALF: Dictionary = {
+	"build_gable_wattle_01": ["Wattle Gable", 30.0, 14.0], "build_gable_wattle_02": ["Wattle Peak Gable", 30.0, 14.0], "build_gable_wattle_03": ["Half Wattle Gable", 30.0, 14.0],
+	"build_gable_field_01": ["Fieldstone Gable", 30.0, 14.0], "build_gable_field_02": ["Fieldstone Peak Gable", 30.0, 14.0], "build_gable_field_03": ["Half Fieldstone Gable", 30.0, 14.0],
+	"build_gable_boards_01": ["Board Gable", 30.0, 14.0], "build_gable_boards_02": ["Board Peak Gable", 30.0, 14.0], "build_gable_boards_03": ["Half Board Gable", 30.0, 14.0],
+	"build_gable_dark_01": ["Blackstone Gable", 30.0, 14.0], "build_gable_dark_02": ["Blackstone Peak Gable", 30.0, 14.0], "build_gable_dark_03": ["Half Blackstone Gable", 30.0, 14.0],
+	"build_gable_willow_01": ["Willow Gable", 30.0, 14.0], "build_gable_willow_02": ["Willow Peak Gable", 30.0, 14.0], "build_gable_willow_03": ["Half Willow Gable", 30.0, 14.0],
+	"build_halfgable_log_01": ["Half Log Gable", 30.0, 14.0], "build_halfgable_stone_01": ["Half Stone Gable", 30.0, 14.0], "build_halfgable_timber_01": ["Half Timbered Gable", 30.0, 14.0],
+	"build_halffloor_01": ["Half Plank Floor", 30.0, 40.0], "build_halffloor_02": ["Half Flagstone Floor", 30.0, 40.0], "build_halffloor_03": ["Half Cobbled Floor", 30.0, 40.0],
+	"build_halfroof_thatch_01": ["Narrow Thatched Roof", 35.0, 26.0], "build_halfroof_thatch_02": ["Short Thatched Roof", 35.0, 26.0], "build_halfroof_thatch_03": ["Narrow Thatched Ridge", 35.0, 26.0],
+	"build_halfroof_shingle_01": ["Narrow Shingle Roof", 35.0, 26.0], "build_halfroof_shingle_02": ["Short Shingle Roof", 35.0, 26.0], "build_halfroof_shingle_03": ["Narrow Shingle Ridge", 35.0, 26.0],
+	"build_halfroof_slate_01": ["Narrow Slate Roof", 35.0, 26.0], "build_halfroof_slate_02": ["Short Slate Roof", 35.0, 26.0], "build_halfroof_slate_03": ["Narrow Slate Ridge", 35.0, 26.0],
+	"build_halfroof_turf_01": ["Narrow Turf Roof", 35.0, 26.0], "build_halfroof_turf_02": ["Short Turf Roof", 35.0, 26.0], "build_halfroof_turf_03": ["Narrow Turf Ridge", 35.0, 26.0],
+	"build_halfroof_boards_01": ["Narrow Board Roof", 35.0, 26.0], "build_halfroof_boards_02": ["Short Board Roof", 35.0, 26.0], "build_halfroof_boards_03": ["Narrow Board Ridge", 35.0, 26.0],
 }
 const ITEMS: Dictionary = {
 	"wood": ["Wood", 28.0, 28.0],
@@ -160,10 +176,13 @@ func _init() -> void:
 		_run.call_deferred()
 		return
 	if sheet_name != "creatures":
-		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
+		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "build_half": BUILD_HALF, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
 		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name if asked.begins_with("res://") else asked
 	if sheet_name == "items":
 		cell = Vector2i(480, 450)
+		columns = 6
+	if sheet_name == "build_half":
+		cell = Vector2i(420, 380)
 		columns = 6
 	if sheet_name == "weapons":
 		cell = Vector2i(480, 480)
@@ -227,7 +246,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) else id))
+	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D

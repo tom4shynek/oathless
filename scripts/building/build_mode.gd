@@ -72,6 +72,7 @@ func setup(builder: BaseBuilder, who: Player3D, cam: Camera3D) -> void:
 	_grid_mat = ShaderMaterial.new()
 	_grid_mat.shader = GRID_SHADER
 	_grid_mat.set_shader_parameter("grid_yaw", BaseBuilder.GRID_YAW)
+	_grid_mat.set_shader_parameter("cell", BuildPieceDefinition.STEP)
 	_grid = MeshInstance3D.new()
 	_grid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_grid.material_override = _grid_mat
@@ -289,7 +290,7 @@ func _refresh() -> void:
 	var missing: String = ("Needs %d %s: the Builder's Bench makes them" % [chosen.cost, chosen.material.display_name]) if chosen.material != null else "None made yet: the Builder's Bench makes them"
 	var why: String = fit["why"] if not fit["ok"] else (missing if owned(chosen) <= 0 else "")
 	_say(why if why != "" else "%s  ·  %d" % [chosen.item.display_name, owned(chosen)], why == "")
-	_show_grid(chosen.is_structure(), fit["pos"])
+	_show_grid(chosen.is_structure(), fit["pos"], BaseBuilder.turned_size(chosen, fit["yaw"]))
 
 
 func _say(text: String, good: bool) -> void:
@@ -355,12 +356,16 @@ func _pick(from: Vector3, dir: Vector3) -> Dictionary:
 	return hit
 
 
-## The grid lies on the ground round the cursor, rebuilt when the cursor goes to another cell.
-func _show_grid(on: bool, at: Vector3) -> void:
+## The grid lies on the ground round the cursor, rebuilt when the cursor goes to another cell; what the chosen
+## piece would cover (size, turned, in the grid's frame) shows brighter.
+func _show_grid(on: bool, at: Vector3, size: Vector2 = Vector2.ZERO) -> void:
 	_grid.visible = on
 	if not on:
 		return
 	_grid_mat.set_shader_parameter("focus", at)
+	var g: Vector2 = BaseBuilder.to_grid(Vector2(at.x, at.z))
+	var half: Vector2 = size.max(Vector2.ONE * 0.3) / 2.0
+	_grid_mat.set_shader_parameter("area", Vector4(g.x - half.x, g.y - half.y, g.x + half.x, g.y + half.y))
 	var c: Vector2i = Vector2i(floori(at.x), floori(at.z))
 	if c == _grid_at:
 		return

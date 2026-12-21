@@ -10,5 +10,5 @@ item = ExtResource("item")
 model = "deco_rug_02"
 tab = "Decor"
 snap = "free"
-menu_order = 736
+menu_order = 772
 solid = false

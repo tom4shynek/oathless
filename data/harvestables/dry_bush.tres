@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/dry_grass.tres" id="i_item"]
+
+[resource]
+script = ExtResource("1_def")
+id = "dry_bush"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_item")
+drop_min = 2
+drop_max = 4
+families_3d = PackedStringArray("dry_bush")
+destroy_effect = "pick"
+chip_color = Color(0.75, 0.66, 0.45, 1)
+patch_min = 3
+patch_max = 5
+patch_radius = 5.0
+own_stream = true
+home_patches = 8
+patches_per_hectare = 7.0
+regions = PackedStringArray("meadow", "mixed", "autumn", "pinewood", "wolfwood", "oldwood", "deadfall", "birchwood")
+shade_max = 0.8
+scale_min = 0.85
+scale_max = 1.15

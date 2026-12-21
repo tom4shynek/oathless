@@ -1,7 +1,7 @@
 class_name BuildSnap
 extends RefCounted
-## Where a piece goes when the hammer points at a spot, and whether it may: floors fill the cell under
-## the cursor, walls take its nearest edge (standing on a floor beside it, or on the wall already there),
+## Where a piece goes when the hammer points at a spot, and whether it may, on the grid of 1.5 m (half a piece): floors
+## cover the cells round the cursor, walls take the nearest line (standing on a floor beside it, or on the wall already there),
 ## pillars a corner, roofs a cell at the top of the walls round it (a slope over the next slope goes one
 ## rise higher), doors hang in a doorway, gates in a gateway, wall things on the wall the cursor is on,
 ## the rest stands where it points. fit() answers {ok, why, pos, yaw, key, on}.
@@ -25,7 +25,7 @@ func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary
 	var out: Dictionary
 	match def.snap:
 		"floor":
-			out = _floor(ground)
+			out = _floor(def, ground, turn)
 		"wall", "gable", "fence":
 			out = _edge(def, ground, turn, me)
 		"pillar":
@@ -66,76 +66,117 @@ func _good(pos: Vector3, yaw: float, key: String, on: String = "") -> Dictionary
 
 # ---------------------------------------------------------------- the grid
 
-func _floor(ground: Vector3) -> Dictionary:
-	var c: Vector2i = BaseBuilder.cell_of(Vector2(ground.x, ground.z))
-	var mid: Vector2 = BaseBuilder.cell_middle(c)
+const STEP: float = BuildPieceDefinition.STEP
+
+
+## Where a piece of this outline (turned, in the grid's frame) goes round the cursor, in the grid's frame: along a side
+## of an even number of steps its middle is on a line of the grid, along an odd one between two.
+static func snap_middle(g: Vector2, s: Vector2) -> Vector2:
+	var p: Vector2 = g / STEP
+	var out: Vector2
+	out.x = roundf(p.x) if maxi(1, roundi(s.x / STEP)) % 2 == 0 else floorf(p.x) + 0.5
+	out.y = roundf(p.y) if maxi(1, roundi(s.y / STEP)) % 2 == 0 else floorf(p.y) + 0.5
+	return out * STEP
+
+
+## Key part for a middle (in half steps, so every middle has its own).
+static func _at(g: Vector2) -> String:
+	return "%d|%d" % [roundi(g.x / STEP * 2.0), roundi(g.y / STEP * 2.0)]
+
+
+func _floor(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
+	var fp: Vector2 = def.footprint()
+	var yaw: float = BaseBuilder.GRID_YAW + (PI / 2.0 if turn % 2 == 1 and not is_equal_approx(fp.x, fp.y) else 0.0)
+	var s: Vector2 = BaseBuilder.turned_size(def, yaw)
+	var g: Vector2 = snap_middle(BaseBuilder.to_grid(Vector2(ground.x, ground.z)), s)
+	var mid: Vector2 = BaseBuilder.to_world(g)
+	var cells: Array[Vector2i] = BaseBuilder.cells_under(def, Vector3(mid.x, 0.0, mid.y), yaw)
 	var lo: float = INF
 	var hi: float = -INF
-	for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(0.5, 0.5), Vector2(0.5, 0), Vector2(0, 0.5), Vector2(1, 0.5), Vector2(0.5, 1)]:
-		var q: Vector2 = BaseBuilder.to_world((Vector2(c) + k) * CELL)
-		var h: float = world.height_at(q.x, q.y)
-		lo = minf(lo, h)
-		hi = maxf(hi, h)
+	for kx: float in [0.0, 0.5, 1.0]:
+		for ky: float in [0.0, 0.5, 1.0]:
+			var q: Vector2 = BaseBuilder.to_world(g + Vector2((kx - 0.5) * s.x, (ky - 0.5) * s.y))
+			var h: float = world.height_at(q.x, q.y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
 	var y: float = hi + 0.06
-	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:  # level with the floors beside it
-		if base.floors.has(c + n):
+	var level: bool = false
+	for c: Vector2i in cells:  # level with the floors beside it
+		for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if level or cells.has(c + n) or not base.floors.has(c + n):
+				continue
 			var ny: float = (base.floors[c + n]["pos"] as Vector3).y
 			if ny >= hi - 0.02 and ny - lo < 0.9:
 				y = ny
-				break
+				level = true
 	var pos: Vector3 = Vector3(mid.x, y, mid.y)
+	for c: Vector2i in cells:
+		if base.floors.has(c):
+			return _fail("There is a floor here already", pos, yaw)
 	if y - lo > 0.9:
-		return _fail("Too steep here", pos)
-	return _good(pos, BaseBuilder.GRID_YAW, "f|%d|%d" % [c.x, c.y])
+		return _fail("Too steep here", pos, yaw)
+	return _good(pos, yaw, "F|" + _at(g))
 
 
-## The edge nearest the cursor (a point of the world): "h|i|j" runs along the grid's x at its y = j·CELL, "v|i|j" along its y at x = i·CELL.
-static func nearest_edge(world_p: Vector2) -> String:
-	var p: Vector2 = BaseBuilder.to_grid(world_p)
-	var i: int = floori(p.x / CELL)
-	var j: int = floori(p.y / CELL)
-	var fx: float = p.x / CELL - i
-	var fz: float = p.y / CELL - j
-	var best: float = minf(minf(fx, 1.0 - fx), minf(fz, 1.0 - fz))
-	if best == fz:
-		return "h|%d|%d" % [i, j]
-	if best == 1.0 - fz:
-		return "h|%d|%d" % [i, j + 1]
-	if best == fx:
-		return "v|%d|%d" % [i, j]
-	return "v|%d|%d" % [i + 1, j]
+## The line of the grid an edge piece of n steps goes on near the cursor: [horizontal?, middle in the grid's frame (m)].
+## A line that would run (even partly) through the inside of one floor counts a little farther than the floor's outer
+## edges, so a wall goes round a floor (aiming at a wall's middle is aiming at the crossing of two lines) unless the
+## cursor is plainly on a line across it.
+func edge_line(world_p: Vector2, n: int) -> Array:
+	var p: Vector2 = BaseBuilder.to_grid(world_p) / STEP
+	var best: Array = []
+	var score: float = INF
+	for horizontal: bool in [true, false]:
+		var along: float = p.x if horizontal else p.y
+		var across: float = roundf(p.y if horizontal else p.x)
+		var m: float = roundf(along) if n % 2 == 0 else floorf(along) + 0.5
+		var g: Vector2 = (Vector2(m, across) if horizontal else Vector2(across, m)) * STEP
+		var d: float = absf((p.y if horizontal else p.x) - across)
+		var inner: bool = false
+		for k: int in n:
+			var i: int = roundi(m - n / 2.0) + k
+			var e: String = ("h|%d|%d" % [i, roundi(across)]) if horizontal else ("v|%d|%d" % [roundi(across), i])
+			var cs: Array[Vector2i] = BaseBuilder.edge_cells(e)
+			inner = inner or (base.floors.has(cs[0]) and is_same(base.floors[cs[0]], base.floors.get(cs[1], {})))
+		if inner:
+			d += 0.3
+		if d < score:
+			score = d
+			best = [horizontal, g]
+	return best
 
 
 func _edge(def: BuildPieceDefinition, ground: Vector3, turn: int, me: Vector3) -> Dictionary:
-	var edge: String = nearest_edge(Vector2(ground.x, ground.z))
-	var mid: Vector2 = BaseBuilder.edge_middle(edge)
+	var n: int = maxi(1, roundi(def.footprint().x / STEP))
+	var line: Array = edge_line(Vector2(ground.x, ground.z), n)
+	var horizontal: bool = line[0]
+	var gmid: Vector2 = line[1]
+	var mid: Vector2 = BaseBuilder.to_world(gmid)
 	# The front looks at the player; R turns it round. Worked out in the grid's frame, then turned with it.
 	var gm: Vector2 = BaseBuilder.to_grid(Vector2(me.x, me.z))
-	var gmid: Vector2 = BaseBuilder.to_grid(mid)
 	var yaw: float
-	if edge.begins_with("h"):
+	if horizontal:
 		yaw = 0.0 if gm.y >= gmid.y else PI
 	else:
 		yaw = PI / 2.0 if gm.x >= gmid.x else -PI / 2.0
 	if turn % 2 == 1:
 		yaw += PI
 	yaw += BaseBuilder.GRID_YAW
+	var edges: PackedStringArray = BaseBuilder.edges_under(def, Vector3(mid.x, 0.0, mid.y), yaw)
 	var y: float = -INF
-	for c: Vector2i in BaseBuilder.edge_cells(edge):
-		if base.floors.has(c):
-			y = maxf(y, (base.floors[c]["pos"] as Vector3).y)
-	var along: Vector2 = BaseBuilder.to_world(Vector2(1, 0) if edge.begins_with("h") else Vector2(0, 1))
+	var top: float = -INF
+	for e: String in edges:
+		top = maxf(top, base.edge_top(e))
+		for c: Vector2i in BaseBuilder.edge_cells(e):
+			if base.floors.has(c):
+				y = maxf(y, (base.floors[c]["pos"] as Vector3).y)
+	var along: Vector2 = BaseBuilder.to_world(Vector2(1, 0) if horizontal else Vector2(0, 1))
 	if y == -INF:
 		y = INF
 		for k: int in 5:
-			var q: Vector2 = mid + along * (k / 4.0 - 0.5) * CELL * 0.9
+			var q: Vector2 = mid + along * (k / 4.0 - 0.5) * n * STEP * 0.9
 			y = minf(y, world.height_at(q.x, q.y))
 		y -= 0.05
-	var side: int = 0
-	if def.half:  # the half of the edge the cursor is nearer
-		side = 1 if (Vector2(ground.x, ground.z) - mid).dot(along) >= 0.0 else -1
-		mid += along * side * CELL / 4.0
-	var top: float = base.edge_top(edge, side)
 	if def.snap == "fence":
 		if top > -INF:
 			return _fail("Something stands here already", Vector3(mid.x, y, mid.y), yaw)
@@ -143,50 +184,55 @@ func _edge(def: BuildPieceDefinition, ground: Vector3, turn: int, me: Vector3) -
 		y = top  # on the wall already standing there
 	elif def.snap == "gable":
 		return _fail("A gable stands on top of a wall", Vector3(mid.x, y, mid.y), yaw)
-	var pos: Vector3 = Vector3(mid.x, y, mid.y)
-	if def.half:
-		return _good(pos, yaw, "w|%s|%d|%d" % [edge, roundi(y * 4.0), side])
-	return _good(pos, yaw, "w|%s|%d" % [edge, roundi(y * 4.0)])
+	return _good(Vector3(mid.x, y, mid.y), yaw, "W|%s|%d|%d" % [edges[0], n, roundi(y * 4.0)])
 
 
 func _pillar(ground: Vector3) -> Dictionary:
 	var g: Vector2 = BaseBuilder.to_grid(Vector2(ground.x, ground.z))
-	var c: Vector2i = Vector2i(roundi(g.x / CELL), roundi(g.y / CELL))
-	var at: Vector2 = BaseBuilder.to_world(Vector2(c) * CELL)
+	var c: Vector2i = Vector2i(roundi(g.x / STEP), roundi(g.y / STEP))
+	var at: Vector2 = BaseBuilder.to_world(Vector2(c) * STEP)
 	var y: float = -INF
 	for n: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
 		if base.floors.has(c + n):
 			y = maxf(y, (base.floors[c + n]["pos"] as Vector3).y)
 	if y == -INF:
 		y = world.height_at(at.x, at.y) - 0.05
-	return _good(Vector3(at.x, y, at.y), BaseBuilder.GRID_YAW, "p|%d|%d|%d" % [c.x, c.y, roundi(y * 4.0)])
+	return _good(Vector3(at.x, y, at.y), BaseBuilder.GRID_YAW, "P|%d|%d|%d" % [c.x, c.y, roundi(y * 4.0)])
 
 
-## Top of what holds a roof over this cell: the walls on its edges, the posts at its corners (-INF = nothing).
-func roof_support(c: Vector2i) -> float:
+## Top of what holds a roof over these cells: the walls on their edges, the posts at their corners (-INF = nothing).
+func roof_support(cells: Array[Vector2i]) -> float:
 	var top: float = -INF
-	for e: String in BaseBuilder.cell_edges(c):
-		for p: Dictionary in base.edge_pieces(e):
-			if (p["def"] as BuildPieceDefinition).snap == "wall":
-				top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
-	for k: Vector2i in [c, c + Vector2i(1, 0), c + Vector2i(0, 1), c + Vector2i(1, 1)]:
-		for key: String in base.keys:
-			if key.begins_with("p|%d|%d|" % [k.x, k.y]):
-				var p: Dictionary = base.keys[key]
+	for c: Vector2i in cells:
+		for e: String in BaseBuilder.cell_edges(c):
+			for p: Dictionary in base.edge_pieces(e):
+				if (p["def"] as BuildPieceDefinition).snap == "wall":
+					top = maxf(top, (p["pos"] as Vector3).y + (p["def"] as BuildPieceDefinition).height())
+		for k: Vector2i in [c, c + Vector2i(1, 0), c + Vector2i(0, 1), c + Vector2i(1, 1)]:
+			for p: Dictionary in base.posts.get(k, []):
 				top = maxf(top, (p["pos"] as Vector3).y + BuildPieceDefinition.WALL_H)
 	return top
+
+
+func _floor_under(cells: Array[Vector2i]) -> float:
+	var y: float = -INF
+	for c: Vector2i in cells:
+		if base.floors.has(c):
+			y = maxf(y, (base.floors[c]["pos"] as Vector3).y)
+	return y
 
 
 func _roof(def: BuildPieceDefinition, ground: Vector3, ray: Array, turn: int) -> Dictionary:
 	var turned: float = (turn % 4) * PI / 2.0  # in the grid's frame
 	var eave: Vector3 = Basis(Vector3.UP, turned) * Vector3(0, 0, 1)
-	var down: Vector2i = Vector2i(roundi(eave.x), roundi(eave.z))
+	var down: Vector2 = Vector2(roundf(eave.x), roundf(eave.z))
 	var yaw: float = turned + BaseBuilder.GRID_YAW
-	var c: Vector2i = BaseBuilder.cell_of(Vector2(ground.x, ground.z))
+	var s: Vector2 = BaseBuilder.turned_size(def, yaw)
+	var g: Vector2 = snap_middle(BaseBuilder.to_grid(Vector2(ground.x, ground.z)), s)
 	var y: float = -INF
-	# Roofs are high: look for the cell where the ray crosses the height a roof there would have.
+	# Roofs are high: look for the place where the ray crosses the height a roof there would have.
 	for pass_: int in 3:
-		y = _roof_height(def, c, down, yaw)
+		y = _roof_height(def, g, s, down, yaw)
 		if y == -INF or ray.size() < 2:
 			break
 		var from: Vector3 = ray[0]
@@ -195,53 +241,60 @@ func _roof(def: BuildPieceDefinition, ground: Vector3, ray: Array, turn: int) ->
 			break
 		var t: float = (y + 0.6 - from.y) / dir.y
 		var at: Vector3 = from + dir * t
-		var next: Vector2i = BaseBuilder.cell_of(Vector2(at.x, at.z))
-		if next == c:
+		var next: Vector2 = snap_middle(BaseBuilder.to_grid(Vector2(at.x, at.z)), s)
+		if next.is_equal_approx(g):
 			break
-		c = next
-	var mid: Vector2 = BaseBuilder.cell_middle(c)
+		g = next
+	var mid: Vector2 = BaseBuilder.to_world(g)
 	if y == -INF:
 		return _fail("A roof needs walls or posts under it", Vector3(mid.x, ground.y + BuildPieceDefinition.WALL_H, mid.y), yaw)
-	return _good(Vector3(mid.x, y, mid.y), yaw, "r|%d|%d|%d" % [c.x, c.y, roundi(y * 4.0)])
+	var pos: Vector3 = Vector3(mid.x, y, mid.y)
+	for c: Vector2i in BaseBuilder.cells_under(def, pos, yaw):
+		for r: Dictionary in base.roofs.get(c, []):
+			if absf((r["pos"] as Vector3).y - y) < 0.2:
+				return _fail("There is a roof here already", pos, yaw)
+	return _good(pos, yaw, "R|%s|%d" % [_at(g), roundi(y * 4.0)])
 
 
-func _roof_height(def: BuildPieceDefinition, c: Vector2i, down: Vector2i, yaw: float) -> float:
+func _roof_height(def: BuildPieceDefinition, g: Vector2, s: Vector2, down: Vector2, yaw: float) -> float:
+	var mid: Vector2 = BaseBuilder.to_world(g)
+	var cells: Array[Vector2i] = BaseBuilder.cells_under(def, Vector3(mid.x, 0.0, mid.y), yaw)
 	if def.snap == "roof":  # on the slope below it, one rise higher
-		for r: Dictionary in base.roofs.get(c + down, []):
-			if (r["def"] as BuildPieceDefinition).snap == "roof" and absf(angle_difference(r["yaw"], yaw)) < 0.1:
-				return (r["pos"] as Vector3).y + BuildPieceDefinition.RISE
-	var top: float = roof_support(c)
-	if top == -INF and base.floors.has(c):
-		top = (base.floors[c]["pos"] as Vector3).y + BuildPieceDefinition.WALL_H
+		var deep: float = absf(down.dot(s))
+		var below: Vector2i = BaseBuilder.cell_of(BaseBuilder.to_world(g + down * (deep + STEP) / 2.0))
+		for r: Dictionary in base.roofs.get(below, []):
+			var rd: BuildPieceDefinition = r["def"]
+			if rd.snap == "roof" and absf(angle_difference(r["yaw"], yaw)) < 0.1:
+				return (r["pos"] as Vector3).y + rd.footprint().y * BuildPieceDefinition.RISE / BuildPieceDefinition.CELL
+	var top: float = roof_support(cells)
+	if top == -INF and _floor_under(cells) > -INF:
+		top = _floor_under(cells) + BuildPieceDefinition.WALL_H
 	return top
 
 
-## The small roofs: a lean on the half of the cell under the cursor (R turns which way it falls), a corner on its
-## quarter; they hang just under the top of the walls near them.
+## The small roofs: a lean (3 x 1.5 m) or a corner (1.5 x 1.5 m) where the cursor is (R turns which way it falls);
+## they hang just under the top of the walls near them.
 func _small(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
 	var turned: float = (turn % 4) * PI / 2.0
 	var yaw: float = turned + BaseBuilder.GRID_YAW
-	var g: Vector2 = BaseBuilder.to_grid(Vector2(ground.x, ground.z))
-	var c: Vector2i = Vector2i(floori(g.x / CELL), floori(g.y / CELL))
-	var f: Vector2 = g / CELL - Vector2(c) - Vector2(0.5, 0.5)
-	var off: Vector2i
-	if def.small == "lean":
-		var eave: Vector3 = Basis(Vector3.UP, turned) * Vector3(0, 0, 1)
-		var d: Vector2i = Vector2i(roundi(eave.x), roundi(eave.z))
-		off = d if f.dot(Vector2(d)) >= 0.0 else -d
-	else:
-		off = Vector2i(1 if f.x >= 0.0 else -1, 1 if f.y >= 0.0 else -1)
-	var at: Vector2 = BaseBuilder.to_world((Vector2(c) + Vector2(0.5, 0.5)) * CELL + Vector2(off) * CELL / 4.0)
-	var top: float = roof_support(c)
-	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-		if top == -INF:
-			top = roof_support(c + n)
-	if top == -INF and base.floors.has(c):
-		top = (base.floors[c]["pos"] as Vector3).y + BuildPieceDefinition.WALL_H
+	var s: Vector2 = BaseBuilder.turned_size(def, yaw)
+	var g: Vector2 = snap_middle(BaseBuilder.to_grid(Vector2(ground.x, ground.z)), s)
+	var at: Vector2 = BaseBuilder.to_world(g)
+	var cells: Array[Vector2i] = BaseBuilder.cells_under(def, Vector3(at.x, 0.0, at.y), yaw)
+	var round_it: Array[Vector2i] = []
+	for c: Vector2i in cells:
+		for n: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			if not round_it.has(c + n):
+				round_it.append(c + n)
+	var top: float = roof_support(cells)
+	if top == -INF:
+		top = roof_support(round_it)
+	if top == -INF and _floor_under(round_it) > -INF:
+		top = _floor_under(round_it) + BuildPieceDefinition.WALL_H
 	if top == -INF:
 		return _fail("A small roof hangs by a wall", Vector3(at.x, ground.y + 2.0, at.y), yaw)
 	var y: float = top - BuildPieceDefinition.RISE / 2.0
-	return _good(Vector3(at.x, y, at.y), yaw, "s|%d|%d|%d|%d|%d" % [c.x, c.y, off.x, off.y, roundi(y * 4.0)])
+	return _good(Vector3(at.x, y, at.y), yaw, "S|%s|%d|%d" % [_at(g), turn % 4, roundi(y * 4.0)])
 
 
 func _leaf(def: BuildPieceDefinition, ground: Vector3, turn: int) -> Dictionary:
@@ -316,10 +369,11 @@ func _blocked(def: BuildPieceDefinition, pos: Vector3, yaw: float) -> bool:
 	var mid: Vector3
 	match def.snap:
 		"floor":
-			size = Vector3(2.7, 1.4, 2.7)
+			var fp: Vector2 = def.footprint()
+			size = Vector3(fp.x - 0.3, 1.4, fp.y - 0.3)
 			mid = Vector3(0, 0.8, 0)
 		"wall", "fence", "gable":
-			size = Vector3(2.6, 1.6, 0.25)
+			size = Vector3(def.footprint().x - 0.4, 1.6, 0.25)
 			mid = Vector3(0, 1.0, 0)
 		"pillar":
 			size = Vector3(0.36, 1.6, 0.36)

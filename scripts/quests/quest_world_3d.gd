@@ -53,7 +53,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	add_child(log)
 	log.count_items = func(id: String) -> int: return player.inventory.get_amount(id)
 	log.is_night = func() -> bool: return clock != null and clock.is_night()
-	log.near_place = func(place: String, at: Vector2) -> bool: return _near(place, at, 10.0)
+	log.near_place = func(place: String, at: Vector2) -> bool: return _near(place, at, 30.0)  # a fight spills out round the place (a raid comes from 30-40 m off)
 	log.has_station = func(id: String) -> bool: return story == null or story.is_built(id)
 	if story != null:
 		story.raid_wanted = _raids

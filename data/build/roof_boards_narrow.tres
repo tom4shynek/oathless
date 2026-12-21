@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/roof_boards_narrow.tres" id="item"]
+[ext_resource type="Resource" path="res://data/items/block_boards.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "roof_boards_narrow"
+item = ExtResource("item")
+model = "build_halfroof_boards_01"
+tab = "Roofs"
+snap = "roof"
+menu_order = 740
+material = ExtResource("material")
+cost = 5
+size = Vector2(1.50, 3.00)

@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "enemy_levels"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels"]
 
 var main: Node3D
 var dir: String = ""
@@ -1591,6 +1591,109 @@ func _hares() -> void:
 	await _frames(10)
 	await _save("hares_above")
 
+
+## Wolves at the Fence played through: the night falls, the waves come (each killed by the showcase), the leader with the last.
+func _wolf_waves() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	var story: Story = main.story
+	var qw: QuestWorld3D = main.quests
+	var log: QuestLog = qw.log
+	story.begin()
+	for id: String in ["story_wake_up", "bram_firewood", "story_fire", "story_bench", "story_supper", "story_sword"]:
+		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
+	log.take(QuestDefinition.by_id("story_wolves"))
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()
+	var q: QuestDefinition = QuestDefinition.by_id("story_wolves")
+	await _go(home + Vector2(-220.0, 60.0), 18.0)  # night falls while the player is far off
+	main.clock.time = WorldClock.DEEP + 0.01
+	for t: int in 20:
+		await _physics(60)
+	var all_wolves: Array = get_tree().get_nodes_in_group(Enemy3D.GROUP).filter(func(e: Node) -> bool: return e is Enemy3D and (e as Enemy3D).definition.id == "wolf" and (e as Node3D).global_position.distance_to(Vector3(home.x, 0, home.y)) < 60.0)
+	print("far off at night: step %d, raids %s, wolves by the homestead %d" % [log.current_step(q), str(qw._raids()), all_wolves.size()])
+	await _go(home + front * 40.0, 18.0)  # back at the camp, but not by the yard: they come for him
+	await _physics(240)
+	var closest: float = 999.0
+	for w: Enemy3D in all_wolves:
+		if is_instance_valid(w):
+			closest = minf(closest, w.global_position.distance_to(player.global_position))
+	print("back in camp, %.0f m from the yard: nearest wolf %.1f m" % [(home + front * 40.0).distance_to(Story._yard(home)), closest])
+	await _save("wolves_come")
+	await _go(home + front * 8.0, 18.0)
+	print("wolves: step %d of %d, state %s, raids wanted %s" % [log.current_step(q), q.objectives.size(), log.state(q.id), str(qw._raids())])
+	var wave: int = 0
+	for t: int in 400:
+		await _physics(15)
+		var near: Array = get_tree().get_nodes_in_group(Enemy3D.GROUP).filter(func(e: Node) -> bool:
+			return e is Enemy3D and not (e as Enemy3D).is_dead() and (e as Enemy3D).definition.id in ["wolf", "alpha_wolf"] and (e as Node3D).global_position.distance_to(player.global_position) < 40.0)
+		if near.is_empty():
+			continue
+		await _physics(150)  # let them come close
+		wave += 1
+		var kinds: Array = near.map(func(e: Enemy3D) -> String: return "%s lv%d hp%d" % [e.definition.id, e.level, e.health.max_health])
+		print("wave %d: %d beasts: %s" % [wave, near.size(), ", ".join(kinds)])
+		player.health.reset(player.health.max_health)
+		await _save("wave_%d" % wave)
+		for e: Enemy3D in near:
+			if is_instance_valid(e) and not e.is_dead():
+				e.receive_hit(HitInfo.new(1000, Vector2(e.global_position.x, e.global_position.z), 0.0, player))
+		print("  killed; quest steps %s, state %s" % [str(log.quests[q.id]["steps"]), log.state(q.id)])
+		if log.state(q.id) == "ready" or wave >= 6:
+			break
+	print("wolves done: %d waves, quest %s" % [wave, log.state(q.id)])
+
+
+## Seven Sheep: a wolf of the wild killed far from the homestead counts (real bands, real death).
+func _sheep_count() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	var log: QuestLog = main.quests.log
+	var q: QuestDefinition = QuestDefinition.by_id("maud_sheep")
+	log.take(q)
+	var home: Vector2 = world.scatter.sites["homestead"]
+	var far: Enemy3D = null
+	for e: Enemy3D in main.wild.enemies():
+		if e.definition.id == "wolf" and Vector2(e.global_position.x, e.global_position.z).distance_to(home) > 150.0:
+			far = e
+			break
+	if far == null:
+		print("sheep: no wolf found")
+		return
+	await _go(Vector2(far.global_position.x, far.global_position.z) + Vector2(0, 8.0), 15.0)
+	await _physics(30)
+	print("sheep: wolf at %.0f m from home, awake %s" % [Vector2(far.global_position.x, far.global_position.z).distance_to(home), far.process_mode != Node.PROCESS_MODE_DISABLED])
+	far.receive_hit(HitInfo.new(1000, Vector2(far.global_position.x, far.global_position.z), 0.0, player))
+	await _physics(10)
+	print("sheep: steps %s" % str(log.quests[q.id]["steps"]))
+
+
+## Fibre and dry tussocks (fiber_bush, dry_bush) as they grow in the woods: how many, and the game's camera where they are thick.
+func _bush_looks() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var count: Dictionary = {}
+	for t: Dictionary in world.harvest.targets:
+		var id: String = (t["def"] as HarvestableDefinition).id
+		count[id] = int(count.get(id, 0)) + 1
+	print("bushes: fiber %d, dry %d; trees? %d targets in all" % [count.get("fiber_bush", 0), count.get("dry_bush", 0), world.harvest.targets.size()])
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	var n: int = 0
+	for id: String in ["fiber_bush", "dry_bush"]:
+		var best: Vector2 = home
+		var bd: float = 1e9
+		for t: Dictionary in world.harvest.targets:
+			var d: float = (t["pos"] as Vector2).distance_to(home)
+			if (t["def"] as HarvestableDefinition).id == id and d < bd and d > 30.0:
+				bd = d
+				best = t["pos"]
+		print("nearest %s %.0f m from home" % [id, bd])
+		await _go(best + Vector2(0, 3.0), 14.0)
+		await _frames(20)
+		n += 1
+		await _save("bush_%s" % id)
+	await _go(home + Vector2(60.0, 40.0), 40.0)
+	await _frames(20)
+	await _save("bush_wide")
+
 func _view(shot: String, eye: Vector2, height: float, at: Vector3) -> void:
 	var low: Camera3D = Camera3D.new()
 	low.fov = 55.0
@@ -1634,16 +1737,16 @@ func _build() -> void:
 	await _frames(10)
 	main.build_menu.show_tab("Foundations")
 	mode.choose(BuildPieceDefinition.by_id("floor_boards"))
-	mode.aim = _ground3(BaseBuilder.cell_middle(corner), 0.0)
+	mode.aim = _ground3(BaseBuilder.block_middle(corner), 0.0)
 	await _frames(8)
 	await _save("build_menu")
 	var c: Vector2i = corner
 	for i: int in 3:
 		for j: int in 2:
-			await _put(mode, "floor_boards", BaseBuilder.cell_middle(c + Vector2i(i, j)))
+			await _put(mode, "floor_boards", BaseBuilder.block_middle(c + Vector2i(i, j)))
 	await _save("build_floors")
 	mode.choose(BuildPieceDefinition.by_id("floor_boards"))
-	mode.aim = _ground3(BaseBuilder.cell_middle(c + Vector2i(1, 1)), 0.0)
+	mode.aim = _ground3(BaseBuilder.block_middle(c + Vector2i(1, 1)), 0.0)
 	await _frames(8)
 	await _save("build_ghost_red")
 	# Walls round it: the door in the middle of the front, windows beside it, logs at the back and the ends.
@@ -1670,9 +1773,9 @@ func _build() -> void:
 	await _put(mode, "wall_torch", _gw(c, Vector2(3.2, 6.0)))
 	# The roof: a hipped roof of slates, four corners and two slopes between them; a small turf roof over the door.
 	for hip: Array in [[Vector2i(0, 1), 0], [Vector2i(2, 1), 1], [Vector2i(2, 0), 2], [Vector2i(0, 0), 3]]:
-		await _put(mode, "roof_slate_corner", BaseBuilder.cell_middle(c + hip[0]), hip[1])
-	await _put(mode, "roof_slate", BaseBuilder.cell_middle(c + Vector2i(1, 1)), 0)
-	await _put(mode, "roof_slate", BaseBuilder.cell_middle(c + Vector2i(1, 0)), 2)
+		await _put(mode, "roof_slate_corner", BaseBuilder.block_middle(c + hip[0]), hip[1])
+	await _put(mode, "roof_slate", BaseBuilder.block_middle(c + Vector2i(1, 1)), 0)
+	await _put(mode, "roof_slate", BaseBuilder.block_middle(c + Vector2i(1, 0)), 2)
 	await _put(mode, "roof_turf_small", _gw(c, Vector2(4.5, 6.4)), 0)
 	# A willow fence of walls of half height in front, beside the path.
 	for x: float in [0.8, 7.7]:
@@ -1711,11 +1814,11 @@ func _build_spot(mode: BuildMode) -> Vector2i:
 	var start: Vector3 = world.spawn_point()
 	for n: int in 3000:
 		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (12.0 + n * 0.1)
-		var c: Vector2i = BaseBuilder.cell_of(q)
+		var c: Vector2i = BaseBuilder.block_of(q)
 		var good: bool = true
 		for i: int in range(-1, 4):
 			for j: int in range(0, 3):
-				var p: Vector2 = BaseBuilder.cell_middle(c + Vector2i(i, j))
+				var p: Vector2 = BaseBuilder.block_middle(c + Vector2i(i, j))
 				var f: Dictionary = snap.fit(floor_def, _ground3(p, 0.0), [], {}, 0, _ground3(p, 0.0))
 				if not f["ok"] or absf((f["pos"] as Vector3).y - world.height_at(p.x, p.y)) > 0.45:
 					good = false
@@ -1732,7 +1835,7 @@ func _build_spot(mode: BuildMode) -> Vector2i:
 					break
 		if good:
 			return c
-	return BaseBuilder.cell_of(Vector2(start.x, start.z))
+	return BaseBuilder.block_of(Vector2(start.x, start.z))
 
 
 func _nearest_obstacle(p: Vector2) -> Vector2:
@@ -1745,6 +1848,61 @@ func _nearest_obstacle(p: Vector2) -> Vector2:
 			best = Vector2(o.x, o.y)
 	return best
 
+
+## The 1.5 m grid with the hammer: a wattle house 4.5 x 3 m (a whole and a half floor, half walls, a ridge and a narrow
+## ridge, peak gables, a half wall across it) and a board house 4.5 x 6 m (two slopes meeting, narrow slopes, gables).
+func _build_grid() -> void:
+	var mode: BuildMode = main.build_mode
+	var base: BaseBuilder = main.base
+	var c: Vector2i = _build_spot(mode)
+	var mid: Vector2 = _gw(c, Vector2(6.0, 3.0))
+	await _go(mid + Vector2(0, 4.0), 20.0)
+	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
+	await _frames(10)
+	var t: float = BaseBuilder.GRID_YAW
+	await _put(mode, "floor_boards", _gw(c, Vector2(1.5, 1.5)))
+	await _put(mode, "floor_boards_half", _gw(c, Vector2(3.75, 1.5)), 1)
+	for w: Array in [["wall_wattle_door", Vector2(1.5, 2.8)], ["wall_wattle_half", Vector2(3.75, 2.8)], ["wall_wattle", Vector2(1.5, 0.2)], ["wall_wattle_half", Vector2(3.75, 0.2)],
+			["wall_wattle", Vector2(0.2, 1.5)], ["wall_wattle_window", Vector2(4.3, 1.5)], ["wall_wattle_half", Vector2(3.02, 0.75)]]:
+		await _put(mode, w[0], _gw(c, w[1]))
+	await _put(mode, "ridge_thatch", _gw(c, Vector2(1.5, 1.5)))
+	await _put(mode, "ridge_thatch_narrow", _gw(c, Vector2(3.75, 1.5)))
+	await _put(mode, "gable_wattle_peak", _gw(c, Vector2(-0.2, 1.5)))
+	await _put(mode, "gable_wattle_peak", _gw(c, Vector2(4.7, 1.5)))
+	var o: float = 6.0
+	for j: float in [1.5, 4.5]:
+		await _put(mode, "floor_flagstone", _gw(c, Vector2(o + 1.5, j)))
+		await _put(mode, "floor_flagstone_half", _gw(c, Vector2(o + 3.75, j)), 1)
+		await _put(mode, "wall_boards", _gw(c, Vector2(o + 0.2, j)))
+		await _put(mode, "wall_boards_window" if j < 3.0 else "wall_boards", _gw(c, Vector2(o + 4.3, j)))
+	for w: Array in [["wall_boards_door", Vector2(o + 1.5, 5.8)], ["wall_boards_half", Vector2(o + 3.75, 5.8)], ["wall_boards_window", Vector2(o + 1.5, 0.2)], ["wall_boards_half", Vector2(o + 3.75, 0.2)]]:
+		await _put(mode, w[0], _gw(c, w[1]))
+	for r: Array in [[4.5, 0], [1.5, 2]]:
+		await _put(mode, "roof_boards", _gw(c, Vector2(o + 1.5, r[0])), r[1])
+		await _put(mode, "roof_boards_narrow", _gw(c, Vector2(o + 3.75, r[0])), r[1])
+	for x: float in [o - 0.2, o + 4.7]:
+		await _put(mode, "gable_boards", _gw(c, Vector2(x, 4.5)), 0, t + PI / 2.0)
+		await _put(mode, "gable_boards", _gw(c, Vector2(x, 1.5)), 0, t - PI / 2.0)
+	print("built on the 1.5 m grid: %d pieces" % base.pieces.size())
+	main.build_menu.show_tab("Walls")
+	mode.choose(BuildPieceDefinition.by_id("wall_boards_half"))
+	mode.aim = _ground3(_gw(c, Vector2(o + 3.0, 7.6)), 0.0)
+	await _frames(8)
+	await _save("grid_hammer")
+	mode.choose(null)
+	mode.aim = null
+	player.tools.select(0)
+	await _frames(10)
+	for v: Array in [["grid_houses", Vector2(6.0, 16.0), 5.0, Vector2(6.0, 3.0), 1.6], ["grid_wattle", Vector2(-4.0, 9.0), 2.6, Vector2(2.25, 1.5), 2.0],
+			["grid_boards", Vector2(17.0, 9.0), 2.6, Vector2(o + 2.25, 3.0), 2.0], ["grid_boards_side", Vector2(15.0, -4.0), 3.0, Vector2(o + 2.25, 3.0), 2.0]]:
+		var eye: Vector2 = _gw(c, v[1])
+		var at: Vector2 = _gw(c, v[3])
+		player.global_position = _ground3(eye + (eye - at).normalized() * 4.0, 0.3)
+		await _frames(5)
+		await _view(v[0], eye, v[2], _ground3(at, v[4]))
+	player.global_position = _ground3(_gw(c, Vector2(2.6, 1.5)), 0.3)  # inside the wattle house: the roof goes, the half wall across shows
+	await _frames(20)
+	await _save("grid_inside")
 
 ## One piece through the hammer: chosen, aimed, turned (until it has `yaw`, if given) and placed.
 func _put(mode: BuildMode, id: String, at: Vector2, turn: int = 0, yaw: Variant = null) -> void:
@@ -1842,6 +2000,58 @@ func _build_kit() -> void:
 	await _view("kit_willow", _kw(Vector2(14, 21)), 1.8, _ground3(_kw(Vector2(13.5, 15)), 1.3))
 	_kit_holder.queue_free()
 
+
+## The gables of the new wall materials and the half pieces of the 1.5 m grid, in two houses 4.5 m long.
+func _half_kit() -> void:
+	_kit_origin = _kit_spot(Vector2(18, 13))
+	_kit_holder = Node3D.new()
+	world.add_child(_kit_holder)
+	_kit_clear(Vector2(-1, -1), Vector2(16, 8))
+	_kit_clear(Vector2(-14, -14), Vector2(30, 24), true)
+	# A: wattle, 4.5 x 3, a thatched ridge and a narrow ridge, wattle peak gables at the ends.
+	var y: float = _kit_floor(Vector2.ZERO, Vector2i(1, 1), "build_floor_01")
+	_kit("build_halffloor_01", Vector2(3.75, 1.5), y, PI / 2.0)
+	_kit("build_wall_wattle_03", Vector2(1.5, 3.0), y, 0.0)
+	_kit("build_wall_wattle_05", Vector2(3.75, 3.0), y, 0.0)
+	_kit("build_wall_wattle_01", Vector2(1.5, 0.0), y, PI)
+	_kit("build_wall_wattle_05", Vector2(3.75, 0.0), y, PI)
+	_kit("build_wall_wattle_02", Vector2(4.5, 1.5), y, PI / 2.0)
+	_kit("build_wall_wattle_01", Vector2(0.0, 1.5), y, -PI / 2.0)
+	_kit("build_ridge_thatch_01", Vector2(1.5, 1.5), y + 3.0, 0.0)
+	_kit("build_halfroof_thatch_03", Vector2(3.75, 1.5), y + 3.0, 0.0)
+	_kit("build_gable_wattle_02", Vector2(0.0, 1.5), y + 3.0, -PI / 2.0)
+	_kit("build_gable_wattle_02", Vector2(4.5, 1.5), y + 3.0, PI / 2.0)
+	# B: boards, 4.5 x 6, two slopes of boards meeting over the middle (a whole and a narrow one on each side), board gables at the ends.
+	var o: Vector2 = Vector2(9, 0)
+	y = _kit_floor(o, Vector2i(1, 2), "build_floor_02")
+	for j: int in 2:
+		_kit("build_halffloor_02", o + Vector2(3.75, j * 3.0 + 1.5), y, PI / 2.0)
+		_kit("build_wall_boards_02" if j == 0 else "build_wall_boards_01", o + Vector2(4.5, j * 3.0 + 1.5), y, PI / 2.0)
+		_kit("build_wall_boards_01", o + Vector2(0.0, j * 3.0 + 1.5), y, -PI / 2.0)
+	_kit("build_wall_boards_03", o + Vector2(1.5, 6.0), y, 0.0)
+	_kit("build_wall_boards_05", o + Vector2(3.75, 6.0), y, 0.0)
+	_kit("build_wall_boards_02", o + Vector2(1.5, 0.0), y, PI)
+	_kit("build_wall_boards_05", o + Vector2(3.75, 0.0), y, PI)
+	for k: Array in [[4.5, 0.0], [1.5, PI]]:
+		_kit("build_roof_boards_01", o + Vector2(1.5, k[0]), y + 3.0, k[1])
+		_kit("build_halfroof_boards_01", o + Vector2(3.75, k[0]), y + 3.0, k[1])
+	for x: float in [0.0, 4.5]:
+		_kit("build_gable_boards_01", o + Vector2(x, 4.5), y + 3.0, PI / 2.0)
+		_kit("build_gable_boards_01", o + Vector2(x, 1.5), y + 3.0, -PI / 2.0)
+	var mid: Vector3 = _ground3(_kw(Vector2(7, 1.5)), 2.0)
+	await _go(_kw(Vector2(7, 9)), 30.0)
+	player.visible = false
+	await _frames(30)
+	await _save("half_kit")
+	for v: Array in [["half_kit_front", Vector2(14, 14), 4.5, Vector2(7, 1.5), 2.0], ["half_kit_wattle", Vector2(9, 9), 3.0, Vector2(2.25, 1.5), 2.5],
+			["half_kit_wattle_back", Vector2(-7, -9), 3.0, Vector2(2.25, 1.5), 2.5], ["half_kit_boards", Vector2(19, 11), 3.0, Vector2(11.25, 3.0), 2.5],
+			["half_kit_boards_back", Vector2(18, -6), 3.5, Vector2(11.25, 3.0), 2.5]]:
+		var eye: Vector2 = v[1]
+		player.global_position = _ground3(_kw(eye + (eye - (v[3] as Vector2)).normalized() * 4.0), 0.3)  # behind the camera: nothing between them turns see-through
+		await _frames(5)
+		await _view(v[0], _kw(eye), v[2], _ground3(_kw(v[3]), v[4]))
+	player.visible = true
+	_kit_holder.queue_free()
 
 ## A point given in metres in the grid's frame from the hamlet's corner, in the world.
 func _kw(g: Vector2) -> Vector2:

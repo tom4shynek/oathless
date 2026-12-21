@@ -9,8 +9,10 @@ extends Resource
 const FOLDER: String = "res://data/build/"
 ## Tabs of the build menu, in order.
 const TABS: PackedStringArray = ["Foundations", "Walls", "Roofs", "Fences", "Furniture", "Lights", "Decor"]
-## The grid: floors fill a cell, walls run along its edges (m).
+## A whole piece: a floor covers CELL x CELL, a wall is CELL long (m).
 const CELL: float = 3.0
+## The grid the pieces snap to (m): half a piece, so half walls, half floors and narrow roofs fill a house of 4.5 m.
+const STEP: float = 1.5
 const WALL_H: float = 3.0
 ## A roof slope rises this much over one cell.
 const RISE: float = 2.0
@@ -29,6 +31,8 @@ const RISE: float = 2.0
 @export var snap: String = "free"
 ## A wall half as wide (1.5 m): two of them fill an edge.
 @export var half: bool = false
+## Its outline on the ground (along its own x, along its own z) where it is not a whole piece's (half floors, narrow and short roofs).
+@export var size: Vector2 = Vector2.ZERO
 ## Height of the piece where it is not its snap's own (half-height walls, low walls); 0 = the usual.
 @export var top: float = 0.0
 ## The small roofs: "lean" covers half a cell, "corner" a quarter.
@@ -93,6 +97,19 @@ func on_edge() -> bool:
 ## Hidden while the player stands under it (roofs and what closes them).
 func is_roof() -> bool:
 	return snap == "roof" or snap == "ridge" or snap == "gable" or snap == "small"
+
+
+## What it covers on the ground, along its own x and z (m); an edge piece's z is 0.
+func footprint() -> Vector2:
+	if size != Vector2.ZERO:
+		return size
+	if on_edge():
+		return Vector2(STEP if half else CELL, 0.0)
+	if snap == "pillar":
+		return Vector2.ZERO
+	if snap == "small":
+		return Vector2(CELL, STEP) if small == "lean" else Vector2(STEP, STEP)
+	return Vector2(CELL, CELL)
 
 
 ## Top of the piece above its base (m): what the next piece on the same edge stands on.

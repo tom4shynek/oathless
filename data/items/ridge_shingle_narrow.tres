@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/ridge_shingle_narrow.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "ridge_shingle_narrow"
+display_name = "Narrow Shingle Ridge"
+description = "Both slopes of a ridge, 1.5 m long."
+icon = ExtResource("icon")
+max_stack = 50
+category = "build"

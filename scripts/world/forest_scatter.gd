@@ -1016,7 +1016,7 @@ func _flower_drifts() -> void:
 ## Ores, herbs and things lying about, in patches where their definitions say they occur.
 func _gatherables() -> void:
 	for def: HarvestableDefinition in HarvestableDefinition.load_all():
-		if not def.harvestable or def.families_3d.is_empty() or def.kind == "tree":
+		if not def.harvestable or def.families_3d.is_empty() or def.kind == "tree" or def.own_stream:
 			continue
 		for id: String in def.places:
 			var c: Vector2 = WorldPlaces.centre(id) if WorldPlaces.PLACES.has(id) else terrain.ENCAMP_C
@@ -1037,6 +1037,34 @@ func _gatherables() -> void:
 			if _gather_spot(def, p, true) and _patch(def, p) > 0:
 				wanted -= 1
 	_home_supplies()
+	_own_streams()
+
+
+## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.
+func _own_streams() -> void:
+	var keep: int = grng.state
+	var seed_was: int = grng.seed
+	for def: HarvestableDefinition in HarvestableDefinition.load_all():
+		if not def.own_stream or not def.harvestable or def.families_3d.is_empty():
+			continue
+		grng.seed = _home_seed + hash(def.id)
+		var wanted: int = roundi(def.patches_per_hectare * terrain.SIZE * (terrain.HALF + terrain.BOTTOM) / 10000.0)
+		for i: int in wanted * 40:
+			if wanted <= 0:
+				break
+			var p: Vector2 = Vector2(grng.randf_range(-terrain.WIDE + 5.0, terrain.WIDE - 5.0),
+				grng.randf_range(-terrain.HALF + 5.0, terrain.BOTTOM - 5.0))
+			if _gather_spot(def, p, true) and _patch(def, p) > 0:
+				wanted -= 1
+		var made: int = 0
+		for i: int in def.home_patches * 40:  # and round the homestead's clearing
+			if made >= def.home_patches:
+				break
+			var q: Vector2 = terrain.CLEARING_C + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(HOME_FROM + 6.0, HOME_TO)
+			if _inside(q.x, q.y, 4.0) and terrain.pond_dist(q) > 2.0 and _patch(def, q) > 0:
+				made += 1
+	grng.seed = seed_was
+	grng.state = keep
 
 
 ## Things lying about round the homestead's clearing (HarvestableDefinition.home_patches), from a stream of their own
@@ -1047,7 +1075,7 @@ func _home_supplies() -> void:
 	grng.seed = _home_seed
 	var home: Vector2 = terrain.CLEARING_C
 	for def: HarvestableDefinition in HarvestableDefinition.load_all():
-		if def.home_patches <= 0 or not def.harvestable or def.families_3d.is_empty():
+		if def.home_patches <= 0 or not def.harvestable or def.families_3d.is_empty() or def.own_stream:
 			continue
 		var made: int = 0
 		for i: int in def.home_patches * 40:

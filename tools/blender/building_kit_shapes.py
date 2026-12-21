@@ -602,6 +602,113 @@ def make(B):
                     card(m, p, (UP + rand_unit(rng) * 0.5).normalized(), X, rng.uniform(0.07, 0.12), 0.3, "grass_short", mulc(C("#90a660"), rng.uniform(0.7, 1.0)), normal=UP, segs=1, face=facing(UP, rng))
         return m
 
+    # ============================================================ gables of every wall material, half pieces for the 1.5 m grid
+
+    def clip(m, keep):
+        """A copy of m with only what lies where keep(co) >= 0; faces crossing the line are cut along it."""
+        out = M()
+        lerp = lambda a, b, t: tuple(x + (y - x) * t for x, y in zip(a, b))  # noqa: E731
+        for idx, uvs, cols, mat, nrm in m.faces:
+            poly = [(m.verts[i], uvs[k], cols[k], None if nrm is None else nrm[k]) for k, i in enumerate(idx)]
+            res = []
+            for k in range(len(poly)):
+                a, b = poly[k], poly[(k + 1) % len(poly)]
+                da, db = keep(a[0]), keep(b[0])
+                if da >= 0:
+                    res.append(a)
+                if (da >= 0) != (db >= 0):
+                    t = da / (da - db)
+                    res.append((a[0].lerp(b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t),
+                                None if a[3] is None else a[3].lerp(b[3], t).normalized()))
+            if len(res) >= 3:
+                out.face([out.v(r[0]) for r in res], [r[1] for r in res], [r[2] for r in res], mat,
+                         None if nrm is None else [r[3] for r in res])
+        return out
+
+    def move(m, d):
+        for k, v in enumerate(m.verts):
+            m.verts[k] = v + V(d)
+        return m
+
+    def merge(a, b):
+        base = len(a.verts)
+        a.verts += b.verts
+        for idx, uvs, cols, mat, nrm in b.faces:
+            a.faces.append((tuple(i + base for i in idx), uvs, cols, mat, nrm))
+        return a
+
+    def any_wall(material):
+        return NEW_WALLS.get(material) or {"log": B.wall_log, "stone": B.wall_stone, "timber": B.wall_timber}[material]
+
+    def gen_gables(material, which):
+        """v: "gable" a slope's end (rises RISE across the 3 m edge), "peak" a ridge's end (RISE in the middle),
+        "half" a slope's end on a half edge (1.5 m, rises RISE / 2)."""
+        def fn(rng, v):
+            kind = which[v]
+            w = H / 2 if kind == "half" else H
+            src = M()
+            with sizes(HALF=w):
+                any_wall(material)(src, rng, "plain", False)
+            if kind == "peak":
+                m = clip(clip(src, lambda co: (H - co.x) * PITCH * 2 - co.z), lambda co: (H + co.x) * PITCH * 2 - co.z)
+                for sx in (-1, 1):
+                    beam(m, rng, (sx * (H + 0.05), -0.25, -0.05), (0.0, -0.25, RISE + 0.02), 0.2, 0.05, -Y, "#6a584a")
+                    beam(m, rng, (sx * (H + 0.05), 0.25, -0.05), (0.0, 0.25, RISE + 0.02), 0.2, 0.05, Y, "#6a584a")
+            else:
+                m = clip(src, lambda co: (co.x + w) * PITCH - co.z)
+                top = 2 * w * PITCH
+                for sy in (-1, 1):
+                    beam(m, rng, (-w - 0.05, sy * 0.25, -0.05), (w + 0.05, sy * 0.25, top + 0.02), 0.2, 0.05, Y * sy, "#6a584a")
+            return m
+        return fn, len(which)
+
+    def gen_half_floor(rng, v):
+        """A floor half a cell deep (3 x 1.5 m): two 1.5 m squares of the same floor."""
+        m = M()
+        with sizes(HALF=H / 2, CELL=H):
+            for x in (-H / 2, H / 2):
+                merge(m, move(B.gen_floor(rng, v), (x, 0, 0)))
+        return m
+
+    def narrow_slope(m, rng, kind):
+        """A slope 1.5 m along the eave, 3 m up (as steep as a whole one)."""
+        o = 0.42
+        z = drop(o, PITCH)
+        w = H / 2
+        plane(m, rng, kind, [V((-w - 0.04, -H - o, z)), V((w + 0.04, -H - o, z)), V((w + 0.04, H, RISE)), V((-w - 0.04, H, RISE))])
+        if kind not in ("thatch", "turf"):
+            for x in (-w + 0.2, w - 0.2):
+                beam(m, rng, V((x, -H - o, z - 0.08)), V((x, H, RISE - 0.08)), 0.1, 0.12, UP, "#6a584a")
+
+    def short_slope(m, rng, kind):
+        """A slope over half a cell: 3 m along the eave, 1.5 m up, rising RISE / 2 (on a 4.5 m deep house)."""
+        o = 0.42
+        z = drop(o, PITCH)
+        top = H * PITCH
+        plane(m, rng, kind, [V((-H - 0.04, -H / 2 - o, z)), V((H + 0.04, -H / 2 - o, z)), V((H + 0.04, H / 2, top)), V((-H - 0.04, H / 2, top))])
+        if kind not in ("thatch", "turf"):
+            for x in (-H + 0.2, 0.0, H - 0.2):
+                beam(m, rng, V((x, -H / 2 - o, z - 0.08)), V((x, H / 2, top - 0.08)), 0.1, 0.12, UP, "#6a584a")
+
+    def narrow_ridge(m, rng, kind):
+        """Both slopes of a ridge, 1.5 m long."""
+        o = 0.3
+        z = -0.4
+        w = H / 2
+        for sy in (-1, 1):
+            e0, e1 = V((-w - 0.04, sy * (H + o), z)), V((w + 0.04, sy * (H + o), z))
+            t0, t1 = V((-w - 0.04, 0, RISE)), V((w + 0.04, 0, RISE))
+            plane(m, rng, kind, [e0, e1, t1, t0] if sy < 0 else [e1, e0, t0, t1])
+        cap(m, rng, kind, V((-w - 0.05, 0, RISE)), V((w + 0.05, 0, RISE)))
+
+    def gen_half_roofs(kind):
+        shapes = [narrow_slope, short_slope, narrow_ridge]
+        def fn(rng, v):
+            m = M()
+            shapes[v](m, rng, kind)
+            return m
+        return fn, len(shapes)
+
     out = [("build_block", gen_block, 12, "build_block")]
     for mat in ("log", "stone", "timber"):
         out.append(("build_half_" + mat, gen_half(mat), 3, "build_shapes"))
@@ -613,4 +720,14 @@ def make(B):
     for kind in ("slate", "turf", "boards"):
         fn, n = gen_roofs(kind, True)
         out.append(("build_roof_" + kind, fn, min(n, 8), "build_materials"))
+    for mat in NEW_WALLS:
+        fn, n = gen_gables(mat, ["gable", "peak", "half"])
+        out.append(("build_gable_" + mat, fn, n, "build_materials"))
+    for mat in ("log", "stone", "timber"):
+        fn, n = gen_gables(mat, ["half"])
+        out.append(("build_halfgable_" + mat, fn, n, "build_shapes"))
+    out.append(("build_halffloor", gen_half_floor, 3, "build_shapes"))
+    for kind in ("thatch", "shingle", "slate", "turf", "boards"):
+        fn, n = gen_half_roofs(kind)
+        out.append(("build_halfroof_" + kind, fn, n, "build_shapes"))
     return out

@@ -748,7 +748,7 @@ func _test_foraging(world: ForestWorld) -> void:
 		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id)
 		ores += 1 if id.begins_with("ore_") else 0
 		plants += 1 if def.kind == "plant" else 0
-	_check("all 7 ores and 14 plants grow in the world", ores == 7 and plants == 14, "%d ores, %d plants" % [ores, plants])
+	_check("all 7 ores and 16 plants (with the fibre and dry tussocks) grow in the world", ores == 7 and plants == 16, "%d ores, %d plants" % [ores, plants])
 	var at: Vector2 = plant["pos"]
 	_check("tools don't see plants", world.harvest.find_target(at, Vector2.ZERO, 0.3).get("name", "") != plant["name"])
 	player.global_position = Vector3(at.x, world.height_at(at.x, at.y + 0.5), at.y + 0.5)
@@ -1874,6 +1874,11 @@ func _test_wildlife(world: ForestWorld) -> void:
 	for site: Dictionary in world.scatter.wild_sites:
 		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
 	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
+	var small: PackedStringArray = []
+	for g: SpawnGroup in wild.groups:
+		if g.members.any(func(d: EnemyDefinition) -> bool: return d.id in ["forest_bandit", "forest_goblin"]) and g.members.size() < 4:
+			small.append(g.id)
+	_check("every camp of bandits or goblins has at least four", small.is_empty(), ", ".join(small))
 	var hares: int = 0
 	for i: int in wild.camps.size():
 		if wild.camps[i].distance_to(Vector2(world.spawn_point().x, world.spawn_point().z)) < 80.0 and (wild._members[i] as Array).all(func(d: EnemyDefinition) -> bool: return d.id == "rabbit"):
@@ -2648,14 +2653,14 @@ func _test_building(world: ForestWorld) -> void:
 	var start: Vector3 = world.spawn_point()
 	for n: int in 1500:
 		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (10.0 + n * 0.2)
-		c = BaseBuilder.cell_of(q)
+		c = BaseBuilder.block_of(q)
 		var good: bool = true
 		for k: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(2, 0)]:
-			var m: Vector2 = BaseBuilder.cell_middle(c + k)
+			var m: Vector2 = BaseBuilder.block_middle(c + k)
 			good = good and snap.fit(floor_def, Vector3(m.x, world.height_at(m.x, m.y), m.y), [], {}, 0, Vector3(m.x, 0, m.y))["ok"]
 		if good:
 			break
-	var mid: Vector2 = BaseBuilder.cell_middle(c)
+	var mid: Vector2 = BaseBuilder.block_middle(c)
 	player.global_position = Vector3(mid.x, world.height_at(mid.x, mid.y), mid.y + 5.0)
 	var tile: ItemDefinition = floor_def.material
 	player.inventory.remove(tile.id, player.inventory.get_amount(tile.id))
@@ -2670,27 +2675,42 @@ func _test_building(world: ForestWorld) -> void:
 	mode._refresh()
 	_check("the material is enough for so many pieces", mode.owned(floor_def) == 2)
 	var placed: bool = mode.place()
-	_check("placing a floor spends its material", placed and base.floors.has(c) and player.inventory.get_amount(tile.id) == got + floor_def.cost + 3)
-	var fy: float = (base.floors[c]["pos"] as Vector3).y
+	_check("placing a floor spends its material", placed and base.floors.has(BaseBuilder.cell_of(mid)) and player.inventory.get_amount(tile.id) == got + floor_def.cost + 3)
+	var fy: float = base.floor_at(mid.x, mid.y)
 	_check("the player stands on the floor, not in it", is_equal_approx(world.stand_height(mid.x, mid.y), maxf(fy, world.height_at(mid.x, mid.y))) and fy >= world.height_at(mid.x, mid.y) - 0.01)
-	var m2: Vector2 = BaseBuilder.cell_middle(c + Vector2i(1, 0))
+	var m2: Vector2 = BaseBuilder.block_middle(c + Vector2i(1, 0))
 	mode.aim = Vector3(m2.x, 0, m2.y)
 	mode._refresh()
-	_check("the next floor joins it, level where it can", mode.place() and base.floors.has(c + Vector2i(1, 0)))
+	_check("the next floor joins it, level where it can", mode.place() and base.floors.has(BaseBuilder.cell_of(m2)))
 	_check("…and then the material is spent", not mode.place() and mode.owned(floor_def) == 0)
 	# Walls round the first cell, one on another, a roof on top.
 	var me: Vector3 = player.global_position
+	# The grid of 1.5 m: a half floor goes beside the floor, half a piece deep, over two cells of the grid.
+	var hm: Vector2 = mid + BaseBuilder.to_world(Vector2(0.2, -2.2))
+	var hf: Dictionary = snap.fit(defs["floor_boards_half"], Vector3(hm.x, 0, hm.y), [], {}, 0, me)
+	var hf_turned: Dictionary = snap.fit(defs["floor_boards_half"], Vector3(hm.x, 0, hm.y), [], {}, 1, me)
+	_check("a half floor lies half a piece from the floor's middle, 3 x 1.5 m, and R turns it", hf["ok"] and is_equal_approx(Vector2((hf["pos"] as Vector3).x, (hf["pos"] as Vector3).z).distance_to(mid), 2.25)
+			and BaseBuilder.cells_under(defs["floor_boards_half"], hf["pos"], hf["yaw"]).size() == 2 and BaseBuilder.turned_size(defs["floor_boards_half"], hf_turned["yaw"]) == Vector2(1.5, 3.0),
+			"%s %s" % [hf, hf_turned])
+	var on_floor: Dictionary = snap.fit(floor_def, Vector3(mid.x, 0, mid.y), [], {}, 0, me)
+	var half_over: Dictionary = snap.fit(floor_def, Vector3(mid.x, 0, mid.y) + Vector3(BaseBuilder.to_world(Vector2(1.0, 0)).x, 0, BaseBuilder.to_world(Vector2(1.0, 0)).y), [], {}, 0, me)
+	_check("no floor over a floor, not even half a piece over", not on_floor["ok"] and not half_over["ok"])
+
 	var wall: BuildPieceDefinition = defs["wall_log"]
 	var edge_points: Array[Vector2] = []  # the four sides of the cell, in the turned grid
-	for side: Vector2 in [Vector2(0, -1.4), Vector2(0, 1.4), Vector2(-1.4, 0), Vector2(1.4, 0)]:
+	for side: Vector2 in [Vector2(0.3, -1.4), Vector2(0.3, 1.4), Vector2(-1.4, 0.3), Vector2(1.4, 0.3)]:
 		edge_points.append(mid + BaseBuilder.to_world(side))
 	var walls_ok: bool = true
 	for p: Vector2 in edge_points:
 		var f: Dictionary = snap.fit(wall if p != edge_points[1] else defs["wall_log_door"], Vector3(p.x, 0, p.y), [], {}, 0, me)
-		walls_ok = walls_ok and f["ok"] and is_equal_approx((f["pos"] as Vector3).y, maxf(fy, (base.floors.get(c + Vector2i(1, 0), {"pos": Vector3(0, fy, 0)})["pos"] as Vector3).y) if p == edge_points[3] else fy)
+		walls_ok = walls_ok and f["ok"] and is_equal_approx((f["pos"] as Vector3).y, maxf(fy, base.floor_at(m2.x, m2.y)) if p == edge_points[3] else fy)
 		if f["ok"]:
 			base.add(wall if p != edge_points[1] else defs["wall_log_door"], f["pos"], f["yaw"], f["key"])
-	_check("walls stand on the edges of the floor", walls_ok and base.edges.size() == 4)
+	_check("walls stand on the edges of the floor (a whole wall on two edges of the 1.5 m grid)", walls_ok and base.edges.size() == 8)
+	var across_p: Vector2 = mid + BaseBuilder.to_world(Vector2(0.02, 0.8))
+	var across: Dictionary = snap.fit(defs["wall_log_half"], Vector3(across_p.x, 0, across_p.y), [], {}, 0, me)
+	var across_g: Vector2 = BaseBuilder.to_grid(Vector2((across["pos"] as Vector3).x, (across["pos"] as Vector3).z)) - BaseBuilder.to_grid(mid)
+	_check("a half wall goes across the middle of a floor where the cursor is on that line: rooms of 1.5 m", across["ok"] and across_g.is_equal_approx(Vector2(0, 0.75)) and is_equal_approx((across["pos"] as Vector3).y, fy), "%s %s" % [across, across_g])
 	var upper: Dictionary = snap.fit(wall, Vector3(edge_points[0].x, 0, edge_points[0].y), [], {}, 0, me)
 	_check("a wall on a wall goes one storey up", upper["ok"] and is_equal_approx((upper["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
 	var roof: Dictionary = snap.fit(defs["roof_thatch"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
@@ -2698,6 +2718,10 @@ func _test_building(world: ForestWorld) -> void:
 	var corner: Dictionary = snap.fit(defs["roof_slate_corner"], Vector3(mid.x, 0, mid.y), [], {}, 1, me)
 	var pyramid: Dictionary = snap.fit(defs["roof_thatch_pyramid"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
 	_check("roof corners and pyramids sit there too", corner["ok"] and pyramid["ok"] and is_equal_approx((corner["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H))
+	var narrow: Dictionary = snap.fit(defs["roof_thatch_narrow"], Vector3(mid.x, 0, mid.y) + Vector3(BaseBuilder.to_world(Vector2(0.5, 0)).x, 0, BaseBuilder.to_world(Vector2(0.5, 0)).y), [], {}, 0, me)
+	var nridge: Dictionary = snap.fit(defs["ridge_slate_narrow"], Vector3(mid.x, 0, mid.y), [], {}, 0, me)
+	_check("a narrow roof and a narrow ridge cover half the cell on the walls' tops", narrow["ok"] and nridge["ok"] and is_equal_approx((narrow["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H)
+			and BaseBuilder.cells_under(defs["roof_thatch_narrow"], narrow["pos"], narrow["yaw"]).size() == 2, "%s %s" % [narrow, nridge])
 	var lean: Dictionary = snap.fit(defs["roof_turf_small"], Vector3(edge_points[1].x, 0, edge_points[1].y) + Vector3(0, 0, 0), [], {}, 0, me)
 	_check("a small roof hangs just under the top of a wall", lean["ok"] and is_equal_approx((lean["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H - BuildPieceDefinition.RISE / 2.0))
 	# Half walls: two on the upper storey of one edge, a whole wall on them goes up again; a half-height wall is half as tall.
@@ -2717,6 +2741,14 @@ func _test_building(world: ForestWorld) -> void:
 	_check("a wall of half height takes another on top, half a storey up", sh2["ok"] and is_equal_approx((sh2["pos"] as Vector3).y - (sh["pos"] as Vector3).y, 1.5),
 			"%s %s → %s %s %s" % [sh["ok"], sh["pos"], sh2["ok"], sh2["pos"], sh2.get("why", "")])
 	base.remove(sb)
+	await physics_frame  # the half-height wall's body goes at the end of the frame
+	await physics_frame
+	var gb: Dictionary = snap.fit(defs["gable_willow"], Vector3(up_edge.x, 0, up_edge.y), [], {}, 0, me)
+	var hg: Dictionary = snap.fit(defs["gable_field_half"], Vector3(up_edge.x + along_w.x * 0.7, 0, up_edge.y + along_w.y * 0.7), [], {}, 0, me)
+	_check("every wall material has its gables in the Walls tab; a half gable stands on half an edge", gb["ok"] and hg["ok"] and is_equal_approx((gb["pos"] as Vector3).y, fy + BuildPieceDefinition.WALL_H)
+			and BuildPieceDefinition.of_tab("Walls").filter(func(d: BuildPieceDefinition) -> bool: return d.snap == "gable").size() == 24
+			and BuildPieceDefinition.of_tab("Roofs").filter(func(d: BuildPieceDefinition) -> bool: return d.snap == "gable").is_empty()
+			and BaseBuilder.edges_under(defs["gable_field_half"], hg["pos"], hg["yaw"]).size() == 1, "%s %s %d" % [gb, hg, BuildPieceDefinition.of_tab("Walls").filter(func(d: BuildPieceDefinition) -> bool: return d.snap == "gable").size()])
 	var door: Dictionary = snap.fit(defs["door_plank"], Vector3(edge_points[1].x, 0, edge_points[1].y), [], {}, 0, me)
 	_check("a door hangs in the doorway", door["ok"] and door["on"] != "")
 	var leaf: Dictionary = base.add(defs["door_plank"], door["pos"], door["yaw"], door["key"])
@@ -2729,7 +2761,7 @@ func _test_building(world: ForestWorld) -> void:
 	# Saved and put back.
 	var state: Dictionary = JSON.parse_string(JSON.stringify(base.save_state()))
 	base.load_state(state)
-	_check("what is built is saved and comes back", base.pieces.size() == cut and base.floors.has(c) and base.edges.size() == 4 and base.nearest_door(base.door_middle(leaf), 3.0).get("open", false))
+	_check("what is built is saved and comes back", base.pieces.size() == cut and base.floors.has(BaseBuilder.cell_of(mid)) and base.edges.size() == 8 and base.nearest_door(base.door_middle(leaf), 3.0).get("open", false))
 	# Taken down with the hammer: what leans on it comes with it, back into the backpack.
 	var door_wall: Dictionary = {}
 	for p: Dictionary in base.pieces:
@@ -2954,6 +2986,18 @@ func _test_story(world: ForestWorld) -> void:
 			var hid: String = (t["def"] as HarvestableDefinition).id
 			if hid in ["loose_branch", "loose_stone", "loose_plant_fiber", "loose_dry_grass"] and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_TO + 3.0:
 				near[hid] = near.get(hid, 0) + 1
+	var tussocks: Dictionary = {"fiber_bush": [0, 0, "plant_fiber"], "dry_bush": [0, 0, "dry_grass"]}
+	for t: Dictionary in world.harvest.targets:
+		var hd: HarvestableDefinition = t["def"]
+		if tussocks.has(hd.id):
+			tussocks[hd.id][0] += 1
+			if (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < 60.0:
+				tussocks[hd.id][1] += 1
+	var tussock_ok: bool = true
+	for id: String in tussocks:
+		var hd: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id)
+		tussock_ok = tussock_ok and tussocks[id][0] > 1500 and tussocks[id][1] >= 10 and hd.drop_item.id == tussocks[id][2] and hd.kind == "plant"
+	_check("fibre and dry tussocks grow all over, by the homestead too, and give fibre and dry grass", tussock_ok, str(tussocks))
 	_check("enough lies about the homestead for the Prologue", near.get("loose_branch", 0) >= 14 and near.get("loose_stone", 0) >= 14
 		and near.get("loose_plant_fiber", 0) >= 6 and near.get("loose_dry_grass", 0) >= 3, str(near))
 	var glints: LooseGlints = LooseGlints.new()
@@ -3017,6 +3061,10 @@ func _test_story(world: ForestWorld) -> void:
 		log.killed("wolf", yard)
 	_check("the leader may fall before the last wolf, and still counts", leader_counts and log.state(wolves.id) == "ready", "%s %s" % [leader_counts, log.state(wolves.id)])
 	log.quests.erase(wolves.id)
+	var older: QuestLog = QuestLog.new()
+	older.load_state({"quests": {"maud_sheep": {"state": "active", "steps": [3, 0]}, "hobb_wagon": {"state": "active", "steps": [0, 0, 0]}}, "tracked": ["hobb_wagon"]})
+	_check("an older journey's quests under way are all followed on screen", older.tracked.has("maud_sheep") and older.tracked.has("hobb_wagon"), str(older.tracked))
+	older.free()
 	story.enabled = false
 	story.apply()
 	for n: Node in [qw, story, story2, old, stations, clock, player]:

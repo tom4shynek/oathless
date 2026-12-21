@@ -853,6 +853,70 @@ def gen_ancient_flower(rng, v):
     return m
 
 
+# ================================================================ tussocks to pull fibre and dry grass from
+
+def tussock(m, rng, n, hgt, wide, tone, flop, var=0.12, short=0.0):
+    """A dense clump of the kit's grass cards: tall in the middle, fanning out and drooping at the rim.
+    flop: how far the blades bend over (0 = upright); short: share of broken, short blades."""
+    for k in range(n):
+        t = k / n
+        az = k * 2.39996 + rng.uniform(-0.2, 0.2)  # golden angle: an even, round clump
+        out = Vector((math.cos(az), math.sin(az), 0))
+        rim = math.sqrt(t)
+        off = out * rim * wide * 0.3 + Vector((0, 0, -0.04))
+        d = (UP * (1.0 - rim * 0.3) + out * (0.08 + rim * 0.5)).normalized()
+        ln = hgt * rng.uniform(0.85, 1.1) * (1.15 - rim * 0.3) * (rng.uniform(0.4, 0.65) if rng.random() < short else 1.0)
+        col = mulc(leafc(tone, rng, var), 0.72 + 0.28 * rim * rng.uniform(0.9, 1.1))
+        W.card(m, off, d, out.cross(UP), ln, hgt * rng.uniform(0.75, 0.95), "grass_tall", col,
+               normal=(UP * 0.75 + out * 0.45).normalized(), segs=3, ao_tip=0.45,
+               sag=out * flop * (0.3 + rim) - UP * flop * rim * 0.45)
+        if k % 2 == 0:  # a crossing card: the clump has body from every side
+            W.card(m, off * 0.8, d, out, ln * 0.92, hgt * 0.8, "grass_tall", mulc(col, 0.92),
+                   normal=(UP * 0.75 + out * 0.45).normalized(), segs=3, ao_tip=0.45, sag=out * flop * (0.2 + rim) - UP * flop * rim * 0.4)
+
+
+def gen_fiber_bush(rng, v):
+    """Fibre tussock: a knee-high fountain of long green blades with tough flax stalks
+    standing out of it, small sky-blue flax flowers on their tips (what plant fibre is pulled from)."""
+    m = M()
+    k = rng.uniform(1.1, 1.3)
+    tussock(m, rng, 34, 0.95 * k, 1.1 * k, "grass", 0.22)
+    tussock(m, rng, 12, 0.55 * k, 0.9 * k, "plant", 0.16)  # the fresher, lower leaves round its foot
+    for j in range(rng.randint(9, 13)):
+        p = stem(m, rng, around(rng, 1, 0) * rng.uniform(0.02, 0.22), around(rng, 0.35), rng.uniform(0.95, 1.2) * k, 0.0075,
+                 C("#5e7440"), C("#8a9c5c"), segs=5, wobble=0.05, gravity=0.25)
+        for q in range(1, 4):
+            blade(m, p[q], around(rng, 1, 1.4), UP, 0.07, 0.016, "lance", C("#5a7a3c"), C("#7c9a54"), bend=0.2, segs=1)
+        for b in range(rng.randint(1, 3)):
+            tip = p[-1] + Vector((rng.gauss(0, 0.02), rng.gauss(0, 0.02), rng.uniform(-0.03, 0.01)))
+            ax = (around(rng, 0.6) + UP * 0.4).normalized()
+            ring(m, rng, tip, ax, 5, 0.042, 0.036, 0.25, "petal", C("#3c5ca8"), C("#8aa8e4"), bend=0.2, segs=1, light=0.6)
+            ball(m, tip + ax * 0.006, 0.008, C("#e8dc9c"), sub=1)
+    return m
+
+
+def gen_dry_bush(rng, v):
+    """Dry tussock: a straw-pale clump of dead grass, flopped and broken, with grey twigs in its heart
+    and bent seed plumes over it (what dry grass is cut from)."""
+    m = M()
+    k = rng.uniform(1.1, 1.3)
+    for j in range(rng.randint(5, 8)):  # the dead woody heart
+        az = rng.uniform(0, math.tau)
+        d = (Vector((math.cos(az), math.sin(az), 0)) * rng.uniform(0.3, 0.8) + UP).normalized()
+        W.card(m, Vector((0, 0, -0.05)), d, rand_unit(rng), 0.6 * k * rng.uniform(0.8, 1.1), 0.55 * k, "twigs",
+               C("#8c7c6a", rng.uniform(0.8, 1.05)), normal=(d + UP).normalized(), segs=1)
+    tussock(m, rng, 36, 0.9 * k, 1.2 * k, "straw", 0.38, var=0.16, short=0.3)
+    tussock(m, rng, 12, 0.5 * k, 1.05 * k, "straw", 0.6, var=0.2, short=0.5)
+    for j in range(rng.randint(7, 11)):
+        p = stem(m, rng, around(rng, 1, 0) * rng.uniform(0.02, 0.2), around(rng, 0.5), rng.uniform(0.8, 1.05) * k, 0.006,
+                 C("#8a7a54"), C("#cbb784"), segs=5, wobble=0.08, gravity=rng.uniform(0.6, 1.4))
+        ax = (p[-1] - p[-2]).normalized()
+        for q in range(14):  # a loose, nodding plume of husks
+            at = p[-1] - ax * q * 0.014 + rand_unit(rng) * 0.01
+            blade(m, at, (ax + rand_unit(rng) * 0.6).normalized(), UP, 0.075, 0.024, "lance", C("#b49c60"), C("#ecd8a0"), bend=0.15, segs=1, light=0.7)
+    return m
+
+
 # ================================================================ build
 
 ORES = [("ore_stone", gen_stone), ("ore_flint", gen_flint), ("ore_coal", gen_coal), ("ore_copper", gen_copper), ("ore_iron", gen_iron),
@@ -860,7 +924,7 @@ ORES = [("ore_stone", gen_stone), ("ore_flint", gen_flint), ("ore_coal", gen_coa
 HERBS = [("greenleaf", gen_greenleaf), ("bloodroot", gen_bloodroot), ("moonflower", gen_moonflower), ("glowcap", gen_glowcap),
          ("sunpetal", gen_sunpetal), ("thornweed", gen_thornweed), ("frost_fern", gen_frost_fern), ("wild_berry", gen_wild_berry),
          ("white_blossom", gen_white_blossom), ("nightshade", gen_nightshade), ("spirit_bloom", gen_spirit_bloom),
-         ("ancient_flower", gen_ancient_flower)]
+         ("ancient_flower", gen_ancient_flower), ("fiber_bush", gen_fiber_bush), ("dry_bush", gen_dry_bush)]
 VARIANTS = 3
 DROPS = [("flint", drop(drop_flint)), ("coal", drop(drop_coal)),
          ("copper_ore", drop(drop_ore("metal_copper", ["#a85a34", "#c47446"], "#4a8676"))),

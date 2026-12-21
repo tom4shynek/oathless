@@ -415,7 +415,7 @@ LEAF = {
     "spruce": "#6a8c7c", "spruce_dark": "#587a6e", "fir": "#7a9c7a", "pine": "#90ac78",
     "green": "#8eac62", "deep": "#6e8e56", "yellow": "#b8b462", "olive": "#9a9c5c",
     "autumn": "#c48a44", "rust": "#a85a36", "birch": "#a4b464", "bush": "#78945a",
-    "fern": "#86a25a", "grass": "#90a660", "grass_dry": "#b4a26a", "plant": "#7e9e58", "twig": "#b0a090",
+    "fern": "#86a25a", "grass": "#90a660", "grass_dry": "#b4a26a", "straw": "#d6c28c", "plant": "#7e9e58", "twig": "#b0a090",
 }
 
 
