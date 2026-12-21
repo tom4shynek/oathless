@@ -226,6 +226,8 @@ python3 tools/quests/quest_docs.py
 - Enemies' strength comes from where they live: `WorldLevels` (`world.levels.level_at(p)`, bands from home + `WorldPlaces` `"level"`), `Enemy3D.level` against `EnemyDefinition.base_level`
   (`scaled_health`, `hit_damage`, `experience_for`); damage an enemy deals goes through `hit_damage()`. The level shows by its bar (`EnemyMarks3D`, colours `WorldLevels.tier`).
   What stronger places give besides their own loot: `LevelFinds` (`data/loot/level_finds.tres`, by `WorldLevels.loot_tier`), rolled by `Enemy3D.loot_roll` and `TreasureChest3D.level_find`.
+- Loot an enemy may give by its level: `Enemy3D.may_drop` (rare gear from level 10, epic from 15; materials not, but those in `LATE`).
+- A right click in the backpack opens `ItemMenu` (what the thing can do, Split, Discard); a new action on things = an entry in `CharacterWindow.open_menu` and `_on_menu`.
 - New enemy = `EnemyDefinition` in `data/enemies/` (with its `base_level`) + a rigged model (`creatures_rig.py`), and a
   `SpawnGroup` in `data/spawns/` saying where it lives. Goblin camps: `EnemyCamps3D` in the main scene. A boss has its own scene (`scene_3d`) and its own band script (`GuardianHollow3D`).
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site). `refill_time = 0` = opens once in a journey; `grand` = stands exactly there.

@@ -1038,6 +1038,7 @@ func _gatherables() -> void:
 				wanted -= 1
 	_home_supplies()
 	_own_streams()
+	_home_ores()
 
 
 ## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.
@@ -1062,6 +1063,38 @@ func _own_streams() -> void:
 				break
 			var q: Vector2 = terrain.CLEARING_C + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(HOME_FROM + 6.0, HOME_TO)
 			if _inside(q.x, q.y, 4.0) and terrain.pond_dist(q) > 2.0 and _patch(def, q) > 0:
+				made += 1
+	grng.seed = seed_was
+	grng.state = keep
+
+
+## Outcrops of ore within a walk of the homestead (the main story's Chapter I mines there first): HOME_ORES, between
+## HOME_ORE_FROM and HOME_ORE_TO m from the clearing, clear of the built places, from a stream of their own.
+const HOME_ORES: Dictionary[String, int] = {"ore_copper": 6, "ore_iron": 5, "ore_coal": 3}
+const HOME_ORE_FROM: float = 40.0
+const HOME_ORE_TO: float = 150.0
+
+
+func _home_ores() -> void:
+	var keep: int = grng.state
+	var seed_was: int = grng.seed
+	grng.seed = _home_seed + 977
+	for id: String in HOME_ORES:
+		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id) as HarvestableDefinition
+		if def == null or def.families_3d.is_empty():
+			continue
+		var made: int = 0
+		for i: int in HOME_ORES[id] * 60:
+			if made >= HOME_ORES[id]:
+				break
+			var p: Vector2 = terrain.CLEARING_C + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(HOME_ORE_FROM, HOME_ORE_TO)
+			if not _inside(p.x, p.y, 4.0) or terrain.place_mask(p) > 0.0 or terrain.pond_dist(p) < 2.0 \
+					or p.distance_to(terrain.ENCAMP_C) < terrain.encamp_wall(p) + 12.0:
+				continue
+			var near_site: bool = false
+			for s: Vector2 in sites.values():
+				near_site = near_site or p.distance_to(s) < 22.0
+			if not near_site and _patch(def, p) > 0:
 				made += 1
 	grng.seed = seed_was
 	grng.state = keep

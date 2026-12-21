@@ -12,8 +12,9 @@
 [sub_resource type="Resource" id="loot_animal_bone"]
 script = ExtResource("2_loot")
 item = ExtResource("item_animal_bone")
-min_amount = 2
-max_amount = 3
+min_amount = 1
+max_amount = 2
+chance = 1.0
 
 [sub_resource type="Resource" id="loot_ancient_fragment"]
 script = ExtResource("2_loot")

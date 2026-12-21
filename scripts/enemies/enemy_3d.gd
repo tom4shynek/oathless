@@ -546,6 +546,8 @@ func loot_roll(rng: RandomNumberGenerator) -> Dictionary[ItemDefinition, int]:
 	var out: Dictionary[ItemDefinition, int] = {}
 	var more: int = maxi(0, level - made_for()) / 5
 	for entry: LootEntry in definition.loot:
+		if not may_drop(entry.item, level):
+			continue
 		var amount: int = entry.roll(rng)
 		if amount > 0:
 			out[entry.item] = out.get(entry.item, 0) + amount + (more if entry.item.max_stack > 1 else 0)
@@ -555,6 +557,21 @@ func loot_roll(rng: RandomNumberGenerator) -> Dictionary[ItemDefinition, int]:
 		for item: ItemDefinition in got:
 			out[item] = out.get(item, 0) + got[item]
 	return out
+
+
+## Rare gear (and the late materials of LATE) falls only from foes of RARE_FROM and above, epic from EPIC_FROM
+## (their level where they live). Other materials keep falling: the White Stag's stone, a boss's heart, spirit essence.
+const RARE_FROM: int = 10
+const EPIC_FROM: int = 15
+const LATE: PackedStringArray = ["primal_essence"]
+
+
+static func may_drop(item: ItemDefinition, at_level: int) -> bool:
+	if item == null:
+		return false
+	if item.rarity < 2 or not (item.equipment != null or item.weapon != null or LATE.has(item.id)):
+		return true
+	return at_level >= (EPIC_FROM if item.rarity >= 3 else RARE_FROM)
 
 
 func _loot_at() -> Vector3:

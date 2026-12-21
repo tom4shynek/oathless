@@ -38,6 +38,9 @@ var _stats: GridContainer
 var _free: Label
 var _filter: String = "All"
 var _hovered: ItemSlot
+## What a right click on a thing in the backpack can do (ItemMenu), and which slot it is for.
+var menu: ItemMenu
+var _menu_slot: int = -1
 
 
 func action() -> StringName:
@@ -56,6 +59,9 @@ func setup(p_player: Player3D) -> void:
 	player.stats.changed.connect(_refresh_stats)
 	player.health.health_changed.connect(func(_c: int, _m: int) -> void: _refresh_stats())
 	player.inventory.slot_changed.connect(_refresh_bag)
+	menu = ItemMenu.new()
+	add_child(menu)
+	menu.chosen.connect(_on_menu)
 
 
 func worn_slot(place: String) -> ItemSlot:
@@ -81,6 +87,8 @@ func _opened() -> void:
 
 func set_open(open: bool) -> void:
 	super(open)
+	if not open and menu != null:
+		menu.close()
 	if not open and _preview != null:
 		_preview.set_live(false)
 
@@ -186,7 +194,7 @@ func _backpack() -> Control:
 		s.welcomes = _enchants
 		s.dropped.connect(_on_dropped)
 		s.right_clicked.connect(_on_right_clicked)
-	var keys_line: Label = UiStyle.text("Drag to move      Right click – wear, hold, eat      Shift + right click – split      I / Esc – close", 15, UiStyle.TEXT_DIM)
+	var keys_line: Label = UiStyle.text("Drag to move      Right click – use, split, discard      Shift + right click – split      I / Esc – close", 15, UiStyle.TEXT_DIM)
 	col.add_child(_centred(keys_line))
 	_refresh_bag(0)
 	return col
@@ -333,14 +341,7 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 		"bar":
 			hint = "Right click – clear the key"
 		"bag":
-			if slot.item.equipment != null:
-				hint = "Right click – wear"
-			elif slot.item.weapon != null:
-				hint = "Right click – take in hand"
-			elif slot.item.heals > 0:
-				hint = "Right click – use" if slot.item.category == "potion" else "Right click – eat"
-			elif slot.item.enchant_power > 0:
-				hint = "Drag onto a weapon – enchant it"
+			hint = "Drag onto a weapon – enchant it" if slot.item.enchant_power > 0 else "Right click – what to do with it"
 	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint, _enchant_in(slot))
 
 
@@ -385,13 +386,57 @@ func _on_right_clicked(slot: ItemSlot) -> void:
 		"bag":
 			if Input.is_key_pressed(KEY_SHIFT):
 				player.inventory.split(slot.index)
-			elif item.equipment != null:
-				player.equipment.equip_from(slot.index)
-			elif item.weapon != null:
-				_hold(item)
-			elif item.heals > 0:
-				player.eat(item)
+			else:
+				open_menu(slot.index, get_viewport().get_mouse_position())
+				tip.hide_card()
+				return
 	_on_hovered(slot, true)
+
+
+## The menu for the thing in backpack slot `index`: what it can do, then Split and Discard.
+func open_menu(index: int, at: Vector2) -> void:
+	var stack: ItemStack = player.inventory.get_slot(index)
+	if stack == null:
+		return
+	var item: ItemDefinition = stack.item
+	var entries: Array = []
+	if item.equipment != null:
+		entries.append(["wear", "Wear"])
+	elif item.weapon != null:
+		entries.append(["hold", "Take in hand"])
+	elif item.heals > 0:
+		entries.append(["eat", "Use" if item.category == "potion" else "Eat"])
+	if stack.amount > 1:
+		entries.append(["split", "Split"])
+	if item.category != "quest":
+		entries.append(["discard", "Discard"])
+	if entries.is_empty():
+		return
+	_menu_slot = index
+	menu.open(entries, at)
+
+
+func _on_menu(what: String) -> void:
+	var stack: ItemStack = player.inventory.get_slot(_menu_slot)
+	if what == "" or stack == null:
+		menu.close()
+		return
+	match what:
+		"wear":
+			player.equipment.equip_from(_menu_slot)
+		"hold":
+			_hold(stack.item)
+		"eat":
+			player.eat(stack.item)
+		"split":
+			player.inventory.split(_menu_slot)
+		"discard":
+			var many: String = "%d× " % stack.amount if stack.amount > 1 else ""
+			menu.ask("Discard %s%s? It will be gone for good." % [many, stack.item.display_name], "gone")
+			return
+		"gone":
+			player.inventory.remove_at(_menu_slot, stack.amount)
+	menu.close()
 
 
 # ---------------------------------------------------------------- enchanting

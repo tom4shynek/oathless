@@ -10,8 +10,9 @@
 [sub_resource type="Resource" id="loot_spider_silk"]
 script = ExtResource("2_loot")
 item = ExtResource("item_spider_silk")
-min_amount = 2
-max_amount = 4
+min_amount = 1
+max_amount = 3
+chance = 1.0
 
 [sub_resource type="Resource" id="loot_venom_sac"]
 script = ExtResource("2_loot")

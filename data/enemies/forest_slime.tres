@@ -8,8 +8,9 @@
 [sub_resource type="Resource" id="loot_slime_gel"]
 script = ExtResource("2_loot")
 item = ExtResource("item_slime_gel")
-min_amount = 2
-max_amount = 3
+min_amount = 1
+max_amount = 2
+chance = 1.0
 
 [sub_resource type="Resource" id="loot_monster_essence"]
 script = ExtResource("2_loot")

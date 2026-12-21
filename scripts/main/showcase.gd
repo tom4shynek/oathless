@@ -892,6 +892,20 @@ func _ui() -> void:
 			window._on_hovered(window.bag_slot(i), true)
 	await _frames(20)
 	await _save("tooltip")
+	window.tip.hide_card()
+	var meat_at: int = -1
+	for i: int in player.inventory.size():
+		var stack: ItemStack = player.inventory.get_slot(i)
+		if stack != null and stack.item.id == "raw_meat":
+			meat_at = i
+	if meat_at >= 0:
+		window.open_menu(meat_at, window.bag_slot(meat_at).get_global_rect().get_center())
+		await _frames(20)
+		await _save("item_menu")
+		window._on_menu("discard")
+		await _frames(20)
+		await _save("item_menu_discard")
+		window.menu.close()
 	var talents: TalentWindow = main.talent_window
 	talents.set_open(true)
 	await _frames(30)

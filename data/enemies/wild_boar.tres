@@ -9,20 +9,23 @@
 [sub_resource type="Resource" id="loot_raw_meat"]
 script = ExtResource("2_loot")
 item = ExtResource("item_raw_meat")
-min_amount = 3
-max_amount = 3
+min_amount = 1
+max_amount = 2
+chance = 1.0
 
 [sub_resource type="Resource" id="loot_animal_hide"]
 script = ExtResource("2_loot")
 item = ExtResource("item_animal_hide")
-min_amount = 2
-max_amount = 2
+min_amount = 1
+max_amount = 1
+chance = 1.0
 
 [sub_resource type="Resource" id="loot_animal_bone"]
 script = ExtResource("2_loot")
 item = ExtResource("item_animal_bone")
 min_amount = 1
 max_amount = 1
+chance = 0.5
 
 [resource]
 script = ExtResource("1_def")

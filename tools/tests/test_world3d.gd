@@ -1476,7 +1476,21 @@ func _test_windows(world: ForestWorld) -> void:
 	bag._on_hovered(hood, true)
 	_check("the card tells what the hood does", bag.tip.visible and bag.tip.text().contains("+4 Defense") and bag.tip.text().contains("Critical"))
 	bag._on_right_clicked(hood)
-	_check("a right click wears it", player.equipment.get_item("head") == _item("scout_armor_hood"))
+	var offered: Array = bag.menu._list.get_children().map(func(c: Node) -> String: return (c as Button).text.strip_edges() if c is Button else "")
+	_check("a right click opens the thing's menu", bag.menu.visible and offered.has("Wear") and offered.has("Discard"), str(offered))
+	for i: int in 3:
+		await process_frame
+	await _click((bag.menu._list.get_child(0) as Control).get_global_rect().get_center())
+	_check("Wear in it wears it", player.equipment.get_item("head") == _item("scout_armor_hood") and not bag.menu.visible)
+	var junk: int = player.inventory.add(_item("raw_meat"), 5)
+	var meat_at: int = _slot_of(player.inventory, "raw_meat")
+	var had_meat: int = player.inventory.get_amount("raw_meat")
+	bag.open_menu(meat_at, Vector2(400, 300))
+	bag._on_menu("discard")
+	var asked: bool = bag.menu.visible and player.inventory.get_amount("raw_meat") == had_meat
+	bag._on_menu("gone")
+	_check("Discard asks once more, then the whole stack is gone", junk == 0 and asked and player.inventory.get_slot(meat_at) == null and not bag.menu.visible,
+		"%s %d" % [asked, player.inventory.get_amount("raw_meat")])
 	talents.set_open(true)
 	await process_frame
 	_check("one window closes the other, the game still waits", talents.is_open and not bag.is_open and paused)
@@ -3023,6 +3037,12 @@ func _test_story(world: ForestWorld) -> void:
 	_check("fibre and dry tussocks grow all over, by the homestead too, and give fibre and dry grass", tussock_ok, str(tussocks))
 	_check("enough lies about the homestead for the Prologue", near.get("loose_branch", 0) >= 14 and near.get("loose_stone", 0) >= 14
 		and near.get("loose_plant_fiber", 0) >= 6 and near.get("loose_dry_grass", 0) >= 3, str(near))
+	var ores: Dictionary = {}
+	for t: Dictionary in world.harvest.targets:
+		var oid: String = (t["def"] as HarvestableDefinition).id
+		if oid in ["ore_copper", "ore_iron", "ore_coal"] and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_ORE_TO + 4.0:
+			ores[oid] = ores.get(oid, 0) + 1
+	_check("copper, iron and coal to mine within a walk of home (Chapter I)", ores.get("ore_copper", 0) >= 6 and ores.get("ore_iron", 0) >= 5 and ores.get("ore_coal", 0) >= 3, str(ores))
 	var glints: LooseGlints = LooseGlints.new()
 	root.add_child(glints)
 	glints.setup(world.harvest, player)
@@ -3196,6 +3216,21 @@ func _test_levels(world: ForestWorld) -> void:
 	_check("levels: a strong wolf leaves more and sometimes a rare find", high_pelts > low_pelts and finds_high > 10, "pelts %d→%d, finds %d" % [low_pelts, high_pelts, finds_high])
 	_check("levels: finds by tier", WorldLevels.loot_tier(5) == 0 and WorldLevels.loot_tier(7) == 1 and WorldLevels.loot_tier(13) == 2 and WorldLevels.loot_tier(22) == 3
 		and LevelFinds.get_default() != null and LevelFinds.get_default().roll(3, 1.0, rng).is_empty() and not LevelFinds.get_default().roll(15, 1.0, rng).is_empty())
+	var hood: ItemDefinition = load("res://data/items/shadow_scout_hood.tres")
+	var primal: ItemDefinition = load("res://data/items/primal_essence.tres")
+	var stone: ItemDefinition = load("res://data/items/enchanting_stone.tres")
+	var meat_low: int = 0
+	var rare_low: int = 0
+	for k: int in 200:
+		e.level = 2
+		var c: Dictionary[ItemDefinition, int] = e.loot_roll(rng)
+		meat_low += c.get(load("res://data/items/raw_meat.tres") as ItemDefinition, 0)
+		for item: ItemDefinition in c:
+			if not Enemy3D.may_drop(item, 9):
+				rare_low += 1
+	_check("drops: rare gear and primal essence only from foes of level 10 and above, epic from 15; the Stag's stone always; a wolf leaves one piece of meat",
+		not Enemy3D.may_drop(hood, 9) and Enemy3D.may_drop(hood, 10) and not Enemy3D.may_drop(primal, 6) and Enemy3D.may_drop(stone, 3)
+		and rare_low == 0 and meat_low == 200, "%d meat, %d rare" % [meat_low, rare_low])
 	e.queue_free()
 
 

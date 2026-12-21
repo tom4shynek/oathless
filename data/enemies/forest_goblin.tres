@@ -18,8 +18,8 @@ max_amount = 5
 script = ExtResource("2_loot")
 item = ExtResource("item_wood")
 min_amount = 1
-max_amount = 2
-chance = 0.5
+max_amount = 1
+chance = 0.3
 
 [sub_resource type="Resource" id="loot_wooden_shield"]
 script = ExtResource("2_loot")
