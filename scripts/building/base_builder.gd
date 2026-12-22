@@ -494,6 +494,7 @@ func save_state() -> Dictionary:
 		list.append([(rec["def"] as BuildPieceDefinition).id, snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001), snappedf(rec["yaw"], 0.0001), rec["key"], rec["open"], rec.get("on", "")])
 		if rec.has("store"):  # what is in the chest
 			(list[-1] as Array).append((rec["store"] as Inventory).save_state())
+			(list[-1] as Array).append(rec.get("title", ""))
 	return {"pieces": list, "stations": true}
 
 
@@ -513,3 +514,5 @@ func load_state(state: Dictionary) -> void:
 			rec["on"] = str(e[7])
 		if e.size() > 8 and rec.has("store") and e[8] is Dictionary:
 			(rec["store"] as Inventory).load_state(e[8])
+			if e.size() > 9 and str(e[9]) != "":  # the name the player gave it
+				rec["title"] = str(e[9])

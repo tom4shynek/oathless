@@ -68,6 +68,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	log.completed.connect(func(_q: QuestDefinition, _c: String) -> void: changed.emit())
 	talk = DialogueWindow.new()
 	talk.name = "Dialogue"
+	talk.log = log
 	add_child(talk)
 	talk.answered.connect(_on_answered)
 	talk.closed.connect(_end_talk)

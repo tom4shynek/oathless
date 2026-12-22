@@ -3212,7 +3212,7 @@ func _test_carried_things(world: ForestWorld) -> void:
 	window.setup(player)
 	world.base = base
 	var forager: Forager3D = player.get_node("Forager")
-	forager.store_used.connect(func(rec: Dictionary) -> void: window.open_at(rec["def"], rec["store"]))
+	forager.store_used.connect(func(rec: Dictionary) -> void: window.open_at(rec["def"], rec["store"], rec))
 	player.global_position = Vector3(spot.x - 3.3, world.height_at(spot.x - 3.3, spot.y + 1.5), spot.y + 1.5)
 	await _ticks(6)
 	_check("E at the chest is offered", forager.offer.has("store"), str(forager.offer.get("name", "")))
@@ -3233,6 +3233,16 @@ func _test_carried_things(world: ForestWorld) -> void:
 	_check("a stack dragged into the chest lies there, not in the backpack", store.get_slot(5) != null and store.get_slot(5).item.id == "stone" and store.get_amount("stone") + inv.get_amount("stone") == stones)
 	window.send(window.bag_slot(sword))
 	var kept: int = store.slot_of("iron_sword")
+	var overlap: bool = false
+	for a: ItemSlot in window._bag:
+		overlap = overlap or not Rect2(StorageWindow.BAG_X - 1, 120, StorageWindow.BAG_W + 2, 710).encloses(Rect2(a.position, a.size)) \
+			or window._bag.any(func(b: ItemSlot) -> bool: return b != a and Rect2(b.position, b.size).intersects(Rect2(a.position, a.size).grow(-1)))
+	_check("the backpack lies by kind, every slot in its own place", not overlap)
+	inv.add(_item("stone"), 3)
+	_check("what the chest holds already is marked and counted", window.belongs(inv.get_slot(inv.slot_of("stone"))) and window._bag[inv.slot_of("stone")]._marked)
+	inv.remove("stone", 3)
+	window.rename("  Ores & hides ")
+	_check("the chest has the name the player gave it", window.title() == "Ores & hides" and chest["title"] == "Ores & hides")
 	_check("a sword goes with its enchantment and leaves the bar", kept >= 0 and store.get_slot(kept).enchant == 3 and not inv.has("iron_sword") and not player.tools.slots.has(_item("iron_sword")))
 	window.set_open(false)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(base.save_state()))
@@ -3249,6 +3259,7 @@ func _test_carried_things(world: ForestWorld) -> void:
 	_check("the station too, as any wall does", mode.take_down() and inv.has("furnace") and base.pieces.is_empty())
 	base.load_state(saved)
 	var again: Inventory = base.pieces[1]["store"]
+	_check("saved: the name of the chest", base.pieces[1].get("title", "") == "Ores & hides")
 	_check("saved: the station as it stood and what is in the chest", base.knows_stations and base.pieces[0].has("station") and is_equal_approx(wrapf(base.pieces[0]["yaw"], -PI, PI), snappedf(deg_to_rad(25.0), 0.0001))
 		and laid > 0 and again.get_amount("stone") == laid and again.get_slot(again.slot_of("iron_sword")).enchant == 3)
 	base.load_state({"pieces": []})
@@ -3265,6 +3276,45 @@ func _test_carried_things(world: ForestWorld) -> void:
 	for n: Node in [window, yard, mode, base, player]:
 		n.queue_free()
 	await physics_frame
+
+
+## The shelf of the build menu: every tab's shapes and materials fit on it, pointing shows a shape great and on the card, a click takes it.
+func _build_shelf(mode: BuildMode, player: Player3D) -> void:
+	var menu: BuildMenu = BuildMenu.new()
+	root.add_child(menu)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu.setup(mode, player)
+	menu._on_toggled(true)
+	var bad: PackedStringArray = []
+	for t: String in BuildPieceDefinition.TABS:
+		menu.show_tab(t)
+		await process_frame
+		await process_frame
+		var spots: Array[Dictionary] = menu._page._spots
+		var tiles: int = spots.filter(func(s: Dictionary) -> bool: return (s["tell"] as Callable).is_valid()).size()
+		if tiles != menu.shown().size() or tiles == 0:
+			bad.append("%s: %d of %d" % [t, tiles, menu.shown().size()])
+		for s: Dictionary in spots:
+			var r: Rect2 = s["rect"]
+			if not Rect2(Vector2.ZERO, menu._page.size).encloses(r) or r.size.x < 80.0 or spots.any(func(o: Dictionary) -> bool: return o != s and (o["rect"] as Rect2).grow(-1).intersects(r)):
+				bad.append("%s: %s" % [t, r])
+	_check("the build shelf shows every shape of every tab, none over another", bad.is_empty(), ", ".join(bad.slice(0, 4)))
+	menu.show_tab("Walls")
+	await process_frame
+	await process_frame
+	var third: BuildPieceDefinition = menu.shown()[2]
+	var at: Vector2 = Vector2.ZERO
+	for s: Dictionary in menu._page._spots:
+		if (s["tell"] as Callable).is_valid() and (s["tell"] as Callable).get_bound_arguments()[0] == third:
+			at = (s["rect"] as Rect2).get_center()
+	menu._page._point(at)
+	await process_frame
+	await process_frame
+	_check("pointing at a shape shows it great and on its card", menu._on_stage == third and menu._card.visible and menu._card.text().begins_with(third.item.display_name), menu._card.text().left(40))
+	menu._page.press(at)
+	_check("... and a click takes it in hand", mode.chosen == third)
+	mode.choose(null)
+	menu.queue_free()
 
 
 ## Building: the pieces and their recipes, the grid (floors level, walls on edges and on each other, roofs on walls,
@@ -3318,6 +3368,7 @@ func _test_building(world: ForestWorld) -> void:
 	var got: int = 0
 	player.tools.select(player.tools.slots.find(ItemDefinition.by_id(BuildMode.HAMMER)))
 	_check("the hammer in hand opens building", mode.active)
+	await _build_shelf(mode, player)
 	mode.choose(floor_def)
 	mode.aim = Vector3(mid.x, 0, mid.y)
 	mode._refresh()
@@ -3564,6 +3615,17 @@ func _test_quest_world(world: ForestWorld) -> void:
 	qw.told.connect(func(what: String, tq: QuestDefinition) -> void: told.append(what + ":" + tq.id))
 	qw._use(offer)
 	var opened: bool = qw.talk.is_open
+	_check("the one who talks stands before the panel", qw.talk._stage.figure != null and qw.talk._name == aldous.npc.display_name and qw.talk._typing())
+	qw.talk.pick(0)
+	_check("the first key only shows the words whole", not qw.talk._typing() and qw.talk.is_open and qw._page == "greet")
+	var spoken: PackedStringArray = []
+	for any: QuestDefinition in QuestDefinition.load_all().values():
+		for l: String in Array(any.offer) + Array(any.done) + [any.waiting]:
+			var said: Array = qw.talk._read(l)
+			if l != "" and (said[0] == "" or said[1] == null or said[2] == ""):
+				spoken.append(l)
+	_check("every line of every quest has someone who says it", spoken.is_empty(), ", ".join(spoken.slice(0, 3)))
+	_check("(Maud) in a line = Maud stands there", (qw.talk._read("(Maud) Hm.")[1] as NpcDefinition).id == "maud" and qw.talk._read("(Maud) Hm.")[2] == "Hm.")
 	qw._on_answered(q.id)
 	qw._on_answered("accept")
 	_check("talking, a quest is taken", opened and qw.log.state(q.id) == "active" and told == ["accepted:aldous_oil"] and not paused, str(told))

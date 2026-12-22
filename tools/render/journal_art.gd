@@ -101,7 +101,7 @@ func _model(id: String) -> Node3D:
 		var npc: NpcDefinition = NpcDefinition.by_id(id.trim_prefix("npc_"))
 		var person: Node3D = (load(npc.model_path()) as PackedScene).instantiate()
 		if npc.ghost:
-			NpcActor3D.new()._ghostly(person)
+			NpcActor3D.make_ghostly(person)
 		var moves: AnimationPlayer = person.find_child("AnimationPlayer", true, false)
 		if moves != null and moves.has_animation("idle"):
 			moves.ready.connect(func() -> void:

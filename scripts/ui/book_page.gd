@@ -15,6 +15,7 @@ var _spots: Array[Dictionary] = []  # {rect, do, tell}
 var _mouse: Vector2 = -Vector2.ONE
 var _on: Rect2 = Rect2()
 var _brush: Callable
+var _shown_now: Array[Texture2D] = []  # what this page shows stays loaded, whoever calls forget()
 
 static var _pictures: Dictionary[String, Texture2D] = {}
 static var _glow: GradientTexture2D
@@ -44,6 +45,7 @@ func _paint() -> void:
 
 func _draw() -> void:
 	_spots.clear()
+	_shown_now.clear()
 	_paint()
 
 
@@ -220,6 +222,7 @@ func glow(at: Vector2, r: float, color: Color) -> void:
 ## A thing in the middle of `at`; not known yet = only its dark shape.
 func thing(t: Texture2D, at: Vector2, side: float, known: bool = true) -> void:
 	if t != null:
+		_shown_now.append(t)
 		draw_texture_rect(t, Rect2(at - Vector2(side, side) * 0.5, Vector2(side, side)), false, Color.WHITE if known else Color(0.02, 0.018, 0.014, 0.94))
 
 
@@ -227,6 +230,7 @@ func thing(t: Texture2D, at: Vector2, side: float, known: bool = true) -> void:
 func photo(t: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	if t == null:
 		return
+	_shown_now.append(t)
 	var from: Vector2 = t.get_size()
 	var want: float = rect.size.x / rect.size.y
 	var part: Vector2 = Vector2(from.y * want, from.y) if from.x / from.y > want else Vector2(from.x, from.x / want)
@@ -237,6 +241,7 @@ func photo(t: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 func medallion(t: Texture2D, at: Vector2, r: float, edge: Color, ground: Color = Color(0.13, 0.105, 0.08)) -> void:
 	draw_circle(at, r, ground, true, -1.0, true)
 	if t != null:
+		_shown_now.append(t)
 		var points: PackedVector2Array = []
 		var uvs: PackedVector2Array = []
 		for k: int in 40:

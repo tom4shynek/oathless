@@ -33,6 +33,8 @@ var crafting: Crafting
 var base: BaseBuilder
 var build_mode: BuildMode
 var build_menu: BuildMenu
+## The action bar, the menu buttons and the hint of the keys (hidden together, `_settle_hud()`).
+var _low_parts: Array[Control] = []
 var player: Player3D
 var camera: FollowCamera3D
 var explored: ExploredMap
@@ -236,7 +238,7 @@ func _add_windows() -> void:
 	storage_window.name = "StorageWindow"
 	add_child(storage_window)
 	storage_window.setup(player)
-	(player.get_node("Forager") as Forager3D).store_used.connect(func(rec: Dictionary) -> void: storage_window.open_at(rec["def"], rec["store"]))
+	(player.get_node("Forager") as Forager3D).store_used.connect(func(rec: Dictionary) -> void: storage_window.open_at(rec["def"], rec["store"], rec))
 
 
 ## Day and night, and the side quests: their people in the world, the talks, the journal (its button by the backpack) and the tracker under the minimap.
@@ -360,7 +362,8 @@ func _add_building() -> void:
 	build_menu.name = "BuildMenu"
 	_place(build_menu, Control.PRESET_FULL_RECT, Rect2())
 	build_menu.setup(build_mode, player)
-	build_mode.toggled.connect(func(on: bool) -> void: hint.modulate.a = 0.0 if on else 1.0)
+	build_mode.toggled.connect(func(_on: bool) -> void: _settle_hud())
+	_settle_hud()
 
 
 ## A journey from before there was mist on the map: he knows the land round all he has found.
@@ -459,10 +462,26 @@ func _add_hud() -> void:
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
 	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, journal]:  # a window has the screen for itself
-		window.connect("toggled", func(_open: bool) -> void:
-			var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open)
-			for part: Control in [bar, buttons, hint, quest_tracker]:
-				part.modulate.a = 1.0 if free else 0.0)
+		window.connect("toggled", func(_open: bool) -> void: _settle_hud())
+	_low_parts = [bar, buttons, hint]
+	quests.talk.opened.connect(func() -> void: ($HUD as CanvasLayer).visible = false)  # only the two who talk
+	quests.talk.closed.connect(func() -> void: ($HUD as CanvasLayer).visible = true)
+
+
+## What of the HUD shows now: nothing low while a window is open or the shelf of the build menu stands there.
+func _settle_hud() -> void:
+	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open)
+	var shelf: bool = build_mode != null and build_mode.active and not build_mode.single
+	for part: Control in _low_parts:
+		part.modulate.a = 1.0 if free and not shelf else 0.0
+	if build_mode != null and build_mode.active:
+		hint.modulate.a = 0.0
+	quest_tracker.modulate.a = 1.0 if free else 0.0
+	loot_feed.offset_top = -420.0 - (270.0 if shelf else 0.0)
+	loot_feed.offset_bottom = -120.0 - (270.0 if shelf else 0.0)
+	collection_toast.foot = BuildMenu.TALL if shelf else 0.0
+	if build_menu != null:
+		build_menu.modulate.a = 1.0 if free else 0.0
 
 
 ## Adds to the HUD, `at` measured from the preset's anchor.

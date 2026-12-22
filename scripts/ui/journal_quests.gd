@@ -348,7 +348,12 @@ func _scene(q: QuestDefinition) -> Array:
 	var i: int = _shown(q)
 	if i >= q.objectives.size():
 		return [null, home]
-	var o: Dictionary = q.objectives[i]
+	var where: String = place_of(q.objectives[i])
+	return [_great(q.objectives[i]), where if where != "" else home]
+
+
+## The place a step leads to, if there is a photograph of it ("" = none).
+static func place_of(o: Dictionary) -> String:
 	var where: String = o.get("place", "")
 	if o["kind"] == "go":
 		where = o["target"]
@@ -356,9 +361,17 @@ func _scene(q: QuestDefinition) -> Array:
 		where = NpcDefinition.by_id(o["target"]).home
 	if where.begins_with("encampment"):
 		where = "encampment"
-	if place(where) == null:
-		where = home
-	return [_great(o), where]
+	return where if place(where) != null else ""
+
+
+## The photograph for a whole quest: where its first step with a place leads, else its giver's home.
+static func photo_of(q: QuestDefinition) -> Texture2D:
+	for o: Dictionary in q.objectives:
+		if o["kind"] != "talk" and place_of(o) != "":
+			return place(place_of(o))
+	var giver: NpcDefinition = NpcDefinition.by_id(q.giver)
+	var home: String = place_of({"kind": "", "place": giver.home}) if giver != null else ""
+	return place(home if home != "" else "homestead")
 
 
 func _paint_hero(page: BookPage) -> void:

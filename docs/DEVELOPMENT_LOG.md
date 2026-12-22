@@ -1,6 +1,16 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – The talk, the storage chest and the build menu in the journal's style
+
+Chosen from the proposals: dialogue A, chest A, building B. The other windows wait for their turn.
+- **Talk** (`DialogueWindow`): the person steps before the panel as a live figure (all 18 people, the goblin and the ghost too; "(Maud) ..." brings Maud there), beside the words the quest's card with the photograph of where it leads, its steps and rewards. Under way it shows how far each step is. A click anywhere goes on; the HUD is away while they talk.
+- **Storage chest** (`StorageWindow`): the open chest in 3D (the lid lifts), a name the player gives it (saved with the journey, shown by E too), the backpack by kind, a gold mark at what the chest holds already and one button that stores all of that.
+- **Build menu** (`BuildMenu`): a shelf at the foot of the screen in place of the action bar: the piece in 3D with what it takes, tabs, materials, every shape with its price.
+- New `LiveStage` = one 3D thing or person in a window, drawn only when it must be. `BookPage` keeps hold of the pictures it shows.
+- Fixed: "Build Walls by Old" now says "by Old Bram".
+- Tests: 503 passed. Pictures: showcase part `cards`, `docs/proposals/ui/built_*.jpg`.
+
 ## 2026-12-22 – Proposals for all the other windows (pictures only)
 
 Three variants each of the character, map, skill tree, crafting, chest, building, pause and dialogue windows in the journal's style:

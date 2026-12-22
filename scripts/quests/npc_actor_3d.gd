@@ -52,7 +52,7 @@ func _ready() -> void:
 		_anim = model.find_child("AnimationPlayer", true, false)
 		play("idle")
 		if npc.ghost:
-			_ghostly(model)
+			make_ghostly(model)
 	marker = QuestMarker3D.new()
 	marker.position.y = 2.35 * npc.scale
 	add_child(marker)
@@ -123,7 +123,7 @@ func can_talk() -> bool:
 	return _player != null and _player.global_position.distance_to(global_position) < TALK
 
 
-func _ghostly(root: Node) -> void:
+static func make_ghostly(root: Node) -> void:
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var m: StandardMaterial3D = StandardMaterial3D.new()
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

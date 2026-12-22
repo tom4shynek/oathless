@@ -30,6 +30,7 @@ var _hover: bool = false
 var _welcome: bool = false  # a thing that fits here is being dragged
 var _key_text: String = ""
 var _enchant: int = 0
+var _marked: bool = false
 
 var _icon: TextureRect
 var _count: Label
@@ -46,6 +47,8 @@ func _ready() -> void:
 	badge.draw.connect(func() -> void:
 		if _key_text != "":
 			UiStyle.draw_key(badge, Vector2(13, 12), _key_text, 9.5)
+		if _marked:
+			UiStyle.draw_diamond(badge, Vector2(size.x - 9, 9), 6.0, UiStyle.SELECTED_BORDER, UiStyle.SELECTED_BORDER)
 		if _enchant > 0:  # "+3" in the top right corner
 			var font: Font = MapView.map_font()
 			var words: String = "+%d" % _enchant
@@ -99,6 +102,14 @@ func show_stack(stack: ItemStack) -> void:
 
 func set_key_hint(text: String) -> void:
 	_key_text = text
+	var badge: Control = get_node_or_null("Badge")
+	if badge != null:
+		badge.queue_redraw()
+
+
+## A small gold diamond in its corner (the chest holds some of it already).
+func set_marked(on: bool) -> void:
+	_marked = on
 	var badge: Control = get_node_or_null("Badge")
 	if badge != null:
 		badge.queue_redraw()

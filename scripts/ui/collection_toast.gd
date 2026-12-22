@@ -8,6 +8,8 @@ const MARGIN: float = 14.0
 
 ## What it must not cover (the loot feed): it stands above its lines.
 var above: Control
+## How much of the foot of the screen something else takes (the shelf of the build menu).
+var foot: float = 0.0
 var _queue: Array[Dictionary] = []
 var _now: Dictionary = {}
 var _collections: Collections
@@ -55,7 +57,7 @@ func _process(_delta: float) -> void:
 	if above != null:
 		for line: Control in above.get_children():
 			top = minf(top, above.global_position.y + line.position.y)
-	position = Vector2(room.x - 24.0 - SIZE.x, minf(room.y - 420.0, top - SIZE.y - MARGIN))
+	position = Vector2(room.x - 24.0 - SIZE.x, minf(room.y - maxf(420.0, foot + SIZE.y + MARGIN), top - SIZE.y - MARGIN))
 
 
 func _paint() -> void:

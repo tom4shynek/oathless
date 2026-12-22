@@ -163,7 +163,9 @@ def quest(qid, q, stations=()):
         k = o[0]
         d = {"kind": k, "target": o[1], "count": 1, "place": "", "model": "", "label": label(o)}
         if k == "build":  # it counts only near the one who asked
-            d["label"] += " by " + Q.NPCS[q["giver"]]["name"].split(" ")[0]
+            name = Q.NPCS[q["giver"]]["name"]  # "Maud", but "Old Bram"
+            first = name.split(" ")[0]
+            d["label"] += " by " + (name if first in ("Old", "Brother", "Sister", "Mother", "Captain", "The") else first)
         if k == "kill":
             d.update(count=o[2], place=o[3])
         elif k in ("gather", "craft", "build"):
