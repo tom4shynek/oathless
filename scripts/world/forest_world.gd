@@ -179,7 +179,8 @@ func _process(delta: float) -> void:
 		_keeping = -1
 		_fresh = null
 	if fx:
-		fx.process(_time)
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		fx.process(_time, camera.global_position if camera != null else Vector3.INF)
 
 
 # ---------------------------------------------------------------- queries

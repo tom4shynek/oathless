@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Where fires burn (x, z).
 var fires: PackedVector2Array = []
+## Beyond _fade_far's end.
+const FLICKER: float = 95.0
 var flicker_lights: Array[OmniLight3D] = []
 
 
@@ -42,22 +44,7 @@ static func _particle_material(tex: Texture2D, color: Color, emission: float, ad
 
 static func _particles(parent: Node3D, name: String, amount: int, lifetime: float, box: Vector3,
 		quad: float, mat: Material, process: ParticleProcessMaterial) -> GPUParticles3D:
-	var p: GPUParticles3D = GPUParticles3D.new()
-	p.name = name
-	p.amount = amount
-	p.lifetime = lifetime
-	p.preprocess = lifetime
-	p.visibility_aabb = AABB(-box - Vector3(4, 4, 4), (box + Vector3(4, 4, 4)) * 2.0)
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = box
-	p.process_material = process
-	var q: QuadMesh = QuadMesh.new()
-	q.size = Vector2(quad, quad)
-	q.material = mat
-	p.draw_pass_1 = q
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(p)
-	return p
+	return _burning(parent, name, amount, lifetime, box, _pair(box, quad, mat, process))
 
 
 ## small_fires: x, height above the ground, z.
@@ -124,12 +111,14 @@ static func _spot_of(fire: Node3D) -> Vector2:
 	return Vector2(fire.global_position.x, fire.global_position.z)
 
 
-func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
-	var fire: Node3D = Node3D.new()
-	fire.name = "Campfire" if size == 1.0 else "CampfireBig"
-	fire.position = at
-	fire.scale = Vector3.ONE * size
-	parent.add_child(fire)
+## What all fires of a sort burn with: made once, shared by all of them. `big` = brighter flames.
+static var _looks: Dictionary[bool, Dictionary] = {}
+
+
+static func _fire_look(big: bool) -> Dictionary:
+	if _looks.has(big):
+		return _looks[big]
+	var out: Dictionary = {}
 	# Flames: additive, rising, shrinking.
 	var pm: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	pm.direction = Vector3.UP
@@ -152,9 +141,8 @@ func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
 	var gt: GradientTexture1D = GradientTexture1D.new()
 	gt.gradient = grad
 	pm.color_ramp = gt
-	var flames: GPUParticles3D = _particles(fire, "Flames", 48, 0.8, Vector3(0.22, 0.05, 0.22), 0.55,
-		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(1, 0.7, 0.35), 2.1 if size > 0.5 else 1.2, true), pm)
-	flames.position.y = 0.15
+	out["flames"] = _pair(Vector3(0.22, 0.05, 0.22), 0.55,
+		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(1, 0.7, 0.35), 2.1 if big else 1.2, true), pm)
 	# Embers.
 	var em: ParticleProcessMaterial = pm.duplicate()
 	em.initial_velocity_min = 1.0
@@ -163,9 +151,8 @@ func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
 	em.scale_max = 0.15
 	em.turbulence_enabled = true
 	em.turbulence_noise_strength = 2.0
-	var embers: GPUParticles3D = _particles(fire, "Embers", 24, 2.2, Vector3(0.3, 0.05, 0.3), 0.12,
+	out["embers"] = _pair(Vector3(0.3, 0.05, 0.3), 0.12,
 		_particle_material(_dot_texture(Color(1, 1, 1, 1), Color(1, 1, 1, 0)), Color(1, 0.6, 0.2), 4.0, true), em)
-	embers.position.y = 0.3
 	# Smoke.
 	var sm: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	sm.direction = Vector3.UP
@@ -191,8 +178,45 @@ func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
 	var smoke_mat: StandardMaterial3D = _particle_material(_dot_texture(Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)),
 		Color(1, 1, 1), 1.0, false)
 	smoke_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	var smoke: GPUParticles3D = _particles(fire, "Smoke", 26, 5.0, Vector3(0.2, 0.05, 0.2), 1.0, smoke_mat, sm)
-	smoke.position.y = 0.8
+	out["smoke"] = _pair(Vector3(0.2, 0.05, 0.2), 1.0, smoke_mat, sm)
+	_looks[big] = out
+	return out
+
+
+## [what a particle looks like, how they move]
+static func _pair(box: Vector3, quad: float, mat: Material, process: ParticleProcessMaterial) -> Array:
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = box
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(quad, quad)
+	q.material = mat
+	return [q, process]
+
+
+static func _burning(parent: Node3D, name: String, amount: int, lifetime: float, box: Vector3, pair: Array) -> GPUParticles3D:
+	var p: GPUParticles3D = GPUParticles3D.new()
+	p.name = name
+	p.amount = amount
+	p.lifetime = lifetime
+	p.preprocess = lifetime
+	p.visibility_aabb = AABB(-box - Vector3(4, 4, 4), (box + Vector3(4, 4, 4)) * 2.0)
+	p.process_material = pair[1]
+	p.draw_pass_1 = pair[0]
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+	return p
+
+
+func _flames(parent: Node3D, at: Vector3, size: float) -> Node3D:
+	var fire: Node3D = Node3D.new()
+	fire.name = "Campfire" if size == 1.0 else "CampfireBig"
+	fire.position = at
+	fire.scale = Vector3.ONE * size
+	parent.add_child(fire)
+	var look: Dictionary = _fire_look(size > 0.5)
+	_burning(fire, "Flames", 48, 0.8, Vector3(0.22, 0.05, 0.22), look["flames"]).position.y = 0.15
+	_burning(fire, "Embers", 24, 2.2, Vector3(0.3, 0.05, 0.3), look["embers"]).position.y = 0.3
+	_burning(fire, "Smoke", 26, 5.0, Vector3(0.2, 0.05, 0.2), look["smoke"]).position.y = 0.8
 	var light: OmniLight3D = OmniLight3D.new()
 	light.light_color = Color("#ff9a48")
 	var power: float = 1.0 if size > 0.5 else 0.4
@@ -350,6 +374,9 @@ func _mist(parent: Node3D, terrain: ForestTerrain) -> void:
 		parent.add_child(v)
 
 
-func process(t: float) -> void:
+## Only the fires that can be seen flicker: farther from the camera their light has faded out (_fade_far).
+func process(t: float, eye: Vector3 = Vector3.INF) -> void:
 	for l: OmniLight3D in flicker_lights:
+		if eye != Vector3.INF and l.global_position.distance_squared_to(eye) > FLICKER * FLICKER:
+			continue
 		l.light_energy = (4.6 + sin(t * 13.0) * 0.4 + sin(t * 23.7) * 0.3 + sin(t * 7.1) * 0.5) * float(l.get_meta(&"power"))
