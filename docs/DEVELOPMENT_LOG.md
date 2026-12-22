@@ -1,6 +1,17 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – The map keeps its zoom, more mooncaps
+
+- The full map opens as near as the player last had it, round where he stands (`WorldMap.kept_size`, saved with the journey as `map`); whole, it opens whole as before. "Show on map" does not change it.
+- More mooncaps: 45 patches in the wild wood and 10 in the shade 18-75 m from the homestead's clearing (`ForestScatter.MORE`), placed last so that nothing else moved.
+
+
+## 2026-12-22 – The White Stag can be run down
+
+- It flees at 4.0 m/s instead of 5.8 (the hero runs 5.0), so anybody can catch it on foot with the first sword. It comes from the start of a journey as before and always leaves the Enchanting Stone. Tested by a scripted hunt (`_hunt_stag`).
+
+
 ## 2026-12-22 – The main story leads on by itself
 
 - After a main quest is handed in, the next one shows at once: a banner, on top of the tracker ("Speak with Edric Tamsworth"), in the journal and as a blue goal on the maps, also where the player has not been yet (`QuestLog.leads()`). Before, a giver's sign stayed hidden in the map's mist and the story seemed to be over.

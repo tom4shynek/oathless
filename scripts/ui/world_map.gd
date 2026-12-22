@@ -17,6 +17,8 @@ const STEP: float = 0.72
 
 var view: MapView
 var is_open: bool = false
+## How much of the world the player last chose to see (m; zoom_by): the map opens so again, round where he stands.
+var kept_size: float = ForestTerrain.SIZE
 var _world: ForestWorld
 var _player: Player3D
 var _dim: ColorRect
@@ -121,8 +123,11 @@ func set_open(open: bool) -> void:
 	GameWindow.settle_pause(get_tree())
 	if open:
 		_layout()
-		view.view_size = ForestTerrain.SIZE
-		view.view_center = _clamp_center(Vector2.ZERO)
+		view.view_size = kept_size
+		if kept_size < ForestTerrain.SIZE:
+			_centre_on_player()
+		else:
+			view.view_center = _clamp_center(Vector2.ZERO)
 		_where.text = "You are in: %s" % _world.place_name(_player.global_position.x, _player.global_position.z)
 		_dim.visible = true
 		_dim.modulate.a = 0.0
@@ -151,8 +156,17 @@ func zoom_by(f: float, at: Vector2 = Vector2(-1, -1)) -> void:
 		at = view.size * 0.5
 	var before: Vector2 = view.local_to_world(at)
 	view.view_size = clampf(view.view_size * f, MIN_VIEW, ForestTerrain.SIZE)
+	kept_size = view.view_size
 	view.view_center += before - view.local_to_world(at)
 	view.view_center = _clamp_center(view.view_center)
+
+
+func save_state() -> Dictionary:
+	return {"size": kept_size}
+
+
+func load_state(state: Dictionary) -> void:
+	kept_size = clampf(float(state.get("size", ForestTerrain.SIZE)), MIN_VIEW, ForestTerrain.SIZE)
 
 
 ## Puts a MapLook on this map and rebuilds the legend for it.

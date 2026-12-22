@@ -292,7 +292,7 @@ func _add_saver() -> void:
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
 		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player,
-		"quests": quests, "clock": clock, "story": story}
+		"quests": quests, "clock": clock, "story": story, "map": world_map}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)

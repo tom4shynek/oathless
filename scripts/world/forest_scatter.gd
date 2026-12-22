@@ -1045,6 +1045,7 @@ func _gatherables() -> void:
 	_home_supplies()
 	_own_streams()
 	_home_ores()
+	_more_plants()
 
 
 ## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.
@@ -1101,6 +1102,40 @@ func _home_ores() -> void:
 			for s: Vector2 in sites.values():
 				near_site = near_site or p.distance_to(s) < 22.0
 			if not near_site and _patch(def, p) > 0:
+				made += 1
+	grng.seed = seed_was
+	grng.state = keep
+
+
+## More patches of what was too rare, added after everything so that the rest keeps its places: id: [in the wild wood,
+## in the shade round the homestead (MORE_FROM to MORE_TO m from the clearing)].
+const MORE: Dictionary[String, Array] = {"mooncap": [45, 10]}
+const MORE_FROM: float = 18.0
+const MORE_TO: float = 75.0
+const MORE_SHADE: float = 0.3
+
+
+func _more_plants() -> void:
+	var keep: int = grng.state
+	var seed_was: int = grng.seed
+	grng.seed = _home_seed + 1213
+	for id: String in MORE:
+		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id) as HarvestableDefinition
+		if def == null or def.families_3d.is_empty():
+			continue
+		var made: int = 0
+		for i: int in int(MORE[id][0]) * 60:
+			if made >= int(MORE[id][0]):
+				break
+			var p: Vector2 = Vector2(grng.randf_range(-terrain.WIDE + 5.0, terrain.WIDE - 5.0), grng.randf_range(-terrain.HALF + 5.0, terrain.BOTTOM - 5.0))
+			if _gather_spot(def, p, true) and _patch(def, p) > 0:
+				made += 1
+		made = 0
+		for i: int in int(MORE[id][1]) * 60:
+			if made >= int(MORE[id][1]):
+				break
+			var q: Vector2 = terrain.CLEARING_C + Vector2.from_angle(grng.randf() * TAU) * grng.randf_range(MORE_FROM, MORE_TO)
+			if _inside(q.x, q.y, 4.0) and terrain.pond_dist(q) > 1.5 and density(q.x, q.y) >= MORE_SHADE and _patch(def, q) > 0:
 				made += 1
 	grng.seed = seed_was
 	grng.state = keep

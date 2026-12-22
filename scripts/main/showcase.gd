@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps"]
 
 var main: Node3D
 var dir: String = ""
@@ -175,6 +175,28 @@ func _home_ores() -> void:
 		await _physics(10)
 		await _view(id + "_close", from, 1.6, _ground3(best, 0.4))
 		await _view(id + "_off", best + (ForestTerrain.CLEARING_C - best).normalized() * 9.0, 2.4, _ground3(best, 0.5))
+
+
+## The mooncaps nearest to home, from the game's camera; and the map opened again as near as it was left.
+func _mooncaps() -> void:
+	var caps: Array[Vector2] = []
+	for t: Dictionary in world.harvest.targets:
+		if (t["def"] as HarvestableDefinition).id == "mooncap":
+			caps.append(t["pos"])
+	caps.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(ForestTerrain.CLEARING_C) < b.distance_to(ForestTerrain.CLEARING_C))
+	for i: int in 3:
+		await _go(caps[i * 3] + Vector2(1.2, 1.2), 12.0)
+		await _frames(20)
+		await _save("mooncap_%d" % i)
+	var map: WorldMap = main.world_map
+	map.set_open(true)
+	map.zoom_by(0.3)
+	map.set_open(false)
+	await _frames(20)
+	map.set_open(true)
+	await _frames(30)
+	await _save("mooncap_map_again")
+	map.set_open(false)
 
 
 ## The three mines round home: each from above, from the game's camera among its guards, and all three on the map.

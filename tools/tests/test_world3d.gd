@@ -97,6 +97,13 @@ func _test_world(world: ForestWorld) -> void:
 	_check("the cliffs block walking somewhere", steep > 0, "%d steep samples" % steep)
 	_check("trees and rocks have collision", world.scatter.obstacles.size() > 300, str(world.scatter.obstacles.size()))
 	_check("the forest has trees", world.scatter.trees.size() > 300, str(world.scatter.trees.size()))
+	var caps: int = 0
+	var caps_home: int = 0
+	for g: Dictionary in world.harvest.targets:
+		if (g["def"] as HarvestableDefinition).id == "mooncap":
+			caps += 1
+			caps_home += 1 if (g["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < 80.0 else 0
+	_check("mooncaps grow in the woods and a few near home", caps >= 180 and caps_home >= 8, "%d, %d near home" % [caps, caps_home])
 
 
 ## The finds in the woods: all kinds stand, none on another, on a road, in water or among the trees.
@@ -677,6 +684,23 @@ func _test_maps(world: ForestWorld) -> void:
 	var wm: WorldMap = WorldMap.new()
 	root.add_child(wm)
 	wm.setup(world, player, null)
+	wm.set_open(true)
+	var whole: bool = wm.view.view_size == ForestTerrain.SIZE
+	wm.zoom_by(0.4)
+	var chosen: float = wm.view.view_size
+	wm.set_open(false)
+	wm.show_at(Vector2(100, 100))  # the journal's look does not change what he chose
+	wm.set_open(false)
+	wm.set_open(true)
+	var again: bool = is_equal_approx(wm.view.view_size, chosen)
+	wm.set_open(false)
+	var wm2: WorldMap = WorldMap.new()
+	root.add_child(wm2)
+	wm2.setup(world, player, null)
+	wm2.load_state(JSON.parse_string(JSON.stringify(wm.save_state())))
+	_check("the map opens as near as he last had it, also after loading", whole and again and is_equal_approx(wm2.kept_size, chosen), "%.0f m" % chosen)
+	wm2.queue_free()
+	wm.kept_size = ForestTerrain.SIZE
 	_check("M is bound to the map", InputMap.has_action(WorldMap.ACTION))
 	var key: InputEventKey = InputEventKey.new()
 	key.physical_keycode = KEY_M
@@ -1902,6 +1926,9 @@ func _test_white_stag(world: ForestWorld) -> void:
 		and not s.appear_now() and w.spirit_glow != null and w.definition.elite, "%.1f m" % d)
 	var stone: LootEntry = w.definition.loot_for("enchanting_stone")
 	_check("it runs from people and always leaves an Enchanting Stone", w.definition.temper == "timid" and stone != null and stone.chance >= 1.0)
+	_check("a beginner on foot is faster than it", w.definition.chase_speed_3d <= player.max_speed * 0.85, "%.1f of %.1f m/s" % [w.definition.chase_speed_3d, player.max_speed])
+	var hunt: float = await _hunt_stag(world, at)
+	_check("... and with the first sword runs it down", hunt > 0.0 and hunt < 40.0, "%.0f s" % hunt)
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = 999
 	hit.source_position = at
@@ -1925,6 +1952,50 @@ func _test_white_stag(world: ForestWorld) -> void:
 	s.queue_free()
 	player.queue_free()
 	await physics_frame
+
+
+## A beginner with the first sword and no talents runs after the stag; returns the seconds until it falls (-1 = it got away).
+func _hunt_stag(world: ForestWorld, from: Vector2) -> float:
+	var player: Player3D = _add_player(world)
+	player.global_position = Vector3(from.x, world.height_at(from.x, from.y), from.y)
+	player.reset_physics_interpolation()
+	for i: int in 3:
+		await physics_frame
+	player.tools.select(player.tools.slots.find(_item("short_sword")))
+	var keys: ScriptedInputProvider = player.input_provider as ScriptedInputProvider
+	var s: SpiritStag3D = SpiritStag3D.new()
+	root.add_child(s)
+	s.setup(world, player)
+	s.appear_now()
+	var w: Enemy3D = s.stag()
+	for k: int in 16:  # already in sight, not a long walk away
+		var p: Vector2 = from + Vector2.from_angle(TAU * k / 16.0) * 12.0
+		if world.is_walkable(p.x, p.y):
+			w.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+			w.home = w.global_position
+			break
+	var time: float = -1.0
+	var was: Vector2 = from
+	var round_it: float = 0.0  # going round a tree he ran into
+	for i: int in 60 * Engine.physics_ticks_per_second:
+		if not is_instance_valid(w) or w.is_dead():
+			time = float(i) / Engine.physics_ticks_per_second
+			break
+		var to: Vector2 = w.ground() - Vector2(player.global_position.x, player.global_position.z)
+		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+		if i % 20 == 19:
+			if me.distance_to(was) < 0.6 and to.length() > 2.2:
+				round_it = 1.2 if round_it <= 0.0 else -round_it
+			else:
+				round_it = 0.0
+			was = me
+		keys.set_move_vector(to.normalized().rotated(round_it))
+		keys.hold(InputProvider.ATTACK, to.length() < 2.2)
+		await physics_frame
+	s.queue_free()
+	player.queue_free()
+	await physics_frame
+	return time
 
 
 ## Animals and monsters live where they should, those far away sleep.

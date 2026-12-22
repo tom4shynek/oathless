@@ -53,7 +53,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -260,6 +260,7 @@ python3 tools/quests/quest_docs.py
   `BaseBuilder.knows_stations` = false after loading a journey from before this: `main_3d.gd` then stands its stations in the yard once.
   The Crafting page = `CraftingWindow` opened at `data/crafting/hand.tres`; a new thing made by hand = a recipe with station `"hand"`. The chest's window = `StorageWindow`, moving things = `Inventory.hand_over()`; a chest is taken down only empty.
 - A gatherable added after the forest was laid out gets `own_stream = true` (placed by `ForestScatter._own_streams`, its home patches too), so nothing else moves.
+- More of an old gatherable that proved too rare = a line in `ForestScatter.MORE` (wild patches, patches near home), placed after everything.
 - Things lying about near the player twinkle (`LooseGlints`, every harvestable of kind `loose`); what the Prologue needs also lies round the homestead (`home_patches`).
 - A place added after the world was laid out gets `"late": true` in `WorldPlaces` (the three mines): the terrain leaves it out, `ForestLocations.build_late()` levels and builds it after everything, and only `WorldPlaces.at(..., true)` sees it, so nothing else moves.
 - New plant or ore = `HarvestableDefinition` (kind `plant` / `loose` = by hand, `rock` = pickaxe) + a rule
