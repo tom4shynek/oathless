@@ -39,8 +39,13 @@ var harvest: ForestHarvest
 var levels: WorldLevels
 ## What the player has built (set by BaseBuilder.setup; null = nothing can be built).
 var base: BaseBuilder
-## One collision cylinder per scatter.obstacles entry (same order).
-var obstacle_shapes: Array[CollisionShape3D] = []
+## Set before adding to the tree: a world kept from before is read instead of made (ForestCache), one just made is kept.
+var kept: bool = false
+## Set before adding to the tree: only the forest the camera can see and what follow()'s target can bump into is there.
+var streamed: bool = false
+## The forest's nodes, and what one bumps into.
+var chunks: ForestChunks
+var colliders: ForestColliders
 ## The terrain's splat maps (ground kinds), also read by the map.
 var splat_textures: Array[ImageTexture] = []
 var _map_data: ForestMapData
@@ -61,26 +66,51 @@ func _ready() -> void:
 	var lap: Callable = func(label: String) -> void:
 		times.append("%s %d" % [label, Time.get_ticks_msec() - t0])
 	await _tell(0.0, "Shaping the hills")
-	terrain = ForestTerrain.new(seed_value)
-	lap.call("heights")
-	scatter = ForestScatter.new(terrain, seed_value, MODELS_DIR)
-	if progress.is_valid():
-		scatter.progress = func(part: float, words: String) -> void: await _tell(0.1 + part * 0.75, words)
-	await scatter.run()
-	lap.call("scatter")
+	var cache: ForestCache = ForestCache.take(seed_value) if kept else null
+	var splats: Array[Image] = []
+	if cache != null:
+		lap.call("read")
+		terrain = ForestTerrain.new(seed_value, true)
+		cache.fill_terrain(terrain)
+		scatter = ForestScatter.new(terrain, seed_value, MODELS_DIR)
+		cache.fill_scatter(scatter)
+		splats = cache.splats()
+		cache = null
+		lap.call("filled")
+	else:
+		terrain = ForestTerrain.new(seed_value)
+		lap.call("heights")
+		scatter = ForestScatter.new(terrain, seed_value, MODELS_DIR)
+		if progress.is_valid():
+			scatter.progress = func(part: float, words: String) -> void: await _tell(0.1 + part * 0.75, words)
+		await scatter.run()
+		lap.call("scatter")
+		scatter.pack()
+		for name: String in scatter.plants:  # every model now, none on the way
+			var fam: String = name.substr(0, name.rfind("_"))
+			scatter._mesh(name, scatter.is_small(fam), fam in ForestScatter.STILL)
+		splats = terrain.splat_images()
+		if kept:
+			_fresh = ForestCache.of(terrain, scatter, splats)
+			_keeping = WorkerThreadPool.add_task(_fresh.write.bind(ForestCache.path_for(seed_value)), false, "Keeping the world")
+		lap.call("packed")
 	await _tell(0.85, "Laying the ground")
-	_add_terrain()
+	_add_terrain(splats)
 	lap.call("ground")
 	await _tell(0.91, "Planting the trees")
 	_add_water()
-	var props: Node3D = Node3D.new()
-	props.name = "Forest"
-	add_child(props)
+	chunks = ForestChunks.new()
+	chunks.name = "Forest"
+	add_child(chunks)
 	if not skip.contains("forest"):
-		instances = scatter.build_nodes(props)
+		instances = scatter.stock.size() / 12
+		chunks.setup(scatter, streamed)
 	lap.call("models")
 	await _tell(0.97)
-	_add_obstacles()
+	colliders = ForestColliders.new()
+	colliders.name = "Obstacles"
+	add_child(colliders)
+	colliders.setup(scatter, terrain, streamed)
 	lap.call("collision")
 	harvest = ForestHarvest.new()
 	harvest.name = "Harvest"
@@ -110,6 +140,22 @@ func _ready() -> void:
 	built.emit()
 
 
+## Writing the world just made, on another thread.
+var _keeping: int = -1
+var _fresh: ForestCache  # held here while it is written
+
+
+func _exit_tree() -> void:
+	if _keeping >= 0:
+		WorkerThreadPool.wait_for_task_completion(_keeping)
+		_keeping = -1
+
+
+## What is there of a `streamed` world goes with him.
+func follow(target: Node3D) -> void:
+	colliders.follow(target)
+
+
 func _tell(part: float, words: String = "") -> void:
 	if progress.is_valid():
 		await progress.call(part, words)
@@ -128,6 +174,10 @@ static func apply_render_settings(viewport: Viewport, high_quality: bool = false
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _keeping >= 0 and WorkerThreadPool.is_task_completed(_keeping):
+		WorkerThreadPool.wait_for_task_completion(_keeping)
+		_keeping = -1
+		_fresh = null
 	if fx:
 		fx.process(_time)
 
@@ -216,7 +266,7 @@ func place_name(x: float, z: float) -> String:
 
 # ---------------------------------------------------------------- building
 
-func _add_terrain() -> void:
+func _add_terrain(images: Array[Image]) -> void:
 	var ground: Node3D = Node3D.new()
 	ground.name = "Terrain"
 	add_child(ground)
@@ -225,7 +275,9 @@ func _add_terrain() -> void:
 	for t: String in ["grass", "grass_dry", "floor", "moss", "dirt", "mud", "gravel"]:
 		mat.set_shader_parameter("tex_" + t, load(GROUND_DIR + ("forest_floor" if t == "floor" else t) + ".png"))
 	mat.set_shader_parameter("tex_rock", load(MODELS_DIR + "textures/granite.png"))
-	var splats: Array[ImageTexture] = terrain.splat_textures()
+	var splats: Array[ImageTexture] = []
+	for img: Image in images:
+		splats.append(ImageTexture.create_from_image(img))
 	splat_textures = splats
 	mat.set_shader_parameter("splat_a", splats[0])
 	mat.set_shader_parameter("splat_b", splats[1])
@@ -294,31 +346,6 @@ func _stream_mesh(bed: PackedVector2Array, levels: PackedFloat32Array, mat: Mate
 		st.add_index(o + 3)
 	st.set_material(mat)
 	return st.commit()
-
-
-## A vertical cylinder per trunk, rock, ore and wall piece, one static body per 32 m square.
-func _add_obstacles() -> void:
-	var root: Node3D = Node3D.new()
-	root.name = "Obstacles"
-	var bodies: Dictionary = {}
-	for o: Vector3 in scatter.obstacles:
-		var cell: Vector2i = Vector2i(floori(o.x / 32.0), floori(o.y / 32.0))
-		if not bodies.has(cell):
-			var body: StaticBody3D = StaticBody3D.new()
-			body.collision_layer = 1
-			body.collision_mask = 0
-			root.add_child(body)
-			bodies[cell] = body
-		var shape: CylinderShape3D = CylinderShape3D.new()
-		shape.radius = maxf(o.z, 0.01)
-		shape.height = 8.0
-		var cs: CollisionShape3D = CollisionShape3D.new()
-		cs.shape = shape
-		cs.disabled = o.z <= 0.0
-		cs.position = Vector3(o.x, terrain.height(o.x, o.y) + 2.0, o.y)
-		(bodies[cell] as StaticBody3D).add_child(cs)
-		obstacle_shapes.append(cs)
-	add_child(root)
 
 
 func _add_light_and_air() -> void:

@@ -10,7 +10,7 @@ extends Node3D
 ## things are gathered by hand: find_gatherable() + gather().
 ##
 ## Trees and rocks are MultiMesh instances: a felled one is hidden in its
-## MultiMesh (zero scale) and, for the fall, stood in for by its own
+## place in the scatter's stock (zero scale, ForestScatter.hide_instance) and, for the fall, stood in for by its own
 ## MeshInstance3D. Its collision cylinder is shrunk to the stump or switched off.
 
 signal hit_landed(target: Dictionary, damage: int)
@@ -151,19 +151,11 @@ func hit(target: Dictionary, weapon: WeaponDefinition, from: Vector2, strength: 
 	return dmg
 
 
-func _instance(target: Dictionary) -> Array:
-	var c: Vector2i = target["chunk"]
-	var node: MultiMeshInstance3D = scatter.chunk_nodes.get("%s|%d|%d" % [target["name"], c.x, c.y], null)
-	return [node, int(target["index"])]
-
-
 func _shake(target: Dictionary, away: Vector2) -> void:
-	var inst: Array = _instance(target)
-	var node: MultiMeshInstance3D = inst[0]
-	if node == null:
-		return
-	var i: int = inst[1]
-	var base: Transform3D = node.multimesh.get_instance_transform(i)
+	var name: String = target["name"]
+	var c: Vector2i = target["chunk"]
+	var i: int = target["index"]
+	var base: Transform3D = scatter.instance(name, c, i)
 	var tree: bool = (target["def"] as HarvestableDefinition).kind == "tree"
 	var axis: Vector3 = Vector3(away.y, 0.0, -away.x).normalized()
 	var amp: float = 0.045 if tree else 0.0
@@ -177,10 +169,10 @@ func _shake(target: Dictionary, away: Vector2) -> void:
 			tr.basis = Basis(axis, wob * amp) * base.basis
 		else:
 			tr.origin += Vector3(away.x, 0.0, away.y) * wob * 0.04
-		node.multimesh.set_instance_transform(i, tr), 0.0, 1.0, 0.6)
+		scatter.show_instance(name, c, i, tr), 0.0, 1.0, 0.6)
 	tween.tween_callback(func() -> void:
 		if target["alive"]:
-			node.multimesh.set_instance_transform(i, base))
+			scatter.show_instance(name, c, i, base))
 
 
 # ---------------------------------------------------------------- destruction
@@ -188,13 +180,8 @@ func _shake(target: Dictionary, away: Vector2) -> void:
 func _destroy(target: Dictionary, away: Vector2) -> void:
 	target["alive"] = false
 	var def: HarvestableDefinition = target["def"]
-	var inst: Array = _instance(target)
-	var node: MultiMeshInstance3D = inst[0]
-	var base: Transform3D = Transform3D.IDENTITY
-	if node != null:
-		base = node.multimesh.get_instance_transform(inst[1])
-		var hidden: Transform3D = Transform3D(Basis().scaled(Vector3.ZERO), base.origin)
-		node.multimesh.set_instance_transform(inst[1], hidden)
+	var base: Transform3D = scatter.instance(target["name"], target["chunk"], target["index"])
+	scatter.hide_instance(target["name"], target["chunk"], target["index"])
 	var stand_in: MeshInstance3D = MeshInstance3D.new()
 	stand_in.mesh = scatter.meshes.get(target["name"], null)
 	add_child(stand_in)
@@ -210,13 +197,8 @@ func _destroy(target: Dictionary, away: Vector2) -> void:
 
 func _collision(target: Dictionary, def: HarvestableDefinition) -> void:
 	var o: int = target["obstacle"]
-	if o < 0 or o >= world.obstacle_shapes.size():
-		return
-	var cs: CollisionShape3D = world.obstacle_shapes[o]
-	if def.leaves_family_3d != "":
-		(cs.shape as CylinderShape3D).radius = minf(float(target["radius"]), 0.4)
-	else:
-		cs.set_deferred("disabled", true)
+	if o >= 0:
+		world.colliders.set_radius(o, minf(float(target["radius"]), 0.4) if def.leaves_family_3d != "" else 0.0)
 
 
 ## Topples away from the player round its foot, bounces once, the trunk
@@ -421,12 +403,8 @@ func load_state(state: Dictionary) -> void:
 		taken[key] = true
 		t["alive"] = false
 		var def: HarvestableDefinition = t["def"]
-		var inst: Array = _instance(t)
 		_collision(t, def)
-		if inst[0] == null:
-			continue
-		var many: MultiMesh = (inst[0] as MultiMeshInstance3D).multimesh
-		var base: Transform3D = many.get_instance_transform(inst[1])
-		many.set_instance_transform(inst[1], Transform3D(Basis().scaled(Vector3.ZERO), base.origin))
+		var base: Transform3D = scatter.instance(t["name"], t["chunk"], t["index"])
+		scatter.hide_instance(t["name"], t["chunk"], t["index"])
 		if def.destroy_effect == "fall":
 			_stump(t, def, base)

@@ -430,29 +430,20 @@ func _clear_ground(rec: Dictionary) -> void:
 	for g: Vector2 in [lo, hi, Vector2(lo.x, hi.y), Vector2(hi.x, lo.y)]:
 		var corner: Vector3 = frame * Vector3(g.x, 0.0, g.y)
 		chunks[Vector2i(floori(corner.x / 32.0), floori(corner.z / 32.0))] = true
-	for key: String in world.scatter.chunk_nodes:
-		var parts: PackedStringArray = key.split("|")
-		if parts.size() < 3 or not chunks.has(Vector2i(parts[1].to_int(), parts[2].to_int())):
-			continue
-		var node: MultiMeshInstance3D = world.scatter.chunk_nodes[key] as MultiMeshInstance3D
-		if node == null or node.multimesh == null:
-			continue
-		var mm: MultiMesh = node.multimesh
-		for i: int in mm.instance_count:
-			var t: Transform3D = mm.get_instance_transform(i)
-			var at3: Vector3 = node.global_transform * t.origin
-			var at: Vector3 = back * at3
-			if at.x > lo.x and at.x < hi.x and at.z > lo.y and at.z < hi.y and t.basis.get_scale().x > 0.0:
-				hidden.append([node, i, t])
-				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), t.origin))
+	for c: Vector2i in chunks:
+		for entry: Array in world.scatter.squares.get(c, []):
+			for i: int in int(entry[2]):
+				var t: Transform3D = world.scatter.instance(entry[0], c, i)
+				var at: Vector3 = back * t.origin
+				if at.x > lo.x and at.x < hi.x and at.z > lo.y and at.z < hi.y and t.basis.get_scale().x > 0.0:
+					hidden.append([entry[0], c, i, t])
+					world.scatter.hide_instance(entry[0], c, i)
 	rec["hidden"] = hidden
 
 
 func _restore_ground(rec: Dictionary) -> void:
 	for h: Array in rec.get("hidden", []):
-		var node: MultiMeshInstance3D = h[0]
-		if is_instance_valid(node):
-			node.multimesh.set_instance_transform(h[1], h[2])
+		world.scatter.set_instance(h[0], h[1], h[2], h[3])
 
 
 # ---------------------------------------------------------------- every frame

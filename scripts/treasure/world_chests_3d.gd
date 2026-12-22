@@ -203,18 +203,14 @@ func _clear_plants(p: Vector2, radius: float) -> void:
 		for z: int in [floori((p.y - radius) / ForestScatter.CHUNK), floori((p.y + radius) / ForestScatter.CHUNK)]:
 			if not squares.has(Vector2i(x, z)):
 				squares.append(Vector2i(x, z))
-	for name: String in scatter.buckets:
+	for name: String in scatter.plants:
 		if not name.substr(0, name.rfind("_")) in ForestScatter.SMALL:
 			continue
 		for c: Vector2i in squares:
-			var node: MultiMeshInstance3D = scatter.chunk_nodes.get("%s|%d|%d" % [name, c.x, c.y], null)
-			if node == null:
-				continue
-			var at: Array = scatter.buckets[name][c]
-			for i: int in at.size():
-				var o: Vector3 = (at[i] as Transform3D).origin
+			for i: int in scatter.count_in(name, c):
+				var o: Vector3 = scatter.instance(name, c, i).origin
 				if Vector2(o.x, o.z).distance_squared_to(p) < radius * radius:
-					node.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), o))
+					scatter.hide_instance(name, c, i)
 
 
 ## The chests he knows: where -> seconds until it fills again (-1 = still full).

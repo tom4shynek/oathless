@@ -52,7 +52,10 @@ var n_density: FastNoiseLite
 var families: Dictionary = {}  # family -> Array[String] of model names
 var kinds: Dictionary = {}  # family -> what the catalog calls it (herb, ore, tree …)
 var meshes: Dictionary = {}  # name -> Mesh
-var buckets: Dictionary = {}  # name -> {chunk Vector2i: Array[Transform3D]}
+## [name, small, still] of every model in the order they were first asked for: the first one to ask decides how it is
+## shaded, so a kept world (ForestCache) asks for them again in the same order.
+var asked: Array[Array] = []
+var buckets: Dictionary = {}  # name -> {chunk Vector2i: Array[Transform3D]}, only while the world is made (see pack())
 var materials: Dictionary = {}  # source material name -> ShaderMaterial
 var grid: Dictionary = {}  # layer -> {cell Vector2i: Array[Vector3(x, z, r)]}
 var trees: Array[Vector3] = []  # x, z, crown radius
@@ -80,7 +83,13 @@ var counts: Dictionary = {}
 ## Trees and rocks that can be felled / mined: {name, family, chunk, index,
 ## pos (Vector2), obstacle (index in obstacles or -1)}. ForestHarvest reads it.
 var harvest_refs: Array[Dictionary] = []
-## MultiMeshInstance3D per "name|cx|cz" (filled by build_nodes).
+## Where every instance stands, 12 numbers each (the rows of its transform), after pack().
+var stock: PackedFloat32Array = []
+## name -> {square Vector2i: Vector2i(first instance in the stock, how many)}
+var plants: Dictionary = {}
+## square Vector2i -> Array of [name, first, how many]
+var squares: Dictionary = {}
+## MultiMeshInstance3D per key_of(name, square), those shown now (ForestChunks).
 var chunk_nodes: Dictionary = {}
 
 
@@ -1258,6 +1267,7 @@ func _mesh(name: String, small: bool, still: bool) -> Mesh:
 		mesh.surface_set_material(i, _material(mesh.surface_get_material(i), small, still))
 	root.free()
 	meshes[name] = mesh
+	asked.append([name, small, still])
 	return mesh
 
 
@@ -1293,33 +1303,97 @@ func _find_mesh(n: Node) -> MeshInstance3D:
 	return null
 
 
-## One MultiMeshInstance3D per model and chunk (frustum culling per chunk).
-func build_nodes(parent: Node3D) -> int:
+## Families drawn only near the camera and without a shadow.
+func is_small(fam: String) -> bool:
+	return fam in SMALL or fam.begins_with(ITEM_PREFIX) or kinds.get(fam, "") == "herb"
+
+
+# ---------------------------------------------------------------- where everything stands
+
+## Once all is placed: the buckets go into one block of numbers (`stock`, as MultiMeshes take them) with a table of
+## contents (`plants`, `squares`). The nodes that draw it are ForestChunks'.
+func pack() -> void:
 	var total: int = 0
-	for name: String in buckets:
-		var fam: String = name.substr(0, name.rfind("_"))
-		var small: bool = fam in SMALL or fam.begins_with(ITEM_PREFIX) or kinds.get(fam, "") == "herb"
-		var mesh: Mesh = _mesh(name, small, fam in STILL)
-		var b: Dictionary = buckets[name]
-		for c: Vector2i in b:
-			var arr: Array = b[c]
-			var mm: MultiMesh = MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mesh
-			mm.instance_count = arr.size()
-			for i: int in arr.size():
-				mm.set_instance_transform(i, arr[i])
-			var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-			node.multimesh = mm
-			node.name = "%s_%d_%d" % [name, c.x, c.y]
-			chunk_nodes["%s|%d|%d" % [name, c.x, c.y]] = node
-			if small:
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				node.visibility_range_end = 70.0
-				node.visibility_range_end_margin = 8.0
-				node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			elif fam in NO_SHADOW:
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			parent.add_child(node)
-			total += arr.size()
-	return total
+	var names: Array = buckets.keys()
+	for name: String in names:
+		var where: Dictionary = {}
+		for c: Vector2i in buckets[name]:
+			var many: int = (buckets[name][c] as Array).size()
+			where[c] = Vector2i(total, many)
+			total += many
+		plants[name] = where
+	_packed.resize(names.size())
+	ForestTerrain.parallel(_pack_model.bind(names), names.size())  # each model into a block of its own
+	stock = PackedFloat32Array()
+	for block: PackedFloat32Array in _packed:
+		stock.append_array(block)
+	_packed.clear()
+	buckets.clear()
+	_make_squares()
+
+
+var _packed: Array[PackedFloat32Array] = []
+
+
+func _pack_model(i: int, names: Array) -> void:
+	var block: PackedFloat32Array = PackedFloat32Array()
+	for arr: Array in (buckets[names[i]] as Dictionary).values():
+		for t: Transform3D in arr:
+			block.append_array(_numbers(t))
+	_packed[i] = block
+
+
+static func _numbers(t: Transform3D) -> PackedFloat32Array:
+	return PackedFloat32Array([t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y,
+		t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z])
+
+
+func _make_squares() -> void:
+	squares.clear()
+	for name: String in plants:
+		for c: Vector2i in plants[name]:
+			var at: Vector2i = plants[name][c]
+			if not squares.has(c):
+				squares[c] = []
+			(squares[c] as Array).append([name, at.x, at.y])
+
+
+static func key_of(name: String, c: Vector2i) -> String:
+	return "%s|%d|%d" % [name, c.x, c.y]
+
+
+## How many of a model stand in a square.
+func count_in(name: String, c: Vector2i) -> int:
+	return (plants[name].get(c, Vector2i.ZERO) as Vector2i).y if plants.has(name) else 0
+
+
+func instance(name: String, c: Vector2i, i: int) -> Transform3D:
+	var k: int = ((plants[name][c] as Vector2i).x + i) * 12
+	return Transform3D(Vector3(stock[k], stock[k + 4], stock[k + 8]), Vector3(stock[k + 1], stock[k + 5], stock[k + 9]),
+		Vector3(stock[k + 2], stock[k + 6], stock[k + 10]), Vector3(stock[k + 3], stock[k + 7], stock[k + 11]))
+
+
+## Moves one for good (felled, picked, built over), shown or not.
+func set_instance(name: String, c: Vector2i, i: int, t: Transform3D) -> void:
+	var k: int = ((plants[name][c] as Vector2i).x + i) * 12
+	var numbers: PackedFloat32Array = _numbers(t)
+	for n: int in 12:
+		stock[k + n] = numbers[n]
+	show_instance(name, c, i, t)
+
+
+## Moves only its picture, if there is one now (it shakes under a blow).
+func show_instance(name: String, c: Vector2i, i: int, t: Transform3D) -> void:
+	var node: MultiMeshInstance3D = chunk_nodes.get(key_of(name, c), null)
+	if node != null:
+		node.multimesh.set_instance_transform(i, t)
+
+
+## Out of sight, at the same place.
+func hide_instance(name: String, c: Vector2i, i: int) -> void:
+	set_instance(name, c, i, Transform3D(Basis().scaled(Vector3.ZERO), instance(name, c, i).origin))
+
+
+func buffer(name: String, c: Vector2i) -> PackedFloat32Array:
+	var at: Vector2i = plants[name][c]
+	return stock.slice(at.x * 12, (at.x + at.y) * 12)

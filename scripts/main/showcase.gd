@@ -2467,17 +2467,12 @@ func _kit_spot(size: Vector2) -> Vector2:
 
 ## Grass and stones under the hamlet go (only for the pictures).
 func _kit_clear(lo: Vector2, hi: Vector2, trees_only: bool = false) -> void:
-	for key: String in world.scatter.chunk_nodes:
-		var node: MultiMeshInstance3D = world.scatter.chunk_nodes[key] as MultiMeshInstance3D
-		if node == null or node.multimesh == null:
-			continue
-		var model: String = key.get_slice("|", 0)
+	for model: String in world.scatter.plants:
 		if trees_only and not (world.scatter.kinds.get(model.substr(0, model.rfind("_")), "") in ["tree", "bush"]):
 			continue
-		var mm: MultiMesh = node.multimesh
-		for i: int in mm.instance_count:
-			var t: Transform3D = mm.get_instance_transform(i)
-			var at: Vector3 = node.global_transform * t.origin
-			var g: Vector2 = BaseBuilder.to_grid(Vector2(at.x, at.z)) - _kit_origin
-			if g.x > lo.x and g.x < hi.x and g.y > lo.y and g.y < hi.y:
-				mm.set_instance_transform(i, Transform3D(t.basis.scaled(Vector3.ZERO), t.origin))
+		for c: Vector2i in world.scatter.plants[model]:
+			for i: int in world.scatter.count_in(model, c):
+				var at: Vector3 = world.scatter.instance(model, c, i).origin
+				var g: Vector2 = BaseBuilder.to_grid(Vector2(at.x, at.z)) - _kit_origin
+				if g.x > lo.x and g.x < hi.x and g.y > lo.y and g.y < hi.y:
+					world.scatter.hide_instance(model, c, i)

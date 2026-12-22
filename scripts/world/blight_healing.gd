@@ -165,7 +165,7 @@ func _gone() -> ShaderMaterial:
 
 func _names(fams: Array[String]) -> Array[String]:
 	var out: Array[String] = []
-	for name: String in s.buckets:
+	for name: String in s.plants:
 		if name.substr(0, name.rfind("_")) in fams:
 			out.append(name)
 	return out
@@ -180,19 +180,14 @@ func _hide(fams: Array[String], share: float) -> void:
 ## Takes instances of a model out of the scatter's MultiMeshes in reach; returns their transforms.
 func _take(name: String, share: float) -> Array[Transform3D]:
 	var out: Array[Transform3D] = []
-	var b: Dictionary = s.buckets[name]
-	for c: Vector2i in b:
-		var node: MultiMeshInstance3D = s.chunk_nodes.get("%s|%d|%d" % [name, c.x, c.y])
-		if node == null:
-			continue
-		var arr: Array = b[c]
-		for i: int in arr.size():
-			var tr: Transform3D = arr[i]
+	for c: Vector2i in s.plants[name]:
+		for i: int in s.count_in(name, c):
+			var tr: Transform3D = s.instance(name, c, i)
 			var p: Vector2 = Vector2(tr.origin.x, tr.origin.z)
 			if p.distance_to(centre) > reach or rng.randf() > k(p) * share:
 				continue
 			out.append(tr)
-			node.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), tr.origin))
+			s.hide_instance(name, c, i)
 	return out
 
 

@@ -99,7 +99,8 @@ var _ponds: PackedVector4Array = []
 var _depths: PackedFloat32Array = []
 
 
-func _init(seed_value: int) -> void:
+## `bare` = without the baking: ForestCache fills in what was worked out before.
+func _init(seed_value: int, bare: bool = false) -> void:
 	n_base = _noise(seed_value, 0.011, 4)
 	n_detail = _noise(seed_value + 1, 0.06, 3)
 	n_rim = _noise(seed_value + 2, 0.035, 3)
@@ -117,6 +118,8 @@ func _init(seed_value: int) -> void:
 	for pond: Dictionary in WorldPlaces.PONDS:
 		_ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
 		_depths.append(pond["depth"])
+	if bare:
+		return
 	streams = ForestStreams.lines()
 	fords = ForestStreams.fords(streams, paths)
 	_bake_taint(seed_value)
@@ -739,12 +742,19 @@ func paint_row(y: int) -> void:
 
 func splat_textures() -> Array[ImageTexture]:
 	var out: Array[ImageTexture] = []
+	for img: Image in splat_images():
+		out.append(ImageTexture.create_from_image(img))
+	return out
+
+
+func splat_images() -> Array[Image]:
+	var out: Array[Image] = []
 	for group: Array in [[CH_FLOOR, CH_DIRT, CH_MOSS, CH_GRAVEL], [CH_DRY, CH_MUD, -1, -1]]:
 		_bytes.resize(SPLAT_ROWS * SPLAT_RES * 4)
 		parallel(_bytes_row.bind(group), SPLAT_ROWS)
 		var img: Image = Image.create_from_data(SPLAT_RES, SPLAT_ROWS, false, Image.FORMAT_RGBA8, _bytes)
 		img.resize(SPLAT_RES * 2, SPLAT_ROWS * 2, Image.INTERPOLATE_CUBIC)
-		out.append(ImageTexture.create_from_image(img))
+		out.append(img)
 	_bytes.clear()
 	return out
 

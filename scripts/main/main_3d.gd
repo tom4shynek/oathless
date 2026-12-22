@@ -69,6 +69,8 @@ func _ready() -> void:
 	await _loading.step(0.0, "Shaping the hills")
 	world = ForestWorld.new()
 	world.name = "World"
+	world.kept = not args.has("--new-world")
+	world.streamed = true
 	world.progress = func(part: float, words: String) -> void: await _loading.step(part * 0.8, words)
 	add_child(world)
 	if not world.is_built:
@@ -79,6 +81,7 @@ func _ready() -> void:
 	player.world = world
 	add_child(player)
 	player.global_position = world.spawn_point()
+	world.follow(player)
 	($HUD/Resources as ResourcePanel).setup(player.inventory)
 	($HUD/Health as PlayerFrame).setup(player, $HUD/Vignette)
 	player.fell.connect(_on_player_fell)

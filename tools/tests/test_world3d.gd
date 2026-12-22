@@ -285,7 +285,7 @@ func _test_gathering(world: ForestWorld) -> void:
 	_check("the axe fells a tree in 3-5 swings", not tree["alive"] and swings >= 3 and swings <= 5, "%d swings" % swings)
 	var o: int = tree["obstacle"]
 	_check("a felled tree leaves only a stump to bump into",
-		(world.obstacle_shapes[o].shape as CylinderShape3D).radius <= 0.41)
+		world.colliders.radii[o] <= 0.41 and (world.colliders._shapes[o].shape as CylinderShape3D).radius <= 0.41)
 	for i: int in 150:  # the fall
 		await physics_frame
 	var drops: int = spilled[0]
