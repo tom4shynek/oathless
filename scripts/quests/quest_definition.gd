@@ -99,6 +99,17 @@ static func line(o: Dictionary) -> String:
 	return target
 
 
+## Whom to see to take it: "Speak with Edric Tamsworth".
+func lead_line() -> String:
+	return QuestDefinition.line({"kind": "talk", "target": giver})
+
+
+## Where they live: "Trapper's Cabin".
+func giver_place() -> String:
+	var n: NpcDefinition = NpcDefinition.by_id(giver)
+	return QuestDefinition.place_name(n.home) if n != null else ""
+
+
 ## A place id of the world as the map names it.
 static func place_name(place: String) -> String:
 	if place == "":

@@ -355,10 +355,10 @@ func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
 	quest_badge(_marks, p, number, 12.0 * maxf(k, 1.0), story)
 
 
-## The quest's number on a gold coin (a blue one for the main story), the same on the map and in the QuestTracker.
+## The quest's number (below 0: a "!", still to be taken) on a gold coin (a blue one for the main story), the same on the map and in the QuestTracker.
 static func quest_badge(ci: CanvasItem, p: Vector2, number: int, r: float, story: bool = false) -> void:
 	var font: Font = map_font()
-	var text: String = str(number) if number > 0 else "?"
+	var text: String = str(number) if number > 0 else ("!" if number < 0 else "?")
 	var fs: int = roundi(r * 1.45)
 	var gold: Color = Color(0.36, 0.64, 1.0) if story else Color(1.0, 0.8, 0.3)
 	var dark: Color = Color(0.03, 0.08, 0.2) if story else Color(0.13, 0.08, 0.03)

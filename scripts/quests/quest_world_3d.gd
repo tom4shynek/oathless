@@ -56,6 +56,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	log.near_place = func(place: String, at: Vector2) -> bool: return _near(place, at, 30.0)  # a fight spills out round the place (a raid comes from 30-40 m off)
 	log.has_station = func(id: String) -> bool: return story == null or story.is_built(id)
 	if story != null:
+		log.story_on = func() -> bool: return story.enabled
 		story.raid_wanted = _raids
 		story.station_built.connect(func(id: String) -> void:
 			log.station_built(id)
@@ -346,6 +347,8 @@ func pins() -> Array:
 		if a.visible and a.marker.kind != "":
 			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet"}.get(a.marker.kind, "")
 			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said, 0, a.marker.main])
+	for q: QuestDefinition in log.leads():  # whom the story leads to next, known place or not
+		out.append([where(q), "goal", q.display_name, "%s, %s" % [q.lead_line(), q.giver_place()], -1, true])
 	for qid: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if q != null and log.state(qid) == "active":

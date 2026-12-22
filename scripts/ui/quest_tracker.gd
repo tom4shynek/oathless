@@ -3,6 +3,7 @@ extends Control
 ## The tracked quests on the right of the screen, under the minimap: each quest's name with its
 ## level, then its current step with the count ("Defeat 5 Wolves  3 / 5"), done steps struck through
 ## and faded. A quest ready to hand in shows "Return to Maud" in gold. A step that moves flashes gold.
+## Above them the main story's next quest, still to be taken: whom to speak with.
 ## Quiet: no panel, only a soft shadow behind the text.
 
 const WIDTH: float = 330.0
@@ -38,7 +39,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if log == null or log.tracked.is_empty():
+	if log == null:
+		return
+	var leads: Array[QuestDefinition] = log.leads()
+	if log.tracked.is_empty() and leads.is_empty():
 		return
 	var serif: Font = MapView.map_font()
 	var font: Font = ThemeDB.fallback_font
@@ -48,6 +52,12 @@ func _draw() -> void:
 	_text(font, Vector2(0, y + 15), "QUESTS", 13, Color(UiStyle.TEXT_DIM, 0.75), shade)
 	draw_line(Vector2(64, y + 10), Vector2(WIDTH, y + 10), Color(UiStyle.RULE, 0.5), 1.0)
 	y += 26.0
+	for q: QuestDefinition in leads:
+		MapView.quest_badge(self, Vector2(9, y + 11), -1, 9.0, true)
+		_text(serif, Vector2(26, y + 17), q.display_name, 20, UiStyle.TITLE, shade)
+		draw_rect(Rect2(27, y + 32, 6, 6), UiStyle.TEXT, false, 1.0)
+		_text(font, Vector2(40, y + 39), q.lead_line(), 16, UiStyle.TEXT, shade)
+		y += 58.0
 	for id: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(id)
 		if q == null:

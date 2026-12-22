@@ -1,6 +1,11 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – The main story leads on by itself
+
+- After a main quest is handed in, the next one shows at once: a banner, on top of the tracker ("Speak with Edric Tamsworth"), in the journal and as a blue goal on the maps, also where the player has not been yet (`QuestLog.leads()`). Before, a giver's sign stayed hidden in the map's mist and the story seemed to be over.
+- Showcase part `story_leads`.
+
 ## 2026-12-22 – Stations carried and put up anywhere, the Crafting page, storage chests
 
 - Every crafting station is a thing in the backpack and a building piece (`BuildPieceDefinition.station`, tab Stations): made at the Workbench (cost = `StationDefinition.build_cost`), put up from its key on the bar or with Build in the backpack's menu (`BuildMode.start`, no hammer needed), taken down with the hammer back into the backpack, saved with the other pieces. The fixed places by the homestead and the blue outlines are gone; the clearing's old fireplace blocks no more.

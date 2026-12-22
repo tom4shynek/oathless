@@ -104,6 +104,9 @@ func _ids_in(t: int) -> Array[String]:
 	var out: Array[String] = []
 	if log == null:
 		return out
+	if t == 0:  # the main story's next one, still to be taken
+		for q: QuestDefinition in log.leads():
+			out.append(q.id)
 	for id: String in log.quests:
 		if log.state(id) == want and QuestDefinition.by_id(id) != null:
 			out.append(id)
@@ -153,7 +156,7 @@ func _entry(q: QuestDefinition) -> Control:
 		var on: bool = chosen == q
 		if on:
 			row.draw_style_box(UiStyle.box(Color(1, 0.85, 0.5, 0.08), Color(UiStyle.SELECTED_BORDER, 0.5), 1, 5), Rect2(Vector2.ZERO, row.size))
-		var tracked: bool = log.tracked.has(q.id)
+		var tracked: bool = log.tracked.has(q.id) or log.state(q.id) == ""
 		var mark: Color = MapView.STORY_BLUE if q.main else UiStyle.SELECTED_BORDER
 		UiStyle.draw_diamond(row, Vector2(14, 17), 5.0, mark if tracked else UiStyle.WOOD_DARK, mark if tracked else Color(mark if q.main else UiStyle.TEXT_DIM, 0.5))
 		var col: Color = UiStyle.TEXT if tab != 2 else UiStyle.TEXT_DIM
@@ -176,13 +179,16 @@ func _show(q: QuestDefinition) -> void:
 	_page.add_child(UiStyle.text("%s  ·  Level %d  ·  from %s, %s" % ["Main story – " + q.area if q.main else "Side quest", q.level, giver.display_name if giver != null else "?", where], 15,
 		MapView.STORY_BLUE if q.main else UiStyle.TEXT_DIM))
 	_page.add_child(UiStyle.rule())
-	var j: Label = UiStyle.text(q.journal, 19, Color(0.93, 0.89, 0.8), true)
+	var lead: bool = log.state(q.id) == ""  # still to be taken
+	var j: Label = UiStyle.text("The story goes on with %s, %s." % [giver.display_name, where] if lead and giver != null else q.journal, 19, Color(0.93, 0.89, 0.8), true)
 	j.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	j.custom_minimum_size.x = RIGHT - 20
 	_page.add_child(j)
 	_page.add_child(UiStyle.text("STEPS", 13, Color(UiStyle.TEXT_DIM, 0.8)))
 	var cur: int = log.step_span(q).y - 1  # a list of things to gather shows whole
-	for i: int in q.objectives.size():
+	if lead:
+		_page.add_child(UiStyle.text("◇  " + q.lead_line(), 17, UiStyle.TEXT))
+	for i: int in 0 if lead else q.objectives.size():
 		var o: Dictionary = q.objectives[i]
 		var need: int = int(o.get("count", 1))
 		var have: int = log.have(q, i) if log.quests.has(q.id) else 0
@@ -210,14 +216,17 @@ func _show(q: QuestDefinition) -> void:
 	_page.add_child(QuestRewards.make(q, 52))
 	if q.choice.size() > 0 and log.state(q.id) != "done":
 		_page.add_child(UiStyle.text("…and more, by what you choose at the end.", 15, UiStyle.TEXT_DIM))
-	if log.state(q.id) in ["active", "ready"]:
+	if lead or log.state(q.id) in ["active", "ready"]:
 		var buttons: HBoxContainer = HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", 10)
 		var track: Button = Button.new()
 		track.text = "Stop tracking" if log.tracked.has(q.id) else "Track"
 		UiStyle.button(track, 17)
 		track.pressed.connect(func() -> void: log.track(q.id, not log.tracked.has(q.id)))
-		buttons.add_child(track)
+		if lead:
+			track.free()
+		else:
+			buttons.add_child(track)
 		var map: Button = Button.new()
 		map.text = "Show on map"
 		UiStyle.button(map, 17)

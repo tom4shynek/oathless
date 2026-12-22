@@ -3325,6 +3325,27 @@ func _test_story(world: ForestWorld) -> void:
 		chained and built_in_ch1 == ["furnace", "tanning_rack", "weapon_station", "cooking_station"], str(built_in_ch1))
 	var forged: RecipeDefinition = load("res://data/recipes/forged_copper_sword.tres")
 	_check("the weapon station forges the first uncommon blade; there is no anvil any more", forged.stations.has("weapon_station") and not ResourceLoader.exists("res://data/stations/anvil.tres"))
+	var kept: Dictionary = log.quests.duplicate(true)
+	var story_ids: Array[String] = []
+	for q: QuestDefinition in QuestDefinition.load_all().values():
+		if q.main:
+			story_ids.append(q.id)
+	log.quests.clear()
+	var leads_on: bool = true
+	var led: String = ""
+	for n: int in story_ids.size():  # through the whole story: always exactly one next quest, its giver on the map
+		var next: Array[QuestDefinition] = log.leads()
+		if next.size() != 1 or qw.pins().filter(func(p: Array) -> bool: return p[1] == "goal" and p[4] == -1 and p[0] == qw.where(next[0])).size() != 1:
+			leads_on = false
+			led += " stops after %d" % n
+			break
+		log.take(next[0])
+		leads_on = leads_on and log.leads().is_empty()
+		log.quests[next[0].id]["state"] = "ready"
+		log.hand_in(next[0])
+	_check("the main story always leads on: one next quest at a time, from the first to the last, its giver on the map", leads_on and log.leads().is_empty(), led)
+	log.quests = kept
+	log.tracked.clear()
 	for id: String in ch1.slice(0, 6):
 		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
 	log.quests["story_burnt"] = {"state": "active", "steps": [1, 1, 0, 0], "choice": ""}

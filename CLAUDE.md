@@ -52,7 +52,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -245,6 +245,7 @@ python3 tools/quests/quest_docs.py
 - The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).
   `Story` (`main.story`) holds what the story gates: which station recipes the player knows (`is_known`, asked by `Crafting.knows` and `BuildMode.shows`; a step `("station", id)` teaches it, `teach()`, and is done when such a station is first put up, `on_placed()`; `BY_HAND` = campfire and workbench, known from the start; stations no quest teaches yet stay unknown), the empty start (`begin()`), raids of a step that kills at a site.
   Off = everything as before (old journeys, tests, showcase, `--unlock-all`). A person who stands before their cottage's door: `at_door=True`.
+  The story never stops between two people: `QuestLog.leads()` = its next quest, still to be taken, shown in the tracker, the journal and on the maps (a "!" coin, also where he has not been yet) and announced when the one before is handed in. Every main quest must have exactly one that follows (`chain`, tested).
   Chapter I (Ashes and Iron, `kind="Chapter I"` in `quest_plan.py`) follows the Prologue; its new things are kit models of `tools/blender/story_ch1.py` (`story_banner`, `story_wartotem`, `story_burnt`).
   A quest thing whose place starts with `encampment_` stands towards the encampment's middle; model `"-"` = nothing put there, the step is done at what stands (the Waystone, which takes the hero home only after "The Waystone Wakes": `WaystoneTravel.allowed`).
   Raids (a main step's "kill" at a site) never go to the encampment's sites.

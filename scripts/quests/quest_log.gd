@@ -24,6 +24,9 @@ var near_place: Callable = func(_place: String, _at: Vector2) -> bool: return tr
 ## Does this crafting station stand already? Set by the game (Story); without it every one does.
 var has_station: Callable = func(_id: String) -> bool: return true
 
+## Does the main story lead on by itself (`leads`)? Set by the game (Story).
+var story_on: Callable = func() -> bool: return false
+
 ## quest id -> {"state": "active"|"ready"|"done", "steps": [have, ...], "choice": ""}
 var quests: Dictionary = {}
 var tracked: Array[String] = []
@@ -42,6 +45,18 @@ func can_take(q: QuestDefinition) -> bool:
 	if q.needs != "":
 		return quests.values().any(func(s: Dictionary) -> bool: return s.get("choice", "") == q.needs)
 	return true
+
+
+## The main story's next quests, not taken yet: whom to go and see. Shown like quests under way (tracker, journal,
+## maps), so that the story never seems to end between two people.
+func leads() -> Array[QuestDefinition]:
+	var out: Array[QuestDefinition] = []
+	if not story_on.call():
+		return out
+	for q: QuestDefinition in QuestDefinition.load_all().values():
+		if q.main and can_take(q):
+			out.append(q)
+	return out
 
 
 func state(quest_id: String) -> String:
@@ -72,6 +87,8 @@ func track(quest_id: String, on: bool) -> void:
 
 ## The step being worked on: the first one not done (steps go in order).
 func current_step(q: QuestDefinition) -> int:
+	if not quests.has(q.id):
+		return 0
 	var s: Dictionary = quests.get(q.id, {})
 	for i: int in q.objectives.size():
 		if s.get("steps", [])[i] < int(q.objectives[i].get("count", 1)):

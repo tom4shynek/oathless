@@ -410,7 +410,10 @@ func _add_hud() -> void:
 	quest_tracker.offset_top = minimap.offset_bottom + 64.0
 	quest_tracker.setup(quests.log)
 	quests.told.connect(func(what: String, q: QuestDefinition) -> void:
-		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name))
+		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name)
+		for next: QuestDefinition in quests.log.leads():  # the story leads on at once
+			if what == "completed" and next.after == q.id:
+				announcer.announce(next.display_name, "%s  ·  %s" % [next.lead_line(), next.giver_place()]))
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))

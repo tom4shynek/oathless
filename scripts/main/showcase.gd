@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads"]
 
 var main: Node3D
 var dir: String = ""
@@ -605,6 +605,40 @@ func _quest_lists() -> void:
 	map.view.view_center = map._clamp_center(home + Vector2(-60, 0))
 	await _frames(20)
 	await _save("lists_map")
+	map.set_open(false)
+
+
+## The story leads on: Tor's ingots handed in, the way to Edric in the tracker, the journal and on a map that has never seen him.
+func _story_leads() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	await _go(home, 16.0)
+	main.story.enabled = true
+	var log: QuestLog = main.quests.log
+	for q: QuestDefinition in QuestDefinition.load_all().values():
+		if q.main and q.area == "Prologue" or q.id in ["story_iron", "story_ore"]:
+			log.quests[q.id] = {"state": "done", "steps": [], "choice": ""}
+	var ingots: QuestDefinition = QuestDefinition.by_id("story_furnace")
+	log.tracked.clear()
+	log.quests[ingots.id] = {"state": "ready", "steps": [1, 5, 7], "choice": ""}
+	log.tracked.append(ingots.id)
+	log.tracking_changed.emit()
+	main.quests._refresh_all()
+	await _frames(20)
+	await _save("leads_return_to_tor")
+	main.quests._hand_in(ingots, "")
+	main.quests._refresh_all()
+	await get_tree().create_timer(5.0).timeout
+	await _save("leads_tracker")
+	main.journal.set_open(true)
+	await _frames(20)
+	await _save("leads_journal")
+	main.journal.set_open(false)
+	var map: WorldMap = main.world_map
+	map.show_at(main.quests.where(QuestDefinition.by_id("story_hides")))
+	await _frames(20)
+	await _save("leads_map")
 	map.set_open(false)
 
 
