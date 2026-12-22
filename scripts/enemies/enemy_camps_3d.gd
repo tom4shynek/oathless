@@ -89,7 +89,7 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 			_add_band(c, members, 3.5)
 	for i: int in camps.size():
 		spawn_camp(i)
-	print("Goblin camps: %d (%d in the encampment), %d goblins" % [camps.size(), stronghold_camps.size(), get_child_count()])
+	print("Goblin camps: %d (%d in the encampment), %d goblins" % [camps.size(), stronghold_camps.size(), total()])
 
 
 ## Bands inside the encampment: by the fire (with the chieftain), under each

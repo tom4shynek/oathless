@@ -62,7 +62,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 	_at_sites()
 	for i: int in camps.size():
 		spawn_camp(i)
-	print("Wildlife: %d bands, %d creatures" % [camps.size(), get_child_count()])
+	print("Wildlife: %d bands, %d creatures" % [camps.size(), total()])
 
 
 static func load_groups() -> Array[SpawnGroup]:
@@ -199,7 +199,7 @@ func _physics_process(delta: float) -> void:
 			by_band[e.camp].append(e)
 	for band: int in roamers:
 		var members: Array = by_band.get(band, [])
-		if members.is_empty():
+		if members.is_empty() and not _waiting.has(band):
 			continue
 		var busy: bool = false
 		for e: Enemy3D in members:
@@ -217,14 +217,14 @@ func add_travellers(members: Array[EnemyDefinition], route: PackedVector2Array, 
 		routes[band] = route
 		_route_at[band] = 1
 		roamers[band] = speed
-	var out: Array[Enemy3D] = spawn_camp(band)
+	var out: Array[Enemy3D] = spawn_camp(band, true)
 	for e: Enemy3D in out:
 		e.hurry = hurry
 	return out
 
 
 ## Moves band `band` on by `step` metres towards where it is heading (a new heading when it gets there
-## or meets water or a place); those awake keep up with their home, the sleeping are carried along.
+## or meets water or a place); those awake keep up with their home, the sleeping and the waiting are carried along.
 func drift(band: int, members: Array, step: float) -> void:
 	var at: Vector2 = camps[band]
 	if routes.has(band):
@@ -251,6 +251,8 @@ func drift(band: int, members: Array, step: float) -> void:
 		e.home = Vector3(e.home.x + move.x, world.height_at(e.home.x + move.x, e.home.z + move.y), e.home.z + move.y)
 		if not e.is_in_group(Enemy3D.AWAKE):
 			e.position = Vector3(e.home.x, e.home.y, e.home.z)
+	for w: Waiting in _waiting.get(band, []):
+		w.home = Vector3(w.home.x + move.x, world.height_at(w.home.x + move.x, w.home.z + move.y), w.home.z + move.y)
 
 
 ## Somewhere 50 – 140 m on, where a herd may go.

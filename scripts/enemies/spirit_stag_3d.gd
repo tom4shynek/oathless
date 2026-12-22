@@ -35,7 +35,7 @@ func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 
 ## The stag now in the world, or null.
 func stag() -> Enemy3D:
-	for e: Enemy3D in enemies():
+	for e: Enemy3D in present():
 		if e.is_in_group(Enemy3D.GROUP):  # not one that is melting away
 			return e
 	return null

@@ -11,7 +11,7 @@ func setup(player: Player3D, bands: Array[EnemyBands3D]) -> void:
 	_player = player
 	for b: EnemyBands3D in bands:
 		b.enemy_spawned.connect(_watch)
-		for e: Enemy3D in b.enemies():
+		for e: Enemy3D in b.present():
 			_watch(e)
 	player.health.damaged.connect(func(hit: HitInfo) -> void:
 		_show(player.global_position + Vector3.UP * 1.9, str(hit.damage), Color(0.7, 0.95, 0.35) if hit.lingering else Color(1.0, 0.42, 0.34), 22))

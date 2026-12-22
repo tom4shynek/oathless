@@ -397,6 +397,10 @@ func nearest_foe(enemy_id: String) -> Vector2:
 		var p: Vector2 = Vector2(e.global_position.x, e.global_position.z)
 		if best == Vector2.INF or p.distance_to(me) < best.distance_to(me):
 			best = p
+	for bands: Node in get_tree().get_nodes_in_group(EnemyBands3D.BANDS):  # those far off nobody has met yet
+		var far: Vector2 = (bands as EnemyBands3D).nearest_waiting(enemy_id, me)
+		if far != Vector2.INF and (best == Vector2.INF or far.distance_to(me) < best.distance_to(me)):
+			best = far
 	return best
 
 

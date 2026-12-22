@@ -53,6 +53,8 @@ func _run() -> void:
 		await _test_tempers(world)
 		await _test_wildlife(world)
 	if part in [0, 3]:
+		await _test_kept_world(world)
+		await _test_waiting_enemies(world)
 		await _test_white_stag(world)
 		await _test_enchanting(world)
 		_test_grove(world)
@@ -104,6 +106,237 @@ func _test_world(world: ForestWorld) -> void:
 			caps += 1
 			caps_home += 1 if (g["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < 80.0 else 0
 	_check("mooncaps grow in the woods and a few near home", caps >= 180 and caps_home >= 8, "%d, %d near home" % [caps, caps_home])
+
+
+## The world read from its file is the one that was made, and only what is near the player is there (but nothing visible is missing).
+func _test_kept_world(world: ForestWorld) -> void:
+	ForestCache.folder = "user://test_world"  # never the player's own
+	var path: String = ForestCache.path_for(world.seed_value)
+	_check("kept world: another seed has another file, the same one the same", path != ForestCache.path_for(world.seed_value + 1) and path == ForestCache.path_for(world.seed_value))
+	var sources: PackedStringArray = ForestCache.sources()
+	_check("kept world: its file goes by all it is made from", sources.size() > 25 and Array(sources).all(func(f: String) -> bool: return FileAccess.file_exists(f)), str(sources.size()))
+	var made: ForestCache = ForestCache.of(world.terrain, world.scatter, world.terrain.splat_images())
+	_check("kept world: written", made.write(path) and ForestCache.read(path) != null)
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	var broken: PackedByteArray = bytes.duplicate()
+	broken[broken.size() / 2] = broken[broken.size() / 2] ^ 255
+	var bad: String = ForestCache.folder.path_join("bad.tmp")
+	FileAccess.open(bad, FileAccess.WRITE).store_buffer(broken)
+	var cut: String = ForestCache.folder.path_join("cut.tmp")
+	FileAccess.open(cut, FileAccess.WRITE).store_buffer(bytes.slice(0, bytes.size() / 3))
+	_check("kept world: a damaged, a cut and a missing file are not taken", ForestCache.read(bad) == null and ForestCache.read(cut) == null and ForestCache.read(path + "x") == null)
+	DirAccess.remove_absolute(bad)
+	DirAccess.remove_absolute(cut)
+
+	var again: ForestWorld = ForestWorld.new()
+	again.skip = "env,fx"
+	again.kept = true
+	again.streamed = true
+	root.add_child(again)
+	var differs: PackedStringArray = []
+	for name: String in ForestCache.TERRAIN_BLOCKS + ForestCache.TERRAIN_LISTS + ["splat"]:
+		if world.terrain.get(name) != again.terrain.get(name):
+			differs.append(name)
+	for name: String in ForestCache.SCATTER_LISTS + ["stock", "plants", "squares", "asked"]:
+		if world.scatter.get(name) != again.scatter.get(name):
+			differs.append(name)
+	for name: String in ForestCache.SCATTER_STREAMS:
+		if (world.scatter.get(name) as RandomNumberGenerator).state != (again.scatter.get(name) as RandomNumberGenerator).state:
+			differs.append(name)
+	for v: Variant in [world.terrain, world.scatter]:  # whatever was added since and is not kept must be missed here
+		var other: Object = again.terrain if v is ForestTerrain else again.scatter
+		for prop: Dictionary in (v as Object).get_property_list():
+			var name: String = prop["name"]
+			if (int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) and prop["type"] in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_VECTOR2, TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_VECTOR2_ARRAY,
+					TYPE_PACKED_VECTOR3_ARRAY, TYPE_PACKED_VECTOR4_ARRAY] and v.get(name) != other.get(name) and not name.begins_with("_cover"):
+				differs.append("?" + name)
+	for name: String in world.scatter.meshes:
+		if not again.scatter.meshes.has(name) or _looks(world.scatter.meshes[name]) != _looks(again.scatter.meshes[name]):
+			differs.append("look of " + name)
+	_check("kept world: every hill, plant and look as it was made", differs.is_empty(), ", ".join(differs.slice(0, 12)))
+	_check("kept world: the painted ground is the same", again.splat_textures.size() == 2 and again.splat_textures[0].get_image().get_data() == world.splat_textures[0].get_image().get_data()
+		and again.splat_textures[1].get_image().get_data() == world.splat_textures[1].get_image().get_data())
+
+	# only what the camera can see
+	var cam: Camera3D = Camera3D.new()
+	cam.fov = 34.0
+	cam.far = 400.0
+	root.add_child(cam)
+	var missing: int = 0
+	var most: int = 0
+	var spots: Array[Vector2] = [Vector2(again.spawn_point().x, again.spawn_point().z), ForestTerrain.PLATEAU_C, WorldPlaces.centre("wolf_territory"), Vector2(-ForestTerrain.WIDE + 8.0, 0.0), ForestTerrain.POND_C]
+	for at: Vector2 in spots:
+		for distance: float in [12.0, 24.0, 42.0, 51.0]:
+			var a: float = deg_to_rad(55.0)
+			cam.global_position = Vector3(at.x, again.height_at(at.x, at.y) + distance * sin(a), at.y + distance * cos(a))
+			cam.rotation = Vector3(-a, 0.0, 0.0)
+			again.chunks.update(cam)
+			most = maxi(most, again.chunks.live.size())
+			var size: Vector2 = cam.get_viewport().get_visible_rect().size
+			for i: int in 121:  # what a ray through the picture meets, and all that may throw its shadow there (sun 34 deg, 30 m trees)
+				var from: Vector3 = cam.project_ray_origin(Vector2(i % 11, i / 11) * size / 10.0)
+				var ray: Vector3 = cam.project_ray_normal(Vector2(i % 11, i / 11) * size / 10.0)
+				var p: Vector3 = from
+				while p.y > again.height_at(p.x, p.z) and p.distance_to(from) < 200.0:
+					p += ray * 0.5
+				var to_sun: Vector2 = Vector2.from_angle(PI / 2.0 - deg_to_rad(-140.0))
+				for k: int in 4:
+					var q: Vector2 = Vector2(p.x, p.z) + to_sun * k * 14.0
+					var c: Vector2i = Vector2i(floori(q.x / ForestChunks.CHUNK), floori(q.y / ForestChunks.CHUNK))
+					if again.scatter.squares.has(c) and not again.chunks.live.has(c):
+						missing += 1
+	_check("streamed: nothing the camera sees or what shades it is missing, the rest is not there", missing == 0 and most < again.scatter.squares.size() / 6, "%d missing, at most %d of %d squares" % [missing, most, again.scatter.squares.size()])
+
+	# a tree felled stays felled when one comes back, its stump stays thin
+	var walker: Node3D = Node3D.new()
+	root.add_child(walker)
+	var tree: Dictionary = {}
+	for t: Dictionary in again.harvest.targets:
+		if (t["def"] as HarvestableDefinition).kind == "tree" and int(t["obstacle"]) >= 0 and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < 60.0:
+			tree = t
+			break
+	var near: Vector2 = tree["pos"]
+	var go: Callable = func(to: Vector2) -> void:
+		walker.global_position = Vector3(to.x, 0.0, to.y)
+		cam.global_position = Vector3(to.x, again.height_at(to.x, to.y) + 20.0, to.y + 14.0)
+		again.chunks.update(cam)
+		again.colliders.update()
+	go.call(near)
+	again.follow(walker)
+	var key: String = ForestScatter.key_of(tree["name"], tree["chunk"])
+	var there: bool = again.scatter.chunk_nodes.has(key) and again.colliders._shapes.has(tree["obstacle"])
+	again.scatter.hide_instance(tree["name"], tree["chunk"], tree["index"])
+	again.colliders.set_radius(tree["obstacle"], 0.3)
+	var rock: int = -1
+	for i: int in again.scatter.obstacles.size():
+		if i != tree["obstacle"] and Vector2(again.scatter.obstacles[i].x, again.scatter.obstacles[i].y).distance_to(near) < 60.0:
+			rock = i
+			break
+	again.colliders.set_radius(rock, 0.0)
+	go.call(near + Vector2(330.0, 0.0))
+	await process_frame
+	var left: bool = not again.scatter.chunk_nodes.has(key) and not again.colliders._shapes.has(tree["obstacle"])
+	go.call(near)
+	var shown: bool = again.scatter.chunk_nodes.has(key)
+	var shape: CollisionShape3D = again.colliders._shapes.get(tree["obstacle"], null)
+	_check("streamed: the far trees are put away and come back, a felled one stays felled", there and left and shown and shape != null and is_equal_approx((shape.shape as CylinderShape3D).radius, 0.3)
+		and is_zero_approx(again.scatter.instance(tree["name"], tree["chunk"], tree["index"]).basis.get_scale().x) and (again.colliders._shapes[rock] as CollisionShape3D).disabled,
+		"%s %s %s" % [there, left, shown])
+	var thin: PackedStringArray = []  # everything within reach of whatever is awake can be bumped into
+	for i: int in again.scatter.obstacles.size():
+		if Vector2(again.scatter.obstacles[i].x, again.scatter.obstacles[i].y).distance_to(near) < 116.0 and not again.colliders._shapes.has(i):
+			thin.append(str(i))
+	_check("streamed: every trunk and rock round the player is solid", thin.is_empty() and again.colliders.count() < again.scatter.obstacles.size() / 5, "%d missing, %d of %d there" % [thin.size(), again.colliders.count(), again.scatter.obstacles.size()])
+	for n: Node in [walker, cam, again]:
+		n.free()
+	for file: String in DirAccess.get_files_at(ForestCache.folder):
+		DirAccess.remove_absolute(ForestCache.folder.path_join(file))
+	DirAccess.remove_absolute(ForestCache.folder)
+	await process_frame
+
+
+func _looks(mesh: Mesh) -> String:
+	var out: String = ""
+	for i: int in mesh.get_surface_count():
+		var m: Material = mesh.surface_get_material(i)
+		out += "|" + (m.resource_name if m != null else "-")
+		if m is ShaderMaterial:
+			out += (m as ShaderMaterial).shader.resource_path
+			for u: Dictionary in (m as ShaderMaterial).shader.get_shader_uniform_list():
+				var v: Variant = (m as ShaderMaterial).get_shader_parameter(u["name"])
+				out += " %s=%s" % [u["name"], (v as Resource).resource_path if v is Resource else str(v)]
+	return out
+
+
+## Creatures far from the player are only written down: the same ones, at the same places, counted and saved alike.
+func _test_waiting_enemies(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var sp: Vector3 = world.spawn_point()
+	player.global_position = sp
+	var bands: Array[WildSpawns3D] = []
+	for lazy: bool in [false, true]:
+		var w: WildSpawns3D = WildSpawns3D.new()
+		w.lazy = lazy
+		w.process_mode = Node.PROCESS_MODE_DISABLED
+		root.add_child(w)
+		w.setup(world, player)
+		bands.append(w)
+	var all: WildSpawns3D = bands[0]
+	var few: WildSpawns3D = bands[1]
+	few.settle()
+	var alike: bool = all.camps == few.camps and all.total() == few.total()
+	for i: int in all.camps.size():
+		alike = alike and all.alive_in(i) == few.alive_in(i)
+	_check("waiting: all are counted, few are there", alike and few.present().size() < all.present().size() / 6, "%d of %d" % [few.present().size(), few.total()])
+	var near: Callable = func(w: WildSpawns3D) -> Array:
+		var out: Array = []
+		for e: Enemy3D in w.present():
+			if e.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) < EnemyBands3D.MAKE_DISTANCE - 1.0:
+				out.append("%s %d %d %d %s %s" % [e.definition.id, e.camp, e.member, e.level, e.position, e.is_in_group(Enemy3D.AWAKE)])
+		out.sort()
+		return out
+	_check("waiting: round the player the very same ones are there", near.call(all) == near.call(few) and not (near.call(few) as Array).is_empty(), str((near.call(few) as Array).size()))
+	var me: Vector2 = Vector2(sp.x, sp.z)
+	var far_kind: Vector2 = Vector2.INF
+	for e: Enemy3D in all.present():
+		if e.definition.id == "alpha_wolf" and (far_kind == Vector2.INF or e.ground().distance_to(me) < far_kind.distance_to(me)):
+			far_kind = e.ground()
+	_check("waiting: a quest finds the nearest far one", few.nearest_waiting("alpha_wolf", me).distance_to(far_kind) < 0.01)
+	# a herd that wanders far off wanders on
+	var band: int = -1
+	for b: int in few.roamers:
+		if few._waiting.has(b):
+			band = b
+	var was: Vector3 = (few._waiting[band][0] as EnemyBands3D.Waiting).home
+	var centre: Vector2 = few.camps[band]
+	for i: int in 6:
+		few.drift(band, [], 1.0)
+	var moved: Vector2 = few.camps[band] - centre
+	var now: Vector3 = (few._waiting[band][0] as EnemyBands3D.Waiting).home
+	_check("waiting: a wandering herd moves on with its members", moved.length() > 1.0 and Vector2(now.x - was.x, now.z - was.z).distance_to(moved) < 0.01, str(moved))
+	# walking there they are made one after another, all before they would wake
+	var c: Vector2 = WorldPlaces.centre("wolf_territory")
+	var late: int = 0
+	few.process_mode = Node.PROCESS_MODE_INHERIT
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var from: Vector2 = c + Vector2(0.0, 140.0)
+	for i: int in 500:  # 9 m/s
+		var q: Vector2 = from + (c - from).normalized() * i * 9.0 / 60.0
+		player.global_position = Vector3(q.x, world.height_at(q.x, q.y), q.y)
+		await physics_frame
+		if i > 40:  # (the first check comes within 0.4 s)
+			for b: int in few._waiting:
+				for w: EnemyBands3D.Waiting in few._waiting[b]:
+					if not w.made and w.ground().distance_to(q) < EnemyBands3D.WAKE_DISTANCE - 4.0:
+						late += 1
+	var wolves: int = few.present().filter(func(e: Enemy3D) -> bool: return e.definition.id == "alpha_wolf" and e.ground().distance_to(c) < 60.0).size()
+	_check("waiting: they are there before one gets to them", late == 0 and wolves > 0, "%d late, %d alphas" % [late, wolves])
+	few.process_mode = Node.PROCESS_MODE_DISABLED
+	# saves: one killed near, a journey put back on fresh bands of either sort
+	var victim: Enemy3D = null
+	for e: Enemy3D in few.present():
+		if e.is_in_group(Enemy3D.AWAKE) and (few._members[e.camp] as Array).size() > 1 and not few._waiting.has(e.camp) and few.alive_in(e.camp) == (few._members[e.camp] as Array).size():
+			victim = e
+			break
+	var hurt: int = victim.camp
+	victim.health.apply_hit(HitInfo.new(9999))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(few.save_state()))
+	_check("waiting: only the band that lost somebody is saved", saved.size() == 1 and saved.has(SaveGames.spot(few.origins[hurt])), str(saved))
+	player.global_position = sp
+	var third: WildSpawns3D = WildSpawns3D.new()
+	third.lazy = true
+	third.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(third)
+	third.setup(world, player)
+	third.load_state(saved)
+	var back: Dictionary = JSON.parse_string(JSON.stringify(third.save_state()))
+	_check("waiting: put back, the dead one is missing far off too", third.alive_in(hurt) == few.alive_in(hurt) and third.total() == all.total() - 1 and back == saved)
+	_check("waiting: asked for, everybody comes", third.enemies().size() == third.total() and third._waiting.is_empty(), "%d" % third.total())
+	for n: Node in [third, few, all, player]:
+		n.free()
+	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
+		d.free()
+	await process_frame
 
 
 ## The finds in the woods: all kinds stand, none on another, on a road, in water or among the trees.

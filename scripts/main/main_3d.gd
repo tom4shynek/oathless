@@ -91,6 +91,9 @@ func _ready() -> void:
 	chests.name = "Chests"
 	add_child(chests)
 	chests.setup(world, player)
+	var tour_ahead: bool = Array(args).any(func(a: String) -> bool: return a.begins_with("--shots="))  # it moves everybody about
+	enemies.lazy = not tour_ahead
+	wild.lazy = not tour_ahead
 	enemies.setup(world, player)
 	wild.setup(world, player, enemies)
 	hollow = GuardianHollow3D.new()
@@ -127,6 +130,8 @@ func _ready() -> void:
 	camera.snap()
 	quests.game_camera = camera
 	_add_building()
+	enemies.settle()  # where the journey goes on
+	wild.settle()
 	hollow.fight_began.connect(func() -> void:
 		camera.extra = BOSS_VIEW
 		camera.also = hollow.guardian)
