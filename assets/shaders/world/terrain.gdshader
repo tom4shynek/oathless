@@ -32,9 +32,17 @@ void vertex() {
 	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-vec3 tex2(sampler2D t, vec2 p, float m) {
-	vec3 a = texture(t, p / tile).rgb;
-	vec3 b = texture(t, p / (tile * 1.93) + vec2(0.37, 0.61)).rgb;
+// How the ground's textures run across the screen: read inside a branch they have to be told.
+struct Run {
+	vec2 a_x;
+	vec2 a_y;
+	vec2 b_x;
+	vec2 b_y;
+};
+
+vec3 tex2(sampler2D t, vec2 p, float m, Run r) {
+	vec3 a = textureGrad(t, p / tile, r.a_x, r.a_y).rgb;
+	vec3 b = textureGrad(t, p / (tile * 1.93) + vec2(0.37, 0.61), r.b_x, r.b_y).rgb;
 	return mix(a, b, m);
 }
 
@@ -42,11 +50,11 @@ float lum(vec3 c) {
 	return dot(c, vec3(0.3, 0.55, 0.15));
 }
 
-vec3 triplanar(sampler2D t, vec3 p, vec3 n) {
+vec3 triplanar(sampler2D t, vec3 p, vec3 n, vec3 px, vec3 py) {
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= (w.x + w.y + w.z);
-	return texture(t, p.zy / rock_tile).rgb * w.x + texture(t, p.xz / rock_tile).rgb * w.y
-		+ texture(t, p.xy / rock_tile).rgb * w.z;
+	return textureGrad(t, p.zy / rock_tile, px.zy, py.zy).rgb * w.x + textureGrad(t, p.xz / rock_tile, px.xz, py.xz).rgb * w.y
+		+ textureGrad(t, p.xy / rock_tile, px.xy, py.xy).rgb * w.z;
 }
 
 void fragment() {
@@ -58,24 +66,63 @@ void fragment() {
 	float mid = fbm(p * 0.25 + vec2(13.0, 5.0));
 	float m = smoothstep(0.3, 0.7, fbm(p * 0.05 + vec2(3.0, 9.0)));
 
-	vec3 c_grass = tex2(tex_grass, p, m);
-	vec3 c_dry = tex2(tex_grass_dry, p, m);
-	vec3 c_floor = tex2(tex_floor, p, m);
-	vec3 c_moss = tex2(tex_moss, p, m);
-	vec3 c_dirt = tex2(tex_dirt, p, m);
-	vec3 c_mud = tex2(tex_mud, p, m);
-	vec3 c_gravel = tex2(tex_gravel, p, m);
+	vec3 dx = dFdx(wpos);
+	vec3 dy = dFdy(wpos);
+	Run run = Run(dx.xz / tile, dy.xz / tile, dx.xz / (tile * 1.93), dy.xz / (tile * 1.93));
 
+	// How high each ground reaches without its texture's own relief (`_0`): the relief only adds, at most its factor.
+	// One that can't come within `soft` of the highest even so has no weight at all, so its textures are not read.
 	float edge = (mid - 0.5) * 0.5;
-	float h_grass = 0.32 + lum(c_grass) * 0.3;
-	float h_dry = b.r * 1.1 + edge + lum(c_dry) * 0.3;
-	float h_floor = a.r * 1.15 + edge * 0.8 + lum(c_floor) * 0.3;
-	float h_moss = a.b * 1.15 + edge + lum(c_moss) * 0.35;
-	float h_dirt = a.g * 1.25 + edge * 0.6 + lum(c_dirt) * 0.2;
-	float h_mud = b.g * 1.3 + edge * 0.5;
-	float h_gravel = a.a * 1.2 + edge + lum(c_gravel) * 0.35;
-	float top = max(max(max(h_grass, h_dry), max(h_floor, h_moss)), max(max(h_dirt, h_mud), h_gravel));
 	float soft = 0.1;
+	float grass_0 = 0.32;
+	float dry_0 = b.r * 1.1 + edge;
+	float floor_0 = a.r * 1.15 + edge * 0.8;
+	float moss_0 = a.b * 1.15 + edge;
+	float dirt_0 = a.g * 1.25 + edge * 0.6;
+	float h_mud = b.g * 1.3 + edge * 0.5;
+	float gravel_0 = a.a * 1.2 + edge;
+	float least = max(max(max(grass_0, dry_0), max(floor_0, moss_0)), max(max(dirt_0, h_mud), gravel_0)) - soft - 0.001;
+
+	// Steep ground is bare granite, mossy where it faces up.
+	float slope = 1.0 - wnorm.y;
+	float rock = smoothstep(0.3, 0.5, slope + (mid - 0.5) * 0.25);
+
+	vec3 c_grass = vec3(0.0);
+	vec3 c_dry = vec3(0.0);
+	vec3 c_floor = vec3(0.0);
+	vec3 c_moss = vec3(0.0);
+	vec3 c_dirt = vec3(0.0);
+	vec3 c_mud = vec3(0.0);
+	vec3 c_gravel = vec3(0.0);
+	if (grass_0 + 0.3 > least) {
+		c_grass = tex2(tex_grass, p, m, run);
+	}
+	if (dry_0 + 0.3 > least) {
+		c_dry = tex2(tex_grass_dry, p, m, run);
+	}
+	if (floor_0 + 0.3 > least) {
+		c_floor = tex2(tex_floor, p, m, run);
+	}
+	if (moss_0 + 0.35 > least || rock > 0.0) {
+		c_moss = tex2(tex_moss, p, m, run);
+	}
+	if (dirt_0 + 0.2 > least) {
+		c_dirt = tex2(tex_dirt, p, m, run);
+	}
+	if (h_mud > least) {
+		c_mud = tex2(tex_mud, p, m, run);
+	}
+	if (gravel_0 + 0.35 > least) {
+		c_gravel = tex2(tex_gravel, p, m, run);
+	}
+
+	float h_grass = grass_0 + lum(c_grass) * 0.3;
+	float h_dry = dry_0 + lum(c_dry) * 0.3;
+	float h_floor = floor_0 + lum(c_floor) * 0.3;
+	float h_moss = moss_0 + lum(c_moss) * 0.35;
+	float h_dirt = dirt_0 + lum(c_dirt) * 0.2;
+	float h_gravel = gravel_0 + lum(c_gravel) * 0.35;
+	float top = max(max(max(h_grass, h_dry), max(h_floor, h_moss)), max(max(h_dirt, h_mud), h_gravel));
 	float w_grass = max(h_grass - top + soft, 0.0);
 	float w_dry = max(h_dry - top + soft, 0.0);
 	float w_floor = max(h_floor - top + soft, 0.0);
@@ -87,13 +134,12 @@ void fragment() {
 	vec3 col = (c_grass * w_grass + c_dry * w_dry + c_floor * w_floor + c_moss * w_moss
 		+ c_dirt * w_dirt + c_mud * w_mud + c_gravel * w_gravel) / total;
 
-	// Steep ground is bare granite, mossy where it faces up.
-	float slope = 1.0 - wnorm.y;
-	float rock = smoothstep(0.3, 0.5, slope + (mid - 0.5) * 0.25);
-	vec3 c_rock = triplanar(tex_rock, wpos, wnorm) * vec3(0.72, 0.75, 0.74);
-	float moss_on_rock = smoothstep(0.55, 0.75, wnorm.y + (fbm(wpos.xz * 0.4 + wpos.y * 0.3) - 0.5) * 0.5);
-	c_rock = mix(c_rock, c_moss * 0.9, moss_on_rock);
-	col = mix(col, c_rock, rock);
+	if (rock > 0.0) {
+		vec3 c_rock = triplanar(tex_rock, wpos, wnorm, dx / rock_tile, dy / rock_tile) * vec3(0.72, 0.75, 0.74);
+		float moss_on_rock = smoothstep(0.55, 0.75, wnorm.y + (fbm(wpos.xz * 0.4 + wpos.y * 0.3) - 0.5) * 0.5);
+		c_rock = mix(c_rock, c_moss * 0.9, moss_on_rock);
+		col = mix(col, c_rock, rock);
+	}
 
 	col *= 0.85 + 0.3 * large;
 	// Sick ground in the corrupted north.
