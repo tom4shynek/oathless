@@ -49,6 +49,9 @@ iOS later.
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
 # ... a third of them (three such runs side by side take about half the time): add -- --part=1 (2, 3)
+# Did a change alter the picture, and how fast is it? 128 pictures at fixed places + fingerprints of everything placed (shots,data), frame costs (cost,walk); then compare two folders
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1600x900 --script res://tools/perf/world_look.gd -- --out=/abs/dir --do=shots,data
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/perf/look_compare.gd -- --a=/abs/before --b=/abs/after
 # Re-import after adding/changing assets (also refreshes the class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
@@ -192,6 +195,10 @@ python3 tools/quests/quest_docs.py
   families from `catalog.json`. A new kit family = a model in a generator + a rule where it
   grows (`ForestScatter`) or is built (`ForestSettlement`).
 - The world is built in steps behind `LoadingScreen`: a slow new pass in `ForestScatter.run()` / `ForestWorld._ready()` gets its own `await _tell(part, words)`; without `progress` (tests) nothing waits.
+- The finished world is kept in `user://world` (`ForestCache`), named by a fingerprint of its `sources()`: all of `scripts/world/` but `NOT_SOURCES`, harvestables, stations, the kit's catalog ... A new file that decides what stands where must be among them;
+  a new variable of `ForestTerrain` / `ForestScatter` that is used after building belongs in its lists (`_test_kept_world` misses it otherwise). `-- --new-world` makes the world without it.
+- Trees and plants have nodes only round the camera (`ForestChunks`), trunks are solid only round the player (`ForestColliders`), far creatures are only records (`EnemyBands3D.lazy`). Never keep or look for their nodes: a plant is `(name, square, index)` through `ForestScatter.instance()` / `hide_instance()` / `set_instance()`,
+  an obstacle its index through `world.colliders.set_radius()`, creatures `present()` (there now), `alive_in()`, `total()`; `enemies()` makes all 2 859 and is for tests and tools.
 - The world is seeded: `ForestSettlement` uses its own random stream so the shared layout
   keeps its places; don't add random draws to the shared passes without a reason.
 - The world is a rectangle: x ±`WIDE`, z from `-TOP` (north) to `BOTTOM`; the first square (±`HALF`) still holds the first great places, the encampment and the homestead; their copies stand in the new land round it. The shared scatter passes cover all of it.

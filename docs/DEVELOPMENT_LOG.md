@@ -1,6 +1,28 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – Faster loading and smoother running, the same picture
+
+Measured on the Apple M1 (8 GB), 1600×900, before → after:
+
+| | before | after |
+|---|---|---|
+| New Game / Continue, from the click to playing | 67.5 s | about 8 s |
+| Frame while running through the world: typical / worst 1 % | 72 / 305 ms | 32 / 45 ms |
+| Frames over 60 ms on that run (405 m) | 382 of 644 | 3 of 1426 |
+| Frame standing at 8 places | 27-45 ms | 22-34 ms |
+| Memory / graphics memory | 2.3 / 3.8 GB | 0.7 / 1.7 GB |
+
+- The finished world is kept in `user://world` (93 MB, `ForestCache`) and read at the next start. Its name is a fingerprint of all it is made from, so after a change to the world (or a new Godot) the first start makes it anew (~50 s) and keeps it. Damaged or missing = made anew. `-- --new-world` never uses it.
+- Trees, plants and trunks to bump into are there only round the player (`ForestChunks`, `ForestColliders`); where everything stands lies in one block of numbers (`ForestScatter.stock`). How far is worked out from the camera's picture, with room for long shadows.
+- Creatures far off are only written down (`EnemyBands3D.lazy`, `Waiting`) and made at 114 m, before they would wake (92 m).
+- The ground's shader reads only the textures that show (2-3.4 ms a frame). Fires share their materials.
+- The title screen fetches the kept world, creatures and people on other threads (`WorldAhead`); its frame times did not change.
+- Left out: trunks and rocks without the see-through test. Measured, even without it everywhere it gives 0.2-1 ms.
+- Checked with `tools/perf/world_look.gd` (128 pictures at 64 places with time standing still, fingerprints of everything placed) and `look_compare.gd`, on a run with the camera farthest out, on copies of saved journeys, and by new tests. What is left of differences: rounding in the ground's colour (1-2 of 255 on scattered pixels) and single pixels where two petals lie exactly on each other.
+- Found on the way: a kept world gave some models another material, because the first to ask for a model decides its shading. The order is kept now (`ForestScatter.asked`).
+
+
 ## 2026-12-22 – The map keeps its zoom, more mooncaps
 
 - The full map opens as near as the player last had it, round where he stands (`WorldMap.kept_size`, saved with the journey as `map`); whole, it opens whole as before. "Show on map" does not change it.
