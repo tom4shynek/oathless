@@ -190,6 +190,14 @@ static func text(content: String, size: int, color: Color = TEXT, serif: bool = 
 	return node
 
 
+## A list's scroll bar, narrow and quiet.
+static func thin_bar(bar: VScrollBar) -> void:
+	bar.custom_minimum_size.x = 6
+	bar.add_theme_stylebox_override("scroll", box(Color(1, 1, 1, 0.04), Color.TRANSPARENT, 0, 3))
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, box(Color(TICK, 0.35 if state == "grabber" else 0.6), Color.TRANSPARENT, 0, 3))
+
+
 ## A thin gold line with a small diamond in the middle.
 static func rule() -> Control:
 	var line: Control = Control.new()

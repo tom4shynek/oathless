@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hoof_and_paw"
+category = "beasts"
+order = 0
+display_name = "Hoof and Paw"
+line = "The old neighbours. Learn their ways before you learn their taste."
+whole = "They know your step now, and give way to it."
+xp = 250
+item = "antler_trophy"
+bonus = {"move_speed": 0.03}
+entries = Array[Dictionary]([{"id": "rabbit", "name": "Rabbit", "need": 10, "where": "Around level 1  ·  meadows, and always the edge of them", "words": "It hears you long before you see it. Most of the forest lives on that difference.", "hint": "Something you have not met yet. Look for it: meadows, and always the edge of them.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:small_hide"]}, {
+"id": "deer", "name": "Deer", "need": 8, "where": "Around level 1  ·  glades and light woods", "words": "One of them always watches while the others eat.", "hint": "Something you have not met yet. Look for it: glades and light woods.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:animal_hide", "item:animal_bone"]}, {
+"id": "wild_boar", "name": "Wild Boar", "need": 8, "where": "Around level 4  ·  oak woods and churned earth", "words": "Leave it alone and it leaves you alone. Nobody remembers the second half in time.", "hint": "Something you have not met yet. Look for it: oak woods and churned earth.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:animal_hide", "item:animal_bone"]}, {
+"id": "wolf", "name": "Wolf", "need": 12, "where": "Around level 2  ·  everywhere the trees stand close", "words": "You hear one. The other two are behind you.", "hint": "Something you have not met yet. Look for it: everywhere the trees stand close.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:wolf_pelt", "item:animal_bone", "item:shadow_scout_hood"]}, {
+"id": "bear", "name": "Bear", "need": 5, "where": "Around level 8  ·  dens and deep woods", "words": "It stands up before it strikes. That is the only warning you will get.", "hint": "Something you have not met yet. Look for it: dens and deep woods.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:bear_claw", "item:raw_meat", "item:bear_hide", "item:animal_bone"]}])

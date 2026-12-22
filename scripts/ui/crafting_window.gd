@@ -145,7 +145,7 @@ func _build_list() -> Control:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_thin_bar(_scroll.get_v_scroll_bar())
+	UiStyle.thin_bar(_scroll.get_v_scroll_bar())
 	col.add_child(_scroll)
 	_list = _column(4)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -240,13 +240,6 @@ func _button(words: String, width: float, pressed: Callable) -> Button:
 	UiStyle.button(b, 20)
 	b.pressed.connect(pressed)
 	return b
-
-
-func _thin_bar(bar: VScrollBar) -> void:
-	bar.custom_minimum_size.x = 6
-	bar.add_theme_stylebox_override("scroll", UiStyle.box(Color(1, 1, 1, 0.04), Color.TRANSPARENT, 0, 3))
-	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		bar.add_theme_stylebox_override(state, UiStyle.box(Color(UiStyle.TICK, 0.35 if state == "grabber" else 0.6), Color.TRANSPARENT, 0, 3))
 
 
 ## Light behind the picture; a ring of it runs out when something is made.

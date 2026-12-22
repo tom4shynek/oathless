@@ -46,6 +46,7 @@ var crafting_window: CraftingWindow
 var pause_menu: PauseMenu
 var announcer: Announcer
 var loot_feed: LootFeed
+var collection_toast: CollectionToast
 var boss_bar: BossBar
 var hint: ControlsHint
 var rewards: ExperienceRewards
@@ -55,6 +56,7 @@ var clock: WorldClock
 var quests: QuestWorld3D
 var quest_tracker: QuestTracker
 var journal: QuestJournal
+var collections: Collections
 ## Home from anywhere: the Waystone's sign on the full map.
 var waystone: WaystoneTravel
 var story: Story
@@ -256,10 +258,16 @@ func _add_quests() -> void:
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(quests.on_enemy_died)
 	crafting.crafted.connect(quests.on_crafted)
+	collections = Collections.new()
+	collections.name = "Collections"
+	add_child(collections)
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	collections.setup(player, world, rewards, bands)
+	collections.rewarded.connect(quests._give)
 	journal = QuestJournal.new()
 	journal.name = "Journal"
 	add_child(journal)
-	journal.setup(quests.log)
+	journal.setup(quests.log, collections)
 	journal.show_on_map.connect(func(q: QuestDefinition) -> void:
 		var at: Vector2 = quests.where(q)
 		journal.set_open(false)
@@ -300,11 +308,13 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base, "player": player,
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base,
+		"collections": collections, "player": player,  # (what a set gives for good comes before the player's health)
 		"quests": quests, "clock": clock, "story": story, "map": world_map}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
+	collections.catch_up(quests.log)
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
 		story.begin()  # a new journey: the main story from the start
 	elif fresh:
@@ -325,6 +335,7 @@ func _add_saver() -> void:
 	base.changed.connect(saver.want)
 	quests.changed.connect(saver.want)
 	story.changed.connect(saver.want)
+	collections.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
@@ -401,9 +412,13 @@ func _add_hud() -> void:
 	var buttons: MenuButtons = MenuButtons.new()
 	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-398, -92, 374, 70))
 	buttons.setup(player.progression, character_window, talent_window, world_map, journal, crafting_window)
+	buttons.mark_journal(collections)
 	loot_feed = LootFeed.new()
 	_place(loot_feed, Control.PRESET_BOTTOM_RIGHT, Rect2(-430, -420, 400, 300))
 	loot_feed.setup(player.pickup)
+	collection_toast = CollectionToast.new()
+	$HUD.add_child(collection_toast)
+	collection_toast.setup(collections, loot_feed)
 	announcer = Announcer.new()
 	_place(announcer, Control.PRESET_CENTER_TOP, Rect2(-500, 150, 1000, 110))
 	announcer.setup(player, rewards)

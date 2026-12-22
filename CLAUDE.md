@@ -56,7 +56,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, journal, journal_variants; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -166,6 +166,12 @@ python3 tools/quests/quest_docs.py
 # ... the quest givers' models on the hero's skeleton → assets/source_models/npcs (only=bram,maud; look=/dir = check pictures only); sheet → docs/quests/npc_sheet.jpg
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/npcs.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/model_sheet.gd -- --sheet=npcs
+# the journal's Collections: sets, texts, rewards from tools/collections/collections_plan.py → data/collections
+python3 tools/collections/build_collections.py
+# ... portraits of creatures, plants, treasures, faces of people → assets/journal/portraits, small (needs a window; then re-import, mipmaps on)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/journal_art.gd
+# ... photographs of places → assets/journal/places (angles = VIEWS in showcase_journal.gd; --photo=forest_cave,ashford = only these; --look = four small ones of each into the shots' folder to choose from; then re-import, mipmaps on)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1000x600 -- --shots=/abs/dir --only=journal_photos
 # armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
@@ -250,6 +256,9 @@ python3 tools/quests/quest_docs.py
   The legend is short, in groups (`WorldMap._fill_legend`): a new kind of sign gets a line there only if hovering it is not enough.
   Gather steps that follow one another are worked on together (`QuestLog.step_span`: shown, counted and pinned at once); ore asked for points to its mine (`ORE_MINES` in `build_quests.py`).
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. A side quest asking for things made at a station waits for it (`QuestDefinition.stations`, worked out by `build_quests.py`, which also raises its level). Day and night: `WorldClock` (`main.clock`).
+- The journal (`QuestJournal`) has two halves, `JournalQuests` and `JournalCollections`, both a `BookPage`: painted by hand in `_paint()`, what can be clicked or pointed at = `spot(rect, do, tell)`.
+  A new thing a quest step asks for needs its great picture too: run `journal_art.gd -- --only=<item or model id>` (else its small icon is shown).
+  Collections: change sets in `tools/collections/collections_plan.py`, never in `data/collections/`. A new creature, treasure, plant or place worth collecting = an entry there + its picture (`journal_art.gd`, or a view in `ShowcaseJournal.VIEWS`); a set must have its reward (a thing for the home, a stat). A renamed entry id loses its count.
 - The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).
   `Story` (`main.story`) holds what the story gates: which station recipes the player knows (`is_known`, asked by `Crafting.knows` and `BuildMode.shows`; a step `("station", id)` teaches it, `teach()`, and is done when such a station is first put up, `on_placed()`; `BY_HAND` = campfire and workbench, known from the start; stations no quest teaches yet stay unknown), the empty start (`begin()`), raids of a step that kills at a site.
   Off = everything as before (old journeys, tests, showcase, `--unlock-all`). A person who stands before their cottage's door: `at_door=True`.

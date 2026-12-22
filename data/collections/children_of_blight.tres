@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "children_of_blight"
+category = "beasts"
+order = 3
+display_name = "Children of the Blight"
+line = "They were trees. Some of them remember."
+whole = "What stood up in anger lies down as wood."
+xp = 600
+item = "brazier"
+bonus = {"crit_power": 0.1}
+entries = Array[Dictionary]([{"id": "corrupted_treant", "name": "Corrupted Treant", "need": 8, "where": "Around level 14  ·  shrines and the Corrupted Forest", "words": "The ember in its chest is where the birds used to nest.", "hint": "Something you have not met yet. Look for it: shrines and the Corrupted Forest.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:ancient_bark", "item:wood", "item:hardwood", "item:primal_essence"]}, {
+"id": "blighted_treant", "name": "Blighted Treant", "need": 8, "where": "Around level 15  ·  the glades of the Corrupted Forest", "words": "Its roots no longer drink water.", "hint": "Something you have not met yet. Look for it: the glades of the Corrupted Forest.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:ancient_bark", "item:wood", "item:hardwood", "item:treant_core"]}, {
+"id": "elder_treant", "name": "Elder Treant", "need": 2, "where": "Around level 18  ·  deep in the Corrupted Forest", "words": "Three hundred rings, and the last ten are black.", "hint": "Something you have not met yet. Look for it: deep in the Corrupted Forest.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:ancient_bark", "item:wood", "item:hardwood", "item:primal_essence"]}, {
+"id": "corrupted_guardian", "name": "Corrupted Forest Guardian", "need": 1, "where": "Around level 22  ·  the hollow at the end of the world", "words": "It swore to keep the forest. It is keeping it still.", "hint": "Something you have not met yet. Look for it: the hollow at the end of the world.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:forest_heart", "item:ancient_bark", "item:spirit_essence", "item:ancient_fragment", "item:guardian_seed"]}])

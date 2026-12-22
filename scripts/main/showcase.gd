@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "journal", "journal_variants", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -2048,6 +2048,21 @@ func _quests_live() -> void:
 
 func _quests() -> void:
 	await ShowcaseQuests.new().run(self)
+
+
+## The journal with its Collections; journal_photos = the photographs of places in it (written into the assets, only when asked for).
+func _journal() -> void:
+	await ShowcaseJournal.pages(self)
+
+
+func _journal_variants() -> void:
+	if OS.get_cmdline_user_args().has("--only=journal_variants"):
+		await ShowcaseJournal.variants(self)
+
+
+func _journal_photos() -> void:
+	if OS.get_cmdline_user_args().has("--only=journal_photos"):
+		await ShowcaseJournal.photos(self)
 
 
 func _build() -> void:

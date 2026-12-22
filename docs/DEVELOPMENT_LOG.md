@@ -1,6 +1,18 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – Collections, and a new journal
+- **The journal is a book of two halves now, Quests and Collections**, drawn in one style (`BookPage`: its brushes, and the spots that can be clicked or pointed at).
+- **Collections**: 17 sets in four kinds (creatures, plants, treasures, places), 85 entries. What is felled, picked, found or discovered counts by itself (`Collections`, `main.collections`);
+  an entry not met yet is a dark shape with a hint where to look. A whole set waits in the journal (a gold number on its button) and is claimed there: experience, a thing for the home and a small bonus for good, with a picture of the whole set together (`CollectionFeast`).
+  Something new shows bottom right above the loot (`CollectionToast`).
+- An old journey gets at once what it can be known to have: places seen, treasures carried or worn, plants in the backpack, foes counted by its quests. Other foes felled before this were never written down, so they count from now on.
+- **Quests**: the giver's face, what is to be done now and its count already in the list; the chosen quest shows where it leads (the foe, the plant or the place), its steps as pictures alone (later ones hidden) and the reward.
+  A click on a step's picture shows it in the great one, with what it asks for over it. The list has the quest's number on its coin, the same as on the maps and in the tracker; its level stands in the detail.
+- Pictures: portraits from the models (`tools/render/journal_art.gd`), photographs of 51 places taken in the game (`--only=journal_photos`).
+- Three other looks of the quest page were tried and not taken: `docs/proposals/journal`, drawn by `--only=journal_variants`.
+- Sets, texts and rewards are written by `tools/collections/build_collections.py` from `collections_plan.py`.
+
 ## 2026-12-22 – Faster loading and smoother running, the same picture
 
 Measured on the Apple M1 (8 GB), 1600×900, before → after:

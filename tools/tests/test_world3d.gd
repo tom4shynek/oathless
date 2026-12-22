@@ -75,6 +75,7 @@ func _run() -> void:
 		_test_pause()
 		await _test_explored(world)
 		await _test_carried_things(world)
+		await _test_collections(world)
 		await _test_building(world)
 		_test_quests(world)
 		await _test_quest_world(world)
@@ -1814,6 +1815,155 @@ func _test_windows(world: ForestWorld) -> void:
 	journal.queue_free()
 	for n: Node in [bag, talents, player]:
 		n.queue_free()
+	await process_frame
+
+
+## The Collections: their data, what counts, a set's reward, the save; and every page of the journal.
+func _test_collections(world: ForestWorld) -> void:
+	var sets: Array[CollectionSet] = CollectionSet.load_all()
+	var wrong: PackedStringArray = []
+	var ids: Dictionary = {}
+	for s: CollectionSet in sets:
+		if not CollectionSet.CATEGORIES.has(s.category) or ItemDefinition.by_id(s.item) == null or s.bonus.is_empty() or s.xp <= 0:
+			wrong.append(s.id)
+		for stat: String in s.bonus:
+			if s.bonus_line() == "" or float(s.bonus[stat]) <= 0.0:
+				wrong.append(s.id + " bonus")
+		for e: Dictionary in s.entries:
+			var id: String = e["id"]
+			if ids.has(id):
+				wrong.append(id + " twice")
+			ids[id] = true
+			var real: bool = ResourceLoader.exists("res://data/enemies/%s.tres" % id) if s.category == "beasts" else WorldPlaces.PLACES.has(id) if s.category == "places" else ItemDefinition.by_id(id) != null
+			var shown: bool = BookPage.place(id) != null if s.category == "places" else BookPage.portrait(id) != null and BookPage.small(id) != null
+			if not real or not shown or int(e["need"]) < 1:
+				wrong.append("%s real %s shown %s" % [id, real, shown])
+			for what: String in e["slots"]:
+				if JournalCollections._slot_picture(what) == null:
+					wrong.append("%s: %s" % [id, what])
+	_check("the Collections: every set gives something, every entry exists and has its picture", wrong.is_empty() and sets.size() == 17 and ids.size() == 85, ", ".join(wrong))
+	var player: Player3D = _add_player(world)
+	var rewards: ExperienceRewards = ExperienceRewards.new()
+	root.add_child(rewards)
+	rewards.setup(world, player, [])
+	var all: Collections = Collections.new()
+	root.add_child(all)
+	all.setup(player, world, rewards, [])
+	var told: Array[String] = []
+	all.found.connect(func(e: Dictionary, _s: CollectionSet, _w: bool) -> void: told.append("found " + e["id"]))
+	all.entry_done.connect(func(e: Dictionary, _s: CollectionSet) -> void: told.append("done " + e["id"]))
+	all.set_done.connect(func(s: CollectionSet) -> void: told.append("set " + s.id))
+	var beasts: CollectionSet = CollectionSet.of("beasts")[0]
+	var first: Dictionary = beasts.entries[0]
+	for n: int in int(first["need"]) + 2:
+		all._count("beasts", first["id"], 1)
+	_check("a kind is told when first met and when there are enough of it, and counts no further", told == (["found " + first["id"], "done " + first["id"]] as Array[String]) and all.have(first["id"]) == int(first["need"]), str(told))
+	var trove: Dictionary = CollectionSet.of("treasures")[0].entries[0]
+	player.inventory.add(ItemDefinition.by_id(trove["id"]), 1)
+	var place: Dictionary = CollectionSet.of("places")[0].entries[0]
+	rewards.discovered.emit(place["name"])
+	all._count("herbs", first["id"], 1)
+	_check("treasures count when they come into the backpack, places when they are discovered", all.have(trove["id"]) == 1 and all.have(place["id"]) == 1)
+	_check("a set not whole gives nothing", not all.claim(beasts) and all.waiting().is_empty())
+	told.clear()
+	for e: Dictionary in beasts.entries:
+		all._count("beasts", e["id"], int(e["need"]))
+	var stat: StringName = StringName((beasts.bonus.keys() as Array)[0])
+	var before: float = player.stats.total(stat)
+	var got: Array = []
+	all.rewarded.connect(func(xp: int, coins: int, items: Dictionary) -> void: got.append([xp, coins, items]))
+	_check("a whole set waits for the player", told.back() == "set " + beasts.id and all.waits(beasts) and all.waiting().size() == 1)
+	var once: bool = all.claim(beasts)
+	_check("... and gives its reward once: experience, a thing for the home, a bonus for good", once and not all.claim(beasts) and got == [[beasts.xp, 0, {beasts.item: 1}]]
+		and is_equal_approx(player.stats.total(stat) - before, float(beasts.bonus[String(stat)])), "%s %s" % [got, player.stats.total(stat) - before])
+	var state: Dictionary = JSON.parse_string(JSON.stringify(all.save_state()))
+	state["counts"]["a_beast_long_gone"] = 3
+	state["taken"].append("a_set_long_gone")
+	var next: Player3D = _add_player(world)
+	var later: Collections = Collections.new()
+	root.add_child(later)
+	later.setup(next, world, rewards, [])
+	var bare: float = next.stats.total(stat)
+	later.load_state(state)
+	_check("the Collections come back with the journey, the bonus too", later.counts == all.counts and later.taken == all.taken and is_equal_approx(next.stats.total(stat) - bare, float(beasts.bonus[String(stat)])))
+	# a journey from before the Collections
+	var old: Collections = Collections.new()
+	root.add_child(old)
+	old.setup(player, world, rewards, [])
+	rewards.seen[place["name"]] = true
+	var loud: Array[int] = [0]
+	old.found.connect(func(_e: Dictionary, _s: CollectionSet, _w: bool) -> void: loud[0] += 1)
+	old.catch_up()
+	_check("an old journey gets what it has and has seen, quietly", old.have(trove["id"]) == 1 and old.have(place["id"]) == 1 and loud[0] == 0)
+	# the journal
+	var log: QuestLog = QuestLog.new()
+	root.add_child(log)
+	var n: int = 0
+	for q: QuestDefinition in QuestDefinition.load_all().values():
+		log.quests[q.id] = {"state": ["active", "ready", "done"][n % 3], "steps": q.objectives.map(func(_o: Dictionary) -> int: return 0), "choice": ""}
+		n += 1
+	var journal: QuestJournal = QuestJournal.new()
+	root.add_child(journal)
+	journal.setup(log, all)
+	journal.set_open(true)
+	await process_frame
+	var bare_quests: PackedStringArray = []
+	for t: int in 3:
+		journal.quests._open_tab(t)
+		for id: String in journal.quests.ids_in(t):
+			var q: QuestDefinition = QuestDefinition.by_id(id)
+			journal.quests.open_quest(q)
+			await process_frame
+			if BookPage.place(journal.quests._scene(q)[1]) == null or BookPage.small("npc_" + q.giver) == null:
+				bare_quests.append(id)
+			for o: Dictionary in q.objectives:
+				if o["kind"] != "night" and JournalQuests._picture(o) == null:
+					bare_quests.append("%s: %s %s" % [id, o["kind"], o.get("target", "")])
+	var smelt: QuestDefinition = QuestDefinition.by_id("story_furnace")
+	log.quests[smelt.id] = {"state": "active", "steps": [1, 0, 0], "choice": ""}
+	journal.quests.open_quest(smelt)
+	var now: int = journal.quests._shown(smelt)
+	journal.quests.open_step(0)
+	var asked: int = journal.quests._shown(smelt)
+	journal.quests.open_quest(QuestDefinition.by_id("bram_letter"))
+	journal.quests.open_quest(smelt)
+	_check("a click on a step shows it, a quest opened anew its step of now", now == 1 and asked == 0 and journal.quests._shown(smelt) == 1, "%d %d" % [now, asked])
+	_check("every quest's page has its pictures", bare_quests.is_empty(), ", ".join(bare_quests))
+	var one: QuestDefinition = QuestDefinition.by_id(journal.quests.ids_in(0)[0])
+	journal.quests._open_tab(0)
+	journal.quests.open_quest(one)
+	log.tracked.clear()
+	for k: int in 3:
+		await process_frame
+	var track: Rect2 = Rect2(QuestJournal.RX + QuestJournal.RW - 306, QuestJournal.H - 107, 132, 44)
+	var pressed: bool = journal.quests.press(track.get_center())
+	_check("Track on a quest's page tracks it", pressed and log.tracked.has(one.id), str(track))
+	journal.open_half(1)
+	for s: CollectionSet in sets:
+		for i: int in s.entries.size():
+			journal.sets.open_set(s, i)
+			await process_frame
+	journal.open_half(1)
+	await process_frame
+	journal.sets.press(Vector2(QuestJournal.RX + 300, 560))
+	_check("a kind's card opens its first set", journal.sets.chosen != null and journal.half == 1)
+	journal.quests.chosen = null
+	journal._claim(beasts)
+	_check("a set is claimed only once", not journal.feast.visible)
+	all.taken.clear()
+	journal._claim(beasts)
+	for k: int in 3:
+		await process_frame
+	var feast: bool = journal.feast.visible
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	journal._unhandled_input(esc)
+	_check("claiming shows the feast, Esc leaves it and the journal stays open", feast and not journal.feast.visible and journal.is_open)
+	journal.set_open(false)
+	paused = false
+	for node: Node in [journal, log, old, later, all, rewards, next, player]:
+		node.queue_free()
 	await process_frame
 
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lost_keepsakes"
+category = "treasures"
+order = 8
+display_name = "Five Lost Keepsakes"
+line = "Each was a promise once. The wood kept them all."
+whole = "Five promises, and somebody to hold them again."
+xp = 300
+item = "statue"
+bonus = {"crit_chance": 0.03}
+entries = Array[Dictionary]([{"id": "ring_of_vitality", "name": "Ring of Vitality", "need": 1, "where": "A rare find", "words": "Warm, like something alive. Nobody remembers whose hand it left.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:giant_bear", "chest:ancient_chest", "chest:bandit_chest"]}, {
+"id": "hunters_pendant", "name": "Hunter's Pendant", "need": 1, "where": "An uncommon find", "words": "For luck, and for straight aim. The hunter had one of the two.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "chest:bandit_chest", "chest:wooden_chest"]}, {
+"id": "forest_amulet", "name": "Forest Amulet", "need": 1, "where": "A rare find", "words": "Green glass with a leaf that never withers.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:corrupted_treant", "chest:ancient_chest", "chest:boss_chest"]}, {
+"id": "goblins_lucky_coin", "name": "Goblin's Lucky Coin", "need": 1, "where": "An uncommon find", "words": "It was not lucky for the goblin.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:goblin_chief", "chest:bandit_chest"]}, {
+"id": "ancient_ring", "name": "Ancient Ring", "need": 1, "where": "A find the songs are about", "words": "The letters move when you look away.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:ancient_guardian", "chest:ancient_chest", "chest:boss_chest"]}])

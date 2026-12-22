@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "restless_dark"
+category = "beasts"
+order = 2
+display_name = "The Restless Dark"
+line = "They come out when decent folk bar the door."
+whole = "The dark is only dark again."
+xp = 350
+item = "crossed_shields"
+bonus = {"poison_resistance": 0.1}
+entries = Array[Dictionary]([{"id": "giant_spider", "name": "Giant Spider", "need": 10, "where": "Around level 7  ·  caves and hollow stones", "words": "The web is not the trap. The web is how it listens.", "hint": "Something you have not met yet. Look for it: caves and hollow stones.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spider_silk", "item:venom_sac", "item:monster_essence", "item:ancient_druid_boots"]}, {
+"id": "forest_slime", "name": "Forest Slime", "need": 10, "where": "Around level 2  ·  mires and wet hollows", "words": "It has no eyes, no bones and no plans. It finds you anyway.", "hint": "Something you have not met yet. Look for it: mires and wet hollows.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:slime_gel", "item:monster_essence"]}, {
+"id": "forest_skeleton", "name": "Forest Skeleton", "need": 15, "where": "Around level 6  ·  ruins and old battlefields", "words": "It still stands its watch. Nobody came to tell it the war is over.", "hint": "Something you have not met yet. Look for it: ruins and old battlefields.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:animal_bone", "item:wooden_arrow", "item:bone_dagger", "item:guardian_iron_boots", "item:guardian_iron_pants"]}, {
+"id": "forest_bandit", "name": "Forest Bandit", "need": 15, "where": "Around level 5  ·  hideouts by the roads", "words": "Most were soldiers once. They kept the swords.", "hint": "Something you have not met yet. Look for it: hideouts by the roads.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:leather", "item:wooden_arrow", "item:iron_dagger", "item:shadow_scout_pants"]}])

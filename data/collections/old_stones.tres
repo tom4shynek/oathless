@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "old_stones"
+category = "places"
+order = 13
+display_name = "The Old Stones"
+line = "Someone built here before there were words for it."
+whole = "Six circles, and the same star above each."
+xp = 350
+item = "candelabra"
+bonus = {"ranged_speed": 0.03}
+entries = Array[Dictionary]([{"id": "ancient_ruins", "name": "Ancient Ruins", "need": 1, "where": "Around level 6  ·  north-east of the homestead", "words": "The stair goes up to a door, and the door to the sky.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:ancient_guardian", "creature:forest_skeleton", "chest:ancient_chest"]}, {
+"id": "ancient_forest_shrine", "name": "Ancient Forest Shrine", "need": 1, "where": "Around level 8  ·  south-east of the homestead", "words": "Somebody still sweeps the steps. Nobody has met them.", "hint": "The map is still blank there. It lies south-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_treant", "chest:boss_chest", "chest:ancient_chest"]}, {
+"id": "serpent_stones", "name": "Serpent Stones", "need": 1, "where": "Around level 9  ·  west of the homestead", "words": "Walk round it and the serpent's head is always behind you.", "hint": "The map is still blank there. It lies west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_skeleton", "creature:forest_slime", "chest:ancient_chest"]}, {
+"id": "fallen_spires", "name": "Fallen Spires", "need": 1, "where": "Around level 14  ·  far to the north-west", "words": "They fell inwards, all on one night, all towards the middle.", "hint": "The map is still blank there. It lies far to the north-west.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:ancient_guardian", "creature:forest_skeleton", "chest:ancient_chest"]}, {
+"id": "blackroot_shrine", "name": "Blackroot Shrine", "need": 1, "where": "Around level 15  ·  far to the south-west", "words": "The roots grew over the altar, or out of it.", "hint": "The map is still blank there. It lies far to the south-west.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_treant", "chest:ancient_chest"]}, {
+"id": "adder_stones", "name": "Adder Stones", "need": 1, "where": "Around level 16  ·  far to the south-east", "words": "Warm at midnight. The adders know.", "hint": "The map is still blank there. It lies far to the south-east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_skeleton", "creature:forest_slime", "chest:ancient_chest"]}])

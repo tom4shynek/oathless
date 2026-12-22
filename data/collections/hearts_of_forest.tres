@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hearts_of_forest"
+category = "treasures"
+order = 11
+display_name = "Hearts of the Forest"
+line = "Put them together and the room grows warm."
+whole = "Five hearts, one beat."
+xp = 600
+item = "banner_green"
+bonus = {"health": 10.0}
+entries = Array[Dictionary]([{"id": "treant_core", "name": "Treant Core", "need": 1, "where": "A humble find", "words": "The ember heart of a corrupted tree.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:blighted_treant", "creature:corrupted_treant", "creature:elder_treant", "chest:boss_chest"]}, {
+"id": "primal_essence", "name": "Primal Essence", "need": 1, "where": "A rare find", "words": "What the forest was before it was a forest.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "creature:ancient_guardian", "creature:corrupted_treant", "creature:elder_treant", "creature:giant_bear"]}, {
+"id": "guardians_heart", "name": "Guardian's Heart", "need": 1, "where": "A find the songs are about", "words": "It still beats, about once an hour.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:ancient_guardian", "chest:boss_chest"]}, {
+"id": "guardian_seed", "name": "Guardian Seed", "need": 1, "where": "A find the songs are about", "words": "Small enough for a pocket, patient enough for a thousand years.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:corrupted_guardian"]}, {
+"id": "forest_heart", "name": "Forest Heart", "need": 1, "where": "A find the songs are about", "words": "The Guardian's heart. It beats for the whole wood now.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:corrupted_guardian"]}])

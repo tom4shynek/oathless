@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "healers_meadow"
+category = "herbs"
+order = 5
+display_name = "The Healer's Meadow"
+line = "Five herbs every healer knows by smell alone."
+whole = "Wren would nod at this. Wren does not nod often."
+xp = 150
+item = "herb_rack"
+bonus = {"food_healing": 0.1}
+entries = Array[Dictionary]([{"id": "greenleaf", "name": "Greenleaf", "need": 10, "where": "Meadows and light woods", "words": "The healer's first herb. Grows almost anywhere with light.", "hint": "Nobody has pressed this one into the book yet. It grows here: meadows and light woods.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:banner_green", "item:block_willow", "item:herb_rack", "item:herb_stew", "item:potted_fern"]}, {
+"id": "white_blossom", "name": "White Blossom", "need": 10, "where": "Meadows and birch woods", "words": "Sweet-smelling and calming. Bees sleep in it.", "hint": "Nobody has pressed this one into the book yet. It grows here: meadows and birch woods.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:flower_box", "item:healing_bandage"]}, {
+"id": "bloodroot", "name": "Bloodroot", "need": 10, "where": "Marshes and the edges of ponds", "words": "Its sap is red. Likes damp soil, and does not wash off your hands.", "hint": "Nobody has pressed this one into the book yet. It grows here: marshes and the edges of ponds.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:health_potion"]}, {
+"id": "wild_berry", "name": "Wild Berries", "need": 10, "where": "Bushes at the edge of the woods", "words": "Sour, filling, safe. The birds agree about two of the three.", "hint": "Nobody has pressed this one into the book yet. It grows here: bushes at the edge of the woods.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:banner_red", "item:berry_snack", "item:rug_woven", "item:vegetable_bed"]}, {
+"id": "sunpetal", "name": "Sunpetal", "need": 10, "where": "Open meadows", "words": "Follows the sun across the meadows, and sulks in the rain.", "hint": "Nobody has pressed this one into the book yet. It grows here: open meadows.", "counted": "PICKED", "head": "WANTED BY", "slots": ["npc:maud"]}])

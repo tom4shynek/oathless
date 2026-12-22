@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "miners_shelf"
+category = "treasures"
+order = 9
+display_name = "The Miner's Shelf"
+line = "Six stones, heaviest at the back."
+whole = "Tor says the shelf will not hold. Tor built the shelf."
+xp = 250
+item = "fire_pit"
+bonus = {"harvest_yield": 0.05}
+entries = Array[Dictionary]([{"id": "flint", "name": "Flint", "need": 1, "where": "A humble find", "words": "Splits into edges sharp enough to cut with.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock", "note:explorers_map:Lying in the woods"]}, {
+"id": "coal", "name": "Coal", "need": 1, "where": "A humble find", "words": "Burns long and hot. A forest that waited a very long time.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock"]}, {
+"id": "copper_ore", "name": "Copper Ore", "need": 1, "where": "A humble find", "words": "Green crust over soft red metal.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock", "chest:bandit_chest"]}, {
+"id": "iron_ore", "name": "Iron Ore", "need": 1, "where": "A humble find", "words": "Heavy, rust-streaked stone. Every sword starts out this ugly.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock"]}, {
+"id": "crystal_shard", "name": "Crystal Shard", "need": 1, "where": "A humble find", "words": "Hums faintly when held.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock", "creature:goblin_mage", "creature:goblin_shaman", "chest:ancient_chest", "chest:boss_chest"]}, {
+"id": "ancient_stone", "name": "Ancient Stone", "need": 1, "where": "A humble find", "words": "A block cut by people nobody remembers.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock", "creature:ancient_guardian", "chest:ancient_chest"]}])

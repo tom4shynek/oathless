@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heart_of_blight"
+category = "places"
+order = 16
+display_name = "Heart of the Blight"
+line = "North, where the green turns wrong."
+whole = "You walked the whole wound, and the wood felt every step."
+xp = 700
+item = "fireplace"
+bonus = {"execute": 0.08}
+entries = Array[Dictionary]([{"id": "blight_gate", "name": "Thorngate", "need": 1, "where": "Around level 14  ·  north-east of the homestead", "words": "The thorns grew into a gate. A gate means somebody is expected.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "wardens_rest", "name": "Wardens' Rest", "need": 1, "where": "Around level 15  ·  north-east of the homestead", "words": "The last wardens lie here with their faces to the north.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "", "slots": []}, {
+"id": "weeping_pools", "name": "Weeping Pools", "need": 1, "where": "Around level 16  ·  far to the north-east", "words": "The water runs up, a little, when you are not looking.", "hint": "The map is still blank there. It lies far to the north-east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "hollow_giant", "name": "The Hollow Giant", "need": 1, "where": "Around level 17  ·  far to the north", "words": "The greatest tree of the wood, and nothing inside but light.", "hint": "The map is still blank there. It lies far to the north.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "bone_glade", "name": "Glade of Bones", "need": 1, "where": "Around level 18  ·  far to the north", "words": "Every animal that came to be healed.", "hint": "The map is still blank there. It lies far to the north.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "thornheart", "name": "Thornheart", "need": 1, "where": "Around level 19  ·  far to the north-west", "words": "Put a hand on the ground here. It has a pulse.", "hint": "The map is still blank there. It lies far to the north-west.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "withered_circle", "name": "Withered Circle", "need": 1, "where": "Around level 20  ·  far to the north-east", "words": "Mother Elm had sisters. They stood in a ring.", "hint": "The map is still blank there. It lies far to the north-east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
+"id": "guardian_hollow", "name": "Guardian's Hollow", "need": 1, "where": "Around level 22  ·  far to the north", "words": "The oath was sworn here. So was the other one.", "hint": "The map is still blank there. It lies far to the north.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_guardian"]}, {
+"id": "ancient_grove", "name": "Ancient Grove", "need": 1, "where": "Around level 22  ·  far to the north", "words": "Behind all of it, a few trees that never heard of the blight.", "hint": "The map is still blank there. It lies far to the north.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["chest:wardens_chest"]}])

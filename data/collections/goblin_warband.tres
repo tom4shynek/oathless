@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "goblin_warband"
+category = "beasts"
+order = 1
+display_name = "The Goblin Warband"
+line = "Small, loud and never alone."
+whole = "Tonight the drums are quiet. They are counting who is left."
+xp = 350
+item = "weapon_rack"
+bonus = {"melee_speed": 0.03}
+entries = Array[Dictionary]([{"id": "forest_goblin", "name": "Forest Goblin", "need": 20, "where": "Around level 3  ·  camps along the paths", "words": "Everything it carries belonged to somebody else last week.", "hint": "Something you have not met yet. Look for it: camps along the paths.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:wood", "item:wooden_arrow", "item:wooden_shield", "item:stone_sword"]}, {
+"id": "goblin_mage", "name": "Goblin Mage", "need": 10, "where": "Around level 3  ·  at the back of any camp", "words": "It learned one word of fire, and shouts it.", "hint": "Something you have not met yet. Look for it: at the back of any camp.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:crystal_shard"]}, {
+"id": "goblin_shaman", "name": "Goblin Shaman", "need": 3, "where": "Around level 7  ·  the encampment", "words": "The old bones on its staff still have opinions.", "hint": "Something you have not met yet. Look for it: the encampment.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:coin", "item:crystal_shard", "item:monster_essence", "item:primal_essence"]}, {
+"id": "goblin_chief", "name": "Goblin Chieftain", "need": 1, "where": "Around level 9  ·  the great hut of the encampment", "words": "It wears the lucky coin on a string. The luck was the coin's.", "hint": "Something you have not met yet. Look for it: the great hut of the encampment.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:leather", "item:goblins_lucky_coin", "item:copper_sword", "item:guardian_iron_chestplate"]}])

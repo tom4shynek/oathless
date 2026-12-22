@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dens_and_hollows"
+category = "places"
+order = 12
+display_name = "Dens and Hollows"
+line = "Every one of them has somebody at home."
+whole = "You have knocked on every door that has teeth."
+xp = 300
+item = "lantern_post"
+bonus = {"experience": 0.05}
+entries = Array[Dictionary]([{"id": "wolf_territory", "name": "Wolf Territory", "need": 1, "where": "Around level 5  ·  north-west of the homestead", "words": "Bones by the door, sorted by size. Wolves are tidier than people say.", "hint": "The map is still blank there. It lies north-west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:alpha_wolf", "creature:wolf", "chest:wooden_chest"]}, {
+"id": "forest_cave", "name": "Forest Cave", "need": 1, "where": "Around level 7  ·  east of the homestead", "words": "The miners left in a hurry. The lamp by the gate still burns.", "hint": "The map is still blank there. It lies east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:giant_spider", "chest:wooden_chest"]}, {
+"id": "bear_territory", "name": "Bear Territory", "need": 1, "where": "Around level 6  ·  west of the homestead", "words": "The honey trees are all broken on the same side.", "hint": "The map is still blank there. It lies west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:giant_bear", "creature:bear", "chest:wooden_chest"]}, {
+"id": "deepdelve", "name": "Deepdelve Cave", "need": 1, "where": "Around level 13  ·  far to the west", "words": "They dug until something down there dug back.", "hint": "The map is still blank there. It lies far to the west.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:giant_spider", "chest:wooden_chest"]}, {
+"id": "moonfang_den", "name": "Moonfang Den", "need": 1, "where": "Around level 12  ·  far to the east", "words": "On clear nights the whole hill sings.", "hint": "The map is still blank there. It lies far to the east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:alpha_wolf", "creature:wolf", "chest:wooden_chest"]}, {
+"id": "grizzly_dell", "name": "Grizzly Dell", "need": 1, "where": "Around level 13  ·  far to the east", "words": "A quiet green dell. Ask yourself why it is quiet.", "hint": "The map is still blank there. It lies far to the east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:giant_bear", "creature:bear", "chest:wooden_chest"]}])

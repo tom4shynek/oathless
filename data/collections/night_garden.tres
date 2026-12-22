@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "night_garden"
+category = "herbs"
+order = 6
+display_name = "The Night Garden"
+line = "A garden nobody planted, open only after dusk."
+whole = "They open when nobody is looking. You looked."
+xp = 200
+item = "flower_box"
+bonus = {"forage_yield": 0.1}
+entries = Array[Dictionary]([{"id": "moonflower", "name": "Moonflower", "need": 10, "where": "Glades and birch woods", "words": "Opens in glades, palest at night.", "hint": "Nobody has pressed this one into the book yet. It grows here: glades and birch woods.", "counted": "PICKED", "head": "WANTED BY", "slots": ["npc:wren"]}, {
+"id": "glowcap", "name": "Glowcap", "need": 10, "where": "Old woods and mires", "words": "A mushroom that lights dark places. Something eats them; you never see what.", "hint": "Nobody has pressed this one into the book yet. It grows here: old woods and mires.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:mushroom_soup"]}, {
+"id": "nightshade", "name": "Nightshade", "need": 10, "where": "Old woods, mires and the blight", "words": "Deadly, and useful for it.", "hint": "Nobody has pressed this one into the book yet. It grows here: old woods, mires and the blight.", "counted": "PICKED", "head": "WANTED BY", "slots": ["npc:nan", "npc:wren"]}, {
+"id": "mooncap", "name": "Mooncap", "need": 10, "where": "Under the oldest trees", "words": "Shines on as long as nobody speaks.", "hint": "Nobody has pressed this one into the book yet. It grows here: under the oldest trees.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:druid_armor_boots", "item:druid_armor_robe", "item:shadow_scout_hood", "item:wildwood_druid_hood", "item:wooden_wand"]}])

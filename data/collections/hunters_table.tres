@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hunters_table"
+category = "treasures"
+order = 10
+display_name = "The Hunter's Table"
+line = "What is left when the hunt is over."
+whole = "Nothing wasted. That was always the bargain."
+xp = 250
+item = "armchair"
+bonus = {"pickup_reach": 0.5}
+entries = Array[Dictionary]([{"id": "feather", "name": "Feather", "need": 1, "where": "A humble find", "words": "For arrows. It flew once, and will again.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:explorers_map:Lying in the woods"]}, {
+"id": "wolf_pelt", "name": "Wolf Pelt", "need": 1, "where": "A humble find", "words": "Thick grey winter fur.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "creature:wolf"]}, {
+"id": "bear_claw", "name": "Bear Claw", "need": 1, "where": "An uncommon find", "words": "As long as a finger and just as crooked.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:bear", "creature:giant_bear"]}, {
+"id": "spider_silk", "name": "Spider Silk", "need": 1, "where": "A humble find", "words": "Thin, and stronger than rope.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:giant_spider"]}, {
+"id": "venom_sac", "name": "Venom Sac", "need": 1, "where": "A humble find", "words": "Handle with care. Then wash the hand.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:giant_spider"]}])

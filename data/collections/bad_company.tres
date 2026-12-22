@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CollectionSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/collections/collection_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bad_company"
+category = "places"
+order = 15
+display_name = "Bad Company"
+line = "You will be offered a drink. Say no."
+whole = "They know your face. For once that is their problem."
+xp = 350
+item = "banner_red"
+bonus = {"coins": 0.1}
+entries = Array[Dictionary]([{"id": "bandit_hideout", "name": "Bandit Hideout", "need": 1, "where": "Around level 5  ·  south of the homestead", "words": "Three tents, one fire and nobody's real name.", "hint": "The map is still blank there. It lies south of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_bandit", "chest:bandit_chest"]}, {
+"id": "witch_hollow", "name": "Witches' Hollow", "need": 1, "where": "Around level 10  ·  north-west of the homestead", "words": "The kettle is always on. Do not ask what for.", "hint": "The map is still blank there. It lies north-west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_treant", "creature:giant_spider", "chest:ancient_chest", "chest:wooden_chest"]}, {
+"id": "cutthroat_camp", "name": "Cutthroat Camp", "need": 1, "where": "Around level 12  ·  far to the south", "words": "Rook sleeps a little apart from the others, with one eye open.", "hint": "The map is still blank there. It lies far to the south.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_bandit", "chest:bandit_chest"]}, {
+"id": "crones_bog", "name": "Crone's Bog", "need": 1, "where": "Around level 17  ·  far to the south-east", "words": "The lights over the water want to show you something.", "hint": "The map is still blank there. It lies far to the south-east.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_treant", "creature:giant_spider", "chest:ancient_chest", "chest:wooden_chest"]}])
