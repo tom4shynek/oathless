@@ -1,7 +1,7 @@
 extends SceneTree
 ## Isolated tests of the 3D world and the walking player (no main scene):
 ##   godot --headless --path . --script res://tools/tests/test_world3d.gd
-## Exit code 0 = all passed.
+## Exit code 0 = all passed. `-- --part=1` (2, 3) runs a third of it, so the three can run side by side.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
@@ -25,52 +25,59 @@ func _run() -> void:
 	var world: ForestWorld = ForestWorld.new()
 	world.skip = "env,fx"
 	root.add_child(world)
-	_test_world(world)
-	_test_expansion(world)
-	_test_wild_sites(world)
-	await _test_player(world)
-	await _test_moves(world)
-	await _test_gathering(world)
-	await _test_combat(world)
-	await _test_stronghold(world)
-	await _test_maps(world)
-	await _test_foraging(world)
-	await _test_treasure(world)
-	await _test_backpack(world)
-	await _test_progress(world)
-	await _test_bow(world)
-	await _test_skills(world)
-	await _test_windows(world)
-	await _test_crafting(world)
-	await _test_waystone(world)
-	_test_enemy_kit()
-	await _test_tempers(world)
-	await _test_wildlife(world)
-	await _test_white_stag(world)
-	await _test_enchanting(world)
-	_test_grove(world)
-	await _test_guardian(world)
-	_test_kit(world)
-	_test_creature_kit()
-	_test_location_kit()
-	_test_resource_kit()
-	_test_item_kit()
-	_test_stations()
-	_test_chests()
-	_test_weapon_kit()
-	_test_armor()
-	_test_new_hero()
-	await _test_loading_screen()
-	await _test_title()
-	await _test_saves(world)
-	_test_pause()
-	await _test_explored(world)
-	await _test_carried_things(world)
-	await _test_building(world)
-	_test_quests(world)
-	await _test_quest_world(world)
-	await _test_story(world)
-	_test_levels(world)
+	var part: int = 0  # all
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--part="):
+			part = a.get_slice("=", 1).to_int()
+	if part in [0, 1]:
+		_test_world(world)
+		_test_expansion(world)
+		_test_wild_sites(world)
+		await _test_player(world)
+		await _test_moves(world)
+		await _test_gathering(world)
+		await _test_combat(world)
+		await _test_stronghold(world)
+		await _test_maps(world)
+		await _test_foraging(world)
+		await _test_treasure(world)
+		await _test_backpack(world)
+	if part in [0, 2]:
+		await _test_progress(world)
+		await _test_bow(world)
+		await _test_skills(world)
+		await _test_windows(world)
+		await _test_crafting(world)
+		await _test_waystone(world)
+		_test_enemy_kit()
+		await _test_tempers(world)
+		await _test_wildlife(world)
+	if part in [0, 3]:
+		await _test_white_stag(world)
+		await _test_enchanting(world)
+		_test_grove(world)
+		await _test_guardian(world)
+		_test_kit(world)
+		_test_creature_kit()
+		_test_location_kit()
+		_test_resource_kit()
+		_test_item_kit()
+		_test_stations()
+		_test_chests()
+		_test_weapon_kit()
+		_test_armor()
+		_test_new_hero()
+		await _test_loading_screen()
+		await _test_title()
+		await _test_saves(world)
+		_test_pause()
+		await _test_explored(world)
+		await _test_carried_things(world)
+		await _test_building(world)
+		_test_quests(world)
+		await _test_quest_world(world)
+		await _test_story(world)
+		_test_levels(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -2669,6 +2676,8 @@ func _test_explored(world: ForestWorld) -> void:
 	root.add_child(view)
 	view.setup(world, player, null, seen)
 	_check("mist: the map shows marks only there", view._visible(view.world_to_local(away), 5.0) and not view._visible(view.world_to_local(WorldPlaces.centre("serpent_stones")), 5.0))
+	view.view_size = ForestTerrain.SIZE
+	_check("mist: a quest's goal is shown in it all the same", view._in_view(view.world_to_local(world.scatter.sites["trapper_cabin"]), 10.0) and not view._visible(view.world_to_local(world.scatter.sites["trapper_cabin"]), 10.0))
 	var state: Dictionary = JSON.parse_string(JSON.stringify(seen.save_state()))
 	var other: ExploredMap = ExploredMap.new()
 	other.load_state(state)
@@ -3325,6 +3334,11 @@ func _test_story(world: ForestWorld) -> void:
 		chained and built_in_ch1 == ["furnace", "tanning_rack", "weapon_station", "cooking_station"], str(built_in_ch1))
 	var forged: RecipeDefinition = load("res://data/recipes/forged_copper_sword.tres")
 	_check("the weapon station forges the first uncommon blade; there is no anvil any more", forged.stations.has("weapon_station") and not ResourceLoader.exists("res://data/stations/anvil.tres"))
+	var rising: String = ""
+	for q: QuestDefinition in QuestDefinition.load_all().values():
+		if q.after != "" and QuestDefinition.by_id(q.after).level > q.level:
+			rising += q.id + " "
+	_check("no quest has a lower level than the one it follows; Hides for Winter is for level 8", rising == "" and QuestDefinition.by_id("story_hides").level == 8, rising)
 	var kept: Dictionary = log.quests.duplicate(true)
 	var story_ids: Array[String] = []
 	for q: QuestDefinition in QuestDefinition.load_all().values():
@@ -3346,6 +3360,24 @@ func _test_story(world: ForestWorld) -> void:
 	_check("the main story always leads on: one next quest at a time, from the first to the last, its giver on the map", leads_on and log.leads().is_empty(), led)
 	log.quests = kept
 	log.tracked.clear()
+	for id: String in ["story_furnace"]:
+		log.quests[id] = {"state": "done", "steps": [1, 5, 7], "choice": ""}
+	var hides: QuestDefinition = QuestDefinition.by_id("story_hides")
+	log.quests[hides.id] = {"state": "active", "steps": [0, 0], "choice": ""}
+	var tor: NpcActor3D = qw.actors["tor"]
+	var tor_at: Vector2 = Vector2(tor.global_position.x, tor.global_position.z)
+	var to_tor: bool = qw.where(hides) == tor_at
+	log.quests[hides.id] = {"state": "ready", "steps": [1, 3], "choice": ""}
+	qw._refresh_all()
+	to_tor = to_tor and qw.where(hides) == tor_at and qw.mark_of(tor.npc) == "ready" and qw.mark_of(qw.actors["edric"].npc) != "ready"
+	qw.begin_talk(tor)
+	qw._on_answered(hides.id)
+	qw._on_answered("bye")
+	var went_on: bool = log.state(hides.id) == "done" and qw.talk.is_open and qw._page == "offer" and qw._quest.id == "story_weapons"
+	qw._on_answered("accept")
+	_check("the leather is brought to Tor, not back to Edric, and Tor goes straight on with the weapon bench", to_tor and went_on
+		and log.state("story_weapons") == "active" and not qw.talk.is_open and story.is_known("weapon_station"), "%s %s" % [to_tor, went_on])
+	log.quests.erase("story_weapons")
 	for id: String in ch1.slice(0, 6):
 		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
 	log.quests["story_burnt"] = {"state": "active", "steps": [1, 1, 0, 0], "choice": ""}

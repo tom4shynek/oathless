@@ -226,13 +226,13 @@ func _mark(n: NpcDefinition) -> Array:
 		if q == null:
 			continue
 		match log.state(qid):
-			"ready":
-				found.append(["ready", q.main])
 			"active":
 				found.append(["waiting", q.main])
 			"":
 				if offers(n, q):
 					found.append(["offer", q.main])
+	for q: QuestDefinition in _brought(n):
+		found.append(["ready", q.main])
 	for qid: String in log.quests:  # someone a quest sends the player to
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if log.state(qid) == "active":
@@ -405,10 +405,11 @@ static func e_name(id: String) -> String:
 	return (load(path) as EnemyDefinition).display_name if ResourceLoader.exists(path) else id.capitalize()
 
 
-## Where the quest's current step is to be done (or its giver, when it is ready or the step is anywhere).
+## Where the quest's current step is to be done (or whoever it is handed in to, when it is ready or the step is anywhere;
+## its giver while it is still to be taken).
 func where(q: QuestDefinition) -> Vector2:
 	var i: int = log.current_step(q)
-	var giver: NpcActor3D = actors.get(q.giver)
+	var giver: NpcActor3D = actors.get(q.handed_to() if log.quests.has(q.id) else q.giver)
 	var home: Vector2 = Vector2(giver.global_position.x, giver.global_position.z) if giver != null else QuestDefinition.spot(world, "homestead")
 	if log.state(q.id) != "active" or i >= q.objectives.size():
 		return home
@@ -472,8 +473,8 @@ func begin_talk(a: NpcActor3D) -> void:
 			var i: int = log.current_step(q)
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "talk" and q.objectives[i]["target"] == a.npc.id:
 				log.talked(a.npc.id)
-	for qid: String in a.npc.quests:
-		recheck(QuestDefinition.by_id(qid))
+	for q: QuestDefinition in _brought(a.npc):
+		recheck(q)
 	a.talking = true
 	a.process_mode = Node.PROCESS_MODE_ALWAYS
 	a.play("talk")
@@ -499,10 +500,20 @@ func offers(n: NpcDefinition, q: QuestDefinition) -> bool:
 	return true
 
 
+## The quests ready to be handed in to them (their own, or another's that ends with them).
+func _brought(n: NpcDefinition) -> Array[QuestDefinition]:
+	var out: Array[QuestDefinition] = []
+	for qid: String in log.quests:
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		if q != null and log.state(qid) == "ready" and q.handed_to() == n.id:
+			out.append(q)
+	return out
+
+
 ## The quests this giver has for the player now: to hand in, to take, taken.
 func quests_of(n: NpcDefinition) -> Array:
-	var out: Array = []
-	for want: String in ["ready", "", "active"]:
+	var out: Array = _brought(n).map(func(q: QuestDefinition) -> Array: return [q, "ready"])
+	for want: String in ["", "active"]:
 		for qid: String in n.quests:
 			var q: QuestDefinition = QuestDefinition.by_id(qid)
 			if q == null or log.state(qid) != want or (want == "" and not offers(n, q)):
@@ -562,7 +573,14 @@ func _on_answered(choice: String) -> void:
 		"waiting":
 			_greet()
 		"done":
-			_hand_in(_quest, "" if choice == "bye" else choice)
+			var over: QuestDefinition = _quest
+			_hand_in(over, "" if choice == "bye" else choice)
+			for q: QuestDefinition in log.leads():  # the same person goes on with the story: at once, without a new talk
+				if q.after == over.id and q.giver == _talking.npc.id:
+					_quest = q
+					_page = "offer"
+					talk.offer(_talking.npc, q)
+					return
 			talk.close()
 
 

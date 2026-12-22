@@ -213,7 +213,7 @@ QUESTS = {
         summary="Gather branches, stones, fibre and dry grass",
     ),
     "story_fire": dict(
-        giver="bram", name="A Fire of Your Own", level=1, kind="Prologue", main=True, chain="bram_firewood",
+        giver="bram", name="A Fire of Your Own", level=2, kind="Prologue", main=True, chain="bram_firewood",
         objectives=[("station", "campfire")],
         rewards=dict(xp=50, coin=0, items={"raw_meat": 2}),
         offer=T("My father built his first fire out in the clearing there. Good place. But it's your fire - put it where you like.", "Stones in a ring, branches in a cone, grass in the heart. You need no bench for that, only hands.",
@@ -239,7 +239,7 @@ QUESTS = {
         summary="Build a workbench, make an axe and a pick",
     ),
     "story_supper": dict(
-        giver="bram", name="Something to Eat", level=2, kind="Prologue", main=True, chain="story_bench",
+        giver="bram", name="Something to Eat", level=3, kind="Prologue", main=True, chain="story_bench",
         objectives=[("kill", "rabbit", 2, ""), ("craft", "roasted_meat", 2)],
         rewards=dict(xp=60, coin=0, items={"healing_bandage": 2}),
         offer=T("Berries fill the mouth, not the belly.", "Hares in the meadows - quick, but stupid as turnips. Two of them.", "Then roast the meat at your fire. You'll want food in you before the night."),
@@ -251,7 +251,7 @@ QUESTS = {
         summary="Hunt two hares and roast the meat",
     ),
     "story_sword": dict(
-        giver="bram", name="Bram's Old Chest", level=2, kind="Prologue", main=True, chain="story_supper",
+        giver="bram", name="Bram's Old Chest", level=3, kind="Prologue", main=True, chain="story_supper",
         objectives=[("use", "bram_chest", "homestead", "furn_chest_01")],
         rewards=dict(xp=60, coin=0, items={"scout_armor_tunic": 1, "scout_armor_boots": 1}),
         offer=T("There's an old chest about the yard. Hasn't been opened since before you were born.", "My old leathers are in it. Went with the sword, once.",
@@ -264,7 +264,7 @@ QUESTS = {
         summary="Take Bram's old leathers from the chest",
     ),
     "story_wolves": dict(
-        giver="bram", name="Wolves at the Fence", level=3, kind="Prologue", main=True, chain="story_sword",
+        giver="bram", name="Wolves at the Fence", level=4, kind="Prologue", main=True, chain="story_sword",
         objectives=[("night", ""), ("kill", "wolf", 26, "homestead"), ("kill", "alpha_wolf", 1, "homestead")],
         rewards=dict(xp=300, coin=15, items={"minor_health_potion": 3}),
         offer=T("Hear that? Not yet. You will.", "Every night this month they come down to the fence. More each time, and the big grey one behind them.",
@@ -277,7 +277,7 @@ QUESTS = {
         summary="Drive off the wolves at night",
     ),
     "bram_roof": dict(
-        giver="bram", name="A Roof for the Wanderer", level=3, kind="Prologue", main=True, chain="story_wolves", keep=True,
+        giver="bram", name="A Roof for the Wanderer", level=5, kind="Prologue", main=True, chain="story_wolves", keep=True,
         objectives=[("craft", "building_hammer", 1), ("station", "builder_bench"), ("gather", "block_wood", 20), ("build", "Foundations", 2), ("build", "Walls", 6), ("build", "Roofs", 2)],
         rewards=dict(xp=200, coin=15, items={"block_thatch": 20, "bed": 1}),
         offer=T("You can't sleep on my floor forever. My dog wants it back.", "Make yourself a hammer at the workbench. A Builder's Bench too, you know how now. Then wood blocks at that one.",
@@ -291,7 +291,7 @@ QUESTS = {
         summary="Build a shelter near the homestead",
     ),
     "bram_smoke": dict(
-        giver="bram", name="Smoke on the Hill", level=3, kind="Prologue", main=True, chain="bram_roof",
+        giver="bram", name="Smoke on the Hill", level=5, kind="Prologue", main=True, chain="bram_roof",
         objectives=[("go", "ruins"), ("find", "smoking_camp", "ruins", "camp_fire_01")],
         rewards=dict(xp=250, coin=20, items={"minor_health_potion": 3}),
         offer=T("See that smoke? Up on the plateau, by the old ruins.", "Nobody lives there. Nobody good.", "Have a look. Don't be a hero about it. Well. Be a small hero."),
@@ -300,9 +300,9 @@ QUESTS = {
         done=T("Goblins. On my hill.", "And they've a banner with them, you say? Torn, old, with a mark on it...", "...I know that mark. Sit down, lad. There's a story you'd best hear, and a smith you'd best meet."),
         journal="Smoke rises from the Plateau Ruins. Bram wants to know who made the fire.", summary="Find who lit the fire at the Plateau Ruins",
     ),
-    # ================================================================ the main story, Chapter I: Ashes and Iron (lv 3-8)
+    # ================================================================ the main story, Chapter I: Ashes and Iron (lv 6-10, as high as the hero really is by then)
     "story_iron": dict(
-        giver="bram", name="Iron?", level=3, kind="Chapter I", main=True, chain="bram_smoke",
+        giver="bram", name="Iron?", level=6, kind="Chapter I", main=True, chain="bram_smoke",
         objectives=[("talk", "tor")],
         rewards=dict(xp=60, coin=0, items={}),
         offer=T("That mark on the banner. Antlers round a blade. I carried a blade under it once.", "The Company. Captain Aldous Grey's men. They swore an oath to this wood, and they broke it, and the wood has not forgotten.",
@@ -316,7 +316,7 @@ QUESTS = {
         summary="Talk to Tor the smith",
     ),
     "story_ore": dict(
-        giver="tor", name="Stone and Ore", level=3, kind="Chapter I", main=True, chain="story_iron", keep=True,
+        giver="tor", name="Stone and Ore", level=6, kind="Chapter I", main=True, chain="story_iron", keep=True,
         objectives=[("gather", "copper_ore", 14, "copper_mine"), ("gather", "iron_ore", 10, "iron_mine"), ("gather", "coal", 18, "coal_mine")],
         rewards=dict(xp=120, coin=10, items={"stone": 15}),
         offer=T("Ore.", "Copper, green rock. Iron, red rock. Coal, black. Three old mines round here, one for each. They're on your map.", "A lot. Keep it. You'll smelt it yourself."),
@@ -329,7 +329,7 @@ QUESTS = {
         summary="Mine copper, iron and coal",
     ),
     "story_furnace": dict(
-        giver="tor", name="The Furnace", level=4, kind="Chapter I", main=True, chain="story_ore",
+        giver="tor", name="The Furnace", level=7, kind="Chapter I", main=True, chain="story_ore",
         objectives=[("station", "furnace"), ("craft", "iron_ingot", 5), ("craft", "copper_ingot", 7)],
         rewards=dict(xp=150, coin=10, items={}),
         offer=T("Furnace.", "Stone, and coal to wake it. Your workbench will do for the making. Set it where you like. Not by the straw.", "Then ingots. Iron and copper. Watch the colour, not the clock."),
@@ -341,20 +341,20 @@ QUESTS = {
         summary="Build the furnace, smelt ingots",
     ),
     "story_hides": dict(
-        giver="edric", name="Hides for Winter", level=4, kind="Chapter I", main=True, chain="story_furnace",
+        giver="edric", receiver="tor", name="Hides for Winter", level=8, kind="Chapter I", main=True, chain="story_furnace",
         objectives=[("station", "tanning_rack"), ("craft", "leather", 3)],
         rewards=dict(xp=140, coin=15, items={"animal_hide": 2}),
         offer=T("Tor sent you? Tor doesn't send. Tor points.", "Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience.",
-                "I'll show you the knots for a rack. Make it at your bench, put it up at your place - I won't have you dripping on my floor."),
+                "I'll show you the knots for a rack. Make it at your bench, put it up at your place - I won't have you dripping on my floor.", "No need to walk back up here after. The leather's for Tor. Bring it to him."),
         ask=[("Where do I get hides?", "Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother.")],
         accept="Show me.", decline="Another time.",
         waiting="Hides don't tan themselves. Neither do hunters.",
-        done=T("Good. Supple. You didn't hurry it.", "Take these too. And watch the north road - the goblins have been bold."),
-        journal="Edric the trapper teaches you to make a tanning rack. Make it at the Workbench, put it up where you like and tan three pieces of leather.",
+        done=T("Leather. Supple. Edric's knots.", "He sent two more hides down for you. That's Edric being friendly.", "Now. A blade."),
+        journal="Edric the trapper teaches you to make a tanning rack. Make it at the Workbench, put it up where you like, tan three pieces of leather and bring word to Tor the smith.",
         summary="Build a tanning rack, tan leather",
     ),
     "story_weapons": dict(
-        giver="tor", name="The Weapon Bench", level=5, kind="Chapter I", main=True, chain="story_hides",
+        giver="tor", name="The Weapon Bench", level=8, kind="Chapter I", main=True, chain="story_hides",
         objectives=[("station", "weapon_station"), ("craft", "copper_sword", 1), ("craft", "forged_copper_sword", 1)],
         rewards=dict(xp=220, coin=20, items={"minor_health_potion": 2}),
         offer=T("Bench.", "Iron in the vice, timber under it. Make it at your workbench. Put it where there's room to swing.", "A copper sword first. Then fold it. Fold it again. That's the one you keep."),
@@ -366,7 +366,7 @@ QUESTS = {
         summary="Build the weapon bench, forge a sword",
     ),
     "story_pantry": dict(
-        giver="maud", name="Maud's Pantry", level=5, kind="Chapter I", main=True, chain="story_weapons",
+        giver="maud", name="Maud's Pantry", level=8, kind="Chapter I", main=True, chain="story_weapons",
         objectives=[("station", "cooking_station"), ("craft", "herb_stew", 3)],
         rewards=dict(xp=160, coin=15, items={"berry_snack": 4}),
         offer=T("There you are. Tor says you've a sword now. Tor says six words a year, so I'm impressed.", "A sword won't feed you. Put up a proper hearth at your place - a pot, a hook, a bit of iron.",
@@ -379,7 +379,7 @@ QUESTS = {
         summary="Build a cooking station, cook stew",
     ),
     "story_burnt": dict(
-        giver="maud", name="Burnt Fields", level=6, kind="Chapter I", main=True, chain="story_pantry",
+        giver="maud", name="Burnt Fields", level=9, kind="Chapter I", main=True, chain="story_pantry",
         objectives=[("use", "burnt_haystack", "farm_fields", "story_burnt_01"), ("use", "burnt_cart", "farm_fields", "story_burnt_03"), ("kill", "forest_goblin", 6, "farm_fields"), ("use", "goblin_tracks", "farm_fields", "story_burnt_02")],
         rewards=dict(xp=280, coin=25, items={"herb_stew": 3}),
         offer=T("The haystacks. The cart. They've burnt the lower fields.", "Goblins. In daylight. They've never come so close.", "Go and look. If they're still about - well. You've a sword now."),
@@ -391,7 +391,7 @@ QUESTS = {
         summary="Look over the burnt fields",
     ),
     "story_scared_rock": dict(
-        giver="maud", name="The Scared Rock", level=6, kind="Chapter I", main=True, chain="story_burnt",
+        giver="maud", name="The Scared Rock", level=9, kind="Chapter I", main=True, chain="story_burnt",
         objectives=[("talk", "grimble")],
         rewards=dict(xp=80, coin=0, items={}),
         offer=T("Behind the goblin camp, where the palisade turns its back on the woods.", "There's a rock there that isn't a rock. It has ears. One and a half.", "His name's Grimble. Be kind. He's more frightened of them than we are."),
@@ -402,7 +402,7 @@ QUESTS = {
         summary="Find Grimble behind the encampment",
     ),
     "story_back_way": dict(
-        giver="grimble", name="The Back Way", level=6, kind="Chapter I", main=True, chain="story_scared_rock",
+        giver="grimble", name="The Back Way", level=9, kind="Chapter I", main=True, chain="story_scared_rock",
         objectives=[("follow", "grimble", "encampment_backway")],
         rewards=dict(xp=160, coin=20, items={"shaman_wand": 1}),
         offer=T("The shamans put up war totems. Big ones. Skulls and fire. Since then - so many goblins. All angry. All the time.", "The totems make them brave. Brave goblins are stupid goblins. Stupid goblins burn farms.",
@@ -415,7 +415,7 @@ QUESTS = {
         summary="Follow Grimble to the back way",
     ),
     "story_totems": dict(
-        giver="grimble", name="Totems Down", level=7, kind="Chapter I", main=True, chain="story_back_way",
+        giver="grimble", name="Totems Down", level=9, kind="Chapter I", main=True, chain="story_back_way",
         objectives=[("use", "war_totem_1", "encampment_tower_1", "story_wartotem_02"), ("use", "war_totem_2", "encampment_tower_2", "story_wartotem_02"), ("use", "war_totem_3", "encampment_tower_3", "story_wartotem_02")],
         rewards=dict(xp=330, coin=30, items={"minor_health_potion": 3}),
         offer=T("Three totems. Skulls on poles, fire in the middle. By the watchtowers.", "Kick them over. Spill the fire. The shamans will howl.", "Then the goblins remember they are small. Small goblins stay home."),
@@ -426,7 +426,7 @@ QUESTS = {
         summary="Bring down the three war totems",
     ),
     "story_chief": dict(
-        giver="grimble", name="Chief of the Encampment", level=8, kind="Chapter I", main=True, chain="story_totems",
+        giver="grimble", name="Chief of the Encampment", level=10, kind="Chapter I", main=True, chain="story_totems",
         objectives=[("kill", "goblin_chief", 1, ""), ("find", "company_banner", "encampment_hut", "story_banner_03")],
         rewards=dict(xp=500, coin=60, items={"minor_health_potion": 3}),
         offer=T("The Chief sits by the big fire. Biggest goblin. Loudest goblin.", "The flag is in his long hut, at the back. He sleeps under it.", "Grimble will wait here. Being a rock. A brave rock."),
@@ -437,7 +437,7 @@ QUESTS = {
         summary="Defeat the chief, take the banner",
     ),
     "story_waystone": dict(
-        giver="bram", name="The Waystone Wakes", level=8, kind="Chapter I", main=True, chain="story_chief",
+        giver="bram", name="The Waystone Wakes", level=10, kind="Chapter I", main=True, chain="story_chief",
         objectives=[("use", "waystone_tune", "waystone", "-")],
         rewards=dict(xp=300, coin=40, items={"minor_health_potion": 2}),
         offer=T("So it is the Company's. Antlers round a blade. I'd hoped never to see it again.", "There's one who'd know how it came to goblin hands. Aldous Grey, the old captain. He keeps the Beacon Tower, far to the east, and his own counsel.",

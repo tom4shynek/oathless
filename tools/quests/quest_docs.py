@@ -67,7 +67,7 @@ def quests_md():
                 md += ["- *Player:* %s  \n  *%s:* %s" % (a, npc["name"].split()[0], b)]
             md += ["- *Accept:* %s  ·  *Decline:* %s" % (q["accept"], q["decline"]), ""]
             md += ["**Steps:** " + " → ".join(step(o) for o in q["objectives"]), ""]
-            md += ["**While waiting:** %s" % q["waiting"], "", "**On hand-in:** " + " ".join(q["done"]), ""]
+            md += ["**While waiting:** %s" % q["waiting"], "", "**On hand-in%s:** " % ((" to " + Q.NPCS[q["receiver"]]["name"]) if q.get("receiver") else "") + " ".join(q["done"]), ""]
             if q.get("choice"):
                 c = q["choice"]
                 md += ["**Choice:** %s" % c["prompt"], ""] + ["- %s → %s (%s)" % (a, cid, rewards(r)) for a, cid, r in c["options"]] + [""]

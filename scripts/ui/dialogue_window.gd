@@ -278,7 +278,7 @@ func _show_card(q: QuestDefinition, progress: bool = false, rewards_only: bool =
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.custom_minimum_size.x = CARD - 36
 	_card_col.add_child(head)
-	_card_col.add_child(UiStyle.text("Side quest  ·  Level %d  ·  %s" % [q.level, q.area], 15, UiStyle.TEXT_DIM))
+	_card_col.add_child(UiStyle.text("%s  ·  Level %d  ·  %s" % ["Main story" if q.main else "Side quest", q.level, q.area], 15, MapView.STORY_BLUE if q.main else UiStyle.TEXT_DIM))
 	_card_col.add_child(UiStyle.rule())
 	if not rewards_only:
 		for o: Dictionary in q.objectives:

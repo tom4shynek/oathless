@@ -48,6 +48,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
+# ... a third of them (three such runs side by side take about half the time): add -- --part=1 (2, 3)
 # Re-import after adding/changing assets (also refreshes the class_name cache)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
@@ -246,6 +247,7 @@ python3 tools/quests/quest_docs.py
   `Story` (`main.story`) holds what the story gates: which station recipes the player knows (`is_known`, asked by `Crafting.knows` and `BuildMode.shows`; a step `("station", id)` teaches it, `teach()`, and is done when such a station is first put up, `on_placed()`; `BY_HAND` = campfire and workbench, known from the start; stations no quest teaches yet stay unknown), the empty start (`begin()`), raids of a step that kills at a site.
   Off = everything as before (old journeys, tests, showcase, `--unlock-all`). A person who stands before their cottage's door: `at_door=True`.
   The story never stops between two people: `QuestLog.leads()` = its next quest, still to be taken, shown in the tracker, the journal and on the maps (a "!" coin, also where he has not been yet) and announced when the one before is handed in. Every main quest must have exactly one that follows (`chain`, tested).
+  A quest handed in to another person than its giver: `receiver="tor"` in the plan (`QuestDefinition.handed_to()`); if that person has the next main quest, they offer it in the same talk.
   Chapter I (Ashes and Iron, `kind="Chapter I"` in `quest_plan.py`) follows the Prologue; its new things are kit models of `tools/blender/story_ch1.py` (`story_banner`, `story_wartotem`, `story_burnt`).
   A quest thing whose place starts with `encampment_` stands towards the encampment's middle; model `"-"` = nothing put there, the step is done at what stands (the Waystone, which takes the hero home only after "The Waystone Wakes": `WaystoneTravel.allowed`).
   Raids (a main step's "kill" at a site) never go to the encampment's sites.

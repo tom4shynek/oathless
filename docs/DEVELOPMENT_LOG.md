@@ -4,6 +4,9 @@
 ## 2026-12-22 – The main story leads on by itself
 
 - After a main quest is handed in, the next one shows at once: a banner, on top of the tracker ("Speak with Edric Tamsworth"), in the journal and as a blue goal on the maps, also where the player has not been yet (`QuestLog.leads()`). Before, a giver's sign stayed hidden in the map's mist and the story seemed to be over.
+- A quest's goal in the mist is drawn where it is, on the full map and the minimap (`MapView._in_view`); before, it was only an arrow on the map's edge until the place was discovered.
+- Quest levels follow the hero's real progress: the Prologue 1-5, Chapter I 6-10 (The Furnace 7, Hides for Winter 8, the chief 10; were 3-8). A side quest is never below the one it follows or the stations it needs (`build_quests.py` `level_of`). The level is only a label.
+- A quest may be handed in to somebody else than its giver (`QuestDefinition.receiver`, `receiver=` in the plan): Hides for Winter ends with Tor. When the same person has the story's next quest, they offer it in the same talk.
 - Showcase part `story_leads`.
 
 ## 2026-12-22 – Stations carried and put up anywhere, the Crafting page, storage chests

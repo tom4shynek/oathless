@@ -296,7 +296,7 @@ func _draw_marks() -> void:
 			if pin[1] == "goal" and not circle:
 				_goal(qp, pin[4] if pin.size() > 4 else 0, k, story)
 				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
-			elif _visible(qp, 10.0):
+			elif _visible(qp, 10.0) or (pin[1] == "goal" and _in_view(qp, 10.0)):
 				var qk: float = k
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
@@ -340,7 +340,7 @@ func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: V
 ## middle the quest's number (as in the QuestTracker); off the map, a pointer on its edge with the number.
 func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
 	var gold: Color = STORY_BLUE if story else Color(1.0, 0.8, 0.34)
-	if not _visible(p, 10.0):
+	if not _in_view(p, 10.0):
 		var dir: Vector2 = (p - size * 0.5).normalized()
 		var edge: Vector2 = size * 0.5 + dir * minf(absf(size.x * 0.5 / maxf(absf(dir.x), 0.001)), absf(size.y * 0.5 / maxf(absf(dir.y), 0.001))) - dir * 22.0
 		_pointer(edge, dir, gold)
@@ -481,8 +481,11 @@ func _known(at: Vector2) -> bool:
 
 ## In the view and not in the mist.
 func _visible(p: Vector2, margin: float) -> bool:
-	if not _known(local_to_world(p)):
-		return false
+	return _known(local_to_world(p)) and _in_view(p, margin)
+
+
+## In the view, in the mist or not (a quest's goal shows where it is even where the player has not been).
+func _in_view(p: Vector2, margin: float) -> bool:
 	if circle:
 		return p.distance_to(size * 0.5) < minf(size.x, size.y) * 0.5 - margin
 	return Rect2(Vector2.ZERO, size).grow(-margin * 0.5).has_point(p)

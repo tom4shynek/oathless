@@ -6,28 +6,28 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 |---|---|---|---|---|---|---|
 | 1 | **Wake Up** | Old Bram | 1 | Gather water ×1 | 20 XP, wild_berry ×4, short_sword ×1 |  |
 | 2 | **Kindling** | Old Bram | 1 | Gather branch ×8<br>Gather stone ×8<br>Gather plant_fiber ×4<br>Gather dry_grass ×3 | 40 XP | Wake Up |
-| 3 | **A Fire of Your Own** | Old Bram | 1 | Wait for nightfall | 50 XP, raw_meat ×2 | Kindling |
+| 3 | **A Fire of Your Own** | Old Bram | 2 | Wait for nightfall | 50 XP, raw_meat ×2 | Kindling |
 | 4 | **Bench and Blade** | Old Bram | 2 | Wait for nightfall<br>Make stone_axe ×1<br>Make stone_pickaxe ×1 | 80 XP, 5 coins | A Fire of Your Own |
-| 5 | **Something to Eat** | Old Bram | 2 | Defeat rabbit ×2<br>Make roasted_meat ×2 | 60 XP, healing_bandage ×2 | Bench and Blade |
-| 6 | **Bram's Old Chest** | Old Bram | 2 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
-| 7 | **Wolves at the Fence** | Old Bram | 3 | Wait for nightfall<br>Defeat Wolves ×26 · homestead<br>Defeat Alpha Wolf ×1 · homestead | 300 XP, 15 coins, minor_health_potion ×3 | Bram's Old Chest |
-| 8 | **A Roof for the Wanderer** | Old Bram | 3 | Make building_hammer ×1<br>Wait for nightfall<br>Gather block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
-| 9 | **Smoke on the Hill** | Old Bram | 3 | Go to ruins<br>Find the smoking camp · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
-| 10 | **Iron?** | Old Bram | 3 | Speak with Tor Ashby | 60 XP | Smoke on the Hill |
-| 11 | **The Waystone Wakes** | Old Bram | 8 | Tune the Waystone with Bram · waystone | 300 XP, 40 coins, minor_health_potion ×2 | Chief of the Encampment |
+| 5 | **Something to Eat** | Old Bram | 3 | Defeat rabbit ×2<br>Make roasted_meat ×2 | 60 XP, healing_bandage ×2 | Bench and Blade |
+| 6 | **Bram's Old Chest** | Old Bram | 3 | Open Bram's old chest · homestead | 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1 | Something to Eat |
+| 7 | **Wolves at the Fence** | Old Bram | 4 | Wait for nightfall<br>Defeat Wolves ×26 · homestead<br>Defeat Alpha Wolf ×1 · homestead | 300 XP, 15 coins, minor_health_potion ×3 | Bram's Old Chest |
+| 8 | **A Roof for the Wanderer** | Old Bram | 5 | Make building_hammer ×1<br>Wait for nightfall<br>Gather block_wood ×20<br>Build Foundations ×2<br>Build Walls ×6<br>Build Roofs ×2 | 200 XP, 15 coins, block_thatch ×20, bed ×1 | Wolves at the Fence |
+| 9 | **Smoke on the Hill** | Old Bram | 5 | Go to ruins<br>Find the smoking camp · ruins | 250 XP, 20 coins, minor_health_potion ×3 | A Roof for the Wanderer |
+| 10 | **Iron?** | Old Bram | 6 | Speak with Tor Ashby | 60 XP | Smoke on the Hill |
+| 11 | **The Waystone Wakes** | Old Bram | 10 | Tune the Waystone with Bram · waystone | 300 XP, 40 coins, minor_health_potion ×2 | Chief of the Encampment |
 | 12 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | Smoke on the Hill |
 | 13 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
-| 14 | **Maud's Pantry** | Maud Hollins | 5 | Wait for nightfall<br>Make herb_stew ×3 | 160 XP, 15 coins, berry_snack ×4 | The Weapon Bench |
-| 15 | **Burnt Fields** | Maud Hollins | 6 | Look over the burnt haystack · farm_fields<br>Look over the burnt cart · farm_fields<br>Defeat Goblins ×6 · farm_fields<br>Follow the tracks in the ash · farm_fields | 280 XP, 25 coins, herb_stew ×3 | Maud's Pantry |
-| 16 | **The Scared Rock** | Maud Hollins | 6 | Speak with Grimble | 80 XP | Burnt Fields |
+| 14 | **Maud's Pantry** | Maud Hollins | 8 | Wait for nightfall<br>Make herb_stew ×3 | 160 XP, 15 coins, berry_snack ×4 | The Weapon Bench |
+| 15 | **Burnt Fields** | Maud Hollins | 9 | Look over the burnt haystack · farm_fields<br>Look over the burnt cart · farm_fields<br>Defeat Goblins ×6 · farm_fields<br>Follow the tracks in the ash · farm_fields | 280 XP, 25 coins, herb_stew ×3 | Maud's Pantry |
+| 16 | **The Scared Rock** | Maud Hollins | 9 | Speak with Grimble | 80 XP | Burnt Fields |
 | 17 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
 | 18 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×24<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
 | 19 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
 | 20 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
 | 21 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
-| 22 | **Stone and Ore** | Tor Ashby | 3 | Gather copper_ore ×14<br>Gather iron_ore ×10<br>Gather coal ×18 | 120 XP, 10 coins, stone ×15 | Iron? |
-| 23 | **The Furnace** | Tor Ashby | 4 | Wait for nightfall<br>Make iron_ingot ×5<br>Make copper_ingot ×7 | 150 XP, 10 coins | Stone and Ore |
-| 24 | **The Weapon Bench** | Tor Ashby | 5 | Wait for nightfall<br>Make copper_sword ×1<br>Make forged_copper_sword ×1 | 220 XP, 20 coins, minor_health_potion ×2 | Hides for Winter |
+| 22 | **Stone and Ore** | Tor Ashby | 6 | Gather copper_ore ×14<br>Gather iron_ore ×10<br>Gather coal ×18 | 120 XP, 10 coins, stone ×15 | Iron? |
+| 23 | **The Furnace** | Tor Ashby | 7 | Wait for nightfall<br>Make iron_ingot ×5<br>Make copper_ingot ×7 | 150 XP, 10 coins | Stone and Ore |
+| 24 | **The Weapon Bench** | Tor Ashby | 8 | Wait for nightfall<br>Make copper_sword ×1<br>Make forged_copper_sword ×1 | 220 XP, 20 coins, minor_health_potion ×2 | Hides for Winter |
 | 25 | **Iron in the Hill** | Tor Ashby | 5 | Gather copper_ore ×8<br>Gather iron_ore ×4<br>Gather coal ×6 | 100 XP, 20 coins, copper_sword ×1 | The Weapon Bench |
 | 26 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
 | 27 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
@@ -40,7 +40,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 34 | **The Thief in Grey** | Fenwick Moss | 3 | Mend the heron's nest · mirror_tarn<br>Find Fenwick's fishing lines · mirror_tarn | 80 XP, 10 coins, roasted_meat ×3 |  |
 | 35 | **The Drowned Bell** | Fenwick Moss | 5 | Wait for nightfall<br>Go to silver_lake<br>Ring the old bell · silver_lake<br>Defeat Skeletons ×4 · silver_lake | 170 XP, 30 coins, spirit_essence ×2 |  · night |
 | 36 | **The Old King** | Fenwick Moss | 8 | Gather raw_meat ×5<br>Gather spider_silk ×3<br>Look into the deep pool · mirror_tarn<br>Defeat Giant Bear ×1 | 280 XP, 45 coins, bear_skin ×1 | The Thief in Grey |
-| 37 | **Hides for Winter** | Edric Tamsworth | 4 | Wait for nightfall<br>Make leather ×3 | 140 XP, 15 coins, animal_hide ×2 | The Furnace |
+| 37 | **Hides for Winter** | Edric Tamsworth | 8 | Wait for nightfall<br>Make leather ×3 | 140 XP, 15 coins, animal_hide ×2 | The Furnace |
 | 38 | **Hides Before Snow** | Edric Tamsworth | 3 | Gather small_hide ×6<br>Gather animal_hide ×3 | 90 XP, 25 coins, leather ×4 |  |
 | 39 | **Sprung** | Edric Tamsworth | 4 | Check a trap · trapper_cabin<br>Check a trap · wolf_territory<br>Check a trap · frost_mere<br>Defeat Alpha Wolf ×1 | 150 XP, 30 coins, stalker_bow ×1 | Hides Before Snow |
 | 40 | **Moonfang** | Edric Tamsworth | 7 | Go to moonfang_den<br>Defeat Alpha Wolves ×3 · moonfang_den<br>Find the skull of Moonfang · moonfang_den | 260 XP, 50 coins, wolf_trophy ×1, wolf_pelt ×4 | Sprung |
@@ -80,9 +80,9 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 74 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
 | 75 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
 | 76 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
-| 77 | **The Back Way** | Grimble | 6 | Walk with grimble to encampment_backway | 160 XP, 20 coins, shaman_wand ×1 | The Scared Rock |
-| 78 | **Totems Down** | Grimble | 7 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3 | 330 XP, 30 coins, minor_health_potion ×3 | The Back Way |
-| 79 | **Chief of the Encampment** | Grimble | 8 | Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut | 500 XP, 60 coins, minor_health_potion ×3 | Totems Down |
+| 77 | **The Back Way** | Grimble | 9 | Walk with grimble to encampment_backway | 160 XP, 20 coins, shaman_wand ×1 | The Scared Rock |
+| 78 | **Totems Down** | Grimble | 9 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3 | 330 XP, 30 coins, minor_health_potion ×3 | The Back Way |
+| 79 | **Chief of the Encampment** | Grimble | 10 | Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut | 500 XP, 60 coins, minor_health_potion ×3 | Totems Down |
 | 80 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
 | 81 | **Chief Grimble** | Grimble | 8 | Go to encampment<br>Defeat Goblin Chief ×1<br>Speak with Grimble | 350 XP, 50 coins, reinforced_club ×1 | Chief of the Encampment |
 | 82 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern on the Field · night |
@@ -147,7 +147,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 40 XP
 
-#### A Fire of Your Own  (level 1, `story_fire`)
+#### A Fire of Your Own  (level 2, `story_fire`)
 
 *Make a campfire and put it up*
 
@@ -195,7 +195,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 80 XP, 5 coins
 
-#### Something to Eat  (level 2, `story_supper`)
+#### Something to Eat  (level 3, `story_supper`)
 
 *Hunt two hares and roast the meat*
 
@@ -219,7 +219,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 60 XP, healing_bandage ×2
 
-#### Bram's Old Chest  (level 2, `story_sword`)
+#### Bram's Old Chest  (level 3, `story_sword`)
 
 *Take Bram's old leathers from the chest*
 
@@ -243,7 +243,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 60 XP, scout_armor_tunic ×1, scout_armor_boots ×1
 
-#### Wolves at the Fence  (level 3, `story_wolves`)
+#### Wolves at the Fence  (level 4, `story_wolves`)
 
 *Drive off the wolves at night*
 
@@ -267,7 +267,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 300 XP, 15 coins, minor_health_potion ×3
 
-#### A Roof for the Wanderer  (level 3, `bram_roof`)
+#### A Roof for the Wanderer  (level 5, `bram_roof`)
 
 *Build a shelter near the homestead*
 
@@ -294,7 +294,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 200 XP, 15 coins, block_thatch ×20, bed ×1
 
-#### Smoke on the Hill  (level 3, `bram_smoke`)
+#### Smoke on the Hill  (level 5, `bram_smoke`)
 
 *Find who lit the fire at the Plateau Ruins*
 
@@ -316,7 +316,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 250 XP, 20 coins, minor_health_potion ×3
 
-#### Iron?  (level 3, `story_iron`)
+#### Iron?  (level 6, `story_iron`)
 
 *Talk to Tor the smith*
 
@@ -343,7 +343,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 60 XP
 
-#### The Waystone Wakes  (level 8, `story_waystone`)
+#### The Waystone Wakes  (level 10, `story_waystone`)
 
 *Tune the Waystone with Bram*
 
@@ -414,7 +414,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 ### Maud Hollins – Widow of Hollow Farm
 
-#### Maud's Pantry  (level 5, `story_pantry`)
+#### Maud's Pantry  (level 8, `story_pantry`)
 
 *Build a cooking station, cook stew*
 
@@ -438,7 +438,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 160 XP, 15 coins, berry_snack ×4
 
-#### Burnt Fields  (level 6, `story_burnt`)
+#### Burnt Fields  (level 9, `story_burnt`)
 
 *Look over the burnt fields*
 
@@ -462,7 +462,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 280 XP, 25 coins, herb_stew ×3
 
-#### The Scared Rock  (level 6, `story_scared_rock`)
+#### The Scared Rock  (level 9, `story_scared_rock`)
 
 *Find Grimble behind the encampment*
 
@@ -600,7 +600,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 ### Tor Ashby – Smith
 
-#### Stone and Ore  (level 3, `story_ore`)
+#### Stone and Ore  (level 6, `story_ore`)
 
 *Mine copper, iron and coal*
 
@@ -626,7 +626,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 120 XP, 10 coins, stone ×15
 
-#### The Furnace  (level 4, `story_furnace`)
+#### The Furnace  (level 7, `story_furnace`)
 
 *Build the furnace, smelt ingots*
 
@@ -650,7 +650,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 150 XP, 10 coins
 
-#### The Weapon Bench  (level 5, `story_weapons`)
+#### The Weapon Bench  (level 8, `story_weapons`)
 
 *Build the weapon bench, forge a sword*
 
@@ -948,7 +948,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 ### Edric Tamsworth – Trapper
 
-#### Hides for Winter  (level 4, `story_hides`)
+#### Hides for Winter  (level 8, `story_hides`)
 
 *Build a tanning rack, tan leather*
 
@@ -957,6 +957,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 > Tor sent you? Tor doesn't send. Tor points.
 > Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience.
 > I'll show you the knots for a rack. Make it at your bench, put it up at your place - I won't have you dripping on my floor.
+> No need to walk back up here after. The leather's for Tor. Bring it to him.
 
 - *Player:* Where do I get hides?  
   *Edric:* Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother.
@@ -966,9 +967,9 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **While waiting:** Hides don't tan themselves. Neither do hunters.
 
-**On hand-in:** Good. Supple. You didn't hurry it. Take these too. And watch the north road - the goblins have been bold.
+**On hand-in to Tor Ashby:** Leather. Supple. Edric's knots. He sent two more hides down for you. That's Edric being friendly. Now. A blade.
 
-**Journal:** Edric the trapper teaches you to make a tanning rack. Make it at the Workbench, put it up where you like and tan three pieces of leather.
+**Journal:** Edric the trapper teaches you to make a tanning rack. Make it at the Workbench, put it up where you like, tan three pieces of leather and bring word to Tor the smith.
 
 **Rewards:** 140 XP, 15 coins, animal_hide ×2
 
@@ -1864,7 +1865,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 ### Grimble – Goblin outcast
 
-#### The Back Way  (level 6, `story_back_way`)
+#### The Back Way  (level 9, `story_back_way`)
 
 *Follow Grimble to the back way*
 
@@ -1888,7 +1889,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 160 XP, 20 coins, shaman_wand ×1
 
-#### Totems Down  (level 7, `story_totems`)
+#### Totems Down  (level 9, `story_totems`)
 
 *Bring down the three war totems*
 
@@ -1910,7 +1911,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 330 XP, 30 coins, minor_health_potion ×3
 
-#### Chief of the Encampment  (level 8, `story_chief`)
+#### Chief of the Encampment  (level 10, `story_chief`)
 
 *Defeat the chief, take the banner*
 

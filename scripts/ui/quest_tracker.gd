@@ -69,7 +69,7 @@ func _draw() -> void:
 		_text(serif, Vector2(26, y + 17), q.display_name, 20, UiStyle.TITLE.lerp(Color.WHITE, glow * 0.5), shade)
 		y += 26.0
 		if ready:
-			var giver: NpcDefinition = NpcDefinition.by_id(q.giver)
+			var giver: NpcDefinition = NpcDefinition.by_id(q.handed_to())
 			_text(font, Vector2(26, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
 			y += 24.0
 		else:

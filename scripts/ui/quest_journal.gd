@@ -205,7 +205,7 @@ func _show(q: QuestDefinition) -> void:
 			col = UiStyle.TEXT
 		_page.add_child(UiStyle.text(line, 17, col))
 	if log.state(q.id) == "ready" and giver != null:
-		_page.add_child(UiStyle.text("◆  Return to %s" % giver.display_name, 17, UiStyle.SELECTED_BORDER))
+		_page.add_child(UiStyle.text("◆  Return to %s" % NpcDefinition.by_id(q.handed_to()).display_name, 17, UiStyle.SELECTED_BORDER))
 	if log.state(q.id) == "done":
 		var c: String = log.quests[q.id].get("choice", "")
 		for opt: Array in q.choice.get("options", []):

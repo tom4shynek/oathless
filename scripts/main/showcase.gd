@@ -635,10 +635,34 @@ func _story_leads() -> void:
 	await _frames(20)
 	await _save("leads_journal")
 	main.journal.set_open(false)
+	log.quests["story_hides"] = {"state": "ready", "steps": [1, 3], "choice": ""}
+	log.tracked.append("story_hides")
+	log.tracking_changed.emit()
+	main.quests._refresh_all()
+	var tor: NpcActor3D = main.quests.actors["tor"]
+	await _go(Vector2(tor.global_position.x, tor.global_position.z) + Vector2(1.6, 1.2), 12.0)
+	await _frames(20)
+	await _save("hides_back_to_tor")
+	main.quests.begin_talk(tor)
+	main.quests._on_answered("story_hides")
+	main.quests.talk.finish_line(true)
+	await _frames(10)
+	await _save("hides_hand_in")
+	main.quests._on_answered("bye")
+	main.quests.talk.finish_line(true)
+	await _frames(10)
+	await _save("hides_next_offer")
+	main.quests.talk.close()
+	for id: String in ["story_hides"]:
+		log.quests.erase(id)
 	var map: WorldMap = main.world_map
 	map.show_at(main.quests.where(QuestDefinition.by_id("story_hides")))
 	await _frames(20)
 	await _save("leads_map")
+	map.set_open(false)
+	map.set_open(true)
+	await _frames(20)
+	await _save("leads_map_whole")
 	map.set_open(false)
 
 
