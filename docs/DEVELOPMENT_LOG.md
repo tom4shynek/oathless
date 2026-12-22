@@ -1,6 +1,12 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-22 – Proposals for all the other windows (pictures only)
+
+Three variants each of the character, map, skill tree, crafting, chest, building, pause and dialogue windows in the journal's style:
+`docs/proposals/ui/`, drawn by `tools/render/ui_variants.gd` and `tools/render/ui_cards/` (showcase part `ui_variants`, only when asked for).
+The game's own windows are unchanged; some things in the pictures are samples (numbers in the pause menu, chest names, Settings).
+
 ## 2026-12-22 – Collections, and a new journal
 - **The journal is a book of two halves now, Quests and Collections**, drawn in one style (`BookPage`: its brushes, and the spots that can be clicked or pointed at).
 - **Collections**: 17 sets in four kinds (creatures, plants, treasures, places), 85 entries. What is felled, picked, found or discovered counts by itself (`Collections`, `main.collections`);
