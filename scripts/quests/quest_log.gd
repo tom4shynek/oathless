@@ -69,12 +69,25 @@ func take(q: QuestDefinition) -> void:
 	var steps: Array = []
 	steps.resize(q.objectives.size())
 	steps.fill(0)
+	for i: int in steps.size():
+		steps[i] = _shared(q, q.objectives[i])
 	quests[q.id] = {"state": "active", "steps": steps, "choice": ""}
 	if tracked.size() < TRACKED_MAX:
 		tracked.append(q.id)
 	taken.emit(q)
 	refresh(q)
 	tracking_changed.emit()
+
+
+## How many of the foes step `o` wants already fell for the quest `q` shares them with (nobody has to be beaten twice in a row).
+func _shared(q: QuestDefinition, o: Dictionary) -> int:
+	var other: QuestDefinition = QuestDefinition.by_id(q.shares) if q.shares != "" else null
+	if other == null or o["kind"] != "kill" or not quests.has(other.id):
+		return 0
+	for i: int in other.objectives.size():
+		if other.objectives[i]["kind"] == "kill" and other.objectives[i]["target"] == o["target"]:
+			return mini(int(o["count"]), int(other.objectives[i]["count"]) if state(other.id) == "done" else have(other, i))
+	return 0
 
 
 func track(quest_id: String, on: bool) -> void:
@@ -85,7 +98,7 @@ func track(quest_id: String, on: bool) -> void:
 	tracking_changed.emit()
 
 
-## The step being worked on: the first one not done (steps go in order).
+## The step being worked on: the first one not done (steps go in order, unless `any_order`: see `open_steps`).
 func current_step(q: QuestDefinition) -> int:
 	if not quests.has(q.id):
 		return 0
@@ -96,10 +109,23 @@ func current_step(q: QuestDefinition) -> int:
 	return q.objectives.size()
 
 
-## Steps that are worked on together: gather steps that follow one another are one shopping list, all shown at once.
+## The steps something that happens may move on now: the current one, or with `any_order` every one not done.
+func open_steps(q: QuestDefinition) -> Array[int]:
+	var out: Array[int] = []
+	for i: int in range(current_step(q), q.objectives.size()):
+		if have(q, i) < int(q.objectives[i].get("count", 1)):
+			out.append(i)
+			if not q.any_order:
+				break
+	return out
+
+
+## Steps that are worked on together: all of an `any_order` quest; gather steps that follow one another are one shopping list, all shown at once.
 ## Returns [first, end) round the current step (just the current step if it is not a gather).
 func step_span(q: QuestDefinition) -> Vector2i:
 	var cur: int = current_step(q) if quests.has(q.id) else 0  # not taken yet: from its first step
+	if q.any_order and cur < q.objectives.size():
+		return Vector2i(0, q.objectives.size())
 	if cur >= q.objectives.size() or q.objectives[cur]["kind"] != "gather":
 		return Vector2i(cur, mini(cur + 1, q.objectives.size()))
 	var first: int = cur
@@ -126,9 +152,9 @@ func killed(enemy_id: String, at: Vector2) -> void:
 		if q == null or quests[id]["state"] != "active":
 			continue
 		var i: int = current_step(q)
-		while i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
+		while i < q.objectives.size() and (q.any_order or q.objectives[i]["kind"] == "kill"):
 			var o: Dictionary = q.objectives[i]
-			if o["target"] == enemy_id and have(q, i) < int(o["count"]) and (o.get("place", "") == "" or near_place.call(o["place"], at)):
+			if o["kind"] == "kill" and o["target"] == enemy_id and have(q, i) < int(o["count"]) and (o.get("place", "") == "" or near_place.call(o["place"], at)):
 				_set_step(q, i, have(q, i) + 1)
 				refresh(q)
 				_check_ready(q)
@@ -215,11 +241,12 @@ func _each(match_fn: Callable) -> void:
 		var q: QuestDefinition = QuestDefinition.by_id(id)
 		if q == null or quests[id]["state"] != "active":
 			continue
-		var i: int = current_step(q)
-		if i < q.objectives.size() and match_fn.call(q, i, q.objectives[i]):
-			_set_step(q, i, have(q, i) + 1)
-			refresh(q)
-			_check_ready(q)
+		for i: int in open_steps(q):
+			if match_fn.call(q, i, q.objectives[i]):
+				_set_step(q, i, have(q, i) + 1)
+				refresh(q)
+				_check_ready(q)
+				break
 
 
 func _set_step(q: QuestDefinition, i: int, value: int) -> void:
@@ -246,7 +273,31 @@ func save_state() -> Dictionary:
 	return {"quests": quests.duplicate(true), "tracked": tracked.duplicate()}
 
 
-func load_state(data: Dictionary) -> void:
+## Quests written down before they were changed, as they are now: the war totems and the chief are one trip (their
+## quest was two), Chief Grimble and The Luck of Goblins no longer begin with going to the encampment.
+static func _renewed(data: Dictionary) -> Dictionary:
+	var out: Dictionary = data.duplicate(true)
+	var had: Dictionary = out.get("quests", {})
+	if had.has("story_totems"):
+		var totems: Dictionary = had["story_totems"]
+		var down: Array = totems.get("steps", []) if totems.get("state", "") == "active" else [1, 1, 1]
+		down.resize(3)
+		var chief: Dictionary = had.get("story_chief", {"state": "active", "steps": [0, 0], "choice": ""})
+		if chief.get("state", "") != "done":
+			chief["steps"] = down + (chief.get("steps", []) as Array)
+			had["story_chief"] = chief
+		had.erase("story_totems")
+		var shown: Array = out.get("tracked", [])
+		if shown.has("story_totems"):
+			shown[shown.find("story_totems")] = "story_chief"
+	for id: String in ["grimble_revenge", "hobb_lucky_coin"]:
+		if had.has(id) and (had[id].get("steps", []) as Array).size() == 3:
+			had[id]["steps"] = (had[id]["steps"] as Array).slice(1)
+	return out
+
+
+func load_state(old_data: Dictionary) -> void:
+	var data: Dictionary = _renewed(old_data)
 	quests = {}
 	for id: String in data.get("quests", {}):
 		var q: QuestDefinition = QuestDefinition.by_id(id)

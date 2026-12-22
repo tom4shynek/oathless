@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "journal", "journal_variants", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -262,8 +262,8 @@ func _chapter1() -> void:
 	var gp: Vector2 = Vector2(g.global_position.x, g.global_position.z)
 	await _view("ch1_grimble", gp + (sites["encampment_backway"] - gp).normalized() * 9.0 + Vector2(2.0, 0.0), 2.4, _ground3(gp, 0.8))
 	await _view("ch1_back_way", sites["encampment_backway"] - (gp - sites["encampment_backway"]).normalized() * 6.0, 2.2, _ground3(gp, 1.0))
-	await show.call("story_totems", [0, 0, 0], "ch1_totem", ForestTerrain.ENCAMP_C, 7.0, 2.6)
-	await show.call("story_chief", [1, 0], "ch1_banner", ForestTerrain.ENCAMP_C, 6.0, 2.0)
+	await show.call("story_chief", [0, 0, 0, 0, 0], "ch1_totem", ForestTerrain.ENCAMP_C, 7.0, 2.6)
+	await show.call("story_chief", [1, 1, 1, 1, 0], "ch1_banner", ForestTerrain.ENCAMP_C, 6.0, 2.0)
 	await show.call("story_waystone", [0], "ch1_waystone", sites["homestead"], 7.0, 2.4)
 	for id: String in log.quests.keys():
 		log.quests.erase(id)
@@ -686,6 +686,49 @@ func _story_leads() -> void:
 	await _frames(20)
 	await _save("leads_map_whole")
 	map.set_open(false)
+
+
+## One trip to the encampment: Grimble's offers (the story's and his own), the steps in the tracker, the marks on the map.
+func _one_trip() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var qw: QuestWorld3D = main.quests
+	var log: QuestLog = qw.log
+	main.story.enabled = true
+	log.quests.clear()
+	log.tracked.clear()
+	var before: QuestDefinition = QuestDefinition.by_id("story_back_way")
+	while before != null:
+		log.quests[before.id] = {"state": "done", "steps": [], "choice": ""}
+		before = QuestDefinition.by_id(before.after)
+	log.quests["grimble_shiny"] = {"state": "done", "steps": [], "choice": ""}
+	var g: NpcActor3D = qw.actors["grimble"]
+	await _go(Vector2(g.global_position.x, g.global_position.z) + Vector2(1.6, 1.6), 20.0)
+	await _physics(40)
+	qw.begin_talk(g)
+	await _frames(40)
+	await _save("trip_1_offers")
+	qw._on_answered("story_chief")
+	await _frames(40)
+	await _save("trip_2_story")
+	qw._on_answered("accept")
+	log.take(QuestDefinition.by_id("grimble_revenge"))
+	log.take(QuestDefinition.by_id("hobb_lucky_coin"))
+	log.quests["hobb_wagon"] = {"state": "done", "steps": [], "choice": ""}
+	log.take(QuestDefinition.by_id("hobb_lucky_coin"))
+	log.touched("war_totem_2")
+	await _physics(40)
+	await _save("trip_3_tracker")
+	var map: WorldMap = main.world_map
+	map.show_at(ForestTerrain.ENCAMP_C)
+	await _frames(20)
+	await _save("trip_4_map")
+	map.set_open(false)
+	log.quests.clear()
+	log.tracked.clear()
+	main.story.enabled = false
+	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
+	main.wild.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _map_quests() -> void:

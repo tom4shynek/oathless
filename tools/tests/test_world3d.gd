@@ -3785,7 +3785,7 @@ func _test_story(world: ForestWorld) -> void:
 	_check("an older journey's quests under way are all followed on screen", older.tracked.has("maud_sheep") and older.tracked.has("hobb_wagon"), str(older.tracked))
 	older.free()
 	# Chapter I: Ashes and Iron.
-	var ch1: Array[String] = ["story_iron", "story_ore", "story_furnace", "story_hides", "story_weapons", "story_pantry", "story_burnt", "story_scared_rock", "story_back_way", "story_totems", "story_chief", "story_waystone"]
+	var ch1: Array[String] = ["story_iron", "story_ore", "story_furnace", "story_hides", "story_weapons", "story_pantry", "story_burnt", "story_scared_rock", "story_back_way", "story_chief", "story_waystone"]
 	var chained: bool = QuestDefinition.by_id("story_iron").after == "bram_smoke"
 	for k: int in ch1.size():
 		var cq: QuestDefinition = QuestDefinition.by_id(ch1[k])
@@ -3795,7 +3795,7 @@ func _test_story(world: ForestWorld) -> void:
 		for o: Dictionary in QuestDefinition.by_id(id).objectives:
 			if o["kind"] == "station":
 				built_in_ch1.append(o["target"])
-	_check("Chapter I: twelve main quests, one after another, from Smoke on the Hill to the Waystone; furnace, tanning rack, weapon station and cooking station are built in it",
+	_check("Chapter I: eleven main quests, one after another, from Smoke on the Hill to the Waystone; furnace, tanning rack, weapon station and cooking station are built in it",
 		chained and built_in_ch1 == ["furnace", "tanning_rack", "weapon_station", "cooking_station"], str(built_in_ch1))
 	var forged: RecipeDefinition = load("res://data/recipes/forged_copper_sword.tres")
 	_check("the weapon station forges the first uncommon blade; there is no anvil any more", forged.stations.has("weapon_station") and not ResourceLoader.exists("res://data/stations/anvil.tres"))
@@ -3846,22 +3846,23 @@ func _test_story(world: ForestWorld) -> void:
 	for id: String in ch1.slice(0, 6):
 		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
 	log.quests["story_burnt"] = {"state": "active", "steps": [1, 1, 0, 0], "choice": ""}
-	log.quests["story_chief"] = {"state": "active", "steps": [0, 0], "choice": ""}
+	log.quests["story_chief"] = {"state": "active", "steps": [1, 1, 1, 0, 0], "choice": ""}
 	var raids: Array = qw._raids()
 	_check("goblins come back to the burnt farm, but no second chief is sent to the encampment",
 		raids.size() == 1 and raids[0][0] == "story_burnt" and raids[0][1] == "forest_goblin", str(raids))
 	log.quests.erase("story_burnt")
-	log.quests.erase("story_chief")
-	log.quests["story_totems"] = {"state": "active", "steps": [0, 0, 0], "choice": ""}
+	log.quests["story_chief"] = {"state": "active", "steps": [0, 0, 0, 0, 0], "choice": ""}
 	log.quests["story_waystone"] = {"state": "active", "steps": [0], "choice": ""}
 	qw._refresh_all()
-	var totem: Dictionary = qw.things.get("story_totems|0", {})
+	var totem: Dictionary = qw.things.get("story_chief|0", {})
 	var stone_thing: Dictionary = qw.things.get("story_waystone|0", {})
 	_check("a war totem stands by a watchtower of the encampment; the Waystone is tuned where it stands",
 		not totem.is_empty() and (totem["pos"] as Vector2).distance_to(world.scatter.sites["encampment_tower_1"]) < 16.0
 		and not stone_thing.is_empty() and (stone_thing["pos"] as Vector2).distance_to(world.scatter.sites["waystone"]) < 3.0)
-	for key: String in ["story_totems", "story_waystone"]:
+	_check("one trip to the encampment: all three totems and the banner are there at once", ["story_chief|0", "story_chief|1", "story_chief|2", "story_chief|4"].all(func(k: String) -> bool: return qw.things.has(k)), str(qw.things.keys()))
+	for key: String in ["story_chief", "story_waystone"]:
 		log.quests.erase(key)
+	_test_one_trip(log, qw)
 	qw._refresh_all()
 	var back_in: Vector2 = world.scatter.sites["encampment_backway"]
 	var back_out: Vector2 = world.scatter.sites["encampment_back_out"]
@@ -3897,6 +3898,70 @@ func _test_story(world: ForestWorld) -> void:
 	story.enabled = false
 	for n: Node in [mode, crafting, qw, story, story2, old, stations, base, clock, player]:
 		n.queue_free()
+
+
+## The encampment is visited once: totems, chief and banner in any order, Grimble's own quest along with them, the coin.
+func _test_one_trip(log: QuestLog, qw: QuestWorld3D) -> void:
+	var kept: Dictionary = log.quests.duplicate(true)
+	var chief: QuestDefinition = QuestDefinition.by_id("story_chief")
+	var hat: QuestDefinition = QuestDefinition.by_id("grimble_revenge")
+	var grimble: NpcDefinition = qw.actors["grimble"].npc
+	var done: Dictionary = {"state": "done", "steps": [], "choice": ""}
+	var start: Callable = func() -> void:
+		log.quests = {"story_back_way": done.duplicate(true)}
+		log.tracked.clear()
+	start.call()
+	var stands: Callable = log.has_station
+	log.has_station = func(_id: String) -> bool: return true  # the furnace, for Shiny!
+	var shiny_first: bool = qw.offers(grimble, chief) and qw.offers(grimble, QuestDefinition.by_id("grimble_shiny")) and not qw.offers(grimble, hat)
+	log.quests["grimble_shiny"] = done.duplicate(true)
+	_check("Grimble gives the story's quest and one of his own at once: Shiny! first, then Chief Grimble", shiny_first and qw.offers(grimble, chief) and qw.offers(grimble, hat))
+	log.has_station = stands
+	log.take(chief)
+	log.take(hat)
+	var zone: Array = qw.pins().filter(func(p: Array) -> bool: return p[2] == chief.display_name and p[1] in ["goal", "step"])
+	log.touched("company_banner")
+	log.killed("goblin_chief", ForestTerrain.ENCAMP_C)
+	log.touched("war_totem_3")
+	log.touched("war_totem_1")
+	var not_yet: bool = log.state("story_chief") == "active"
+	log.touched("war_totem_2")
+	_check("totems, chief and banner in any order; one fight with the chief is enough for both quests",
+		not_yet and log.state("story_chief") == "ready" and log.have(hat, 0) == 1 and zone.size() == 6, "%s zone %d" % [str(log.quests), zone.size()])
+	log.hand_in(chief)
+	log.quests.erase(hat.id)
+	log.take(hat)
+	_check("Chief Grimble taken only after the chief fell: he need not fall again", log.have(hat, 0) == 1 and log.current_step(hat) == 1)
+	var older: QuestLog = QuestLog.new()
+	var was: Array = [  # an older journey's two quests -> the steps of the one
+		[{"story_totems": {"state": "active", "steps": [1, 0, 0]}}, "active", [1, 0, 0, 0, 0]],
+		[{"story_totems": {"state": "ready", "steps": [1, 1, 1]}}, "active", [1, 1, 1, 0, 0]],
+		[{"story_totems": {"state": "done", "steps": [1, 1, 1]}}, "active", [1, 1, 1, 0, 0]],
+		[{"story_totems": {"state": "done", "steps": [1, 1, 1]}, "story_chief": {"state": "active", "steps": [1, 0]}}, "active", [1, 1, 1, 1, 0]],
+		[{"story_totems": {"state": "done", "steps": [1, 1, 1]}, "story_chief": {"state": "ready", "steps": [1, 1]}}, "ready", [1, 1, 1, 1, 1]],
+		[{"story_totems": {"state": "done", "steps": [1, 1, 1]}, "story_chief": {"state": "done", "steps": [1, 1]}}, "done", []]]
+	var wrong: String = ""
+	for w: Array in was:
+		older.load_state({"quests": w[0], "tracked": ["story_totems"]})
+		var again: QuestLog = QuestLog.new()
+		again.load_state(older.save_state())  # and written down anew it stays so
+		if older.state("story_chief") != w[1] or (w[1] != "done" and (older.quests["story_chief"]["steps"] != w[2] or again.quests["story_chief"]["steps"] != w[2] or ",".join(older.tracked) != "story_chief")):
+			wrong += str(older.quests) + str(older.tracked) + "\n"
+		again.free()
+	older.load_state({"quests": {"grimble_revenge": {"state": "active", "steps": [1, 1, 0]}, "hobb_lucky_coin": {"state": "active", "steps": [1, 0, 0]}}})
+	_check("journeys from when the encampment had more quests go on where they were", wrong == "" and older.quests["grimble_revenge"]["steps"] == [1, 0] and older.quests["hobb_lucky_coin"]["steps"] == [0, 0], wrong)
+	older.free()
+	var coins: int = 0
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for entry: LootEntry in (load("res://data/enemies/goblin_chief.tres") as EnemyDefinition).loot:
+		if entry.item.id == "goblins_lucky_coin":
+			for n: int in 50:
+				coins += entry.roll(rng)
+	log.quests = {"hobb_wagon": done.duplicate(true)}
+	log.take(QuestDefinition.by_id("hobb_lucky_coin"))
+	_check("the chief always carries the lucky coin, and the map leads to the encampment for it",
+		coins == 50 and qw.where(QuestDefinition.by_id("hobb_lucky_coin")).distance_to(ForestTerrain.ENCAMP_C) < 20.0, "%d %s" % [coins, qw.where(QuestDefinition.by_id("hobb_lucky_coin"))])
+	log.quests = kept
 
 
 ## Enemies' levels: the forest grows stronger away from home, the copies far out are harder, foes grow with their level.

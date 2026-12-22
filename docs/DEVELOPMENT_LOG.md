@@ -35,6 +35,14 @@ Measured on the Apple M1 (8 GB), 1600×900, before → after:
 - Found on the way: a kept world gave some models another material, because the first to ask for a model decides its shading. The order is kept now (`ForestScatter.asked`).
 
 
+## 2026-12-22 – One trip to the encampment
+
+- "Totems Down" is now part of "Chief of the Encampment": three totems, the chief and the banner in any order, then back to Grimble once; the rewards of both together. Chapter I has eleven quests.
+- "Chief Grimble" is offered along with it (after "Shiny!", as before) and the same fight counts for both, even if it is taken only after the chief fell.
+- The goblin chief always drops the Lucky Coin (was 50 %); "The Luck of Goblins" counts one already in the backpack and its goal on the map is the encampment (it pointed back to Hobb).
+- Old journeys go on where they were (`QuestLog._renewed`). On the maps the story's goal lies over the others and numbers in one place stand side by side.
+
+
 ## 2026-12-22 – The map keeps its zoom, more mooncaps
 
 - The full map opens as near as the player last had it, round where he stands (`WorldMap.kept_size`, saved with the journey as `map`); whole, it opens whole as before. "Show on map" does not change it.

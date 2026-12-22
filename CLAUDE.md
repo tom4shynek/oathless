@@ -56,7 +56,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, journal, journal_variants; perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants; perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -266,6 +266,8 @@ python3 tools/collections/build_collections.py
   A quest handed in to another person than its giver: `receiver="tor"` in the plan (`QuestDefinition.handed_to()`); if that person has the next main quest, they offer it in the same talk.
   Chapter I (Ashes and Iron, `kind="Chapter I"` in `quest_plan.py`) follows the Prologue; its new things are kit models of `tools/blender/story_ch1.py` (`story_banner`, `story_wartotem`, `story_burnt`).
   A quest thing whose place starts with `encampment_` stands towards the encampment's middle; model `"-"` = nothing put there, the step is done at what stands (the Waystone, which takes the hero home only after "The Waystone Wakes": `WaystoneTravel.allowed`).
+  The encampment is one trip: `any_order=True` in the plan = all steps open at once (`QuestLog.open_steps`; one zone with a small mark at each step on the map, `QuestWorld3D._together`);
+  `shares="other_quest"` = a foe felled for that quest counts here too when this one is taken only afterwards. A quest changed or merged: old journeys are brought over in `QuestLog._renewed`.
   Raids (a main step's "kill" at a site) never go to the encampment's sites.
 - The Waystone: model `StationYard.WAYSTONE` (placed by `_waystone()` beside the cottage, `sites["waystone"]`), its sign on the map `MapView.waystone_icon`, the click `WorldMap.travel_home`, the journey `WaystoneTravel` (`main.waystone`: gather, the mist eye of `waystone_veil.gdshader`, arrive; a blow breaks it).
 - The plateau by the village is climbed by two ramps, `ForestTerrain.RAMPS` (height and `plateau_mask` through `_with_ramp`, no rim rocks where `ramp_weight` > 0), with paths up them in `WorldPlaces.RAMP_PATHS` (last in `paths()`, so the other paths keep their places).

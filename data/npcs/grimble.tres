@@ -15,4 +15,4 @@ look = "A small goblin with one ear torn off, a cloak made of a flour sack, a la
 voice = "Squeaky, sly, refers to himself as 'Grimble'; terrified of his old chief."
 greeting = "Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock."
 idle_lines = PackedStringArray("Chief threw Grimble out. For eating. One goat. ONE.", "Shiny? You have shiny?", "Grimble knows the back way.")
-quests = PackedStringArray("story_back_way", "story_totems", "story_chief", "grimble_shiny", "grimble_revenge")
+quests = PackedStringArray("story_back_way", "story_chief", "grimble_shiny", "grimble_revenge")

@@ -4,22 +4,23 @@
 
 [resource]
 script = ExtResource("1")
+shares = "story_chief"
 id = "grimble_revenge"
 giver = "grimble"
 display_name = "Chief Grimble"
-level = 10
+level = 9
 area = "Goblin Outcast"
-after = "story_chief"
+after = "story_back_way"
 needs = ""
-objectives = Array[Dictionary]([{"kind": "go", "target": "encampment", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "kill", "target": "goblin_chief", "count": 1, "place": "", "model": "", "label": "Defeat Goblin Chief"}, {"kind": "talk", "target": "grimble", "count": 1, "place": "", "model": "", "label": ""}])
+objectives = Array[Dictionary]([{"kind": "kill", "target": "goblin_chief", "count": 1, "place": "", "model": "", "label": "Defeat Goblin Chief"}, {"kind": "talk", "target": "grimble", "count": 1, "place": "", "model": "", "label": ""}])
 xp = 350
 coins = 50
 items = Dictionary[String, int]({"reinforced_club": 1})
-offer = PackedStringArray("The old Chief is gone. But goblins find a new chief quick. Big one. Mean one.", "If the new Chief is gone too... someone has to be chief.", "Grimble has a hat ready. A nice hat.")
+offer = PackedStringArray("Goblins cannot be without a chief. When the big one falls, somebody has to be chief.", "Always the biggest one. The meanest one. Why not the cleverest one?", "Grimble has a hat ready. A nice hat.")
 questions = PackedStringArray("Will you be a better chief?", "Grimble will make a rule: no eating goats. And no throwing out. And more shiny.")
 accept = "Long live Chief Grimble."
 decline = "One chief is like another."
 waiting = "Grimble is practising his speech."
 done = PackedStringArray("CHIEF GRIMBLE! Grimble is CHIEF!", "First rule: the wanderer is a friend. No stabbing the wanderer. Second rule: shiny for everybody.")
-journal = "Grimble wants the goblin chief gone, so that he can become chief himself."
+journal = "When the goblin chief falls, somebody has to take his place. Grimble has a hat ready."
 summary = "Make Grimble chief"

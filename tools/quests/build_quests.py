@@ -185,6 +185,10 @@ def quest(qid, q, stations=()):
         out += "main = true\n"
     if q.get("keep"):
         out += "keep_items = true\n"
+    if q.get("any_order"):
+        out += "any_order = true\n"
+    if q.get("shares"):
+        out += "shares = %s\n" % s(q["shares"])
     out += "id = %s\ngiver = %s\ndisplay_name = %s\nlevel = %d\narea = %s\nafter = %s\nneeds = %s\n" % (
         s(qid), s(q["giver"]), s(q["name"]), q["level"], s(q["kind"]), s(q.get("chain", "")), s(q.get("needs", "")))
     if q.get("receiver"):

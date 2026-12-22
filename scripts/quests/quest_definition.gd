@@ -10,6 +10,10 @@ extends Resource
 @export var main: bool = false
 ## What "gather" steps asked for stays in the backpack when handed in (it is needed next).
 @export var keep_items: bool = false
+## Its steps are all open from the start and done in whatever order comes (one trip to one place).
+@export var any_order: bool = false
+## Another quest that wants the same foe: one felled for it counts here too when this one is taken only afterwards.
+@export var shares: String = ""
 @export var giver: String = ""
 ## Who it is handed in to, if not its giver (NpcDefinition id; ask `handed_to()`).
 @export var receiver: String = ""
@@ -65,6 +69,8 @@ static func line(o: Dictionary) -> String:
 	var target: String = o.get("target", "")
 	var place: String = QuestDefinition.place_name(o.get("place", ""))
 	if o.get("label", "") != "":
+		if (o.get("place", "") as String).begins_with("encampment_"):  # which hut or tower: the map shows it
+			place = ""
 		return o["label"] + (("  ·  " + place) if place != "" and o["kind"] in ["kill", "find", "use", "gather"] else "")
 	match o.get("kind", ""):
 		"kill":

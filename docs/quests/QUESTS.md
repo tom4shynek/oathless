@@ -1,6 +1,6 @@
 # Side quests – the whole list (proposal)
 
-Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 quests, 18 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
+Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 82 quests, 18 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 45 | **The Overturned Wagon** | Hobb | 4 | Defeat Bandits ×4<br>Find Hobb's strongbox · road<br>Speak with Hobb | 150 XP, 60 coins, lantern_post ×1 |  |
 | 46 | **Pots for Everyone** | Hobb | 2 | Speak with Maud Hollins<br>Speak with Wren<br>Speak with Edric Tamsworth | 90 XP, 30 coins, clay_pots ×1 |  |
 | 47 | **Curiosities** | Hobb | 6 | Gather crystal_shard ×3<br>Gather monster_essence ×3<br>Gather spider_silk ×5 | 160 XP, 90 coins |  |
-| 48 | **The Luck of Goblins** | Hobb | 7 | Go to encampment<br>Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
+| 48 | **The Luck of Goblins** | Hobb | 7 | Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
 | 49 | **The Beacon Burns** | Captain Aldous Grey | 4 | Gather resin ×6<br>Gather wood ×15<br>Gather coal ×4<br>Light the beacon · beacon_tower | 130 XP, 25 coins, iron_shield ×1 |  |
 | 50 | **Colours of the Company** | Captain Aldous Grey | 6 | Go to old_battlefield<br>Find the torn war banner · old_battlefield<br>Find the torn war banner · field_of_crows<br>Defeat Skeletons ×8 | 240 XP, 40 coins, banner_red ×2 | The Beacon Burns |
 | 51 | **Roll Call** | Captain Aldous Grey | 8 | Tend a grave · old_battlefield<br>Tend a grave · old_battlefield<br>Tend a grave · field_of_crows<br>Tend a grave · field_of_crows<br>Speak with Captain Aldous Grey | 300 XP, 50 coins, reinforced_iron_helm ×1 | Colours of the Company |
@@ -81,12 +81,11 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 | 75 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
 | 76 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
 | 77 | **The Back Way** | Grimble | 9 | Walk with grimble to encampment_backway | 160 XP, 20 coins, shaman_wand ×1 | The Scared Rock |
-| 78 | **Totems Down** | Grimble | 9 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3 | 330 XP, 30 coins, minor_health_potion ×3 | The Back Way |
-| 79 | **Chief of the Encampment** | Grimble | 10 | Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut | 500 XP, 60 coins, minor_health_potion ×3 | Totems Down |
-| 80 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
-| 81 | **Chief Grimble** | Grimble | 8 | Go to encampment<br>Defeat Goblin Chief ×1<br>Speak with Grimble | 350 XP, 50 coins, reinforced_club ×1 | Chief of the Encampment |
-| 82 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern on the Field · night |
-| 83 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line · night |
+| 78 | **Chief of the Encampment** | Grimble | 10 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3<br>Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut | 830 XP, 90 coins, minor_health_potion ×6 | The Back Way |
+| 79 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
+| 80 | **Chief Grimble** | Grimble | 9 | Defeat Goblin Chief ×1<br>Speak with Grimble | 350 XP, 50 coins, reinforced_club ×1 | The Back Way |
+| 81 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern on the Field · night |
+| 82 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line · night |
 
 ---
 
@@ -1211,7 +1210,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 - *Accept:* I'll take his luck.  ·  *Decline:* Leave the chief be.
 
-**Steps:** Go to encampment → Gather goblins_lucky_coin ×1 → Speak with Hobb
+**Steps:** Gather goblins_lucky_coin ×1 → Speak with Hobb
 
 **While waiting:** The chief. The big one. With the hat.
 
@@ -1889,49 +1888,27 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 160 XP, 20 coins, shaman_wand ×1
 
-#### Totems Down  (level 9, `story_totems`)
-
-*Bring down the three war totems*
-
-**Offer**
-
-> Three totems. Skulls on poles, fire in the middle. By the watchtowers.
-> Kick them over. Spill the fire. The shamans will howl.
-> Then the goblins remember they are small. Small goblins stay home.
-
-- *Accept:* Three totems.  ·  *Decline:* Not yet.
-
-**Steps:** Bring down a war totem · encampment_tower_1 → Bring down a war totem · encampment_tower_2 → Bring down a war totem · encampment_tower_3
-
-**While waiting:** Fire still burning. Grimble can smell it.
-
-**On hand-in:** No more fire! Grimble heard the howling from here! But the Chief... the Chief has the old flag. The one with antlers. He says it makes him a king of men. Take it from him. Please. Grimble does not like kings.
-
-**Journal:** Grimble says the shamans' war totems make the goblins bold. Bring down the three that stand by the encampment's watchtowers.
-
-**Rewards:** 330 XP, 30 coins, minor_health_potion ×3
-
 #### Chief of the Encampment  (level 10, `story_chief`)
 
-*Defeat the chief, take the banner*
+*Bring down the totems, defeat the chief, take the banner*
 
 **Offer**
 
-> The Chief sits by the big fire. Biggest goblin. Loudest goblin.
-> The flag is in his long hut, at the back. He sleeps under it.
-> Grimble will wait here. Being a rock. A brave rock.
+> Three totems. Skulls on poles, fire in the middle. By the watchtowers. Kick them over. Spill the fire. Then the goblins remember they are small.
+> But the Chief stays loud. Biggest goblin, by the big fire. He has the old flag, the one with antlers. He says it makes him a king of men.
+> The flag is in his long hut, at the back. Take it all in one go. Totems, Chief, flag. Grimble will wait here. Being a rock. A brave rock.
 
-- *Accept:* The Chief falls.  ·  *Decline:* Not today.
+- *Accept:* Totems, Chief, flag.  ·  *Decline:* Not today.
 
-**Steps:** Defeat Goblin Chief ×1 → Find the Company's old banner · encampment_hut
+**Steps:** Bring down a war totem · encampment_tower_1 → Bring down a war totem · encampment_tower_2 → Bring down a war totem · encampment_tower_3 → Defeat Goblin Chief ×1 → Find the Company's old banner · encampment_hut
 
-**While waiting:** Grimble heard shouting. Was it the Chief? Was it you?
+**While waiting:** Grimble smells fire. Grimble hears shouting. Is it done? All of it?
 
-**On hand-in:** You have it! The antler flag! Take it to the old man. Old men know old flags. And - thank you. From the rock.
+**On hand-in:** No more fire! No more Chief! And you have it! The antler flag! Take it to the old man. Old men know old flags. And - thank you. From the rock.
 
-**Journal:** Defeat the goblin chief by the great fire of the encampment, then take the old banner from his long hut.
+**Journal:** The shamans' war totems make the goblins bold. Bring down the three by the encampment's watchtowers, defeat the goblin chief by the great fire and take the old banner from his long hut - in whatever order you like, before you go back to Grimble.
 
-**Rewards:** 500 XP, 60 coins, minor_health_potion ×3
+**Rewards:** 830 XP, 90 coins, minor_health_potion ×6
 
 #### Shiny!  (level 3, `grimble_shiny`)
 
@@ -1955,27 +1932,27 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 83 qu
 
 **Rewards:** 90 XP, minor_health_potion ×2
 
-#### Chief Grimble  (level 8, `grimble_revenge`)
+#### Chief Grimble  (level 9, `grimble_revenge`)
 
 *Make Grimble chief*
 
 **Offer**
 
-> The old Chief is gone. But goblins find a new chief quick. Big one. Mean one.
-> If the new Chief is gone too... someone has to be chief.
+> Goblins cannot be without a chief. When the big one falls, somebody has to be chief.
+> Always the biggest one. The meanest one. Why not the cleverest one?
 > Grimble has a hat ready. A nice hat.
 
 - *Player:* Will you be a better chief?  
   *Grimble:* Grimble will make a rule: no eating goats. And no throwing out. And more shiny.
 - *Accept:* Long live Chief Grimble.  ·  *Decline:* One chief is like another.
 
-**Steps:** Go to encampment → Defeat Goblin Chief ×1 → Speak with Grimble
+**Steps:** Defeat Goblin Chief ×1 → Speak with Grimble
 
 **While waiting:** Grimble is practising his speech.
 
 **On hand-in:** CHIEF GRIMBLE! Grimble is CHIEF! First rule: the wanderer is a friend. No stabbing the wanderer. Second rule: shiny for everybody.
 
-**Journal:** Grimble wants the goblin chief gone, so that he can become chief himself.
+**Journal:** When the goblin chief falls, somebody has to take his place. Grimble has a hat ready.
 
 **Rewards:** 350 XP, 50 coins, reinforced_club ×1
 

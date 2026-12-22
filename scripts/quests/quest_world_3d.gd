@@ -257,9 +257,9 @@ func _place_things() -> void:
 		if log.state(qid) != "active":
 			continue
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
-		var i: int = log.current_step(q)
-		if i < q.objectives.size() and q.objectives[i]["kind"] in ["find", "use"]:
-			want["%s|%d" % [qid, i]] = q.objectives[i]
+		for i: int in log.open_steps(q):
+			if q.objectives[i]["kind"] in ["find", "use"]:
+				want["%s|%d" % [qid, i]] = q.objectives[i]
 	for key: String in things.keys():
 		if not want.has(key):
 			(things[key]["node"] as Node3D).queue_free()
@@ -352,6 +352,9 @@ func pins() -> Array:
 	for qid: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
 		if q != null and log.state(qid) == "active":
+			if q.any_order:
+				out.append_array(_together(q))
+				continue
 			var i: int = log.current_step(q)
 			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1, q.main])
 			var span: Vector2i = log.step_span(q)
@@ -361,6 +364,19 @@ func pins() -> Array:
 					out.append([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), log.tracked.find(qid) + 1, q.main])
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
 				out.append_array(_hunted(q, q.objectives[i]))
+	return out
+
+
+## A quest whose steps are done in any order: one goal zone over where they lie, a small mark at each that is left.
+func _together(q: QuestDefinition) -> Array:
+	var out: Array = []
+	var middle: Vector2 = Vector2.ZERO
+	var left: Array[int] = log.open_steps(q)
+	for i: int in left:
+		var at: Vector2 = where_step(q, i)
+		middle += at / left.size()
+		out.append([at, "step", q.display_name, QuestDefinition.line(q.objectives[i]), 0, q.main])
+	out.push_front([middle, "goal", q.display_name, q.summary, log.tracked.find(q.id) + 1, q.main])
 	return out
 
 
@@ -412,7 +428,11 @@ static func e_name(id: String) -> String:
 ## Where the quest's current step is to be done (or whoever it is handed in to, when it is ready or the step is anywhere;
 ## its giver while it is still to be taken).
 func where(q: QuestDefinition) -> Vector2:
-	var i: int = log.current_step(q)
+	return where_step(q, log.current_step(q))
+
+
+## Where step `i` of a quest is to be done.
+func where_step(q: QuestDefinition, i: int) -> Vector2:
 	var giver: NpcActor3D = actors.get(q.handed_to() if log.quests.has(q.id) else q.giver)
 	var home: Vector2 = Vector2(giver.global_position.x, giver.global_position.z) if giver != null else QuestDefinition.spot(world, "homestead")
 	if log.state(q.id) != "active" or i >= q.objectives.size():

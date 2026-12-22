@@ -204,7 +204,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Squeaky, sly, refers to himself as 'Grimble'; terrified of his old chief.
 - **Greeting:** *Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock.*
 - **In passing:** *Chief threw Grimble out. For eating. One goat. ONE.* · *Shiny? You have shiny?* · *Grimble knows the back way.*
-- **Quests:** The Back Way (lv 9), Totems Down (lv 9), Chief of the Encampment (lv 10), Shiny! (lv 3), Chief Grimble (lv 8)
+- **Quests:** The Back Way (lv 9), Chief of the Encampment (lv 10), Shiny! (lv 3), Chief Grimble (lv 9)
 
 ## The Lantern Man – Ghost of the Field of Crows
 
