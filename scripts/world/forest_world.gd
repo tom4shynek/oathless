@@ -21,7 +21,8 @@ const GROUND_DIR: String = "res://assets/textures/ground/"
 const SITE_NAMES: Dictionary = {"homestead": "Old Homestead", "farm": "Hollow Farm", "lake_cabin": "Lake Cabin",
 	"trapper_cabin": "Trapper's Cabin", "south_farm": "Southern Farm", "ruins": "Plateau Ruins", "stone_ring": "Ring of Stones"}
 
-@export var seed_value: int = 4242
+const SEED: int = 4242
+@export var seed_value: int = SEED
 ## Debug: parts not to build ("forest", "env", "fx").
 @export var skip: String = ""
 ## Steepest ground a walker can stand on (0 flat .. 1 vertical).

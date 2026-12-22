@@ -21,6 +21,7 @@ var _leaving: bool = false
 
 
 func _ready() -> void:
+	set_process(false)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--saves="):  # another folder, for trying things out
 			SaveGames.folder = a.substr(8)
@@ -59,6 +60,13 @@ func _ready() -> void:
 		await get_tree().process_frame
 	menu.appear()
 	ResourceLoader.load_threaded_request(GAME)
+	WorldAhead.start(ForestWorld.SEED)
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if ResourceLoader.load_threaded_get_status(GAME) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:  # the game itself first
+		WorldAhead.tick()
 
 
 func _exit_tree() -> void:

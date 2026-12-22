@@ -2742,6 +2742,17 @@ func _test_loading_screen() -> void:
 # ---------------------------------------------------------------- title
 
 func _test_title() -> void:
+	WorldAhead.start(ForestWorld.SEED)
+	for i: int in 1200:
+		await process_frame
+		WorldAhead.tick()
+		if WorldAhead.is_done():
+			break
+	_check("title: creatures and people are fetched ahead, nothing of the kit", WorldAhead.is_done() and WorldAhead._held.size() == WorldAhead._wanted.size()
+		and not Array(WorldAhead._wanted).any(func(f: String) -> bool: return f.contains("/wildwood/")), "%d of %d" % [WorldAhead._held.size(), WorldAhead._wanted.size()])
+	WorldAhead.release()
+	ForestCache.take(ForestWorld.SEED)
+	_check("title: let go of again", WorldAhead._held.is_empty() and ForestCache.is_fetched())
 	_check("title: it is the first scene", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/title/title.tscn"
 		and ResourceLoader.exists(TitleScreen.GAME))
 	var menu: TitleMenu = TitleMenu.new()

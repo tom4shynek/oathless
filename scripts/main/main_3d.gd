@@ -140,6 +140,7 @@ func _ready() -> void:
 	for i: int in 3:
 		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
 	hint.visible = true
+	WorldAhead.release()
 	_loading.fade_out()
 	for a: String in args:
 		if a.begins_with("--give="):  # things for trying out: --give=forestheart_wand,iron_sword+9,enchanting_stone*20

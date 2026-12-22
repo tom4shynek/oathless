@@ -28,7 +28,6 @@ var parts: Dictionary[String, PackedByteArray] = {}
 
 static var _task: int = -1
 static var _fetched: ForestCache
-static var _fetching: String = ""
 
 
 # ---------------------------------------------------------------- which file
@@ -77,9 +76,8 @@ static func _packed(file: String) -> String:
 static func fetch(seed_value: int) -> void:
 	if _task >= 0:
 		return
-	_fetching = path_for(seed_value)
 	_fetched = null
-	_task = WorkerThreadPool.add_task(func() -> void: _fetched = read(_fetching), false, "Reading the world")
+	_task = WorkerThreadPool.add_task(func() -> void: _fetched = read(path_for(seed_value)), false, "Reading the world")
 
 
 static func is_fetched() -> bool:
