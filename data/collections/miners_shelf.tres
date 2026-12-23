@@ -11,7 +11,7 @@ display_name = "The Miner's Shelf"
 line = "Six stones, heaviest at the back."
 whole = "Tor says the shelf will not hold. Tor built the shelf."
 xp = 250
-item = "fire_pit"
+item = "wonder_dreaming_geode"
 bonus = {"harvest_yield": 0.05}
 entries = Array[Dictionary]([{"id": "flint", "name": "Flint", "need": 1, "where": "A humble find", "words": "Splits into edges sharp enough to cut with.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock", "note:explorers_map:Lying in the woods"]}, {
 "id": "coal", "name": "Coal", "need": 1, "where": "A humble find", "words": "Burns long and hot. A forest that waited a very long time.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:stone_pickaxe:Broken from rock"]}, {

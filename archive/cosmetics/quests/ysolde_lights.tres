@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "ysolde_lights"
+giver = "ysolde"
+display_name = "A Light at Every Door"
+level = 9
+area = "Shrines"
+after = "ysolde_shrines"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "resin", "count": 120, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "glowcap", "count": 40, "place": "", "model": "", "label": ""}])
+xp = 550
+coins = 40
+items = Dictionary[String, int]({})
+offer = PackedStringArray("There are more graves in this wood than shrines, and every one of them is dark.", "I will set a candle on each. A hundred and twenty lumps of resin, and forty glowcaps for the wicks.", "It is a foolish thing to do. Will you help me?")
+questions = PackedStringArray()
+accept = "Gladly."
+decline = "The dead need no light."
+waiting = "I make them at night. My hands know the way by now."
+done = PackedStringArray("Last night I walked until morning and it was never quite dark.", "The moths followed me home, and in the morning this lay among them. It is not mine. It must be yours.")
+journal = "Sister Ysolde wants to set a candle on every grave of the wood: resin and glowcaps, a great many."
+summary = "Bring Ysolde resin and glowcaps"

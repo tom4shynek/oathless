@@ -26,6 +26,13 @@ func setup(collections: Collections, loot: Control = null) -> void:
 	collections.set_done.connect(func(s: CollectionSet) -> void: _tell("COLLECTION COMPLETE", s.display_name, "Your reward waits in the journal", s.entries[-1], s))
 
 
+## A look for the wardrobe has come.
+func look_came(piece: CosmeticDefinition) -> void:
+	_queue.append({"head": "A COMPANION COMES" if piece.slot == "companion" else "NEW LOOK", "title": piece.display_name, "sub": "In your Cosmetics (I)", "look": piece})
+	if _now.is_empty():
+		_next()
+
+
 ## What it says now ("" = nothing).
 func text() -> String:
 	return "%s|%s" % [_now["head"], _now["title"]] if not _now.is_empty() else ""
@@ -63,6 +70,9 @@ func _process(_delta: float) -> void:
 func _paint() -> void:
 	if _now.is_empty():
 		return
+	if _now.has("look"):
+		_paint_look(_now["look"])
+		return
 	var s: CollectionSet = _now["set"]
 	var id: String = _now["entry"]["id"]
 	var look: Array = JournalCollections.LOOK[s.category]
@@ -81,3 +91,13 @@ func _paint() -> void:
 	say(_now["sub"], Vector2(22, 100), 18, PROSE, true)
 	for i: int in (_now["full"] as Array).size():
 		pip(Vector2(30 + i * 24, 124), 8.0, _now["full"][i])
+
+
+func _paint_look(piece: CosmeticDefinition) -> void:
+	plate(Rect2(Vector2.ZERO, SIZE), Color(0.05, 0.045, 0.04, 0.97), Color(piece.light, 0.55), 7, 14)
+	glow(Vector2(352, 74), 74, Color(piece.light, 0.5))
+	thing(icon("cosmetics/" + piece.id), Vector2(352, 74), 132)
+	say(_now["head"], Vector2(22, 32), 13, piece.light.lerp(Color.WHITE, 0.3))
+	say_in(_now["title"], Vector2(22, 70), 32, 262, UiStyle.TITLE, true)
+	say(_now["sub"], Vector2(22, 100), 18, PROSE, true)
+	say_in(piece.theme if piece.theme != "" else "For any look you own", Vector2(22, 126), 15, 262, UiStyle.TEXT_DIM)

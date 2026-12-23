@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heart_lantern"
+slot = "weapon"
+order = 35
+display_name = "Wisp Shepherd's Crook"
+theme = "Forest Heart"
+line = "Wisps are like sheep, only fewer legs."
+model = "res://assets/source_models/cosmetics/heart_lantern.gltf"
+light = Color(1.0000, 0.7451, 0.2353, 1)
+lights_at = PackedVector3Array(0.0000, 0.6200, 0.1200)
+power = 2.2
+hides = PackedStringArray()
+kinds = PackedStringArray("staff")
+source = "fell"
+of = PackedStringArray("corrupted_treant", "corrupted_guardian")
+number = 20.0
+boss = "corrupted_guardian"
+how = "Fell 20 Corrupted Treants. The Corrupted Forest Guardian gives one at once."

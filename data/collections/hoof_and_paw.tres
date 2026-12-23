@@ -11,7 +11,7 @@ display_name = "Hoof and Paw"
 line = "The old neighbours. Learn their ways before you learn their taste."
 whole = "They know your step now, and give way to it."
 xp = 250
-item = "antler_trophy"
+item = "wonder_antler_lights"
 bonus = {"move_speed": 0.03}
 entries = Array[Dictionary]([{"id": "rabbit", "name": "Rabbit", "need": 10, "where": "Around level 1  ·  meadows, and always the edge of them", "words": "It hears you long before you see it. Most of the forest lives on that difference.", "hint": "Something you have not met yet. Look for it: meadows, and always the edge of them.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:small_hide"]}, {
 "id": "deer", "name": "Deer", "need": 8, "where": "Around level 1  ·  glades and light woods", "words": "One of them always watches while the others eat.", "hint": "Something you have not met yet. Look for it: glades and light woods.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:raw_meat", "item:animal_hide", "item:animal_bone"]}, {

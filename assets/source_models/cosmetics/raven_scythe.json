@@ -1,0 +1,28 @@
+{
+ "id": "raven_scythe",
+ "slot": "weapon",
+ "theme": "Raven Omen",
+ "title": "Reaper of Omens",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.25,
+   0.8
+  ],
+  [
+   0.0,
+   0.0,
+   0.85
+  ]
+ ],
+ "power": 1.4,
+ "hides": [],
+ "motes": true,
+ "triangles": 12975,
+ "order": 24
+}

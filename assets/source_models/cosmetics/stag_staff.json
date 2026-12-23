@@ -1,0 +1,28 @@
+{
+ "id": "stag_staff",
+ "slot": "weapon",
+ "theme": "Ghost Stag",
+ "title": "Staff of the White Stag",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.1,
+   0.8
+  ],
+  [
+   0.0,
+   0.0,
+   1.1
+  ]
+ ],
+ "power": 1.3,
+ "hides": [],
+ "motes": true,
+ "triangles": 9606,
+ "order": 18
+}

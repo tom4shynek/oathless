@@ -5,6 +5,8 @@ extends Node
 ## shows on the hero. The weapon in hand is the ToolBelt's business.
 
 signal changed
+## Another look from the wardrobe, what he wears is the same.
+signal looks_changed
 
 ## Slot id -> the kind of EquipmentDefinition.slot it takes.
 const SLOTS: Dictionary[String, String] = {
@@ -16,6 +18,15 @@ const SLOTS: Dictionary[String, String] = {
 @export var stats: PlayerStats
 ## The hero model to dress (null in tests without looks).
 @export var hero: Node3D
+
+## The looks over it all (null in tests without them).
+var wardrobe: Wardrobe:
+	set(value):
+		wardrobe = value
+		wardrobe.changed.connect(func() -> void:
+			if hero != null:
+				show_on(hero)
+			looks_changed.emit())
 
 var _worn: Dictionary[String, ItemDefinition] = {}
 
@@ -130,7 +141,10 @@ func show_on(model: Node3D) -> void:
 		if HeroOutfit.PIECES.has(_worn[slot].id):
 			ids.append(_worn[slot].id)
 	HeroOutfit.dress(model, ids)
-	HeroOutfit.hold_shield(model, get_item("shield"))
+	var shield: CosmeticDefinition = wardrobe.worn_at("shield") if wardrobe != null else null
+	HeroOutfit.hold_shield(model, get_item("shield"), shield)
+	if wardrobe != null:
+		CosmeticLook.dress(model, wardrobe)
 
 
 func save_state() -> Dictionary:

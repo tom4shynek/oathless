@@ -54,6 +54,8 @@ func _ready() -> void:
 			tools.inventory.enchanted.connect(func(_i: int, item: ItemDefinition, _level: int) -> void:
 				if item == tools.selected_item():
 					_on_tool_changed(tools.selected, item))
+		if player != null:
+			player.wardrobe.changed.connect(func() -> void: _on_tool_changed(tools.selected, tools.selected_item()))
 		# The player's model is ready only after this node: hold the tool a frame later.
 		_on_tool_changed.call_deferred(tools.selected, tools.selected_item())
 
@@ -335,7 +337,11 @@ func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
 	if player == null:
 		return
 	var w: WeaponDefinition = item.weapon if item != null else null
-	player.hold(w.model_3d if w != null else "", w != null and w.is_bow())
+	var look: CosmeticDefinition = player.wardrobe.look_of(w)
+	player.hold(look.model if look != null else w.model_3d if w != null else "", w != null and w.is_bow())
+	if look != null and player.held_tool() != null:  # its own light, not the enchantment's
+		CosmeticLook.finish(player.held_tool().get_child(0), look)
+		return
 	var level: int = tools.inventory.enchant_of(item.id) if item != null and tools.inventory != null else 0
 	if level > 0 and item.enchantable() and player.held_tool() != null:
 		EnchantGlow3D.on(player.held_tool(), level, w.kind)

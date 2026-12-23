@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "blight_sword"
+slot = "weapon"
+order = 36
+display_name = "Briarfang"
+theme = "Blight Thorn"
+line = "It grew. Nobody forged this."
+model = "res://assets/source_models/cosmetics/blight_sword.gltf"
+light = Color(0.5412, 0.9020, 0.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.3500, 0.1000, 0.0000, 0.7500, 0.1000)
+power = 0.9
+hides = PackedStringArray()
+kinds = PackedStringArray("sword")
+source = "fell"
+of = PackedStringArray("blighted_treant", "elder_treant")
+number = 50.0
+boss = ""
+how = "Fell 50 Blighted or Elder Treants."

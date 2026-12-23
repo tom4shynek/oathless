@@ -11,7 +11,7 @@ display_name = "The Hunter's Table"
 line = "What is left when the hunt is over."
 whole = "Nothing wasted. That was always the bargain."
 xp = 250
-item = "armchair"
+item = "wonder_owl_of_the_hunt"
 bonus = {"pickup_reach": 0.5}
 entries = Array[Dictionary]([{"id": "feather", "name": "Feather", "need": 1, "where": "A humble find", "words": "For arrows. It flew once, and will again.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["note:explorers_map:Lying in the woods"]}, {
 "id": "wolf_pelt", "name": "Wolf Pelt", "need": 1, "where": "A humble find", "words": "Thick grey winter fur.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "creature:wolf"]}, {

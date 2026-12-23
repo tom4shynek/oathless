@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CosmeticTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "Verdant King"
+order = 2
+place = "heron_water"
+line = "He wore the forest before anybody gave it a name."

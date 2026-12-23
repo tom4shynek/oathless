@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CosmeticTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "Raven Omen"
+order = 5
+place = "field_of_crows"
+line = "They come before the battle, and they stay after it."

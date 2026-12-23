@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "silas"
+display_name = "Silas Wick"
+title = "Wandering merchant"
+home = "homestead"
+offset = Vector2(15.0, 13.0)
+model = "npc_silas"
+scale = 1.0
+trades = true
+stops = PackedStringArray("homestead", "farm", "road", "homestead", "lake_cabin", "elder_oak", "homestead", "south_farm", "beacon_tower", "homestead", "trapper_cabin", "old_stones")
+look = "Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern."
+voice = "Warm, unhurried, a showman; swears every word is true and winks when it is not."
+greeting = "Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly."
+idle_lines = PackedStringArray("New wares every morning. Old jokes every evening.", "I walk by day, I sell by lantern.", "A coin is only metal until you meet me.")
+quests = PackedStringArray()

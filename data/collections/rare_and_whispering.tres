@@ -11,7 +11,7 @@ display_name = "Rare and Whispering"
 line = "Hold them to your ear. Do not answer."
 whole = "They have stopped whispering. They are listening to you."
 xp = 300
-item = "bookcase"
+item = "wonder_whisper_bells"
 bonus = {"regeneration": 0.1}
 entries = Array[Dictionary]([{"id": "frost_fern", "name": "Frost Fern", "need": 10, "where": "By cold water, among birches", "words": "Cold to the touch, even in summer.", "hint": "Nobody has pressed this one into the book yet. It grows here: by cold water, among birches.", "counted": "PICKED", "head": "WANTED BY", "slots": ["npc:wren"]}, {
 "id": "thornweed", "name": "Thornweed", "need": 10, "where": "Wolf woods and autumn woods", "words": "Mind the thorns. They mind you.", "hint": "Nobody has pressed this one into the book yet. It grows here: wolf woods and autumn woods.", "counted": "PICKED", "head": "", "slots": []}, {

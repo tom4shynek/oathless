@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wolf_cloak"
+slot = "back"
+order = 30
+display_name = "Night of the Howling Moon"
+theme = "Moon Wolf"
+line = "One night, one moon, all of them singing."
+model = "res://assets/source_models/cosmetics/wolf_cloak.gltf"
+light = Color(0.4353, 0.6902, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 1.2500, -0.5500, 0.0000, 0.7500, -0.4500)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("wolf", "alpha_wolf")
+number = 50.0
+boss = ""
+how = "Fell 50 wolves."

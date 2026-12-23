@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wonder_owl_of_the_hunt.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_owl_of_the_hunt"
+display_name = "Owl of the Last Hunt"
+description = "It keeps the quiver. It has seen where every arrow went."
+icon = ExtResource("icon")
+max_stack = 5
+category = "decoration"

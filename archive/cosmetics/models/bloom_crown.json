@@ -1,0 +1,28 @@
+{
+ "id": "bloom_crown",
+ "slot": "head",
+ "theme": "Nightbloom",
+ "title": "Nightbloom Crown",
+ "light": [
+  1.0,
+  0.11443537473678589,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   1.85
+  ],
+  [
+   0.0,
+   0.2,
+   1.8
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 9650,
+ "order": 10
+}

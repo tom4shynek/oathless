@@ -11,7 +11,7 @@ display_name = "The Night Garden"
 line = "A garden nobody planted, open only after dusk."
 whole = "They open when nobody is looking. You looked."
 xp = 200
-item = "flower_box"
+item = "wonder_night_garden"
 bonus = {"forage_yield": 0.1}
 entries = Array[Dictionary]([{"id": "moonflower", "name": "Moonflower", "need": 10, "where": "Glades and birch woods", "words": "Opens in glades, palest at night.", "hint": "Nobody has pressed this one into the book yet. It grows here: glades and birch woods.", "counted": "PICKED", "head": "WANTED BY", "slots": ["npc:wren"]}, {
 "id": "glowcap", "name": "Glowcap", "need": 10, "where": "Old woods and mires", "words": "A mushroom that lights dark places. Something eats them; you never see what.", "hint": "Nobody has pressed this one into the book yet. It grows here: old woods and mires.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:mushroom_soup"]}, {

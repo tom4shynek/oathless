@@ -1,0 +1,23 @@
+{
+ "id": "blight_shield",
+ "slot": "shield",
+ "theme": "Blight Thorn",
+ "title": "Heart of Thorns",
+ "light": [
+  0.2541520893573761,
+  0.7912979125976562,
+  0.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.3,
+   0.0
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 8995,
+ "order": 28
+}

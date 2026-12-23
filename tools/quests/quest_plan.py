@@ -93,6 +93,17 @@ NPCS = {
         idle=["Pots! Rope! Wisdom, cheap!", "The road's been unkind this year.", "Everything has a price. Mine are fair-ish."],
         quests=["hobb_wagon", "hobb_delivery", "hobb_rare_goods", "hobb_lucky_coin"],
     ),
+    # The wandering merchant: no quests, he sells looks for coins from the first day (scripts/cosmetics/merchant_3d.gd).
+    "silas": dict(
+        name="Silas Wick", title="Wandering merchant", home=("homestead", (15.0, 13.0)), model="npc_silas", trades=True,
+        # a stop for every day, over and over; near home every third
+        stops=["homestead", "farm", "road", "homestead", "lake_cabin", "elder_oak", "homestead", "south_farm", "beacon_tower", "homestead", "trapper_cabin", "old_stones"],
+        look="Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern.",
+        voice="Warm, unhurried, a showman; swears every word is true and winks when it is not.",
+        greeting="Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly.",
+        idle=["New wares every morning. Old jokes every evening.", "I walk by day, I sell by lantern.", "A coin is only metal until you meet me."],
+        quests=[],
+    ),
     "aldous": dict(
         name="Captain Aldous Grey", title="Keeper of the Beacon", home=("beacon_tower", (4.0, 5.0)), model="npc_aldous",
         look="Sixty, straight as a spear, grey moustache, a faded red tabard over old mail, a sword he no longer draws.",

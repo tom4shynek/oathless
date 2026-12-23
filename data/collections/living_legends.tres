@@ -11,7 +11,7 @@ display_name = "Living Legends"
 line = "Four names told by the fire. Few have seen even one."
 whole = "From tonight they tell it with your name in it."
 xp = 500
-item = "wolf_trophy"
+item = "wonder_howling_moon"
 bonus = {"melee_damage": 0.05, "ranged_damage": 0.05}
 entries = Array[Dictionary]([{"id": "alpha_wolf", "name": "Alpha Wolf", "need": 1, "where": "Around level 6  ·  at the head of the largest packs", "words": "When it lifts its head, the whole pack stops breathing.", "hint": "Something you have not met yet. Look for it: at the head of the largest packs.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:wolf_pelt", "item:raw_meat", "item:monster_essence", "item:primal_essence", "item:shadow_scout_hood"]}, {
 "id": "giant_bear", "name": "Giant Bear", "need": 1, "where": "Around level 12  ·  the great dens", "words": "The trees by its den are scratched higher than a man can reach.", "hint": "Something you have not met yet. Look for it: the great dens.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:bear_claw", "item:bear_hide", "item:raw_meat", "item:animal_bone", "item:monster_essence"]}, {

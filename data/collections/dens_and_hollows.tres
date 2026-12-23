@@ -11,7 +11,7 @@ display_name = "Dens and Hollows"
 line = "Every one of them has somebody at home."
 whole = "You have knocked on every door that has teeth."
 xp = 300
-item = "lantern_post"
+item = "wonder_hollow_house"
 bonus = {"experience": 0.05}
 entries = Array[Dictionary]([{"id": "wolf_territory", "name": "Wolf Territory", "need": 1, "where": "Around level 5  ·  north-west of the homestead", "words": "Bones by the door, sorted by size. Wolves are tidier than people say.", "hint": "The map is still blank there. It lies north-west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:alpha_wolf", "creature:wolf", "chest:wooden_chest"]}, {
 "id": "forest_cave", "name": "Forest Cave", "need": 1, "where": "Around level 7  ·  east of the homestead", "words": "The miners left in a hurry. The lamp by the gate still burns.", "hint": "The map is still blank there. It lies east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:giant_spider", "chest:wooden_chest"]}, {

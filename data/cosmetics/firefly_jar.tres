@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "firefly_jar"
+slot = "weapon"
+order = 42
+display_name = "Jar of a Thousand Fireflies"
+theme = "Curiosities"
+line = "A thousand, says Silas. Count them, says Silas."
+model = "res://assets/source_models/cosmetics/firefly_jar.gltf"
+light = Color(0.7059, 0.9333, 0.2980, 1)
+lights_at = PackedVector3Array(0.0000, 0.6200, 0.1200, 0.0000, 0.6000, -0.1200)
+power = 1.7
+hides = PackedStringArray()
+kinds = PackedStringArray("wand")
+source = "shop"
+of = PackedStringArray()
+number = 300.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 300 coins."

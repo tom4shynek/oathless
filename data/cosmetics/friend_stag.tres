@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "friend_stag"
+slot = "companion"
+order = 47
+display_name = "Little White Stag"
+theme = "Ghost Stag"
+line = "It keeps pace. It always has."
+model = "res://assets/source_models/creatures/deer.gltf"
+size = 0.5
+light = Color(0.5608, 0.9608, 0.8627, 1)
+source = "pieces"
+of = PackedStringArray("stag_mask", "stag_shoulders", "stag_cloak", "stag_staff", "stag_bow")
+how = "Own every look of the Ghost Stag (5 pieces)."

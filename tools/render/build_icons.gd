@@ -17,12 +17,12 @@ func _run() -> void:
 			only = a.trim_prefix("--only=").split(",")
 	var shown: Dictionary = {}
 	for def: BuildPieceDefinition in BuildPieceDefinition.load_all().values():
-		_kit[def.id] = def.model
+		_kit[def.id] = def.scene if def.scene != "" else "wildwood/%s.gltf" % def.model
 		# Walls and fences a little from the side, furniture from above and in front, floors from high up.
 		var pitch: float = {"floor": 42.0, "roof": 26.0, "ridge": 22.0, "wall_mount": 4.0}.get(def.snap, 16.0)
 		shown[def.id] = [def.id, -28.0, pitch]
 	for k: int in BLOCKS.size():  # the building materials: little piles (build_block_NN)
-		_kit[BLOCKS[k]] = "build_block_%02d" % (k + 1)
+		_kit[BLOCKS[k]] = "wildwood/build_block_%02d.gltf" % (k + 1)
 		shown[BLOCKS[k]] = [BLOCKS[k], -28.0, 30.0]
 	models = shown
 	cell = Vector2i.ONE * SIZE * SUPER
@@ -46,9 +46,21 @@ func _run() -> void:
 
 
 func _model(id: String) -> Node3D:
-	if _kit.has(id):
-		return (load(MODELS + "wildwood/%s.gltf" % _kit[id]) as PackedScene).instantiate()
-	return super(id)
+	if not _kit.has(id):
+		return super(id)
+	var own: bool = (_kit[id] as String).begins_with("res://")
+	var model: Node3D = (load(_kit[id] if own else MODELS + _kit[id]) as PackedScene).instantiate()
+	if own:  # its spirit parts stay see-through
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i: int in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(i).resource_name == "ghost":
+					var pale: StandardMaterial3D = StandardMaterial3D.new()
+					pale.vertex_color_use_as_albedo = true
+					pale.albedo_color = Color(1.3, 1.3, 1.3, 0.35)
+					pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					pale.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					mi.set_surface_override_material(i, pale)
+	return model
 
 
 func turned(id: String) -> Basis:

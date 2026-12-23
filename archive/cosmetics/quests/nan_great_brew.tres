@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "nan_great_brew"
+giver = "nan"
+display_name = "The Great Brew"
+level = 10
+area = "Crone's Bog"
+after = "nan_sour_sisters"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "mooncap", "count": 50, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "bloodroot", "count": 70, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "nightshade", "count": 30, "place": "", "model": "", "label": ""}])
+xp = 650
+coins = 0
+items = Dictionary[String, int]({"health_potion": 5})
+offer = PackedStringArray("Once in seven years I scrub the big pot and brew for the whole bog.", "Fifty mooncaps, seventy bloodroots, thirty nightshades. No, it isn't soup. Don't taste it.", "It keeps the bog asleep. You want it asleep, dearie.")
+questions = PackedStringArray()
+accept = "I'll fill your pot."
+decline = "Let it wake."
+waiting = "The pot's as big as a cow. It wants feeding."
+done = PackedStringArray("Hear that? No. Exactly. Sound asleep.", "My stirring stick took root in the brew and flowered. It's no use for stirring now. You have it.")
+journal = "Every seven years Nan brews a potful that keeps the bog asleep. It is a very big pot."
+summary = "Fill Nan's great pot"

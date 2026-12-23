@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "elm_barks"
+giver = "mother_elm"
+display_name = "Thorn and Bark"
+level = 14
+area = "The Elder Oak"
+after = "elm_ironwood"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "thornweed", "count": 60, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "ancient_bark", "count": 30, "place": "", "model": "", "label": ""}])
+xp = 900
+coins = 60
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Now the wood must learn to bite.", "Thorns, sixty. And the bark of those the blight already took - thirty pieces. They will not give it gladly.", "They were my friends. Bring me what is left of them.")
+questions = PackedStringArray()
+accept = "I'll bring them home."
+decline = "Not against the treants."
+waiting = "Each piece had a name. I say them as you bring them."
+done = PackedStringArray("All thirty. I have said their names.", "This is a thorn, as I see it. You will find it longer than most.")
+journal = "Mother Elm gathers thorns and the bark of fallen treants to teach the wood to bite."
+summary = "Bring Mother Elm thornweed and ancient bark"

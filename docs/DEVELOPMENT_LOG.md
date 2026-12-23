@@ -1,6 +1,73 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-23 – Seventeen wonders for the house, looks for the felled
+
+- **Every finished collection gives its own glowing thing for the house** (17): Antler Lights, The Chief's Last Word, Dream Web, The Quiet Ember, Moon of the First Wolf, Healer's Spring, Night Garden under Glass, Whispering Bells, Orrery of Five Promises, The Dreaming Stone, Owl of the Last Hunt, Little Heart Tree, The Hollow House, Circle of the Old Star, Sword of the Unnamed, Bottled Wisps, Gate to the Other Wood. Put up with the hammer (new tab Wonders), taken down again, never made. 9 000 to 17 000 triangles each (`tools/blender/wonders.py`). They replace the ordinary furniture the collections gave, which is still made at the bench. A journey that claimed a set earlier is given its thing when it is opened.
+- **Looks are earned by felling foes**: each theme has its foe and counts (`FOES` in `cosmetics_plan.py`), no more chances. Raven Omen = Forest Bandits. The Corrupted Guardian gives the next piece of the Forest Heart at once. Old journeys start from what their Collections know.
+- **Silas sells all twelve Curiosities** (300 / 450 / 900 coins), two a day.
+- **The five demanding quests are cancelled** (in `archive/cosmetics/quests/`); left: 82 quests.
+- Cost, measured by the game's own camera in a house with all seventeen at night (M1, 1080p): 25 → 33 ms a frame on the GPU, nearly all of it the lights (it was 41 ms before their reach was cut to about 4 m).
+- Tests: 536 passed (134 + 126 + 276), 0 failed. Pictures: showcase parts `wonders`, `wonders_near`.
+- Open: the counts and prices are first estimates, not balanced by playing.
+
+
+## 2026-12-23 – Foxfire taken out
+
+- The theme Foxfire (mask, lanterns, nine tails, blade), its companion the Foxfire Hare and the quest The Long Winter, which gave the blade, are out: the user did not like them. All in `archive/cosmetics/`. Left: 47 looks in eight themes, 6 companions, 87 quests.
+- The set Hoof and Paw and the whole of Beasts & Foes no longer give a look (the set keeps its other rewards). The merchant has three looks left (450 coins each), two a day, so one of them may lie there two days running.
+- Tests: 531 passed (134 + 126 + 271), 0 failed. Pictures: showcase parts `cosmetics`, `cosmetics_journal`.
+
+
+## 2026-12-23 – The colours of light taken out
+
+- The dyes are gone (the user: too much): from the merchant, the wardrobe, the looks' code and shaders. Every look and companion keeps its own light. Their data, icons and shader lie in `archive/cosmetics/dyes/`. A journey that had dyes loads without them; the coins paid for them are not given back.
+- `ShopWindow` is lower, its two cards bigger; the hero in the wardrobe has more room.
+- Tests: 531 passed (134 + 126 + 271), 0 failed. Pictures: showcase part `cosmetics`.
+
+
+## 2026-12-22 – The journal's Cosmetics, three themes taken out, the Omen Crow
+
+- **The journal has a third part, Cosmetics** (`JournalCosmetics`, layout A with the left list A4_mask): nine themes, each by its headpiece; the chosen theme on the hero from the front and the back, what is missing as a dark shape; every look with its words, the way to it, how far the player is and a button that leads there (collection, creature, quest); the companion of the whole theme; one button puts on all he has of it. Models are read on a thread, so opening a theme does not hold the game up (it took up to 0.57 s before).
+- **Taken out: Glowcap, Nightbloom, Luna Moth** (15 looks) and the four quests that gave some of them. All kept in `archive/cosmetics/`. Left: 51 looks, 7 companions, 8 dyes. The sets that gave these looks keep their other rewards.
+- **Raven Omen has a companion**, the Omen Crow (`tools/blender/crow.py`, 8 816 triangles, clips idle, graze, walk, fly): it flies when he runs.
+- **Earned anew**: Forest Heart = the Guardian (and Corrupted Treants, 10 %), the set Hearts of the Forest and the great chest of the Ancient Grove (Wisp Shepherd's Crook); Wyrdstone = the Ancient Guardian (10 %) and two collections; the Sapling Crown = the whole Herbarium. The merchant sells four looks, two a day (250 / 450).
+- Themes with their place and line: `CosmeticTheme`, `data/cosmetic_themes/`, written from `THEMES` in the plan.
+- Tests: every one of the 532 passed. The save's time (limit 3 ms) failed at first on a Mac slowed down by stuck graphics (four windows of the game at once; never more than one) and passed when run again on its own (2.62 ms).
+- Pictures: showcase parts `cosmetics`, `cosmetics_worn`, `cosmetics_journal`.
+- Open: the two story looks still wait for the end of the main story; prices, amounts and chances are not balanced by playing.
+
+
+## 2026-12-22 – Proposals of a third half of the journal, Cosmetics (pictures only)
+
+`docs/proposals/ui/journal_cosmetics_*.jpg`: A a book like Collections, B an album of figures, C one great figure with threads of light. Drawn by `tools/render/ui_cards/cosmetics.gd` (showcase `--only=ui_variants --cards=cosmetics`). The journal itself is unchanged; what the player owns in them is a sample.
+The user chose A, with another left page: a scrolling list of taller rows in two lines, without the small pictures of the set and the shining dot. Six of them: `journal_cosmetics_A1_words` ... `A6_stages`, side by side in `journal_cosmetics_A_menus.jpg`. Of those they liked A4 (the mask) best; three finer ones of it: `A4a_wide`, `A4b_left`, `A4c_opens` (`journal_cosmetics_A4_menus.jpg`).
+B draws twelve live figures at once, too slow for the game: it would need them photographed beforehand.
+
+
+## 2026-12-22 – Cosmetics in the game: 66 looks, six companions, dyes, a wandering merchant
+
+- **Cosmetics** (I, second tab): an inventory of its own beside the backpack (`Wardrobe`, `player.wardrobe`), six places: head, shoulders, back, weapon, shield, companion. A look lies over the real gear, changes no number, is owned once and for good; what is missing is a dark shape that says how to get it.
+- **How they are earned** (`tools/cosmetics/cosmetics_plan.py`): 17 whole collections, 4 whole categories, 1 everything, 12 the merchant, 13 strong foes (10 %, Widow's Kiss 3 %, never twice), 10 demanding quests, 5 White Stag (one each time it falls), 1 great chest, 1 weapon +9, 2 the end of the main story. All looks of a theme = its companion.
+- **Silas Wick**, wandering merchant, in the world from the first day (`MerchantRounds`, `MerchantStall`, `ShopWindow`): another stop each game day, three looks a day (120 / 250 / 450 coins), eight colours of light (60). A coin marks him on the maps. Hobb stays a quest giver.
+- **Journal**: a foe that may drop a look shows them with the chance; collections and quests show the look they give.
+- **Ten quests** for a great amount of a raw material (up to 250 pieces); they run beside the others (`QuestDefinition.aside`).
+- Looks in the wood: `CosmeticLook` (dyes `look_dye.gdshader`, motes `motes.gdshader`, weaker light the more are worn). Spirit parts are deeper and weaker in the wood than in windows (`IN_WOOD`, `RICH`), whose light bleached them white. Five looks at once cost about 3 ms a frame on the GPU (25.4 → 28.8 ms on the M1, measured once).
+- Fixed: a quest text called Pip Thomas.
+- Tests: 524 passed (134 + 126 + 264), 0 failed. Pictures: showcase parts `cosmetics`, `cosmetics_worn`.
+- Open: the two story looks wait for the end of the main story, which does not exist yet; the Guardian falls once a journey, so his three looks also drop from Corrupted Treants; a weapon's enchant glow is hidden under a look; prices and amounts are not balanced by playing.
+
+
+## 2026-12-22 – Proposals of glowing bonus cosmetics (models and pictures only, nothing in the game yet)
+
+66 pieces in eleven themes and a drawer of curiosities: 18 for the head, 11 pairs of shoulders, 15 cloaks, wings and packs, 22 weapons, bows and shields; also six spirit companions made of creatures the game has, and a try of one mask in six lights.
+- Themes, each with head, shoulders, back and at least one weapon: Ghost Stag, Glowcap, Luna Moth, Raven Omen, Forest Heart, Blight Thorn, Moon Wolf, Foxfire, Verdant King, Wyrdstone, Nightbloom.
+- Light and baked from the first (`tools/blender/cosmetics.py` and its `cosmetics_*.py`), the worn ones on the hero's skeleton; they lie in `docs/proposals/cosmetics/models`, which Godot does not import.
+- New `spirit.gdshader`: see-through spirit stuff with rising mist (glTF turns Blender's V over, so solidity = 1 - UV.y).
+- Pictures: `docs/proposals/cosmetics/` (`tools/render/cosmetics_photos.gd`), overviews put together by `tools/render/photo_tiles.gd`.
+- Not done: items, a slot for looks, how they are earned, how capes and wings move, shaders in the game's own materials. The game's code is unchanged.
+
+
 ## 2026-12-22 – The talk, the storage chest and the build menu in the journal's style
 
 Chosen from the proposals: dialogue A, chest A, building B. The other windows wait for their turn.

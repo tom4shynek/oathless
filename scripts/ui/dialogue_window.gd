@@ -106,13 +106,15 @@ func _typing() -> bool:
 # ---------------------------------------------------------------- pages
 
 ## Greeting: who they are, and what they have for the player. quests: [[QuestDefinition, state]] – state "", active, ready.
-func greet(who: NpcDefinition, quests: Array) -> void:
+func greet(who: NpcDefinition, quests: Array, trades: bool = false) -> void:
 	_open(who)
 	options = []
 	for pair: Array in quests:
 		var q: QuestDefinition = pair[0]
 		var kind: String = {"": "quest", "active": "waiting", "ready": "hand_in"}.get(pair[1], "quest")
 		options.append([q.display_name, q.id, kind])
+	if trades:
+		options.append(["Show me what you carry.", "trade", "trade"])
 	options.append(["Farewell.", "bye", "bye"])
 	_show_card(null)
 	_speak(PackedStringArray([who.greeting]))
@@ -343,7 +345,7 @@ func _paint_card(p: BookPage, c: Rect2) -> void:
 
 
 ## What the right end of an answer says about it.
-const NOTES: Dictionary[String, String] = {"accept": "Take the quest", "decline": "Leave", "bye": "Leave", "ask": "Ask", "quest": "New quest", "hand_in": "Hand in", "waiting": "Under way", "complete": "Take the reward"}
+const NOTES: Dictionary[String, String] = {"accept": "Take the quest", "decline": "Leave", "trade": "Trade", "bye": "Leave", "ask": "Ask", "quest": "New quest", "hand_in": "Hand in", "waiting": "Under way", "complete": "Take the reward"}
 
 
 func _paint_answers(p: BookPage) -> void:

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "wren_moonlight"
+giver = "wren"
+display_name = "A Hundred White Petals"
+level = 11
+area = "Lake Cabin"
+after = "wren_brother_fever"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "white_blossom", "count": 100, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "moonflower", "count": 30, "place": "", "model": "", "label": ""}])
+xp = 400
+coins = 40
+items = Dictionary[String, int]({})
+offer = PackedStringArray("You know ink? This is the opposite. White ink. It shines at night!", "It takes a hundred white blossoms. And thirty moonflowers. For one little bottle.", "I did the sums twice. Sorry.")
+questions = PackedStringArray()
+accept = "One little bottle, then."
+decline = "Write in black."
+waiting = "I've a very small bottle ready."
+done = PackedStringArray("It works. It WORKS. Look, I wrote your name!", "The stems wouldn't stop growing, so I tied them into something. It's for you.")
+journal = "Wren wants to make ink that shines at night: a hundred white blossoms and thirty moonflowers."
+summary = "Gather petals for Wren's white ink"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "gideon_fire"
+giver = "gideon"
+display_name = "A Fire for Ashford"
+level = 9
+area = "Ashford"
+after = "gideon_bury"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "wood", "count": 250, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "resin", "count": 60, "place": "", "model": "", "label": ""}])
+xp = 500
+coins = 50
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Every year at first frost we lit a fire on the green. Big as a barn.", "You could see it from the lake. People came.", "Two hundred and fifty logs. Sixty lumps of resin. Maybe someone still looks this way.")
+questions = PackedStringArray()
+accept = "We'll light it."
+decline = "No more fires here."
+waiting = "I've cleared the green. It's something to do."
+done = PackedStringArray("...Look. A light on the lake. Somebody saw.", "The ravens came to the warmth. They sat on this all evening. I think they mean you to have it.")
+journal = "Gideon wants to light Ashford's great winter fire once more, so that somebody sees it."
+summary = "Bring Gideon wood and resin"

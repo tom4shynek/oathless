@@ -1,0 +1,23 @@
+{
+ "id": "raven_mask",
+ "slot": "head",
+ "theme": "Raven Omen",
+ "title": "Raven Omen Mask",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 7976,
+ "order": 3
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_unnamed_sword.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_unnamed_sword"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 864
+scene = "res://assets/source_models/wonders/wonder_unnamed_sword.gltf"
+collection = "what_the_war_left"
+light_at = Vector3(0.00, 0.60, 0.35)
+light_energy = 2.00
+light_range = 3.4
+light_color = Color(1.000, 0.353, 0.235, 1)

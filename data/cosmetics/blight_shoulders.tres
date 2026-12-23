@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "blight_shoulders"
+slot = "shoulders"
+order = 18
+display_name = "Thornlord Spines"
+theme = "Blight Thorn"
+line = "Three hundred rings, and then thorns."
+model = "res://assets/source_models/cosmetics/blight_shoulders.gltf"
+light = Color(0.5412, 0.9020, 0.0000, 1)
+lights_at = PackedVector3Array(-0.3600, 1.6000, 0.1000, 0.3600, 1.6000, 0.1000)
+power = 1.1
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("blighted_treant", "elder_treant")
+number = 10.0
+boss = ""
+how = "Fell 10 Blighted or Elder Treants."

@@ -11,7 +11,7 @@ display_name = "The Goblin Warband"
 line = "Small, loud and never alone."
 whole = "Tonight the drums are quiet. They are counting who is left."
 xp = 350
-item = "weapon_rack"
+item = "wonder_warband_skull"
 bonus = {"melee_speed": 0.03}
 entries = Array[Dictionary]([{"id": "forest_goblin", "name": "Forest Goblin", "need": 20, "where": "Around level 3  ·  camps along the paths", "words": "Everything it carries belonged to somebody else last week.", "hint": "Something you have not met yet. Look for it: camps along the paths.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:wood", "item:wooden_arrow", "item:wooden_shield", "item:stone_sword"]}, {
 "id": "goblin_mage", "name": "Goblin Mage", "need": 10, "where": "Around level 3  ·  at the back of any camp", "words": "It learned one word of fire, and shouts it.", "hint": "Something you have not met yet. Look for it: at the back of any camp.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:coin", "item:crystal_shard"]}, {

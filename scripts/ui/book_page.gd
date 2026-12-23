@@ -343,7 +343,19 @@ func button(rect: Rect2, words: String, do: Callable, rich: bool = false) -> voi
 	spot(rect, do)
 
 
-## The box with experience, then its things: what a set or a quest gives. Returns where it ends.
+## A look of the wardrobe in a slot, in its own light; `known` = false: only its dark shape. Pointing at it tells how it is earned.
+func look(rect: Rect2, piece: CosmeticDefinition, known: bool = true, hint: String = "") -> void:
+	plate(rect, Color(0.08, 0.075, 0.07, 0.95), Color(piece.light, 0.9 if over(rect) else 0.45 if known else 0.2))
+	glow(rect.get_center(), rect.size.x * 0.5, Color(piece.light, 0.42 if known else 0.2))
+	thing(icon("cosmetics/" + piece.id), rect.get_center(), rect.size.x - 8.0, known)
+	spot(rect, Callable(), tell_look(piece, known, hint))
+
+
+func tell_look(piece: CosmeticDefinition, known: bool = true, hint: String = "") -> Callable:
+	return func(beside: Rect2) -> void: tip.show_look(piece, beside, known, hint)
+
+
+## The box with experience, then its things (item ids): what a set or a quest gives. Returns where it ends.
 func gifts(at: Vector2, xp: int, things: Dictionary, side: float = 64.0) -> float:
 	var x: float = at.x
 	if xp > 0:

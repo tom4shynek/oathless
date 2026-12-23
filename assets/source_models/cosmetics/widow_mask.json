@@ -1,0 +1,23 @@
+{
+ "id": "widow_mask",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "Widow's Eight Eyes",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 7496,
+ "order": 12
+}

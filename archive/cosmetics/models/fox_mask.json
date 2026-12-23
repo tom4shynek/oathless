@@ -1,0 +1,28 @@
+{
+ "id": "fox_mask",
+ "slot": "head",
+ "theme": "Foxfire",
+ "title": "Foxfire Mask",
+ "light": [
+  1.0,
+  0.1946178376674652,
+  0.012983032502233982
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ],
+  [
+   0.0,
+   0.1,
+   1.95
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 12818,
+ "order": 7
+}

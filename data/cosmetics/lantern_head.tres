@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lantern_head"
+slot = "head"
+order = 9
+display_name = "Will-o'-Wisp Lantern"
+theme = "Curiosities"
+line = "Follow it, and you will not be found."
+model = "res://assets/source_models/cosmetics/lantern_head.gltf"
+light = Color(1.0000, 0.7451, 0.2353, 1)
+lights_at = PackedVector3Array(0.0000, 1.6900, 0.0500, 0.0000, 1.7000, 0.3000)
+power = 2.0
+hides = PackedStringArray("Head")
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 300.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 300 coins."

@@ -29,6 +29,12 @@ func mark_journal(collections: Collections) -> void:
 	collections.changed.connect(sets.queue_redraw)
 
 
+## How many looks came that he has not seen yet.
+func mark_backpack(wardrobe: Wardrobe) -> void:
+	var looks: Control = _badge(get_node("Backpack"), func() -> int: return wardrobe.fresh.size())
+	wardrobe.changed.connect(looks.queue_redraw)
+
+
 ## A gold number in the corner of a slot while `count()` is above 0.
 func _badge(on: Control, count: Callable) -> Control:
 	var b: Control = Control.new()

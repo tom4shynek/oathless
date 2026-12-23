@@ -114,6 +114,8 @@ var _regen_time: float = 0.0
 @onready var progression: Progression = $Progression
 @onready var talents: TalentTree = $Talents
 @onready var equipment: Equipment = $Equipment
+## His looks, apart from the backpack (there from the start: the gatherer asks it before he is ready).
+var wardrobe: Wardrobe = Wardrobe.new()
 var _base_health: int = 20
 var _wind_rest: float = 0.0
 var _unbroken_rest: float = 0.0
@@ -137,6 +139,9 @@ func _ready() -> void:
 	effects.name = "StepFx"
 	add_child(effects)
 	effects.setup(self)
+	wardrobe.name = "Wardrobe"
+	add_child(wardrobe)
+	equipment.wardrobe = wardrobe
 	prowess = Prowess.new()
 	prowess.name = "Prowess"
 	add_child(prowess)

@@ -1,0 +1,28 @@
+{
+ "id": "fox_blade",
+ "slot": "weapon",
+ "theme": "Foxfire",
+ "title": "Foxfire Blade",
+ "light": [
+  1.0,
+  0.1946178376674652,
+  0.012983032502233982
+ ],
+ "at": [
+  [
+   0.0,
+   -0.12,
+   0.35
+  ],
+  [
+   0.0,
+   -0.12,
+   0.7
+  ]
+ ],
+ "power": 1.5,
+ "hides": [],
+ "motes": true,
+ "triangles": 11501,
+ "order": 30
+}

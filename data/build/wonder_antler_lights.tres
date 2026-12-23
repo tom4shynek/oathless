@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_antler_lights.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_antler_lights"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 850
+scene = "res://assets/source_models/wonders/wonder_antler_lights.gltf"
+collection = "hoof_and_paw"
+light_at = Vector3(0.00, 1.15, 0.15)
+light_energy = 2.00
+light_range = 3.6
+light_color = Color(0.435, 0.941, 0.816, 1)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_heart_tree.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_heart_tree"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 861
+scene = "res://assets/source_models/wonders/wonder_heart_tree.gltf"
+collection = "hearts_of_forest"
+light_at = Vector3(0.00, 0.85, 0.35)
+light_energy = 2.70
+light_range = 4.0
+light_color = Color(0.863, 0.941, 0.416, 1)

@@ -1,0 +1,28 @@
+{
+ "id": "stag_bow",
+ "slot": "bow",
+ "theme": "Ghost Stag",
+ "title": "Spirit Antler Bow",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.05,
+   0.45
+  ],
+  [
+   0.0,
+   -0.05,
+   -0.45
+  ]
+ ],
+ "power": 0.9,
+ "hides": [],
+ "motes": true,
+ "triangles": 8896,
+ "order": 19
+}

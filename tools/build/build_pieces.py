@@ -202,6 +202,30 @@ PIECES = [
     ("training_dummy", "deco_dummy_01", "Training Dummy", "Straw on a post, cut many times.", "Decor", "free", "decoration", {"wood": 2, "dry_grass": 4}),
 ]
 
+# The Wonders: one glowing thing for each finished collection of the journal (tools/collections names them as rewards). They are
+# never made at a bench. Their models are their own (tools/blender/wonders.py -> assets/source_models/wonders/wonder_<id>.gltf).
+# Short lights: many of them stand in one room, and it is the overlapping of lights that costs (14 ms for all at 6.5 m).
+# id, name, description, snap, collection, light at (x, height, forward), colour, energy, range, extra
+WONDERS = [
+    ("antler_lights", "Antler Lights", "Grown, not hung. A small flame sits on every point and burns nothing.", "free", "hoof_and_paw", (0.0, 1.15, 0.15), "#6ff0d0", 2.0, 3.6),
+    ("warband_skull", "The Chief's Last Word", "He always wanted to be looked up to. The coins are still not his.", "free", "goblin_warband", (0.0, 1.25, 0.25), "#a8f03c", 2.2, 3.6),
+    ("dream_web", "Dream Web", "Hung over a bed it catches the bad ones. The spider sleeps better, too.", "wall_mount", "restless_dark", (0.0, 1.6, 0.35), "#a586ff", 1.8, 3.2),
+    ("quiet_ember", "The Quiet Ember", "What burned in the treants. In here it only keeps you warm.", "free", "children_of_blight", (0.0, 0.8, 0.3), "#ff8a34", 3.0, 4.0),
+    ("howling_moon", "Moon of the First Wolf", "It rises when the lamp goes out. So does he.", "free", "living_legends", (0.0, 0.85, 0.5), "#9cc0ff", 2.3, 3.8),
+    ("healing_spring", "Healer's Spring", "Nobody carries the water in. Nobody carries it out.", "free", "healers_meadow", (0.0, 0.95, 0.0), "#5cf0c0", 2.0, 3.4),
+    ("night_garden", "Night Garden under Glass", "Opens after dusk. Please do not lift the glass, it is shy.", "free", "night_garden", (0.0, 0.85, 0.35), "#76b4ff", 1.9, 3.4),
+    ("whisper_bells", "Whispering Bells", "They ring for each other. If you hear your name, you are tired.", "free", "rare_and_whispering", (0.0, 1.05, 0.25), "#ff8ac4", 1.9, 3.4),
+    ("promise_orrery", "Orrery of Five Promises", "Five lights that go round and never meet, and never leave.", "free", "lost_keepsakes", (0.0, 1.0, 0.3), "#ffcf70", 2.4, 3.8),
+    ("dreaming_geode", "The Dreaming Stone", "Tor swears it was an ordinary boulder until somebody was nice to it.", "free", "miners_shelf", (0.0, 0.75, 0.5), "#8fb0ff", 2.3, 3.6),
+    ("owl_of_the_hunt", "Owl of the Last Hunt", "It keeps the quiver. It has seen where every arrow went.", "free", "hunters_table", (0.0, 1.25, 0.35), "#ffb45a", 2.2, 3.6),
+    ("heart_tree", "Little Heart Tree", "Sit by it long enough and you both breathe out at the same time.", "free", "hearts_of_forest", (0.0, 0.85, 0.35), "#dcf06a", 2.7, 4.0),
+    ("hollow_house", "The Hollow House", "Somebody is at home. You never see who, only that the kettle is on.", "free", "dens_and_hollows", (0.0, 0.45, 0.5), "#ffb85a", 2.3, 3.4),
+    ("star_stones", "Circle of the Old Star", "Six stones no higher than a knee, and the same star above them.", "free", "old_stones", (0.0, 0.95, 0.0), "#7fa8ff", 2.3, 3.8),
+    ("unnamed_sword", "Sword of the Unnamed", "Nobody came for it. The poppies did.", "free", "what_the_war_left", (0.0, 0.6, 0.35), "#ff5a3c", 2.0, 3.4),
+    ("bottled_wisps", "Bottled Wisps", "They wanted to show you something over the bog. Now they show you the room.", "free", "bad_company", (0.0, 1.1, 0.25), "#e0c0ff", 2.0, 3.6),
+    ("other_wood", "Gate to the Other Wood", "The same wood, as it was before. You can't go in. It is good to know it is there.", "free", "heart_of_blight", (0.0, 1.0, 0.45), "#9cf0c0", 2.7, 4.2),
+]
+
 HEADER_ITEM = '[gd_resource type="Resource" script_class="ItemDefinition" format=3]\n\n[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]\n'
 
 
@@ -257,8 +281,9 @@ def piece(id_, model, tab, snap, extra, order, material=None, cost=0):
     out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\nitem = ExtResource("item")\nmodel = "%s"\ntab = "%s"\nsnap = "%s"\nmenu_order = %d\n' % (id_, model, tab, snap, order)
     if material:
         out += 'material = ExtResource("material")\ncost = %d\n' % cost
-    if "station" in extra:
-        out += 'station = "%s"\n' % extra["station"]
+    for k in ("station", "scene", "collection"):
+        if k in extra:
+            out += '%s = "%s"\n' % (k, extra[k])
     if "storage" in extra:
         out += "storage = %d\n" % extra["storage"]
     if extra.get("half"):
@@ -305,6 +330,12 @@ def main():
         else:
             recipe(id_, 600 + k, ingredients, at=extra.get("at", "builder_bench"))
             piece(id_, model, tab, snap, extra, 600 + k)
+    for k, (id_, name, desc, snap, collection, at, tint, energy, reach) in enumerate(WONDERS):
+        id_ = "wonder_" + id_
+        scene = "assets/source_models/wonders/%s.gltf" % id_
+        assert os.path.exists(os.path.join(ROOT, scene)), scene
+        item(id_, name, desc, "decoration", 5)
+        piece(id_, "", "Wonders", snap, {"scene": "res://" + scene, "collection": collection, "light": at, "energy": energy, "range": reach, "tint": tint}, 850 + k)
     # The crafting stations: made like any other thing, carried, put up as pieces of the tab "Stations".
     for k, id_ in enumerate(STATIONS):
         text = open(os.path.join(ROOT, "data", "stations", id_ + ".tres")).read()
@@ -320,7 +351,7 @@ def main():
           'id = "building_hammer"\ndisplay_name = "Building Hammer"\nkind = "tool"\nmove_multiplier = 0.6\nharvest_damage = {}\n'
           'model_3d = "res://assets/source_models/tools/building_hammer.gltf"\ndamage_3d = 1\n')
     item("building_hammer", "Building Hammer", "Take it in hand to build: walls, roofs, furniture. Pieces are made at the Builder's Bench.", "tool", 1, "building_hammer")
-    print("%d pieces and %d building materials written" % (len(PIECES), len(MATERIALS)))
+    print("%d pieces, %d wonders and %d building materials written" % (len(PIECES), len(WONDERS), len(MATERIALS)))
 
 
 if __name__ == "__main__":

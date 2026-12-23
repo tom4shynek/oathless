@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -2114,6 +2114,28 @@ func _cards() -> void:
 	await ShowcaseCards.run(self)
 
 
+## The merchant, the wardrobe, looks in the wood.
+func _cosmetics() -> void:
+	await ShowcaseCosmetics.run(self)
+
+
+func _cosmetics_worn() -> void:
+	await ShowcaseCosmetics.worn(self)
+
+
+func _cosmetics_journal() -> void:
+	await ShowcaseCosmetics.journal(self)
+
+
+## The glowing things of the finished collections, in a house.
+func _wonders() -> void:
+	await ShowcaseWonders.run(self, false)
+
+
+func _wonders_near() -> void:
+	await ShowcaseWonders.run(self, true)
+
+
 func _journal_photos() -> void:
 	if OS.get_cmdline_user_args().has("--only=journal_photos"):
 		await ShowcaseJournal.photos(self)
@@ -2204,8 +2226,8 @@ func _build() -> void:
 	player.tools.select(0)
 
 
-## A flat free place for a cottage of 3 × 2 cells near the start.
-func _build_spot(mode: BuildMode) -> Vector2i:
+## A flat free place for a house of so many cells near the start.
+func _build_spot(mode: BuildMode, wide: int = 3, deep: int = 2) -> Vector2i:
 	var snap: BuildSnap = BuildSnap.new(main.base)
 	var floor_def: BuildPieceDefinition = BuildPieceDefinition.by_id("floor_boards")
 	var start: Vector3 = world.spawn_point()
@@ -2213,8 +2235,8 @@ func _build_spot(mode: BuildMode) -> Vector2i:
 		var q: Vector2 = Vector2(start.x, start.z) + Vector2.from_angle(n * 2.4) * (12.0 + n * 0.1)
 		var c: Vector2i = BaseBuilder.block_of(q)
 		var good: bool = true
-		for i: int in range(-1, 4):
-			for j: int in range(0, 3):
+		for i: int in range(-1, wide + 1):
+			for j: int in range(0, deep + 1):
 				var p: Vector2 = BaseBuilder.block_middle(c + Vector2i(i, j))
 				var f: Dictionary = snap.fit(floor_def, _ground3(p, 0.0), [], {}, 0, _ground3(p, 0.0))
 				if not f["ok"] or absf((f["pos"] as Vector3).y - world.height_at(p.x, p.y)) > 0.45:
@@ -2224,7 +2246,7 @@ func _build_spot(mode: BuildMode) -> Vector2i:
 				break
 		if good:  # and no crown over the roof: no trunk within a few metres of the walls
 			var lo: Vector2 = Vector2(c) * BuildPieceDefinition.CELL - Vector2.ONE * 2.5
-			var hi: Vector2 = lo + Vector2(9.0, 6.0) + Vector2.ONE * 5.0
+			var hi: Vector2 = lo + Vector2(wide, deep) * BuildPieceDefinition.CELL + Vector2.ONE * 5.0
 			for o: Vector3 in world.scatter.obstacles:
 				var og: Vector2 = BaseBuilder.to_grid(Vector2(o.x, o.y))
 				if og.x > lo.x and og.x < hi.x and og.y > lo.y and og.y < hi.y and o.z > 0.25:

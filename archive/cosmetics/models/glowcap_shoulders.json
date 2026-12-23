@@ -1,0 +1,28 @@
+{
+ "id": "glowcap_shoulders",
+ "slot": "shoulders",
+ "theme": "Glowcap",
+ "title": "Glowcap Terraces",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   -0.36,
+   -0.1,
+   1.6
+  ],
+  [
+   0.36,
+   -0.1,
+   1.6
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 9490,
+ "order": 41
+}

@@ -1,0 +1,28 @@
+{
+ "id": "verdant_cloak",
+ "slot": "back",
+ "theme": "Verdant King",
+ "title": "Cloak of Living Leaves",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   0.0,
+   0.55,
+   1.25
+  ],
+  [
+   0.0,
+   0.45,
+   0.75
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 19075,
+ "order": 37
+}

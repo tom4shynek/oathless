@@ -1,0 +1,23 @@
+{
+ "id": "owl_mask",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "Watcher of the Old Wood",
+ "light": [
+  1.0,
+  0.5149176716804504,
+  0.045186202973127365
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 10376,
+ "order": 11
+}

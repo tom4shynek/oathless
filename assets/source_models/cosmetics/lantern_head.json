@@ -1,0 +1,30 @@
+{
+ "id": "lantern_head",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "Will-o'-Wisp Lantern",
+ "light": [
+  1.0,
+  0.5149176716804504,
+  0.045186202973127365
+ ],
+ "at": [
+  [
+   0.0,
+   -0.05,
+   1.69
+  ],
+  [
+   0.0,
+   -0.3,
+   1.7
+  ]
+ ],
+ "power": 2.0,
+ "hides": [
+  "Head"
+ ],
+ "motes": true,
+ "triangles": 10200,
+ "order": 13
+}

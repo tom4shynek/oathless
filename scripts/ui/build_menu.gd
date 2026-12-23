@@ -195,6 +195,8 @@ func _show_card(beside: Rect2, def: BuildPieceDefinition) -> void:
 		_card.add_line("Enough for %d" % n, UiStyle.TEXT_DIM, 15)
 	else:
 		_card.add_line("In the backpack: %d" % n, UiStyle.GOOD if n > 0 else UiStyle.TEXT_DIM, 16)
+	if def.collection != "":
+		_card.add_line("Given " + def.from_where(), UiStyle.TEXT_DIM, 15)
 	var path: String = "res://data/recipes/%s.tres" % (def.material.id if def.material != null else def.id)
 	if ResourceLoader.exists(path):
 		var r: RecipeDefinition = load(path)
@@ -297,7 +299,7 @@ func _named(p: BookPage, def: BuildPieceDefinition) -> void:
 	var r: Rect2 = Rect2(110, 272, 54, 54)
 	p.slot(r, BookPage.icon(of.id))
 	p.say_in(of.display_name if def.material != null else "In the backpack", r.position + Vector2(68, 23), 19, 280, UiStyle.TITLE, true)
-	p.say("%d of %d in the backpack" % [def.cost, have] if def.material != null and have >= def.cost else "%d needed, you have %d" % [def.cost, have] if def.material != null else str(have) if have > 0 else "None  ·  made at " + def.maker(),
+	p.say("%d of %d in the backpack" % [def.cost, have] if def.material != null and have >= def.cost else "%d needed, you have %d" % [def.cost, have] if def.material != null else str(have) if have > 0 else "None  ·  " + def.from_where(),
 		r.position + Vector2(68, 45), 15, UiStyle.GOOD if enough else UiStyle.BAD)
 
 

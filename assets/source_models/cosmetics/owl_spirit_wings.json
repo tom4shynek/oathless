@@ -1,0 +1,33 @@
+{
+ "id": "owl_spirit_wings",
+ "slot": "back",
+ "theme": "Curiosities",
+ "title": "Wings of the Great Owl Spirit",
+ "light": [
+  0.2746773064136505,
+  0.9130986332893372,
+  0.715693473815918
+ ],
+ "at": [
+  [
+   -0.5,
+   0.4,
+   1.7
+  ],
+  [
+   0.5,
+   0.4,
+   1.7
+  ],
+  [
+   0.0,
+   0.4,
+   1.2
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 18309,
+ "order": 41
+}

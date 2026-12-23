@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "friend_crow"
+slot = "companion"
+order = 51
+display_name = "Omen Crow"
+theme = "Raven Omen"
+line = "It knows your name. It will not say from whom."
+model = "res://assets/source_models/creatures/crow.gltf"
+size = 1.0
+light = Color(0.6627, 0.5333, 1.0000, 1)
+source = "pieces"
+of = PackedStringArray("raven_mask", "raven_shoulders", "raven_cloak", "raven_scythe")
+how = "Own every look of the Raven Omen (4 pieces)."

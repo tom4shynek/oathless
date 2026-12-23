@@ -1,6 +1,6 @@
 # Side quests – the whole list (proposal)
 
-Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 82 quests, 18 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
+Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 82 quests, 19 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
@@ -1219,6 +1219,8 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 82 qu
 **Journal:** Hobb wants the goblin chief's lucky coin.
 
 **Rewards:** 220 XP, 100 coins, enchanting_stone ×1
+
+### Silas Wick – Wandering merchant
 
 ### Captain Aldous Grey – Keeper of the Beacon
 

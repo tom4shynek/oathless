@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_healing_spring.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_healing_spring"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 855
+scene = "res://assets/source_models/wonders/wonder_healing_spring.gltf"
+collection = "healers_meadow"
+light_at = Vector3(0.00, 0.95, 0.00)
+light_energy = 2.00
+light_range = 3.4
+light_color = Color(0.361, 0.941, 0.753, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "blight_back"
+slot = "back"
+order = 22
+display_name = "Bramble Throne"
+theme = "Blight Thorn"
+line = "A throne nobody else would sit on."
+model = "res://assets/source_models/cosmetics/blight_back.gltf"
+light = Color(0.5412, 0.9020, 0.0000, 1)
+lights_at = PackedVector3Array(0.0000, 1.7000, -0.3500, -0.4000, 1.4000, -0.3000, 0.4000, 1.4000, -0.3000)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("blighted_treant", "elder_treant")
+number = 35.0
+boss = ""
+how = "Fell 35 Blighted or Elder Treants."

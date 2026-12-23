@@ -1,0 +1,23 @@
+{
+ "id": "verdant_mask",
+ "slot": "head",
+ "theme": "Verdant King",
+ "title": "Face of the Green Man",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 9420,
+ "order": 8
+}

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stag_shoulders"
+slot = "shoulders"
+order = 15
+display_name = "Shoulders of the Fallen Herd"
+theme = "Ghost Stag"
+line = "Two of the herd, walking beside you still."
+model = "res://assets/source_models/cosmetics/stag_shoulders.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(-0.3600, 1.6000, 0.1000, 0.3600, 1.6000, 0.1000)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("white_stag")
+number = 2.0
+boss = ""
+how = "Fell the White Stag for the second time."

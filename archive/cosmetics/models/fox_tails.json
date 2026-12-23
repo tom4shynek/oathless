@@ -1,0 +1,33 @@
+{
+ "id": "fox_tails",
+ "slot": "back",
+ "theme": "Foxfire",
+ "title": "Nine Tails of Foxfire",
+ "light": [
+  1.0,
+  0.1946178376674652,
+  0.012983032502233982
+ ],
+ "at": [
+  [
+   0.0,
+   0.6,
+   1.1
+  ],
+  [
+   -0.5,
+   0.45,
+   1.2
+  ],
+  [
+   0.5,
+   0.45,
+   1.2
+  ]
+ ],
+ "power": 1.4,
+ "hides": [],
+ "motes": true,
+ "triangles": 12031,
+ "order": 58
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_promise_orrery.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_promise_orrery"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 858
+scene = "res://assets/source_models/wonders/wonder_promise_orrery.gltf"
+collection = "lost_keepsakes"
+light_at = Vector3(0.00, 1.00, 0.30)
+light_energy = 2.40
+light_range = 3.8
+light_color = Color(1.000, 0.812, 0.439, 1)

@@ -1,0 +1,28 @@
+{
+ "id": "firefly_halo",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "Firefly Halo",
+ "light": [
+  0.4564110338687897,
+  0.8549926280975342,
+  0.07227185368537903
+ ],
+ "at": [
+  [
+   0.0,
+   0.05,
+   1.95
+  ],
+  [
+   0.0,
+   -0.2,
+   1.8
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 8254,
+ "order": 15
+}

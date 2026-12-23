@@ -98,6 +98,18 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **In passing:** *Pots! Rope! Wisdom, cheap!* · *The road's been unkind this year.* · *Everything has a price. Mine are fair-ish.*
 - **Quests:** The Overturned Wagon (lv 4), Pots for Everyone (lv 2), Curiosities (lv 6), The Luck of Goblins (lv 7)
 
+## Silas Wick – Wandering merchant
+
+![Silas Wick](npc_silas.jpg)
+
+- **Lives:** homestead (+15, +13 m)
+- **Model:** `npc_silas`
+- **Look:** Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern.
+- **Voice:** Warm, unhurried, a showman; swears every word is true and winks when it is not.
+- **Greeting:** *Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly.*
+- **In passing:** *New wares every morning. Old jokes every evening.* · *I walk by day, I sell by lantern.* · *A coin is only metal until you meet me.*
+- **Quests:** 
+
 ## Captain Aldous Grey – Keeper of the Beacon
 
 ![Captain Aldous Grey](npc_aldous.jpg)

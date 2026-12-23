@@ -1,0 +1,28 @@
+{
+ "id": "verdant_shoulders",
+ "slot": "shoulders",
+ "theme": "Verdant King",
+ "title": "Great Leaf Pauldrons",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   -0.36,
+   -0.1,
+   1.6
+  ],
+  [
+   0.36,
+   -0.1,
+   1.6
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 9480,
+ "order": 48
+}

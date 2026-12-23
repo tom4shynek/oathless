@@ -1,0 +1,23 @@
+{
+ "id": "moth_mask",
+ "slot": "head",
+ "theme": "Luna Moth",
+ "title": "Luna Moth Mask",
+ "light": [
+  0.4564110338687897,
+  0.8549926280975342,
+  0.07227185368537903
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 7993,
+ "order": 2
+}

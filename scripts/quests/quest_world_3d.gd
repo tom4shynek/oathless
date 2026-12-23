@@ -9,6 +9,8 @@ extends Node3D
 signal changed()
 ## A quest accepted or completed (for the banners): what = "accepted" / "completed".
 signal told(what: String, quest: QuestDefinition)
+## He wants to see what a merchant sells.
+signal trade_wanted(npc: NpcDefinition)
 
 const TALK_REACH: float = 2.6
 const THING_REACH: float = 2.2
@@ -241,7 +243,7 @@ func _mark(n: NpcDefinition) -> Array:
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "talk" and q.objectives[i]["target"] == n.id:
 				found.append(["ready", q.main])
 	var rank: Dictionary = {"waiting": 1, "offer": 2, "ready": 3}
-	var best: Array = ["", false]
+	var best: Array = ["trade" if n.trades else "", false]
 	var score: int = 0
 	for f: Array in found:
 		var v: int = rank[f[0]] * 2 + (1 if f[1] else 0) + (4 if f[1] and f[0] != "waiting" else 0)
@@ -346,7 +348,7 @@ func pins() -> Array:
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
 		if a.visible and a.marker.kind != "":
-			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet"}.get(a.marker.kind, "")
+			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet", "trade": "Sells looks for coins"}.get(a.marker.kind, "")
 			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said, 0, a.marker.main])
 	for q: QuestDefinition in log.leads():  # whom the story leads to next, known place or not
 		out.append([where(q), "goal", q.display_name, "%s, %s" % [q.lead_line(), q.giver_place()], -1, true])
@@ -562,7 +564,7 @@ func _greet() -> void:
 	_page = "greet"
 	_quest = null
 	var list: Array = quests_of(_talking.npc)
-	talk.greet(_talking.npc, list)
+	talk.greet(_talking.npc, list, _talking.npc.trades)
 	if list.is_empty() and not _talking.npc.idle_lines.is_empty():
 		talk.finish_line()
 
@@ -574,6 +576,11 @@ func _on_answered(choice: String) -> void:
 		"greet":
 			if choice == "bye":
 				talk.close()
+				return
+			if choice == "trade":
+				var who: NpcDefinition = _talking.npc
+				talk.close()
+				trade_wanted.emit(who)
 				return
 			_quest = QuestDefinition.by_id(choice)
 			match log.state(choice):

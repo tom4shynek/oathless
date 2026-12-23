@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "verdant_glaive"
+slot = "weapon"
+order = 38
+display_name = "Thornleaf Glaive"
+theme = "Verdant King"
+line = "A thorn, as Mother Elm sees it."
+model = "res://assets/source_models/cosmetics/verdant_glaive.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 0.7500, 0.1200, 0.0000, 1.0000, 0.1200)
+power = 1.1
+hides = PackedStringArray()
+kinds = PackedStringArray("staff", "spear")
+source = "fell"
+of = PackedStringArray("bear", "giant_bear")
+number = 40.0
+boss = ""
+how = "Fell 40 bears."

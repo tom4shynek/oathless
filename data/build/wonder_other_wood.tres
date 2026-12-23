@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_other_wood.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_other_wood"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 866
+scene = "res://assets/source_models/wonders/wonder_other_wood.gltf"
+collection = "heart_of_blight"
+light_at = Vector3(0.00, 1.00, 0.45)
+light_energy = 2.70
+light_range = 4.2
+light_color = Color(0.612, 0.941, 0.753, 1)

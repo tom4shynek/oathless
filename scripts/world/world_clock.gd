@@ -6,6 +6,8 @@ extends Node
 
 signal nightfall()
 signal daybreak()
+## Another day has begun (counted from 0).
+signal new_day(day: int)
 
 ## Minutes of a whole day and night.
 const DAY_MINUTES: float = 32.0
@@ -19,6 +21,7 @@ var world: ForestWorld
 ## 0 .. 1 through the day; a new journey starts in the morning.
 var time: float = 0.05
 var running: bool = true
+var day: int = 0
 var _was_night: bool = false
 
 
@@ -32,7 +35,11 @@ func setup(p_world: ForestWorld) -> void:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	time = fmod(time + delta / (DAY_MINUTES * 60.0), 1.0)
+	var next: float = time + delta / (DAY_MINUTES * 60.0)
+	time = fmod(next, 1.0)
+	if next >= 1.0:
+		day += 1
+		new_day.emit(day)
 	_apply()
 
 
@@ -69,9 +76,10 @@ func _apply() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"time": time}
+	return {"time": time, "day": day}
 
 
 func load_state(data: Dictionary) -> void:
 	time = clampf(float(data.get("time", time)), 0.0, 1.0)
+	day = maxi(int(data.get("day", 0)), 0)
 	_apply()

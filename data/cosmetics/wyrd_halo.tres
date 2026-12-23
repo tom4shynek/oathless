@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wyrd_halo"
+slot = "back"
+order = 24
+display_name = "Circle of Standing Stones"
+theme = "Wyrdstone"
+line = "The circle follows whoever read it."
+model = "res://assets/source_models/cosmetics/wyrd_halo.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(0.0000, 1.9500, -0.2000, -0.5000, 1.5000, -0.2000, 0.5000, 1.5000, -0.2000)
+power = 1.2
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("ancient_guardian")
+number = 6.0
+boss = ""
+how = "Fell 6 Ancient Guardians."

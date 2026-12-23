@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "lantern_harvest"
+giver = "lantern_man"
+display_name = "Forty-one Graves"
+level = 11
+area = "Field of Crows"
+after = "lantern_banner"
+needs = "night"
+objectives = Array[Dictionary]([{"kind": "gather", "target": "animal_bone", "count": 120, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "coal", "count": 40, "place": "coal_mine", "model": "", "label": ""}])
+xp = 700
+coins = 60
+items = Dictionary[String, int]({})
+offer = PackedStringArray("They get up again. Every night they get up again. ...again.", "Bring me the bones that walk. A hundred and twenty. And coal, for the fire. ...the fire.", "What is burnt lies still.")
+questions = PackedStringArray()
+accept = "Let them lie still."
+decline = "Leave the dead be."
+waiting = "I still hear them walking. ...walking."
+done = PackedStringArray("Quiet. It is quiet. ...quiet.", "There was one among them who reaped. He will not need it. Take it far from here. ...far.")
+journal = "The dead of the Field of Crows get up every night. The Lantern Man wants to burn their bones: a hundred and twenty of them."
+summary = "Bring the Lantern Man bones and coal"

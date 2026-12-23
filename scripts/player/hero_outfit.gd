@@ -83,8 +83,8 @@ const SHIELD_NODE: String = "Shield"
 const SHIELD_BONE: String = "hand.L"
 
 
-## Hangs the shield on the left arm, upright and face outwards when he stands (null = takes it off).
-static func hold_shield(hero: Node3D, item: ItemDefinition) -> void:
+## Hangs the shield on the left arm, upright and face outwards when he stands (null = takes it off); `look` = seen instead of it.
+static func hold_shield(hero: Node3D, item: ItemDefinition, look: CosmeticDefinition = null) -> void:
 	var skeleton: Skeleton3D = hero.find_child("Skeleton3D", true, false) as Skeleton3D
 	var old: Node = skeleton.get_node_or_null(SHIELD_NODE)
 	if old != null:
@@ -97,8 +97,10 @@ static func hold_shield(hero: Node3D, item: ItemDefinition) -> void:
 	skeleton.add_child(bone)
 	bone.bone_name = SHIELD_BONE
 	bone.visible = not skeleton.get_meta(BOW, false)
-	var model: Node3D = (load(item.model_3d) as PackedScene).instantiate()
+	var model: Node3D = (load(look.model if look != null else item.model_3d) as PackedScene).instantiate()
 	bone.add_child(model)
+	if look != null:
+		CosmeticLook.finish(model, look)
 	var pose: Transform3D = _standing_pose(hero, skeleton, SHIELD_BONE)
 	var up: Basis = Basis(Vector3.UP, deg_to_rad(38.0))
 	model.transform = Transform3D(pose.basis.orthonormalized().inverse() * up, Vector3(-0.016, 0.09, 0.0))

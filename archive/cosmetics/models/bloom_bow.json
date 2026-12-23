@@ -1,0 +1,28 @@
+{
+ "id": "bloom_bow",
+ "slot": "bow",
+ "theme": "Nightbloom",
+ "title": "Moonvine Bow",
+ "light": [
+  1.0,
+  0.11443537473678589,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.08,
+   0.35
+  ],
+  [
+   0.0,
+   -0.08,
+   -0.35
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 7992,
+ "order": 36
+}

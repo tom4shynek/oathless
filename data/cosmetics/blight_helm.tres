@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "blight_helm"
+slot = "head"
+order = 3
+display_name = "Bramble Helm"
+theme = "Blight Thorn"
+line = "Worn by the one who walked in and walked out."
+model = "res://assets/source_models/cosmetics/blight_helm.gltf"
+light = Color(0.5412, 0.9020, 0.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.0800, 0.2200)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("blighted_treant", "elder_treant")
+number = 5.0
+boss = ""
+how = "Fell 5 Blighted or Elder Treants."

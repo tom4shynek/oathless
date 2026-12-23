@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_owl_of_the_hunt.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_owl_of_the_hunt"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 860
+scene = "res://assets/source_models/wonders/wonder_owl_of_the_hunt.gltf"
+collection = "hunters_table"
+light_at = Vector3(0.00, 1.25, 0.35)
+light_energy = 2.20
+light_range = 3.6
+light_color = Color(1.000, 0.706, 0.353, 1)

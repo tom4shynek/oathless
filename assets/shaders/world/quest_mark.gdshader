@@ -1,5 +1,5 @@
 shader_type spatial;
-// The sign over a quest giver: a plain, bold "!" (kind 0), "?" (kind 1) or diamond (kind 2), drawn from
+// The sign over a quest giver: a plain, bold "!" (kind 0), "?" (kind 1) or diamond (kind 2), coin (kind 3), drawn from
 // distance shapes (no font), filled rich gold from light at the top to deep amber at the foot,
 // with a thin bright-amber rim and a soft glow round it. Faces the camera, keeps its scale.
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
@@ -82,6 +82,9 @@ float question(vec2 p, float dot_) {
 }
 
 float shape(vec2 p) {
+	if (kind == 3) {  // a coin: who trades
+		return min(abs(length(p) - 0.62) - 0.13, (abs(p.x) + abs(p.y) - 0.3) * 0.7071);
+	}
 	if (kind == 2) {
 		return (abs(p.x) + abs(p.y) - 0.62) * 0.7071;
 	}

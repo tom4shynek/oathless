@@ -11,7 +11,7 @@ display_name = "Five Lost Keepsakes"
 line = "Each was a promise once. The wood kept them all."
 whole = "Five promises, and somebody to hold them again."
 xp = 300
-item = "statue"
+item = "wonder_promise_orrery"
 bonus = {"crit_chance": 0.03}
 entries = Array[Dictionary]([{"id": "ring_of_vitality", "name": "Ring of Vitality", "need": 1, "where": "A rare find", "words": "Warm, like something alive. Nobody remembers whose hand it left.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:giant_bear", "chest:ancient_chest", "chest:bandit_chest"]}, {
 "id": "hunters_pendant", "name": "Hunter's Pendant", "need": 1, "where": "An uncommon find", "words": "For luck, and for straight aim. The hunter had one of the two.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "chest:bandit_chest", "chest:wooden_chest"]}, {

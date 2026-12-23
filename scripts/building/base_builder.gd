@@ -33,7 +33,8 @@ var roofs: Dictionary[Vector2i, Array] = {}
 ## Point of the grid -> the posts standing on it.
 var posts: Dictionary[Vector2i, Array] = {}
 var keys: Dictionary[String, Dictionary] = {}
-var _station_meshes: Dictionary[String, Mesh] = {}
+## Piece id -> its mesh, where that is not of the kit.
+var _own_meshes: Dictionary[String, Mesh] = {}
 var _hidden_under: bool = false
 var _tick: float = 0.0
 var _time: float = 0.0
@@ -207,15 +208,18 @@ func add(def: BuildPieceDefinition, pos: Vector3, yaw: float, key: String, open:
 	return rec
 
 
-## The model of a piece: of the kit, or a station's own.
+## The model of a piece: of the kit, or a station's or a wonder's own.
 func mesh_of(def: BuildPieceDefinition) -> Mesh:
-	if def.station == "":
+	if def.station == "" and def.scene == "":
 		return world.scatter.kit_mesh(def.model)
-	if not _station_meshes.has(def.station):
-		var model: Node = (load(StationDefinition.load_all()[def.station].model_3d) as PackedScene).instantiate()
-		_station_meshes[def.station] = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	if not _own_meshes.has(def.id):
+		var model: Node = (load(def.scene if def.scene != "" else StationDefinition.load_all()[def.station].model_3d) as PackedScene).instantiate()
+		var mesh: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		if def.scene != "":
+			CosmeticLook.enchant(mesh)
+		_own_meshes[def.id] = mesh
 		model.free()
-	return _station_meshes[def.station]
+	return _own_meshes[def.id]
 
 
 ## The storage chest in reach ({} = none), from its edge.
@@ -370,6 +374,8 @@ func _make(rec: Dictionary) -> void:
 		light.shadow_enabled = false
 		root.add_child(light)
 		rec["light"] = light
+	if def.scene != "":
+		root.add_child(CosmeticLook.motes(PackedVector3Array([def.light_at, def.light_at + Vector3(0, 0.3, 0)]), def.light_color, def.id.hash(), 0.3))
 
 
 func _body(rec: Dictionary, holder: Node3D, box: AABB) -> void:

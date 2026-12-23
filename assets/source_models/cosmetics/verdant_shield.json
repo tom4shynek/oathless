@@ -1,0 +1,23 @@
+{
+ "id": "verdant_shield",
+ "slot": "shield",
+ "theme": "Verdant King",
+ "title": "Shield of a Hundred Leaves",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   0.0,
+   -0.3,
+   0.0
+  ]
+ ],
+ "power": 1.1,
+ "hides": [],
+ "motes": true,
+ "triangles": 9495,
+ "order": 32
+}

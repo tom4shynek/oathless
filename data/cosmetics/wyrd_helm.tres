@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wyrd_helm"
+slot = "head"
+order = 6
+display_name = "Wyrdstone Visage"
+theme = "Wyrdstone"
+line = "Carved by those who told the stones to wait."
+model = "res://assets/source_models/cosmetics/wyrd_helm.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(0.0000, 0.0800, 0.2200, 0.0000, 2.0000, -0.0000)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("ancient_guardian")
+number = 1.0
+boss = ""
+how = "Fell an Ancient Guardian."

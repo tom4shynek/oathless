@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "elm_leaves"
+giver = "mother_elm"
+display_name = "A Coat for the Wood"
+level = 9
+area = "The Elder Oak"
+after = "elm_poison"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "greenleaf", "count": 150, "place": "", "model": "", "label": ""}])
+xp = 500
+coins = 40
+items = Dictionary[String, int]({})
+offer = PackedStringArray("The sick trees stand bare. They are cold, little warm one.", "I can sew. It takes me a summer and a great many leaves.", "A hundred and fifty. Do not hurry. I never have.")
+questions = PackedStringArray()
+accept = "A hundred and fifty leaves."
+decline = "That is a great many leaves."
+waiting = "A leaf, and then a leaf. That is how it was all made."
+done = PackedStringArray("Soft. You picked them kindly.", "There was some left over, and you have shoulders. Wear it. The wood will know you.")
+journal = "Mother Elm sews a coat for the bare trees. She needs a hundred and fifty green leaves."
+summary = "Bring Mother Elm 150 greenleaf"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "friend_spider"
+slot = "companion"
+order = 52
+display_name = "Dream Weaver"
+theme = "Curiosities"
+line = "It only spins at night, and only good ones."
+model = "res://assets/source_models/creatures/giant_spider.gltf"
+size = 0.3
+light = Color(0.7059, 0.5412, 1.0000, 1)
+source = "pieces"
+of = PackedStringArray("widow_mask", "widow_fang")
+how = "Own Widow's Eight Eyes and Widow's Kiss."

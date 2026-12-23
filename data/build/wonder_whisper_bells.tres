@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_whisper_bells.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_whisper_bells"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 857
+scene = "res://assets/source_models/wonders/wonder_whisper_bells.gltf"
+collection = "rare_and_whispering"
+light_at = Vector3(0.00, 1.05, 0.25)
+light_energy = 1.90
+light_range = 3.4
+light_color = Color(1.000, 0.541, 0.769, 1)

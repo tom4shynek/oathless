@@ -73,7 +73,7 @@ func _apply() -> void:
 		return
 	visible = kind != ""
 	_mat.set_shader_parameter("q_style", q_style)
-	_mat.set_shader_parameter("kind", {"offer": 0, "ready": 1, "waiting": 1, "thing": 2}.get(kind, 0))
+	_mat.set_shader_parameter("kind", {"offer": 0, "ready": 1, "waiting": 1, "thing": 2, "trade": 3}.get(kind, 0))
 	var lit: bool = kind != "waiting"  # a quest taken but not done stays a quiet grey sign
 	if main and lit:  # the main story: cold, deep blue, like the Waystone's light
 		_mat.set_shader_parameter("top_col", BLUE_TOP)

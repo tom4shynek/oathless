@@ -301,12 +301,12 @@ func _draw_marks() -> void:
 			if pin[1] == "goal" and not circle:
 				_goal(qp, pin[4] if pin.size() > 4 else 0, k, story)
 				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
-			elif _visible(qp, 10.0) or (pin[1] in ["goal", "step"] and _in_view(qp, 10.0)):
+			elif _visible(qp, 10.0) or (pin[1] in ["goal", "step", "trade"] and _in_view(qp, 10.0)):
 				var qk: float = k
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
 				quest_icon(_marks, qp, pin[1], qk, story)
-				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] in ["goal", "step"] else ("To hunt" if pin[1] == "hunt" else "Quest")), words, pin[0])
+				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] in ["goal", "step"] else ("To hunt" if pin[1] == "hunt" else "Merchant" if pin[1] == "trade" else "Quest")), words, pin[0])
 			elif circle and pin[1] == "goal":
 				var qd: Vector2 = (qp - size * 0.5).normalized()
 				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, STORY_BLUE if story else Color(0.95, 0.72, 0.25))
@@ -824,6 +824,12 @@ static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0,
 	if kind in ["hunt", "step"]:  # a foe a tracked quest wants killed, one of the things to do in one place: a small gold dot with a dark rim
 		ci.draw_circle(p, 4.6 * k, dark)
 		ci.draw_circle(p, 3.2 * k, gold)
+		return
+	if kind == "trade":  # a coin
+		ci.draw_circle(p, 8.6 * k, dark, true, -1.0, true)
+		ci.draw_circle(p, 7.2 * k, gold, true, -1.0, true)
+		ci.draw_arc(p, 5.2 * k, 0, TAU, 24, Color(dark, 0.55), 1.1 * k, true)
+		UiStyle.draw_diamond(ci, p, 3.0 * k, dark, dark)
 		return
 	if kind == "goal":
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, dark, 5.0 * k, true)

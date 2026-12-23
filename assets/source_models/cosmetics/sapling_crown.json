@@ -1,0 +1,28 @@
+{
+ "id": "sapling_crown",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "The Walking Grove",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   0.0,
+   -0.15,
+   2.1
+  ],
+  [
+   0.0,
+   0.1,
+   2.2
+  ]
+ ],
+ "power": 1.4,
+ "hides": [],
+ "motes": true,
+ "triangles": 11832,
+ "order": 16
+}

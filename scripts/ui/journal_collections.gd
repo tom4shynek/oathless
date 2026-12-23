@@ -20,6 +20,8 @@ const LOOK: Dictionary = {
 }
 
 var collections: Collections
+## Which looks of the wardrobe he has (null = none are shown as his).
+var wardrobe: Wardrobe
 ## The set shown; null = everything at once.
 var chosen: CollectionSet
 var entry: int = 0
@@ -30,8 +32,11 @@ func _ready() -> void:
 	_hero = leaf(Rect2(RX + 1, 127, RW - 2, 382), _paint_hero)
 
 
-func setup(p_collections: Collections) -> void:
+func setup(p_collections: Collections, p_wardrobe: Wardrobe = null) -> void:
 	collections = p_collections
+	wardrobe = p_wardrobe
+	if wardrobe != null:
+		wardrobe.changed.connect(refresh)
 	collections.changed.connect(refresh)
 
 
@@ -157,6 +162,8 @@ func _right() -> void:
 	if collections.have(e["id"]) > 0:  # the slots lie under the great picture's page: only their spots are here
 		for i: int in (e["slots"] as PackedStringArray).size():
 			spot(Rect2(RX + 28 + i * 66, 412, 58, 58), Callable(), _tell_slot(e["slots"][i]))
+	if s.category == "beasts":
+		_looks_of(self, e["id"], Vector2(RX + 1, 127))
 	cards(self, collections, s, entry, Rect2(RX, 524, RW, 168), func(i: int) -> void: open_set(s, i))
 	var r: Rect2 = Rect2(RX, H - 134, RW, 98)
 	var waits: bool = collections.waits(s)
@@ -175,13 +182,14 @@ func _right() -> void:
 
 ## What a set gives: experience, the thing for the home, the bonus for good.
 static func reward(page: BookPage, s: CollectionSet, at: Vector2) -> void:
-	page.gifts(at, s.xp, {s.item: 1})
+	var things: Dictionary = {s.item: 1}
+	var x: float = page.gifts(at, s.xp, things) - at.x + 2.0
 	var item: ItemDefinition = ItemDefinition.by_id(s.item)
-	page.say_in(item.display_name, at + Vector2(184, 29), 18, 146, UiStyle.TEXT, true)
-	page.say("for your home", at + Vector2(184, 49), 14, UiStyle.TEXT_DIM)
-	var c: Vector2 = at + Vector2(352, 0)
+	page.say_in(item.display_name, at + Vector2(x, 29), 18, 138, UiStyle.TEXT, true)
+	page.say("shines in your home", at + Vector2(x, 49), 14, UiStyle.TEXT_DIM)
+	var c: Vector2 = at + Vector2(x + 162, 0)
 	page.draw_line(c + Vector2(-14, 6), c + Vector2(-14, 58), UiStyle.RULE, 1.0)
-	page.say_in(s.bonus_line(), c + Vector2(4, 29), 18, 250, UiStyle.GOOD, true)
+	page.say_in(s.bonus_line(), c + Vector2(4, 29), 18, 604 - x - 166, UiStyle.GOOD, true)
 	page.say("for good", c + Vector2(4, 49), 14, UiStyle.TEXT_DIM)
 
 
@@ -262,6 +270,8 @@ func _paint_hero(page: BookPage) -> void:
 			page.say("?", Vector2(page.size.x - 262, 250), 170, Color(UiStyle.CAPTION, 0.4), true, 1)
 	else:
 		page.hero(portrait(e["id"]), soft(look[2]), look[3] if known else Color(0.3, 0.42, 0.46), look[4] if known else Color(0.62, 1.0, 0.93, 0.55), look[5], known)
+	if s.category == "beasts":
+		_looks_of(page, e["id"])
 	var x: float = 27.0
 	page.say_in(e["name"] if known else "Not found yet", Vector2(x, 57), 42, 400, UiStyle.TITLE if known else UiStyle.TEXT_DIM, true)
 	page.say(e["where"], Vector2(x, 85), 15, UiStyle.TEXT_DIM)
@@ -284,6 +294,30 @@ func _paint_hero(page: BookPage) -> void:
 			page.slot(r, _slot_picture(slots[i]))
 		else:
 			page.blank(r)
+
+
+## Bottom right of a creature: the looks that so many of its kind bring, and which of them he has.
+## Painted on the great picture's page; the page under it, which has the mouse, only keeps the spots (`spots_at` = where that picture is).
+func _looks_of(page: BookPage, enemy: String, spots_at: Vector2 = Vector2.INF) -> void:
+	var all: Array[CosmeticDefinition] = CosmeticFinds.in_turn(CosmeticDefinition.from("fell", enemy))
+	if all.is_empty() or wardrobe == null:
+		return
+	var wide: float = maxf(all.size() * 66.0 + 18.0, 214.0)
+	var r: Rect2 = Rect2(RW - 2.0 - wide - 16.0, 234, wide, 134)
+	if spots_at == Vector2.INF:
+		page.plate(r, Color(0.05, 0.045, 0.04, 0.88), Color(UiStyle.SELECTED_BORDER, 0.35))
+		page.say("LOOKS FOR THE FELLED", r.position + Vector2(13, 25), 13, UiStyle.SELECTED_BORDER)
+		page.say(str(wardrobe.felled_for(all[0])), r.position + Vector2(wide - 13, 25), 15, UiStyle.TEXT, false, 2)
+	for i: int in all.size():
+		var mine: bool = wardrobe.has(all[i].id)
+		var at: Rect2 = Rect2(r.position + Vector2(13 + i * 66, 38), Vector2(58, 58))
+		if spots_at != Vector2.INF:
+			spot(Rect2(spots_at + at.position, at.size), Callable(), tell_look(all[i], mine, "Yours – in the Cosmetics" if mine else ""))
+			continue
+		page.look(at, all[i], mine, "Yours – in the Cosmetics" if mine else "")
+		if mine:
+			page.seal(at.position + Vector2(54, 4), 7)
+		page.say(str(int(all[i].number)), Vector2(at.get_center().x, at.end.y + 21), 15, UiStyle.TITLE if mine else UiStyle.TEXT_DIM, false, 1)
 
 
 static func _slot_picture(what: String) -> Texture2D:

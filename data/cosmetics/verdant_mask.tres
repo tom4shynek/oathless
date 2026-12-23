@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "verdant_mask"
+slot = "head"
+order = 5
+display_name = "Face of the Green Man"
+theme = "Verdant King"
+line = "The old face in the leaves, older than any shrine."
+model = "res://assets/source_models/cosmetics/verdant_mask.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 0.0800, 0.2200)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("bear", "giant_bear")
+number = 5.0
+boss = ""
+how = "Fell 5 bears."

@@ -51,6 +51,8 @@ LOOKS = {
                   dress="#4d6680", prop="sword"),
     "hobb": dict(skin="#c08468", hair="#6b4a2e", style="short", beard="stubble", age=0.5, body="tunic", cloth="#7a5a3a", cloth2="#3d3428",
                  cloak="pack", hat="wide", hatc="#5a4a35", prop="lantern", grow=0.04),
+    "silas": dict(skin="#8d5f48", hair="#2b2420", style="long", beard="full", age=0.45, body="gambeson", cloth="#2f5a54", cloth2="#33302c",
+                  cloak="pack", hat="wide", hatc="#4a2f4d", prop="lantern", grow=0.012, apron="#6b4a2a"),
     "aldous": dict(skin="#a47962", hair="#b8b4ac", style="short", beard="stubble", age=0.85, body="gambeson", cloth="#7a2a22", cloth2="#2e2b27",
                    cloak="cloak", wool="#5a1e18", prop="sword", tabard="#7a2a22"),
     "ysolde": dict(skin="#b68a70", hair="#3a2a20", style="none", beard="none", woman=True, age=0.5, body="tunic", cloth="#a39a86", cloth2="#a39a86",

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wonder_quiet_ember.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_quiet_ember"
+display_name = "The Quiet Ember"
+description = "What burned in the treants. In here it only keeps you warm."
+icon = ExtResource("icon")
+max_stack = 5
+category = "decoration"

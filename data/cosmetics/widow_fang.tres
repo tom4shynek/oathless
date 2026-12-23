@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "widow_fang"
+slot = "weapon"
+order = 43
+display_name = "Widow's Kiss"
+theme = "Curiosities"
+line = "A kiss, and only one."
+model = "res://assets/source_models/cosmetics/widow_fang.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.2000, 0.0800)
+power = 0.8
+hides = PackedStringArray()
+kinds = PackedStringArray("dagger")
+source = "fell"
+of = PackedStringArray("giant_spider")
+number = 75.0
+boss = ""
+how = "Fell 75 Giant Spiders."

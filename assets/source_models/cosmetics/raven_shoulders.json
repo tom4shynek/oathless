@@ -1,0 +1,28 @@
+{
+ "id": "raven_shoulders",
+ "slot": "shoulders",
+ "theme": "Raven Omen",
+ "title": "Raven Court Mantle",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   -0.36,
+   -0.1,
+   1.6
+  ],
+  [
+   0.36,
+   -0.1,
+   1.6
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 10582,
+ "order": 43
+}

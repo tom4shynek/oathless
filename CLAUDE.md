@@ -15,7 +15,7 @@ iOS later.
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Read `docs/GDD.md` (game design, MVP plan, AI rules – the source of truth for
   *what* to build; working title in it is WILDEROOT; written for the earlier 2D plan, the
-  design still holds), `docs/Forest_Biome_Content_Bible_v3.pdf` (the content of this biome, with the quests; made by `docs/bible_src/make_bible.py`, also private: items, recipes,
+  design still holds), `docs/Forest_Biome_Content_Bible_v5.pdf` (the content of this biome, with the quests; made by `docs/bible_src/make_bible.py`, also private: items, recipes,
   creatures and drops, chests, places, prices – look here first for any content; private, never commit it: local only, ignored by git; text with
   macOS PDFKit if no PDF tool is installed), `docs/TECHNICAL_SPEC.md` (architecture as built) and
   `docs/DEVELOPMENT_LOG.md` (what was done, known issues) before changing anything.
@@ -44,11 +44,12 @@ iOS later.
 # ... starting at dusk (night quests, the Lantern Man): add --night
 # ... a new journey without the main story's start (every station stands, the old starting kit): add --unlock-all
 # ... with things in the backpack for trying out (item ids; +N = enchanted, *N = how many): add --give=forestheart_staff,iron_sword+9,enchanting_stone*20
+# ... with every look, companion and glowing thing for the house: add --all-cosmetics (use --saves= too, so that it stays out of the real journeys)
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
-# ... a third of them (three such runs side by side take about half the time): add -- --part=1 (2, 3)
+# ... a third of them (three such runs side by side take about half the time): add -- --part=1 (2, 3); some tests only: -- --only=cosmetics,quest_world (names of the `_test_` functions)
 # Did a change alter the picture, and how fast is it? 128 pictures at fixed places + fingerprints of everything placed (shots,data), frame costs (cost,walk); then compare two folders
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1600x900 --script res://tools/perf/world_look.gd -- --out=/abs/dir --do=shots,data
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/perf/look_compare.gd -- --a=/abs/before --b=/abs/after
@@ -56,7 +57,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu); perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu), wonders (the glowing things in a house), wonders_near, cosmetics (merchant, shop, wardrobe, drops in the journal), cosmetics_worn (looks on the hero, their frame cost), cosmetics_journal (the journal's Cosmetics); perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -155,11 +156,21 @@ python3 tools/gear/build_gear.py
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/war_sets.py
 # ... one line of gear in its tiers, side by side → docs/gear (needs a window; --lines=staves,wands,clubs,swords,daggers,bows,shields,magic,heavy,light --views=front,back,close,moves)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/gear_tiers.gd -- --out=/abs/dir
+# glowing cosmetics (masks, shoulders, cloaks, weapons) → assets/source_models/cosmetics, then re-import (only=stag_mask or a whole theme only=stag_); their photographs (needs a window; --do=cards,looks,friends --only=stag_)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/cosmetics.py
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script res://tools/render/cosmetics_photos.gd -- --out=/abs/dir
+# ... how each is earned, names, prices: tools/cosmetics/cosmetics_plan.py → data/cosmetics; their icons → assets/icons/cosmetics (needs a window; then re-import)
+python3 tools/cosmetics/build_cosmetics.py
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/cosmetic_icons.gd
+# ... any finished pictures into one sheet
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/render/photo_tiles.gd -- --out=/abs/sheet.jpg --cols=3 --width=700 /abs/a.jpg /abs/b.jpg
 # building pieces: structure kit + Builder's Bench (building_kit.py), more shapes, materials and the building materials' piles (building_kit_shapes.py) and furniture, lights, decor (building_kit_furnish.py, both imported by it) → wildwood kit + stations
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/building_kit.py
 # ... their items, recipes (Builder's Bench) and data/build pieces; then icons (needs a window), then build_pieces.py again and re-import
 python3 tools/build/build_pieces.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/build_icons.gd
+# ... the Wonders, glowing things for the house given by finished collections → assets/source_models/wonders (only=owl_of_the_hunt; preview=/dir = quick pictures), then re-import, build_pieces.py, icons as above (--only=wonder_owl_of_the_hunt)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/wonders.py
 # side quests: people and quests from tools/quests/quest_plan.py → data/npcs, data/quests; the lists → docs/quests/QUESTS.md, NPCS.md
 python3 tools/quests/build_quests.py
 python3 tools/quests/quest_docs.py
@@ -172,6 +183,8 @@ python3 tools/collections/build_collections.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/journal_art.gd
 # ... photographs of places → assets/journal/places (angles = VIEWS in showcase_journal.gd; --photo=forest_cave,ashford = only these; --look = four small ones of each into the shots' folder to choose from; then re-import, mipmaps on)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1000x600 -- --shots=/abs/dir --only=journal_photos
+# the omen crow, a companion with its own clips → creatures/crow.gltf
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/crow.py
 # armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
@@ -257,9 +270,13 @@ python3 tools/collections/build_collections.py
   Gather steps that follow one another are worked on together (`QuestLog.step_span`: shown, counted and pinned at once); ore asked for points to its mine (`ORE_MINES` in `build_quests.py`).
   A new kind of step = a branch in `QuestLog` + who tells it in `QuestWorld3D`. A side quest asking for things made at a station waits for it (`QuestDefinition.stations`, worked out by `build_quests.py`, which also raises its level). Day and night: `WorldClock` (`main.clock`).
 - Windows in the journal's style: a `BookPage` paints, `LiveStage` shows a person (`show_person`) or a thing (`show_thing`, `still` = drawn only after a change) in 3D. Done so: journal, `DialogueWindow`, `StorageWindow` (a chest's name = `rec["title"]`), `BuildMenu` (a shelf at the foot; `main_3d._settle_hud()` hides the action bar under it). Proposals of the rest: `docs/proposals/ui/`.
-- The journal (`QuestJournal`) has two halves, `JournalQuests` and `JournalCollections`, both a `BookPage`: painted by hand in `_paint()`, what can be clicked or pointed at = `spot(rect, do, tell)`.
+- The journal (`QuestJournal`) has three parts, `JournalQuests`, `JournalCollections` and `JournalCosmetics` (the looks by theme, live figures in a `LiveStage` that sleeps when not seen), each a `BookPage`: painted by hand in `_paint()`, what can be clicked or pointed at = `spot(rect, do, tell)`.
   A new thing a quest step asks for needs its great picture too: run `journal_art.gd -- --only=<item or model id>` (else its small icon is shown).
   Collections: change sets in `tools/collections/collections_plan.py`, never in `data/collections/`. A new creature, treasure, plant or place worth collecting = an entry there + its picture (`journal_art.gd`, or a view in `ShowcaseJournal.VIEWS`); a set must have its reward (a thing for the home, a stat). A renamed entry id loses its count.
+- Cosmetics (`scripts/cosmetics/`): change them in `cosmetics_plan.py`, never in `data/cosmetics/`. A look has no stats and is never an item: `player.wardrobe.give(id)` owns it, `wear(id)` puts it on, `look_of(slot)` is asked by `HeroOutfit` / `Gatherer3D`.
+  A theme is earned by felling its foes (`FOES` in the plan, source `fell`: the n-th fall gives the piece, a boss the next one at once), counted by `CosmeticFinds` in `Wardrobe.felled`; the single things (Curiosities) are sold by Silas (source `shop`); a companion comes with its whole theme. No chances, no quests. A new way to earn = a `source` in the plan + its branch there (and in `JournalCosmetics.progress` / `way_to`). Renamed ids are lost from saves. Themes, their place and line = `THEMES` in the plan → `data/cosmetic_themes/`. Glowcap, Nightbloom, Luna Moth and Foxfire were taken out (`archive/cosmetics/`, `SHELVED`), so were the dyes (colours of light).
+- The Wonders (`BuildPieceDefinition.collection`, tab "Wonders"): one glowing thing for the house for each collection, given with its reward, never made. Model = `tools/blender/wonders.py` (own `scene`, not the kit), words and light = `WONDERS` in `build_pieces.py`, the reward = `collections_plan.py`. Their lights are short (about 4 m): overlapping lights are what costs. `CosmeticLook.enchant()` gives the mesh its spirit parts. A new collection needs one (a test asks for it).
+- The wandering merchant: `trades=True` and `stops` in `quest_plan.py`; `MerchantRounds` moves him each game day, `MerchantStall` holds the day's goods, `ShopWindow` sells.
 - The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).
   `Story` (`main.story`) holds what the story gates: which station recipes the player knows (`is_known`, asked by `Crafting.knows` and `BuildMode.shows`; a step `("station", id)` teaches it, `teach()`, and is done when such a station is first put up, `on_placed()`; `BY_HAND` = campfire and workbench, known from the start; stations no quest teaches yet stay unknown), the empty start (`begin()`), raids of a step that kills at a site.
   Off = everything as before (old journeys, tests, showcase, `--unlock-all`). A person who stands before their cottage's door: `at_door=True`.

@@ -1,0 +1,28 @@
+{
+ "id": "fox_shoulders",
+ "slot": "shoulders",
+ "theme": "Foxfire",
+ "title": "Foxfire Lanterns",
+ "light": [
+  1.0,
+  0.1946178376674652,
+  0.012983032502233982
+ ],
+ "at": [
+  [
+   -0.45,
+   -0.05,
+   1.55
+  ],
+  [
+   0.45,
+   -0.05,
+   1.55
+  ]
+ ],
+ "power": 1.5,
+ "hides": [],
+ "motes": true,
+ "triangles": 14249,
+ "order": 47
+}

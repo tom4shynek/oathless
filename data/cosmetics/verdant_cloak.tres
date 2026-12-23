@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "verdant_cloak"
+slot = "back"
+order = 23
+display_name = "Cloak of Living Leaves"
+theme = "Verdant King"
+line = "The forest's thanks, sewn leaf by leaf."
+model = "res://assets/source_models/cosmetics/verdant_cloak.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 1.2500, -0.5500, 0.0000, 0.7500, -0.4500)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("bear", "giant_bear")
+number = 20.0
+boss = ""
+how = "Fell 20 bears."

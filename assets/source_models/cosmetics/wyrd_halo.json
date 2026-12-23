@@ -1,0 +1,33 @@
+{
+ "id": "wyrd_halo",
+ "slot": "back",
+ "theme": "Wyrdstone",
+ "title": "Circle of Standing Stones",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   0.2,
+   1.95
+  ],
+  [
+   -0.5,
+   0.2,
+   1.5
+  ],
+  [
+   0.5,
+   0.2,
+   1.5
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 10923,
+ "order": 38
+}

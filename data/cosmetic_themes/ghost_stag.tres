@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CosmeticTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "Ghost Stag"
+order = 0
+place = "ancient_grove"
+line = "It looks back at those who did not lift the bow."

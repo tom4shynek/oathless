@@ -11,7 +11,7 @@ display_name = "What the War Left"
 line = "Both sides won, by their own count."
 whole = "Somebody remembers all of it now. That is something."
 xp = 350
-item = "training_dummy"
+item = "wonder_unnamed_sword"
 bonus = {"defense": 3.0}
 entries = Array[Dictionary]([{"id": "old_battlefield", "name": "Old Battlefield", "need": 1, "where": "Around level 10  ·  north-east of the homestead", "words": "Nothing was ever carried home from here but the news.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_skeleton", "chest:ancient_chest", "chest:wooden_chest"]}, {
 "id": "forsaken_hamlet", "name": "Forsaken Hamlet", "need": 1, "where": "Around level 11  ·  south-east of the homestead", "words": "The tables are still laid. Robbers eat at them now.", "hint": "The map is still blank there. It lies south-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_bandit", "chest:bandit_chest", "chest:wooden_chest"]}, {

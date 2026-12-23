@@ -99,6 +99,16 @@ func show_person(who: NpcDefinition) -> void:
 	wake()
 
 
+## A small scene of the caller's own, seen from `from` to `to` (the caller moves and dresses what is in it).
+func show_scene(it: Node3D, from: Vector3, to: Vector3, fov: float) -> void:
+	clear()
+	figure = it
+	_view.add_child(it)
+	_camera.fov = fov
+	_camera.look_at_from_position(from, to)
+	wake()
+
+
 ## A thing that fills the picture, turned by yaw, pitch and roll (degrees).
 func show_thing(it: Node3D, turn: Vector3 = Vector3(28, 14, 0), fill: float = 0.88) -> void:
 	clear()

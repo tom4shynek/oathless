@@ -1,0 +1,28 @@
+{
+ "id": "wolf_cloak",
+ "slot": "back",
+ "theme": "Moon Wolf",
+ "title": "Night of the Howling Moon",
+ "light": [
+  0.15896083414554596,
+  0.43415364623069763,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   0.55,
+   1.25
+  ],
+  [
+   0.0,
+   0.45,
+   0.75
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 6999,
+ "order": 57
+}

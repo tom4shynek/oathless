@@ -158,6 +158,7 @@ def source_mode(mode):
         for l in list(e.inputs[0].links):
             nt.links.remove(l)
         glow = C.MATS[m.name][3] > 0
+        e.inputs[1].default_value = C.MATS[m.name][3] / C.MATS["glow"][3] if mode == "glow" and m.name == "glow_soft" else 1.0
         if mode == "albedo" or (mode == "glow" and glow):
             nt.links.new(b.inputs["Base Color"].links[0].from_socket, e.inputs[0])
         elif mode == "orm":

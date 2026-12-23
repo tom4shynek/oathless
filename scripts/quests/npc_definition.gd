@@ -23,6 +23,9 @@ extends Resource
 @export var greeting: String = ""
 ## Said in passing, now and then, when the player walks by.
 @export var idle_lines: PackedStringArray = []
+## Sells for coins (Merchant3D, ShopWindow), and where he is day by day.
+@export var trades: bool = false
+@export var stops: PackedStringArray = []
 ## The quests they give, in order.
 @export var quests: PackedStringArray = []
 

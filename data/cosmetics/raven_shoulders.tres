@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "raven_shoulders"
+slot = "shoulders"
+order = 16
+display_name = "Raven Court Mantle"
+theme = "Raven Omen"
+line = "They sit quietly, for once."
+model = "res://assets/source_models/cosmetics/raven_shoulders.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(-0.3600, 1.6000, 0.1000, 0.3600, 1.6000, 0.1000)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("forest_bandit")
+number = 25.0
+boss = ""
+how = "Fell 25 Forest Bandits."

@@ -11,7 +11,7 @@ display_name = "Hearts of the Forest"
 line = "Put them together and the room grows warm."
 whole = "Five hearts, one beat."
 xp = 600
-item = "banner_green"
+item = "wonder_heart_tree"
 bonus = {"health": 10.0}
 entries = Array[Dictionary]([{"id": "treant_core", "name": "Treant Core", "need": 1, "where": "A humble find", "words": "The ember heart of a corrupted tree.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:blighted_treant", "creature:corrupted_treant", "creature:elder_treant", "chest:boss_chest"]}, {
 "id": "primal_essence", "name": "Primal Essence", "need": 1, "where": "A rare find", "words": "What the forest was before it was a forest.", "hint": "An empty place on the shelf, and a shape in the dust.", "counted": "FOUND", "head": "WHERE IT HIDES", "slots": ["creature:alpha_wolf", "creature:ancient_guardian", "creature:corrupted_treant", "creature:elder_treant", "creature:giant_bear"]}, {

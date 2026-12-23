@@ -11,7 +11,7 @@ display_name = "Heart of the Blight"
 line = "North, where the green turns wrong."
 whole = "You walked the whole wound, and the wood felt every step."
 xp = 700
-item = "fireplace"
+item = "wonder_other_wood"
 bonus = {"execute": 0.08}
 entries = Array[Dictionary]([{"id": "blight_gate", "name": "Thorngate", "need": 1, "where": "Around level 14  ·  north-east of the homestead", "words": "The thorns grew into a gate. A gate means somebody is expected.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:elder_treant", "creature:blighted_treant"]}, {
 "id": "wardens_rest", "name": "Wardens' Rest", "need": 1, "where": "Around level 15  ·  north-east of the homestead", "words": "The last wardens lie here with their faces to the north.", "hint": "The map is still blank there. It lies north-east of the homestead.", "counted": "DISCOVERED", "head": "", "slots": []}, {

@@ -1,0 +1,28 @@
+{
+ "id": "wolf_mask",
+ "slot": "head",
+ "theme": "Moon Wolf",
+ "title": "Moonhowl Mask",
+ "light": [
+  0.15896083414554596,
+  0.43415364623069763,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ],
+  [
+   0.0,
+   0.15,
+   1.95
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 13926,
+ "order": 6
+}

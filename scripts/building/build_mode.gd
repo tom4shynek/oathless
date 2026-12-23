@@ -362,7 +362,7 @@ func _refresh() -> void:
 	if chosen.snap == "door" or chosen.snap == "gate":
 		_ghost.global_transform = Transform3D(Basis(Vector3.UP, fit["yaw"]), fit["pos"])
 	_ghost_mat.set_shader_parameter("tint", GOOD if ok else BAD)
-	var missing: String = ("Needs %d %s, made at %s" % [chosen.cost, chosen.material.display_name, chosen.maker()]) if chosen.material != null else "None in the backpack, made at %s" % chosen.maker()
+	var missing: String = ("Needs %d %s, made at %s" % [chosen.cost, chosen.material.display_name, chosen.maker()]) if chosen.material != null else "None in the backpack, " + chosen.from_where()
 	var why: String = fit["why"] if not fit["ok"] else (missing if owned(chosen) <= 0 else "")
 	_say(why if why != "" else "%s  ·  %d%s" % [chosen.item.display_name, owned(chosen), "  ·  %d°" % angle() if _turns_freely() else ""], why == "")
 	_show_grid(chosen.is_structure(), fit["pos"], BaseBuilder.turned_size(chosen, fit["yaw"]))

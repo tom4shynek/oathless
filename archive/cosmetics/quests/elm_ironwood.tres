@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "elm_ironwood"
+giver = "mother_elm"
+display_name = "What Does Not Bend"
+level = 10
+area = "The Elder Oak"
+after = "elm_leaves"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "hardwood", "count": 120, "place": "", "model": "", "label": ""}])
+xp = 600
+coins = 50
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Old ironwood dies standing. It is proud wood.", "Fell what is dead and bring me its heart. A hundred and twenty pieces.", "I will lay it where the blight comes through. It does not bend.")
+questions = PackedStringArray()
+accept = "I'll bring the ironwood."
+decline = "My axe is tired."
+waiting = "North, where the trunks ring when you knock."
+done = PackedStringArray("Good. It will hold for a hundred winters.", "A hundred leaves, for a hundred winters. Hold it before you.")
+journal = "Mother Elm wants to wall the blight off with ironwood: a hundred and twenty pieces of hardwood."
+summary = "Bring Mother Elm 120 hardwood"

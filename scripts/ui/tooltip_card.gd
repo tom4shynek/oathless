@@ -107,6 +107,18 @@ func show_item(item: ItemDefinition, beside: Rect2, equipment: Equipment = null,
 	finish()
 
 
+## A look of the wardrobe: what it is, and how it is earned.
+func show_look(piece: CosmeticDefinition, beside: Rect2, known: bool = true, hint: String = "") -> void:
+	begin(piece.display_name, piece.light.lerp(Color.WHITE, 0.45), piece.kind_line() + ("  ·  " + piece.theme if piece.theme != "" else ""), beside)
+	add_rule()
+	add_line(piece.line, Color(0.84, 0.77, 0.62), 17, true)
+	add_line(piece.how, UiStyle.TEXT_DIM if known else UiStyle.TEXT, 16)
+	add_line("A look only: it changes nothing but how you are seen.", Color(UiStyle.TEXT_DIM, 0.65), 14)
+	if hint != "":
+		add_line(hint, Color(UiStyle.TEXT_DIM, 0.65), 14)
+	finish()
+
+
 func _facts(lines: Array[Array]) -> void:
 	for l: Array in lines:
 		add_line(l[0], l[1], 18)

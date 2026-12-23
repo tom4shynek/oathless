@@ -8,7 +8,7 @@ extends Resource
 
 const FOLDER: String = "res://data/build/"
 ## Tabs of the build menu, in order.
-const TABS: PackedStringArray = ["Foundations", "Walls", "Roofs", "Fences", "Furniture", "Lights", "Decor", "Stations"]
+const TABS: PackedStringArray = ["Foundations", "Walls", "Roofs", "Fences", "Furniture", "Lights", "Decor", "Wonders", "Stations"]
 ## A whole piece: a floor covers CELL x CELL, a wall is CELL long (m).
 const CELL: float = 3.0
 ## The grid the pieces snap to (m): half a piece, so half walls, half floors and narrow roofs fill a house of 4.5 m.
@@ -27,6 +27,10 @@ const RISE: float = 2.0
 ## Model of the wildwood kit (assets/source_models/wildwood/<model>.gltf).
 @export var model: String = ""
 @export var tab: String = "Decor"
+## A model of its own instead of the kit's (a file).
+@export var scene: String = ""
+## The finished collection (CollectionSet id) that gives it; such a piece is never made.
+@export var collection: String = ""
 ## A crafting station (its StationDefinition's id): what stands there is a working station with its own model.
 @export var station: String = ""
 ## A chest that keeps this many stacks of things (0 = keeps nothing).
@@ -62,6 +66,11 @@ static var _all: Dictionary[String, BuildPieceDefinition] = {}
 static func of_item(thing: ItemDefinition) -> BuildPieceDefinition:
 	var def: BuildPieceDefinition = by_id(thing.id) if thing != null else null
 	return def if def != null and def.material == null else null
+
+
+## What the backpack lacks when it can't be put up: "made at the Workbench", "for the whole collection Hoof and Paw".
+func from_where() -> String:
+	return "for the whole collection “%s”" % CollectionSet.by_id(collection).display_name if collection != "" else "made at " + maker()
 
 
 ## Where it (or its material) is made: "the Workbench".

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "raven_scythe"
+slot = "weapon"
+order = 33
+display_name = "Reaper of Omens"
+theme = "Raven Omen"
+line = "What he reaped, he wants forgotten."
+model = "res://assets/source_models/cosmetics/raven_scythe.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.8000, 0.2500, 0.0000, 0.8500, -0.0000)
+power = 1.4
+hides = PackedStringArray()
+kinds = PackedStringArray("staff", "spear")
+source = "fell"
+of = PackedStringArray("forest_bandit")
+number = 100.0
+boss = ""
+how = "Fell 100 Forest Bandits."

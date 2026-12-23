@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "blight_shield"
+slot = "shield"
+order = 45
+display_name = "Heart of Thorns"
+theme = "Blight Thorn"
+line = "The heart of it still beats, a little."
+model = "res://assets/source_models/cosmetics/blight_shield.gltf"
+light = Color(0.5412, 0.9020, 0.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.0000, 0.3000)
+power = 1.2
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("blighted_treant", "elder_treant")
+number = 20.0
+boss = ""
+how = "Fell 20 Blighted or Elder Treants."

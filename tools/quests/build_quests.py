@@ -151,6 +151,8 @@ def npc(nid, n):
         s(nid), s(n["name"]), s(n["title"]), s(home), off[0], off[1], s(n["model"]), SCALE.get(nid, 1.0))
     if n.get("at_door"):
         out += "at_door = true\n"
+    if n.get("trades"):
+        out += "trades = true\nstops = %s\n" % arr(n["stops"])
     if nid == "lantern_man":
         out += "ghost = true\n"
     out += "look = %s\nvoice = %s\ngreeting = %s\nidle_lines = %s\nquests = %s\n" % (s(n["look"]), s(n["voice"]), s(n["greeting"]), arr(n["idle"]), arr(n["quests"]))

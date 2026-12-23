@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wyrd_shoulders"
+slot = "shoulders"
+order = 14
+display_name = "Floating Menhirs"
+theme = "Wyrdstone"
+line = "The stones remember how to stand. In the air, now."
+model = "res://assets/source_models/cosmetics/wyrd_shoulders.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(-0.3600, 1.6000, 0.1000, 0.3600, 1.6000, 0.1000)
+power = 1.2
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("ancient_guardian")
+number = 2.0
+boss = ""
+how = "Fell 2 Ancient Guardians."

@@ -1,0 +1,23 @@
+{
+ "id": "blight_helm",
+ "slot": "head",
+ "theme": "Blight Thorn",
+ "title": "Bramble Helm",
+ "light": [
+  0.2541520893573761,
+  0.7912979125976562,
+  0.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.22,
+   0.08
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 8997,
+ "order": 5
+}

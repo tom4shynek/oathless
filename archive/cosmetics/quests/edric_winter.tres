@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "edric_winter"
+giver = "edric"
+display_name = "The Long Winter"
+level = 8
+area = "Trapper's Cabin"
+after = "edric_traps"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "animal_hide", "count": 50, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "wolf_pelt", "count": 40, "place": "", "model": "", "label": ""}])
+xp = 600
+coins = 80
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Going to be a long one. Moss is thick on the south side.", "Every house on the road will want blankets. Fifty hides, forty pelts.", "Can't do it alone. Never said that before.")
+questions = PackedStringArray()
+accept = "Fifty and forty."
+decline = "Buy blankets."
+waiting = "Moss is still growing."
+done = PackedStringArray("That's every house.", "Had this under the floor. A fox led me to it once. Don't ask. It glows.")
+journal = "Edric expects a long winter and wants blankets for every house on the road: fifty hides and forty wolf pelts."
+summary = "Bring Edric hides and wolf pelts"

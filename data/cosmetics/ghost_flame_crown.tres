@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ghost_flame_crown"
+slot = "head"
+order = 13
+display_name = "Crown of Ghostfire"
+theme = "Curiosities"
+line = "The light that no more stone could hold."
+model = "res://assets/source_models/cosmetics/ghost_flame_crown.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(0.0000, 1.9500, 0.1000)
+power = 1.5
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 900.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 900 coins."

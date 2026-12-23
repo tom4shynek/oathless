@@ -1,0 +1,23 @@
+{
+ "id": "widow_fang",
+ "slot": "weapon",
+ "theme": "Curiosities",
+ "title": "Widow's Kiss",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.08,
+   0.2
+  ]
+ ],
+ "power": 0.8,
+ "hides": [],
+ "motes": true,
+ "triangles": 4996,
+ "order": 39
+}

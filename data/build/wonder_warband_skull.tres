@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_warband_skull.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_warband_skull"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 851
+scene = "res://assets/source_models/wonders/wonder_warband_skull.gltf"
+collection = "goblin_warband"
+light_at = Vector3(0.00, 1.25, 0.25)
+light_energy = 2.20
+light_range = 3.6
+light_color = Color(0.659, 0.941, 0.235, 1)

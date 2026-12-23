@@ -1,0 +1,28 @@
+{
+ "id": "raven_cloak",
+ "slot": "back",
+ "theme": "Raven Omen",
+ "title": "Cloak of a Thousand Ravens",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   0.55,
+   1.25
+  ],
+  [
+   0.0,
+   0.45,
+   0.75
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 14092,
+ "order": 32
+}

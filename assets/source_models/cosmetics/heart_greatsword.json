@@ -1,0 +1,28 @@
+{
+ "id": "heart_greatsword",
+ "slot": "weapon",
+ "theme": "Forest Heart",
+ "title": "Heartwood Greatsword",
+ "light": [
+  1.0,
+  0.5149176716804504,
+  0.045186202973127365
+ ],
+ "at": [
+  [
+   0.0,
+   -0.1,
+   0.4
+  ],
+  [
+   0.0,
+   -0.1,
+   0.9
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 7986,
+ "order": 25
+}

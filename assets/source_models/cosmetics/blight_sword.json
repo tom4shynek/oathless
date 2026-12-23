@@ -1,0 +1,28 @@
+{
+ "id": "blight_sword",
+ "slot": "weapon",
+ "theme": "Blight Thorn",
+ "title": "Briarfang",
+ "light": [
+  0.2541520893573761,
+  0.7912979125976562,
+  0.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.1,
+   0.35
+  ],
+  [
+   0.0,
+   -0.1,
+   0.75
+  ]
+ ],
+ "power": 0.9,
+ "hides": [],
+ "motes": true,
+ "triangles": 7993,
+ "order": 27
+}

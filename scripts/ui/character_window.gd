@@ -2,7 +2,7 @@ class_name CharacterWindow
 extends GameWindow
 ## Character and backpack (I, also B or Tab): on the left the hero with what he
 ## wears round him, the weapon in hand and the numbers that come of it; on the
-## right the backpack and the action bar. Things are dragged between all of
+## right the backpack and the action bar; its other page is the Cosmetics (WardrobePage). Things are dragged between all of
 ## them; right click does the obvious (wear, take in hand, eat, take off).
 
 ## Build chosen on a thing that can be put up (a station, a chest, furniture): BuildMode takes over.
@@ -33,6 +33,10 @@ const FILTERS: Dictionary[String, PackedStringArray] = {
 
 var player: Player3D
 var bar: Toolbar
+var tab: int = 0
+var wardrobe_page: WardrobePage
+var _tabs: Array[Button] = []
+var _row: HBoxContainer
 var _worn: Dictionary[String, ItemSlot] = {}
 var _bag: Array[ItemSlot] = []
 var _hand: ItemSlot
@@ -59,6 +63,7 @@ func setup(p_player: Player3D) -> void:
 	player = p_player
 	_fill()
 	player.equipment.changed.connect(_refresh_worn)
+	player.wardrobe.changed.connect(_paint_tabs)
 	player.tools.tool_changed.connect(func(_i: int, _item: ItemDefinition) -> void: _refresh_worn())
 	player.stats.changed.connect(_refresh_stats)
 	player.health.health_changed.connect(func(_c: int, _m: int) -> void: _refresh_stats())
@@ -76,7 +81,47 @@ func bag_slot(index: int) -> ItemSlot:
 	return _bag[index]
 
 
+## The two pages: 0 = Character and Backpack, 1 = Cosmetics.
+func open_tab(i: int) -> void:
+	tab = i
+	if i == 1 and wardrobe_page == null:  # made when first looked at
+		wardrobe_page = WardrobePage.open_page(player, Vector2(maxf(_row.size.x, 1490.0), _row.size.y), tip)
+		_sheet.add_child(wardrobe_page)
+	_row.visible = i == 0
+	if wardrobe_page != null:
+		wardrobe_page.visible = i == 1
+		wardrobe_page.set_live(is_open and i == 1)
+	_preview.set_live(is_open and i == 0)
+	tip.hide_card()
+	_paint_tabs()
+	_centre.call_deferred()
+
+
+func _paint_tabs() -> void:
+	for i: int in _tabs.size():
+		_tabs[i].button_pressed = i == tab
+	var fresh: int = player.wardrobe.fresh.size()
+	_tabs[1].text = "  Cosmetics%s  " % ("  (%d new)" % fresh if fresh > 0 else "")
+
+
 func _build() -> Control:
+	var col: VBoxContainer = _column(10)
+	var tabs: HBoxContainer = HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 8)
+	col.add_child(tabs)
+	for i: int in 2:
+		var b: Button = _button(["Backpack", "Cosmetics"][i])
+		b.toggle_mode = true
+		b.pressed.connect(open_tab.bind(i))
+		tabs.add_child(b)
+		_tabs.append(b)
+	_row = _halves()
+	col.add_child(_row)
+	return col
+
+
+func _halves() -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 26)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,7 +129,7 @@ func _build() -> Control:
 
 
 func _opened() -> void:
-	_preview.set_live(true)
+	open_tab(tab)
 	_refresh_worn()
 	_refresh_stats()
 
@@ -95,6 +140,8 @@ func set_open(open: bool) -> void:
 		menu.close()
 	if not open and _preview != null:
 		_preview.set_live(false)
+		if wardrobe_page != null:
+			wardrobe_page.set_live(false)
 
 
 # ---------------------------------------------------------------- building
@@ -102,8 +149,8 @@ func set_open(open: bool) -> void:
 func _fill() -> void:
 	var left: WoodPanel = WoodPanel.make(30)
 	var right: WoodPanel = WoodPanel.make(30)
-	_sheet.add_child(left)
-	_sheet.add_child(right)
+	_row.add_child(left)
+	_row.add_child(right)
 	left.add_child(_character())
 	right.add_child(_backpack())
 

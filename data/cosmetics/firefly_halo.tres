@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "firefly_halo"
+slot = "head"
+order = 11
+display_name = "Firefly Halo"
+theme = "Curiosities"
+line = "They were not caught. They were asked."
+model = "res://assets/source_models/cosmetics/firefly_halo.gltf"
+light = Color(0.7059, 0.9333, 0.2980, 1)
+lights_at = PackedVector3Array(0.0000, 1.9500, -0.0500, 0.0000, 1.8000, 0.2000)
+power = 1.2
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 450.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 450 coins."

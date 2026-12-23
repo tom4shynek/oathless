@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "raven_mask"
+slot = "head"
+order = 1
+display_name = "Raven Omen Mask"
+theme = "Raven Omen"
+line = "The ravens knew every name on that field."
+model = "res://assets/source_models/cosmetics/raven_mask.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.0800, 0.2200)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("forest_bandit")
+number = 10.0
+boss = ""
+how = "Fell 10 Forest Bandits."

@@ -11,7 +11,7 @@ display_name = "Bad Company"
 line = "You will be offered a drink. Say no."
 whole = "They know your face. For once that is their problem."
 xp = 350
-item = "banner_red"
+item = "wonder_bottled_wisps"
 bonus = {"coins": 0.1}
 entries = Array[Dictionary]([{"id": "bandit_hideout", "name": "Bandit Hideout", "need": 1, "where": "Around level 5  ·  south of the homestead", "words": "Three tents, one fire and nobody's real name.", "hint": "The map is still blank there. It lies south of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:forest_bandit", "chest:bandit_chest"]}, {
 "id": "witch_hollow", "name": "Witches' Hollow", "need": 1, "where": "Around level 10  ·  north-west of the homestead", "words": "The kettle is always on. Do not ask what for.", "hint": "The map is still blank there. It lies north-west of the homestead.", "counted": "DISCOVERED", "head": "WAITING THERE", "slots": ["creature:corrupted_treant", "creature:giant_spider", "chest:ancient_chest", "chest:wooden_chest"]}, {

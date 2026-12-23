@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aside = true
+id = "wren_vines"
+giver = "wren"
+display_name = "Rope Made of Summer"
+level = 11
+area = "Lake Cabin"
+after = "wren_moonlight"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "plant_fiber", "count": 200, "place": "", "model": "", "label": ""}, {"kind": "gather", "target": "sunpetal", "count": 80, "place": "", "model": "", "label": ""}])
+xp = 550
+coins = 50
+items = Dictionary[String, int]({})
+offer = PackedStringArray("My brother can't climb down to the lake yet. His legs. So I'm making a rope to hold on to.", "Two hundred fibres, and eighty sunpetals to dye it, so he sees it in the fog.", "It has to be a very long rope.")
+questions = PackedStringArray()
+accept = "He'll have his rope."
+decline = "Two hundred?"
+waiting = "I've plaited as far as the big stone."
+done = PackedStringArray("He went down to the water by himself this morning.", "He carved this for you while he sat. I made the vines hold. Pull it gently, it flowers.")
+journal = "Wren plaits a rope so that her brother Pip can walk down to the lake: two hundred fibres and eighty sunpetals."
+summary = "Gather fibre and sunpetals for Wren's rope"

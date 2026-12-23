@@ -1,0 +1,28 @@
+{
+ "id": "wolf_shoulders",
+ "slot": "shoulders",
+ "theme": "Moon Wolf",
+ "title": "Twin Moonwolves",
+ "light": [
+  0.15896083414554596,
+  0.43415364623069763,
+  1.0
+ ],
+ "at": [
+  [
+   -0.36,
+   -0.1,
+   1.6
+  ],
+  [
+   0.36,
+   -0.1,
+   1.6
+  ]
+ ],
+ "power": 1.3,
+ "hides": [],
+ "motes": true,
+ "triangles": 15552,
+ "order": 46
+}

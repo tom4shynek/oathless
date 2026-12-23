@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tree_staff"
+slot = "weapon"
+order = 41
+display_name = "Seedling of the World Tree"
+theme = "Curiosities"
+line = "Plant it anywhere. It will not mind."
+model = "res://assets/source_models/cosmetics/tree_staff.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 0.9500, 0.1500, 0.0000, 0.9000, -0.1500, 0.0000, -0.8500, -0.0000)
+power = 1.2
+hides = PackedStringArray()
+kinds = PackedStringArray("staff")
+source = "shop"
+of = PackedStringArray()
+number = 900.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 900 coins."

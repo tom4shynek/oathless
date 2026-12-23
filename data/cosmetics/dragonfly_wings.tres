@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dragonfly_wings"
+slot = "back"
+order = 27
+display_name = "Dragonfly Glass"
+theme = "Curiosities"
+line = "Thinner than glass, older than the ponds."
+model = "res://assets/source_models/cosmetics/dragonfly_wings.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(-0.4500, 1.5000, -0.3500, 0.4500, 1.5000, -0.3500)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 450.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 450 coins."

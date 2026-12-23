@@ -1,0 +1,33 @@
+{
+ "id": "blight_back",
+ "slot": "back",
+ "theme": "Blight Thorn",
+ "title": "Bramble Throne",
+ "light": [
+  0.2541520893573761,
+  0.7912979125976562,
+  0.0
+ ],
+ "at": [
+  [
+   0.0,
+   0.35,
+   1.7
+  ],
+  [
+   -0.4,
+   0.3,
+   1.4
+  ],
+  [
+   0.4,
+   0.3,
+   1.4
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 9987,
+ "order": 34
+}

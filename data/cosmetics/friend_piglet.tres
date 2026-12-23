@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "friend_piglet"
+slot = "companion"
+order = 50
+display_name = "Blight Piglet"
+theme = "Blight Thorn"
+line = "Nobody told it that it is cursed."
+model = "res://assets/source_models/creatures/wild_boar.gltf"
+size = 0.42
+light = Color(0.7059, 0.9412, 0.2275, 1)
+source = "pieces"
+of = PackedStringArray("blight_helm", "blight_shoulders", "blight_back", "blight_sword", "blight_shield")
+how = "Own every look of the Blight Thorn (5 pieces)."

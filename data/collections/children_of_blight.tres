@@ -11,7 +11,7 @@ display_name = "Children of the Blight"
 line = "They were trees. Some of them remember."
 whole = "What stood up in anger lies down as wood."
 xp = 600
-item = "brazier"
+item = "wonder_quiet_ember"
 bonus = {"crit_power": 0.1}
 entries = Array[Dictionary]([{"id": "corrupted_treant", "name": "Corrupted Treant", "need": 8, "where": "Around level 14  ·  shrines and the Corrupted Forest", "words": "The ember in its chest is where the birds used to nest.", "hint": "Something you have not met yet. Look for it: shrines and the Corrupted Forest.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:ancient_bark", "item:wood", "item:hardwood", "item:primal_essence"]}, {
 "id": "blighted_treant", "name": "Blighted Treant", "need": 8, "where": "Around level 15  ·  the glades of the Corrupted Forest", "words": "Its roots no longer drink water.", "hint": "Something you have not met yet. Look for it: the glades of the Corrupted Forest.", "counted": "FELLED", "head": "LEAVES BEHIND", "slots": ["item:spirit_essence", "item:ancient_bark", "item:wood", "item:hardwood", "item:treant_core"]}, {

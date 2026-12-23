@@ -1,0 +1,28 @@
+{
+ "id": "verdant_glaive",
+ "slot": "weapon",
+ "theme": "Verdant King",
+ "title": "Thornleaf Glaive",
+ "light": [
+  0.04970656707882881,
+  0.7454041838645935,
+  0.10224173218011856
+ ],
+ "at": [
+  [
+   0.0,
+   -0.12,
+   0.75
+  ],
+  [
+   0.0,
+   -0.12,
+   1.0
+  ]
+ ],
+ "power": 1.1,
+ "hides": [],
+ "motes": true,
+ "triangles": 7495,
+ "order": 31
+}

@@ -3,7 +3,7 @@ extends RefCounted
 ##   Godot --path . --always-on-top --resolution 1920x1080 -- --shots=/abs/dir --only=ui_variants [--cards=character,map_B]
 ## Each file of ui_cards/ draws one window's variants.
 
-const CARDS: PackedStringArray = ["character", "map", "skills", "crafting", "chest", "building", "pause", "dialogue"]
+const CARDS: PackedStringArray = ["character", "map", "skills", "crafting", "chest", "building", "pause", "dialogue", "cosmetics"]
 const BAG: Dictionary = {
 	"guardian_blade": 1, "stalker_bow": 1, "ironbark_dagger": 1, "shaman_wand": 1, "forged_copper_sword": 1, "bone_spear": 1, "guardian_shield": 1,
 	"forest_guardian_helm": 1, "forest_guardian_chestplate": 1, "forest_guardian_pants": 1, "forest_guardian_boots": 1, "forest_guardian_gloves": 1,

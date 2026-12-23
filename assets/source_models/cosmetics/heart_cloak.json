@@ -1,0 +1,28 @@
+{
+ "id": "heart_cloak",
+ "slot": "back",
+ "theme": "Forest Heart",
+ "title": "Mantle of the World Tree",
+ "light": [
+  1.0,
+  0.5149176716804504,
+  0.045186202973127365
+ ],
+ "at": [
+  [
+   0.0,
+   0.55,
+   1.25
+  ],
+  [
+   0.0,
+   0.45,
+   0.75
+  ]
+ ],
+ "power": 1.2,
+ "hides": [],
+ "motes": true,
+ "triangles": 8000,
+ "order": 55
+}

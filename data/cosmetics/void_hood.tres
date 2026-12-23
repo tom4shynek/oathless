@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "void_hood"
+slot = "head"
+order = 10
+display_name = "Hood of the Hollow One"
+theme = "Curiosities"
+line = "There is nobody in it. That is the trick."
+model = "res://assets/source_models/cosmetics/void_hood.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(0.0000, 1.6800, 0.2000)
+power = 1.0
+hides = PackedStringArray("Head")
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 450.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 450 coins."

@@ -1,0 +1,23 @@
+{
+ "id": "ghost_flame_crown",
+ "slot": "head",
+ "theme": "Curiosities",
+ "title": "Crown of Ghostfire",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.1,
+   1.95
+  ]
+ ],
+ "power": 1.5,
+ "hides": [],
+ "motes": true,
+ "triangles": 13796,
+ "order": 17
+}

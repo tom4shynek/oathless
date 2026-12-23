@@ -12,6 +12,8 @@ var _player: Player3D
 var _held: BoneAttachment3D
 var _pivot: Node3D
 var _portrait: bool = false
+## The look to hold up instead of what is in his hand (the wardrobe shows its weapons so).
+var showing: CosmeticDefinition
 var _frames_left: int = 0
 
 
@@ -61,6 +63,7 @@ func setup(player: Player3D, portrait: bool = false) -> void:
 	else:
 		_camera.look_at_from_position(Vector3(0.0, 1.25, 5.3), Vector3(0.0, 0.98, 0.0))
 	player.equipment.changed.connect(refresh)
+	player.equipment.looks_changed.connect(refresh)
 	player.tools.tool_changed.connect(func(_i: int, _item: ItemDefinition) -> void: refresh())
 	refresh()
 
@@ -71,15 +74,20 @@ func refresh() -> void:
 		_held.queue_free()
 		_held = null
 	var item: ItemDefinition = _player.tools.selected_item()
-	var bow: bool = item != null and item.weapon != null and item.weapon.is_bow()
+	var weapon: WeaponDefinition = item.weapon if item != null else null
+	var look: CosmeticDefinition = showing if showing != null else _player.wardrobe.look_of(weapon)
+	var path: String = look.model if look != null else weapon.model_3d if weapon != null else ""
+	var bow: bool = look.kinds.has("bow") if look != null else weapon != null and weapon.is_bow()
 	HeroOutfit.take_bow(hero, bow)
-	if not _portrait and item != null and item.weapon != null and ResourceLoader.exists(item.weapon.model_3d):
+	if not _portrait and path != "" and ResourceLoader.exists(path):
 		_held = BoneAttachment3D.new()
 		hero.find_child("Skeleton3D", true, false).add_child(_held)
 		_held.bone_name = Player3D.BOW_BONE if bow else Player3D.HAND_BONE
-		var model: Node3D = (load(item.weapon.model_3d) as PackedScene).instantiate()
+		var model: Node3D = (load(path) as PackedScene).instantiate()
 		model.transform = HeroOutfit.bow_grip(hero) if bow else _player.grip
 		_held.add_child(model)
+		if look != null:
+			CosmeticLook.finish(model, look)
 	if _portrait:  # new clothes need a few frames before they show
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		_frames_left = 30
@@ -97,6 +105,11 @@ func set_live(on: bool) -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if on:
 		_pivot.rotation.y = -0.3
+
+
+## Turns him so many radians.
+func turn(yaw: float) -> void:
+	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(_pivot, "rotation:y", yaw, 0.35).set_trans(Tween.TRANS_SINE)
 
 
 func texture() -> Texture2D:

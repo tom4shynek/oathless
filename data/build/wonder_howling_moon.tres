@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_howling_moon.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_howling_moon"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 854
+scene = "res://assets/source_models/wonders/wonder_howling_moon.gltf"
+collection = "living_legends"
+light_at = Vector3(0.00, 0.85, 0.50)
+light_energy = 2.30
+light_range = 3.8
+light_color = Color(0.612, 0.753, 1.000, 1)

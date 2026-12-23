@@ -59,6 +59,12 @@ var quests: QuestWorld3D
 var quest_tracker: QuestTracker
 var journal: QuestJournal
 var collections: Collections
+## The looks of the wardrobe (player.wardrobe): who gives them, the wandering merchant and his wares, the spirit at his heel.
+var finds: CosmeticFinds
+var stall: MerchantStall
+var rounds: MerchantRounds
+var shop_window: ShopWindow
+var companion: Companion3D
 ## Home from anywhere: the Waystone's sign on the full map.
 var waystone: WaystoneTravel
 var story: Story
@@ -122,6 +128,7 @@ func _ready() -> void:
 	_add_quests()
 	_add_saver()
 	_add_hud()
+	_begin_trade()
 	_add_life()
 	camera = FollowCamera3D.new()
 	camera.name = "Camera"
@@ -146,6 +153,8 @@ func _ready() -> void:
 	hint.visible = true
 	WorldAhead.release()
 	_loading.fade_out()
+	if args.has("--all-cosmetics"):
+		_give_all_cosmetics()
 	for a: String in args:
 		if a.begins_with("--give="):  # things for trying out: --give=forestheart_wand,iron_sword+9,enchanting_stone*20
 			for entry: String in a.substr(7).split(",", false):
@@ -166,6 +175,19 @@ func _ready() -> void:
 			var tour: Showcase = Showcase.new()
 			tour.setup(self, a.substr(8))
 			add_child(tour)
+
+
+## For trying out: every look and companion in the wardrobe, and each glowing thing of the Collections in the backpack
+## (unless it is there or stands somewhere already).
+func _give_all_cosmetics() -> void:
+	player.wardrobe.quiet = true
+	for id: String in CosmeticDefinition.load_all():
+		player.wardrobe.give(id)
+	player.wardrobe.quiet = false
+	for def: BuildPieceDefinition in BuildPieceDefinition.load_all().values():
+		var stands: bool = base.pieces.any(func(rec: Dictionary) -> bool: return rec["def"] == def)
+		if def.collection != "" and not stands and not player.inventory.has(def.item.id):
+			player.inventory.add(def.item, 1)
 
 
 ## Minimap in the top-right corner (resources list below it) and the full map on M.
@@ -269,7 +291,29 @@ func _add_quests() -> void:
 	journal = QuestJournal.new()
 	journal.name = "Journal"
 	add_child(journal)
-	journal.setup(quests.log, collections)
+	journal.setup(quests.log, collections, player.wardrobe)
+	journal.looks.grip = player.grip
+	finds = CosmeticFinds.new()
+	finds.name = "CosmeticFinds"
+	add_child(finds)
+	finds.setup(player.wardrobe, bands, collections)
+	stall = MerchantStall.new()
+	stall.name = "MerchantStall"
+	add_child(stall)
+	stall.setup(player.wardrobe, player.inventory)
+	rounds = MerchantRounds.new()
+	rounds.name = "MerchantRounds"
+	add_child(rounds)
+	rounds.setup(quests, player, NpcDefinition.by_id("silas"))
+	shop_window = ShopWindow.new()
+	shop_window.name = "ShopWindow"
+	add_child(shop_window)
+	shop_window.setup(stall)
+	quests.trade_wanted.connect(shop_window.open_at)
+	companion = Companion3D.new()
+	companion.name = "Companion"
+	add_child(companion)
+	companion.setup(player, world)
 	journal.show_on_map.connect(func(q: QuestDefinition) -> void:
 		var at: Vector2 = quests.where(q)
 		journal.set_open(false)
@@ -301,6 +345,20 @@ func _add_life() -> void:
 	waystone.refused.connect(func() -> void: events.tell.call("The Waystone", "The old stone does not know you yet."))
 
 
+## The merchant stands at today's stop with today's wares; an old journey hears once what it was given.
+func _begin_trade() -> void:
+	stall.open_day(clock.day)
+	rounds.stand(clock.day)
+	clock.new_day.connect(func(day: int) -> void:
+		stall.open_day(day)
+		rounds.set_out(day))
+	rounds.moved.connect(func(_where: String) -> void:
+		if stall.met:
+			announcer.announce("Silas Wick moves on", "Today he trades at %s" % rounds.place()))
+	if finds.caught > 0:
+		announcer.announce("Your deeds have a look now", "%d looks wait in your Cosmetics (I)" % finds.caught)
+
+
 func _add_saver() -> void:
 	if SaveGames.slot == "":
 		stations.stand_in_yard()
@@ -311,12 +369,13 @@ func _add_saver() -> void:
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
 		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base,
-		"collections": collections, "player": player,  # (what a set gives for good comes before the player's health)
+		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "player": player,  # (what a set gives for good comes before the player's health)
 		"quests": quests, "clock": clock, "story": story, "map": world_map}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
 	collections.catch_up(quests.log)
+	finds.catch_up()
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
 		story.begin()  # a new journey: the main story from the start
 	elif fresh:
@@ -338,6 +397,8 @@ func _add_saver() -> void:
 	quests.changed.connect(saver.want)
 	story.changed.connect(saver.want)
 	collections.changed.connect(saver.want)
+	player.wardrobe.changed.connect(saver.want)
+	stall.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(want)
@@ -416,12 +477,16 @@ func _add_hud() -> void:
 	_place(buttons, Control.PRESET_BOTTOM_RIGHT, Rect2(-398, -92, 374, 70))
 	buttons.setup(player.progression, character_window, talent_window, world_map, journal, crafting_window)
 	buttons.mark_journal(collections)
+	buttons.mark_backpack(player.wardrobe)
 	loot_feed = LootFeed.new()
 	_place(loot_feed, Control.PRESET_BOTTOM_RIGHT, Rect2(-430, -420, 400, 300))
 	loot_feed.setup(player.pickup)
 	collection_toast = CollectionToast.new()
 	$HUD.add_child(collection_toast)
 	collection_toast.setup(collections, loot_feed)
+	player.wardrobe.gained.connect(func(piece: CosmeticDefinition) -> void:
+		if not shop_window.is_open:
+			collection_toast.look_came(piece))
 	announcer = Announcer.new()
 	_place(announcer, Control.PRESET_CENTER_TOP, Rect2(-500, 150, 1000, 110))
 	announcer.setup(player, rewards)
@@ -461,7 +526,7 @@ func _add_hud() -> void:
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, journal]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, journal, shop_window]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void: _settle_hud())
 	_low_parts = [bar, buttons, hint]
 	quests.talk.opened.connect(func() -> void: ($HUD as CanvasLayer).visible = false)  # only the two who talk
@@ -470,7 +535,7 @@ func _add_hud() -> void:
 
 ## What of the HUD shows now: nothing low while a window is open or the shelf of the build menu stands there.
 func _settle_hud() -> void:
-	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open)
+	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open or shop_window.is_open)
 	var shelf: bool = build_mode != null and build_mode.active and not build_mode.single
 	for part: Control in _low_parts:
 		part.modulate.a = 1.0 if free and not shelf else 0.0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/wonder_quiet_ember.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "wonder_quiet_ember"
+item = ExtResource("item")
+model = ""
+tab = "Wonders"
+snap = "free"
+menu_order = 853
+scene = "res://assets/source_models/wonders/wonder_quiet_ember.gltf"
+collection = "children_of_blight"
+light_at = Vector3(0.00, 0.80, 0.30)
+light_energy = 3.00
+light_range = 4.0
+light_color = Color(1.000, 0.541, 0.204, 1)

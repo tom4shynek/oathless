@@ -1,0 +1,28 @@
+{
+ "id": "blight_shoulders",
+ "slot": "shoulders",
+ "theme": "Blight Thorn",
+ "title": "Thornlord Spines",
+ "light": [
+  0.2541520893573761,
+  0.7912979125976562,
+  0.0
+ ],
+ "at": [
+  [
+   -0.36,
+   -0.1,
+   1.6
+  ],
+  [
+   0.36,
+   -0.1,
+   1.6
+  ]
+ ],
+ "power": 1.1,
+ "hides": [],
+ "motes": true,
+ "triangles": 8989,
+ "order": 45
+}

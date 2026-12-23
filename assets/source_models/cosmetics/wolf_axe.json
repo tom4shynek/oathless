@@ -1,0 +1,23 @@
+{
+ "id": "wolf_axe",
+ "slot": "weapon",
+ "theme": "Moon Wolf",
+ "title": "Moonfall Axe",
+ "light": [
+  0.15896083414554596,
+  0.43415364623069763,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.2,
+   0.62
+  ]
+ ],
+ "power": 1.3,
+ "hides": [],
+ "motes": true,
+ "triangles": 11641,
+ "order": 29
+}

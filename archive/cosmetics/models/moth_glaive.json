@@ -1,0 +1,28 @@
+{
+ "id": "moth_glaive",
+ "slot": "weapon",
+ "theme": "Luna Moth",
+ "title": "Luna Moth Glaive",
+ "light": [
+  0.4564110338687897,
+  0.8549926280975342,
+  0.07227185368537903
+ ],
+ "at": [
+  [
+   0.0,
+   -0.2,
+   0.75
+  ],
+  [
+   0.0,
+   0.2,
+   0.75
+  ]
+ ],
+ "power": 1.0,
+ "hides": [],
+ "motes": true,
+ "triangles": 7489,
+ "order": 23
+}

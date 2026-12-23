@@ -11,7 +11,7 @@ display_name = "The Healer's Meadow"
 line = "Five herbs every healer knows by smell alone."
 whole = "Wren would nod at this. Wren does not nod often."
 xp = 150
-item = "herb_rack"
+item = "wonder_healing_spring"
 bonus = {"food_healing": 0.1}
 entries = Array[Dictionary]([{"id": "greenleaf", "name": "Greenleaf", "need": 10, "where": "Meadows and light woods", "words": "The healer's first herb. Grows almost anywhere with light.", "hint": "Nobody has pressed this one into the book yet. It grows here: meadows and light woods.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:banner_green", "item:block_willow", "item:herb_rack", "item:herb_stew", "item:potted_fern"]}, {
 "id": "white_blossom", "name": "White Blossom", "need": 10, "where": "Meadows and birch woods", "words": "Sweet-smelling and calming. Bees sleep in it.", "hint": "Nobody has pressed this one into the book yet. It grows here: meadows and birch woods.", "counted": "PICKED", "head": "GOES INTO", "slots": ["item:flower_box", "item:healing_bandage"]}, {

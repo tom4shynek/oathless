@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wolf_axe"
+slot = "weapon"
+order = 37
+display_name = "Moonfall Axe"
+theme = "Moon Wolf"
+line = "Falls like the moon does: slowly, then not."
+model = "res://assets/source_models/cosmetics/wolf_axe.gltf"
+light = Color(0.4353, 0.6902, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.6200, 0.2000)
+power = 1.3
+hides = PackedStringArray()
+kinds = PackedStringArray("club")
+source = "fell"
+of = PackedStringArray("wolf", "alpha_wolf")
+number = 100.0
+boss = ""
+how = "Fell 100 wolves."

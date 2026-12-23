@@ -1,7 +1,7 @@
 extends SceneTree
 ## Isolated tests of the 3D world and the walking player (no main scene):
 ##   godot --headless --path . --script res://tools/tests/test_world3d.gd
-## Exit code 0 = all passed. `-- --part=1` (2, 3) runs a third of it, so the three can run side by side.
+## Exit code 0 = all passed. `-- --part=1` (2, 3) runs a third of it, so the three can run side by side; `-- --only=cosmetics,quest_world` = single tests that take the world.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
@@ -29,6 +29,10 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--part="):
 			part = a.get_slice("=", 1).to_int()
+		if a.begins_with("--only="):  # --only=cosmetics,quest_world: just these
+			part = -1
+			for one: String in a.get_slice("=", 1).split(","):
+				await call("_test_" + one, world)
 	if part in [0, 1]:
 		_test_world(world)
 		_test_expansion(world)
@@ -76,6 +80,7 @@ func _run() -> void:
 		await _test_explored(world)
 		await _test_carried_things(world)
 		await _test_collections(world)
+		await _test_cosmetics(world)
 		await _test_building(world)
 		_test_quests(world)
 		await _test_quest_world(world)
@@ -1819,6 +1824,231 @@ func _test_windows(world: ForestWorld) -> void:
 
 
 ## The Collections: their data, what counts, a set's reward, the save; and every page of the journal.
+func _test_cosmetics(world: ForestWorld) -> void:
+	var all: Dictionary[String, CosmeticDefinition] = CosmeticDefinition.load_all()
+	var wrong: PackedStringArray = []
+	var weapon_kinds: Dictionary = {}
+	for f: String in ResourceLoader.list_directory("res://data/weapons"):
+		weapon_kinds[(load("res://data/weapons/" + f) as WeaponDefinition).kind] = true
+	for c: CosmeticDefinition in all.values():
+		var ok: bool = c.how != "" and c.line != "" and ResourceLoader.exists(c.model) and ResourceLoader.exists(c.icon_path())
+		for k: String in c.kinds:
+			ok = ok and weapon_kinds.has(k)
+		for what: String in c.of:
+			match c.source:
+				"fell": ok = ok and c.number > 0 and ResourceLoader.exists("res://data/enemies/%s.tres" % what)
+				"pieces": ok = ok and all.has(what)
+		if c.source == "shop":
+			ok = ok and c.price() > 0
+		if not ok:
+			wrong.append(c.id)
+	_check("47 looks and 6 companions: each has its model, picture, words and a real way to it", wrong.is_empty() and all.size() == 53, "%s %d" % [", ".join(wrong), all.size()])
+	var player: Player3D = _add_player(world)
+	await process_frame
+	await process_frame
+	var w: Wardrobe = player.wardrobe
+	var bag: int = player.inventory.free_slots()
+	var got: Array[String] = []
+	w.gained.connect(func(c: CosmeticDefinition) -> void: got.append(c.id))
+	_check("a look he has not can't be worn", not w.wear("stag_mask") and w.worn.is_empty())
+	_check("a look comes once, and never into the backpack", w.give("stag_mask") and not w.give("stag_mask") and got == (["stag_mask"] as Array[String]) and player.inventory.free_slots() == bag)
+	var skeleton: Skeleton3D = player.equipment.hero.find_child("Skeleton3D", true, false) as Skeleton3D
+	var looks: Callable = func() -> int: return skeleton.get_children().filter(func(n: Node) -> bool: return n.has_meta(CosmeticLook.MARK)).size()
+	var strength: String = str(player.stats.total(Stats.DEFENSE)) + str(player.health.max_health)
+	w.wear("stag_mask")
+	var one: int = looks.call()
+	w.wear("stag_mask")
+	_check("worn, it hangs on his bones once, with its light, and changes no number", one >= 2 and looks.call() == one and strength == str(player.stats.total(Stats.DEFENSE)) + str(player.health.max_health), "%d" % one)
+	player.equipment.show_on(player.equipment.hero)
+	w.give("heart_cloak")
+	w.wear("heart_cloak")
+	var cloak: MeshInstance3D = skeleton.get_node("Cloak") as MeshInstance3D
+	var under: bool = cloak.visible
+	w.take_off("stag_mask")
+	w.take_off("heart_cloak")
+	_check("a cloak hides his own; taken off, nothing is left of either", not under and cloak.visible and looks.call() == 0)
+	var hiding: CosmeticDefinition = null
+	for c: CosmeticDefinition in all.values():
+		if c.hides.has("Head"):
+			hiding = c
+	w.give(hiding.id)
+	w.wear(hiding.id)
+	var no_head: bool = not (skeleton.get_node("Head") as MeshInstance3D).visible
+	w.take_off(hiding.id)
+	_check("a hood that hides his head gives it back", no_head and (skeleton.get_node("Head") as MeshInstance3D).visible)
+	var sword: ItemDefinition = _item("iron_sword")
+	var blade: CosmeticDefinition = CosmeticDefinition.by_id("wyrd_sword")
+	player.inventory.add(sword, 1)
+	player.tools.bind(1, sword)
+	player.tools.select(1)
+	w.give(blade.id)
+	w.wear(blade.id)
+	await process_frame
+	var held: Node = player.held_tool().get_child(0)
+	_check("a weapon's look lies over the real weapon of its kind", held.scene_file_path == blade.model and w.look_of(sword.weapon) == blade and w.look_of(_item("hunting_bow").weapon) == null, held.scene_file_path)
+	w.take_off(blade.id)
+	_check("... and off again shows the weapon itself", player.held_tool().get_child(0).scene_file_path == sword.weapon.model_3d)
+	# finds: so many foes felled bring the next look, a boss brings it at once
+	var finds: CosmeticFinds = CosmeticFinds.new()
+	root.add_child(finds)
+	var known: Collections = Collections.new()
+	root.add_child(known)
+	finds.setup(w, [], known)
+	var fell: Callable = func(id: String, n: int) -> void:
+		for k: int in n:
+			finds.on_felled(id)
+	var pack: Array[CosmeticDefinition] = CosmeticFinds.in_turn(CosmeticDefinition.from("fell", "wolf"))
+	fell.call("wolf", int(pack[0].number) - 2)
+	fell.call("alpha_wolf", 1)
+	var early: bool = w.has(pack[0].id)
+	fell.call("wolf", 1)
+	_check("the tenth wolf (the alpha counts) brings the first look of the pack", int(pack[0].number) == 10 and not early and w.has(pack[0].id) and not w.has(pack[1].id), "%d" % w.felled_for(pack[0]))
+	fell.call("wolf", 200)
+	_check("... and enough of them the whole of it, with its companion", pack.all(func(c: CosmeticDefinition) -> bool: return w.has(c.id)) and w.has("friend_wolf"))
+	fell.call("white_stag", 5)
+	_check("the White Stag brings a look each time, and its last calls the companion", CosmeticDefinition.from("fell", "white_stag").all(func(c: CosmeticDefinition) -> bool: return w.has(c.id)) and w.has("friend_stag"))
+	var heart: Array[CosmeticDefinition] = CosmeticFinds.in_turn(CosmeticDefinition.from("fell", "corrupted_guardian"))
+	var missing: int = heart.filter(func(c: CosmeticDefinition) -> bool: return not w.has(c.id)).size()
+	fell.call("corrupted_guardian", 1)
+	_check("the Corrupted Guardian brings the next look of the Forest Heart at once", missing > 1 and heart.filter(func(c: CosmeticDefinition) -> bool: return not w.has(c.id)).size() == missing - 1)
+	fell.call("hare", 3)
+	_check("what belongs to no theme is not counted", not w.felled.has("hare"))
+	var old: Wardrobe = Wardrobe.new()
+	known.counts["forest_bandit"] = 26
+	finds.setup(old, [], known)
+	finds.catch_up()
+	var robbers: Array[CosmeticDefinition] = CosmeticFinds.in_turn(CosmeticDefinition.from("fell", "forest_bandit"))
+	var twice: Wardrobe = Wardrobe.new()
+	twice.load_state(JSON.parse_string(JSON.stringify(old.save_state())))
+	_check("an old journey is given what its Collections count, and the count is saved", finds.caught == 2 and old.has(robbers[1].id) and not old.has(robbers[2].id) and twice.felled_for(robbers[2]) == 26 and twice.counted, "%d" % finds.caught)
+	old.free()
+	twice.free()
+	finds.setup(w, [], known)
+	# the merchant
+	var stall: MerchantStall = MerchantStall.new()
+	root.add_child(stall)
+	stall.setup(w, player.inventory)
+	stall.open_day(0)
+	var first: Array[String] = stall.offers.duplicate()
+	stall.open_day(1)
+	_check("the merchant has two looks a day, something else the next day", first.size() == 2 and stall.offers.size() == 2 and first.any(func(id: String) -> bool: return not stall.offers.has(id)), str([first, stall.offers]))
+	var ware: CosmeticDefinition = CosmeticDefinition.by_id(stall.offers[0])
+	player.inventory.remove("coin", player.inventory.get_amount("coin"))
+	var absent: String = first.filter(func(id: String) -> bool: return not stall.offers.has(id))[0]
+	var poor: bool = stall.buy(ware.id)
+	player.inventory.add(_item("coin"), ware.price() + 5)
+	_check("he sells for coins, once, and only what lies on his table", not poor and not stall.buy(absent) and stall.buy(ware.id) and not stall.buy(ware.id) and w.has(ware.id) and player.inventory.get_amount("coin") == 5)
+	for d: int in range(2, 40):
+		stall.open_day(d)
+		for id: String in stall.offers.duplicate():
+			w.give(id)
+	_check("everything he has can be had, then his table is empty", CosmeticDefinition.from("shop").all(func(c: CosmeticDefinition) -> bool: return w.has(c.id)) and stall.offers.is_empty())
+	# saving
+	w.wear("wolf_mask")
+	w.wear("friend_stag")
+	var state: Dictionary = JSON.parse_string(JSON.stringify(w.save_state()))
+	state["owned"].append_array(["a_mask_long_gone", "dye_rose"])
+	state["dyed"] = {"wolf_mask": "dye_rose"}
+	state["worn"]["back"] = "a_mask_long_gone"
+	var again: Wardrobe = Wardrobe.new()
+	again.load_state(state)
+	_check("a journey keeps the looks and what is worn; unknown ones (a dye of an old journey too) are left out", again.owned.size() == w.owned.size() and again.worn == w.worn and not again.has("dye_rose") and not again.has("a_mask_long_gone"))
+	again.free()
+	# the companion
+	var friend: Companion3D = Companion3D.new()
+	root.add_child(friend)
+	friend.setup(player, world)
+	player.global_position += Vector3(40, 0, 0)
+	player.reset_physics_interpolation()
+	for n: int in 5:
+		await physics_frame
+		await process_frame
+	_check("the companion is at his side again when he is far", friend.model != null and friend.global_position.distance_to(player.global_position) < 6.0, "%.1f m" % friend.global_position.distance_to(player.global_position))
+	for piece: String in CosmeticDefinition.by_id("friend_crow").of:
+		w.give(piece)
+	w.wear("friend_crow")
+	friend._play("run")
+	_check("all of the Raven Omen calls the crow, which flies instead of running", w.has("friend_crow") and friend._moves != null and friend._moves.current_animation == "fly", friend._moves.current_animation if friend._moves != null else "")
+	w.take_off("friend_crow")
+	_check("... and gone when it is sent away", friend.model == null)
+	# the window
+	var window: CharacterWindow = CharacterWindow.new()
+	root.add_child(window)
+	window.setup(player)
+	window.set_open(true)
+	window.open_tab(1)
+	await process_frame
+	window.wardrobe_page.pick(CosmeticDefinition.by_id("wolf_shoulders"))
+	var on: bool = w.wears("wolf_shoulders")
+	window.wardrobe_page.pick(CosmeticDefinition.by_id("wolf_shoulders"))
+	window.wardrobe_page.pick(CosmeticDefinition.by_id("verdant_cloak"))
+	_check("Cosmetics: a click wears his look and takes it off; one he has not stays a shadow", on and not w.wears("wolf_shoulders") and w.worn_at("back") == null)
+	window.set_open(false)
+	await _test_cosmetics_journal(player)
+	for n: Node in [window, friend, stall, finds, known, player]:
+		n.queue_free()
+	await process_frame
+
+
+## The journal's Cosmetics: every theme opens at every look, the ways from a look lead where it is earned, a whole theme is put on.
+func _test_cosmetics_journal(player: Player3D) -> void:
+	var themes: Array[CosmeticTheme] = CosmeticTheme.load_all()
+	var sum: int = 0
+	var wrong: PackedStringArray = []
+	for t: CosmeticTheme in themes:
+		sum += t.pieces().size()
+		if t.line == "" or BookPage.place(t.place) == null or t.pieces().is_empty():
+			wrong.append(t.id)
+	var looks: int = CosmeticDefinition.load_all().values().filter(func(c: CosmeticDefinition) -> bool: return CosmeticTheme.SLOTS.has(c.slot)).size()
+	_check("every look belongs to a theme with its place and line", wrong.is_empty() and sum == looks and themes.size() == 8, "%s %d of %d" % [", ".join(wrong), sum, looks])
+	var log: QuestLog = QuestLog.new()
+	var all: Collections = Collections.new()
+	var journal: QuestJournal = QuestJournal.new()
+	for n: Node in [log, all, journal]:
+		root.add_child(n)
+	var w: Wardrobe = Wardrobe.new()
+	root.add_child(w)
+	journal.setup(log, all, w)
+	journal.looks.grip = player.grip
+	journal.set_open(true)
+	journal.open_half(2)
+	await process_frame
+	_check("the third part of the journal is the Cosmetics", journal.looks.visible and not journal.sets.visible and not journal.quests.visible and journal.looks.shown == themes[0])
+	var lost: PackedStringArray = []
+	for t: CosmeticTheme in themes:
+		for c: CosmeticDefinition in t.pieces():
+			journal.looks.open_theme(t, c)
+			while journal.looks.is_processing():
+				await process_frame
+			if journal.looks._stage.figure.get_child_count() != 2 or c.source == "fell" and journal.looks.way_to(c).is_empty():
+				lost.append(c.id)
+	_check("every look is shown on him from both sides and leads to where it is earned", lost.is_empty(), ", ".join(lost))
+	journal.looks.open_theme(CosmeticTheme.by_id("Wyrdstone"), CosmeticDefinition.by_id("wyrd_helm"))
+	(journal.looks.way_to(journal.looks.chosen)[1] as Callable).call()
+	_check("from a look to its creature in the Collections", journal.half == 1 and journal.sets.chosen != null and journal.sets.chosen.entries[journal.sets.entry]["id"] == "ancient_guardian" and journal.looks._stage.figure == null)
+	journal.open_half(2)
+	var stag: CosmeticTheme = CosmeticTheme.by_id("Ghost Stag")
+	for id: String in ["stag_mask", "stag_cloak"]:
+		w.give(id)
+	journal.looks.open_theme(stag)
+	for k: int in 3:
+		await process_frame
+	_check("a theme opens at the first look he has not", journal.looks.chosen == stag.pieces()[1] and stag.totals(w) == Vector2i(2, 5))
+	var button: Vector2 = Vector2(QuestJournal.RX + QuestJournal.RW - 100, QuestJournal.H - 85)
+	var pressed: bool = journal.looks.press(button)
+	var on: bool = w.wears("stag_mask") and w.wears("stag_cloak") and journal.looks.wears_all(stag)
+	for k: int in 3:
+		await process_frame
+	journal.looks.press(button)
+	_check("Wear what I have puts on all that is his, once more takes it off", pressed and on and w.worn.is_empty(), "%s %s %s" % [pressed, on, w.worn])
+	journal.set_open(false)
+	_check("the closed journal lets the figures go", journal.looks._stage.figure == null)
+	paused = false
+	for n: Node in [journal, log, all, w]:
+		n.queue_free()
+	await process_frame
+
+
 func _test_collections(world: ForestWorld) -> void:
 	var sets: Array[CollectionSet] = CollectionSet.load_all()
 	var wrong: PackedStringArray = []
@@ -1874,6 +2104,12 @@ func _test_collections(world: ForestWorld) -> void:
 	all.rewarded.connect(func(xp: int, coins: int, items: Dictionary) -> void: got.append([xp, coins, items]))
 	_check("a whole set waits for the player", told.back() == "set " + beasts.id and all.waits(beasts) and all.waiting().size() == 1)
 	var once: bool = all.claim(beasts)
+	var lost: PackedStringArray = []
+	for s: CollectionSet in sets:
+		var piece: BuildPieceDefinition = BuildPieceDefinition.by_id(s.item)
+		if piece == null or piece.tab != "Wonders" or piece.collection != s.id or piece.light_energy <= 0.0 or not ResourceLoader.exists(piece.scene) or not ResourceLoader.exists("res://assets/icons/%s.png" % s.item) or ResourceLoader.exists("res://data/recipes/%s.tres" % s.item):
+			lost.append(s.id)
+	_check("every collection gives its own shining thing for the house, made nowhere else", lost.is_empty() and sets.size() == 17, ", ".join(lost))
 	_check("... and gives its reward once: experience, a thing for the home, a bonus for good", once and not all.claim(beasts) and got == [[beasts.xp, 0, {beasts.item: 1}]]
 		and is_equal_approx(player.stats.total(stat) - before, float(beasts.bonus[String(stat)])), "%s %s" % [got, player.stats.total(stat) - before])
 	var state: Dictionary = JSON.parse_string(JSON.stringify(all.save_state()))
@@ -1886,6 +2122,16 @@ func _test_collections(world: ForestWorld) -> void:
 	var bare: float = next.stats.total(stat)
 	later.load_state(state)
 	_check("the Collections come back with the journey, the bonus too", later.counts == all.counts and later.taken == all.taken and is_equal_approx(next.stats.total(stat) - bare, float(beasts.bonus[String(stat)])))
+	var owed: Array = []
+	for journey: Dictionary in [{"counts": {}, "taken": [beasts.id]}, all.save_state()]:  # claimed before the wonders were made, and after
+		var older: Collections = Collections.new()
+		root.add_child(older)
+		older.setup(next, world, rewards, [])
+		older.rewarded.connect(func(_x: int, _c: int, things: Dictionary) -> void: owed.append(things))
+		older.load_state(JSON.parse_string(JSON.stringify(journey)))
+		older.catch_up()
+		older.queue_free()
+	_check("a journey that claimed a set long ago is given its wonder once", owed == [{beasts.item: 1}], str(owed))
 	# a journey from before the Collections
 	var old: Collections = Collections.new()
 	root.add_child(old)
@@ -3325,6 +3571,8 @@ func _test_building(world: ForestWorld) -> void:
 	for id: String in defs:
 		var d: BuildPieceDefinition = defs[id]
 		var made: String = d.material.id if d.material != null else id  # a shape is made of its material, the rest one by one
+		if d.collection != "":  # given, never made: _test_collections
+			continue
 		if d.item == null or d.item.icon == null or not ResourceLoader.exists("res://data/recipes/%s.tres" % made) \
 				or not (load("res://data/recipes/%s.tres" % made) as RecipeDefinition).stations[0] == ("hand" if id in Story.BY_HAND else "workbench" if d.station != "" or d.storage > 0 else "builder_bench") or not d.tab in BuildPieceDefinition.TABS \
 				or (d.station == "" and not ResourceLoader.exists("res://assets/source_models/wildwood/%s.gltf" % d.model)) or (d.material != null and (d.cost <= 0 or d.material.icon == null)):
@@ -3592,6 +3840,24 @@ func _test_quest_world(world: ForestWorld) -> void:
 		var at: Vector2 = Vector2(a.global_position.x, a.global_position.z)
 		if not world.is_walkable(at.x, at.y) or at.distance_to(QuestDefinition.spot(world, a.npc.home) + a.npc.offset) > 30.0:
 			far.append(id)
+	var trader: NpcDefinition = NpcDefinition.by_id("silas")
+	var rounds: MerchantRounds = MerchantRounds.new()
+	root.add_child(rounds)
+	rounds.setup(qw, player, trader)
+	rounds.stand(0)
+	var close: float = rounds.actor.global_position.distance_to(world.spawn_point())
+	var lost: PackedStringArray = []
+	for d: int in trader.stops.size():
+		var spot: Vector2 = rounds.spot_of(rounds.stop_of(d))
+		if not world.is_walkable(spot.x, spot.y) or spot.distance_to(QuestDefinition.spot(world, rounds.stop_of(d))) > 45.0:
+			lost.append(rounds.stop_of(d))
+	_check("the wandering merchant is near home from the first day, and every stop of his is free ground", close < 60.0 and lost.is_empty() and qw.mark_of(trader) == "trade", "%.0f m, %s" % [close, ", ".join(lost)])
+	rounds.set_out(1)
+	player.global_position = rounds.actor.global_position + Vector3(200, 0, 0)
+	rounds._process(0.1)
+	_check("... and is at the next stop once out of sight", Vector2(rounds.actor.global_position.x, rounds.actor.global_position.z).distance_to(rounds.spot_of(trader.stops[1])) < 1.0)
+	rounds.stand(0)
+	rounds.queue_free()
 	_check("quest givers stand on free ground at home", qw.actors.size() >= 16 and far.is_empty(), ", ".join(far))
 	var ghosts: Array = qw.actors.values().filter(func(a: NpcActor3D) -> bool: return a.npc.ghost)
 	clock.time = 0.3

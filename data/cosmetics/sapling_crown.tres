@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sapling_crown"
+slot = "head"
+order = 12
+display_name = "The Walking Grove"
+theme = "Curiosities"
+line = "A whole grove, and it goes where you go."
+model = "res://assets/source_models/cosmetics/sapling_crown.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 2.1000, 0.1500, 0.0000, 2.2000, -0.1000)
+power = 1.4
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "shop"
+of = PackedStringArray()
+number = 300.0
+boss = ""
+how = "Silas Wick, the wandering merchant, has it some days for 300 coins."

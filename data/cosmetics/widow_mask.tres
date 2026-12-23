@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "widow_mask"
+slot = "head"
+order = 8
+display_name = "Widow's Eight Eyes"
+theme = "Curiosities"
+line = "Eight eyes, and none of them blink."
+model = "res://assets/source_models/cosmetics/widow_mask.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 0.0800, 0.2200)
+power = 1.0
+hides = PackedStringArray()
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("giant_spider")
+number = 25.0
+boss = ""
+how = "Fell 25 Giant Spiders."

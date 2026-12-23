@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "friend_bear"
+slot = "companion"
+order = 49
+display_name = "Verdant Bear Cub"
+theme = "Verdant King"
+line = "Mostly moss. Entirely bear."
+model = "res://assets/source_models/creatures/bear.gltf"
+size = 0.38
+light = Color(0.4784, 0.9412, 0.5412, 1)
+source = "pieces"
+of = PackedStringArray("verdant_mask", "verdant_shoulders", "verdant_cloak", "verdant_glaive", "verdant_shield")
+how = "Own every look of the Verdant King (5 pieces)."

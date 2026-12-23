@@ -27,6 +27,7 @@ var _where: Dictionary[String, Array] = {}  # entry id -> [entry, set]
 var _places: Dictionary[String, String] = {}  # a place's name -> its id
 var _quiet: bool = false
 var _known: bool = false  # counts came with the journey
+var _owed: bool = false  # its sets were claimed before they gave the wonders for the house
 
 
 func _init() -> void:
@@ -72,6 +73,12 @@ func catch_up(log: QuestLog = null) -> void:
 						_count("beasts", q.objectives[i]["target"], log.have(q, i))
 	_quiet = false
 	_known = true
+	if _owed:
+		_owed = false
+		var things: Dictionary = {}
+		for id: String in taken:
+			things[CollectionSet.by_id(id).item] = 1
+		rewarded.emit(0, 0, things)
 	changed.emit()
 
 
@@ -169,7 +176,7 @@ func _give_bonus() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"counts": counts.duplicate(), "taken": taken.duplicate()}
+	return {"counts": counts.duplicate(), "taken": taken.duplicate(), "wonders": not _owed}
 
 
 func load_state(state: Dictionary) -> void:
@@ -181,6 +188,7 @@ func load_state(state: Dictionary) -> void:
 	for id: String in state.get("taken", []):
 		if CollectionSet.by_id(id) != null and not taken.has(id):
 			taken.append(id)
+	_owed = not taken.is_empty() and not state.get("wonders", false)
 	_known = true
 	_give_bonus()
 	changed.emit()
