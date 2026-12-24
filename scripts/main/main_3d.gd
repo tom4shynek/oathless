@@ -46,6 +46,7 @@ var character_window: CharacterWindow
 var talent_window: TalentWindow
 var crafting_window: CraftingWindow
 var pause_menu: PauseMenu
+var settings_window: SettingsWindow
 var announcer: Announcer
 var loot_feed: LootFeed
 var collection_toast: CollectionToast
@@ -73,6 +74,7 @@ var storage_window: StorageWindow
 
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	GameSettings.start(get_window())
 	ForestWorld.apply_render_settings(get_viewport(), args.has("--hq"))
 	# The forest takes a dozen seconds to grow: in steps, behind the loading screen.
 	_loading.visible = true
@@ -141,6 +143,10 @@ func _ready() -> void:
 	camera.snap()
 	quests.game_camera = camera
 	_add_building()
+	var wishes: WorldSettings = WorldSettings.new()
+	wishes.name = "WorldSettings"
+	add_child(wishes)
+	wishes.setup(self)
 	enemies.settle()  # where the journey goes on
 	wild.settle()
 	hollow.fight_began.connect(func() -> void:
@@ -521,12 +527,18 @@ func _add_hud() -> void:
 	pause_menu.chosen.connect(_on_pause_chosen)
 	if saver != null:
 		pause_menu.toggled.connect(func(open: bool) -> void:
-			if open:
+			if open and not pause_menu.coming_back:
 				saver.take_picture())
+	settings_window = SettingsWindow.new()
+	settings_window.name = "Settings"
+	add_child(settings_window)
+	settings_window.toggled.connect(func(open: bool) -> void:
+		if not open:
+			pause_menu.come_back())
 	hint = ControlsHint.new()
 	_place(hint, Control.PRESET_BOTTOM_LEFT, Rect2(24, -380, 300, 354))
 	hint.visible = false
-	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, journal, shop_window]:  # a window has the screen for itself
+	for window: CanvasLayer in [character_window, talent_window, world_map, crafting_window, storage_window, pause_menu, settings_window, journal, shop_window]:  # a window has the screen for itself
 		window.connect("toggled", func(_open: bool) -> void: _settle_hud())
 	_low_parts = [bar, buttons, hint]
 	quests.talk.opened.connect(func() -> void: ($HUD as CanvasLayer).visible = false)  # only the two who talk
@@ -535,7 +547,7 @@ func _add_hud() -> void:
 
 ## What of the HUD shows now: nothing low while a window is open or the shelf of the build menu stands there.
 func _settle_hud() -> void:
-	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or journal.is_open or shop_window.is_open)
+	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or settings_window.is_open or journal.is_open or shop_window.is_open)
 	var shelf: bool = build_mode != null and build_mode.active and not build_mode.single
 	for part: Control in _low_parts:
 		part.modulate.a = 1.0 if free and not shelf else 0.0
@@ -562,6 +574,9 @@ func _place(node: Control, preset: Control.LayoutPreset, at: Rect2) -> void:
 
 func _on_pause_chosen(id: StringName) -> void:
 	if id == &"resume":
+		return
+	if id == &"settings":
+		settings_window.set_open(true)
 		return
 	await pause_menu.darken()
 	if saver != null:

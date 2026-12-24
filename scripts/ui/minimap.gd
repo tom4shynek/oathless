@@ -89,6 +89,4 @@ func _draw_frame() -> void:
 	_frame.draw_string(f, n + Vector2(-5.5, 5.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiStyle.SELECTED_BORDER)
 	# The key for the full map, bottom right on the ring.
 	var m: Vector2 = c + Vector2.from_angle(PI * 0.25) * (MAP_D * 0.5 + RING * 0.5)
-	_frame.draw_circle(m, 12.0, Color(0.2, 0.14, 0.09))
-	_frame.draw_arc(m, 12.0, 0, TAU, 24, UiStyle.PANEL_BORDER, 1.5, true)
-	_frame.draw_string(ThemeDB.fallback_font, m + Vector2(-6.5, 6), "M", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.TEXT)
+	UiStyle.draw_action(_frame, m, WorldMap.ACTION, 12.0)

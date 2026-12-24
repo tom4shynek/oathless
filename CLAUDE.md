@@ -57,7 +57,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu), wonders (the glowing things in a house), wonders_near, cosmetics (merchant, shop, wardrobe, drops in the journal), cosmetics_worn (looks on the hero, their frame cost), cosmetics_journal (the journal's Cosmetics); perf prints frame costs
+# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu), wonders (the glowing things in a house), wonders_near, settings (pause menu, the four parts of the Settings, frame cost of each quality), cosmetics (merchant, shop, wardrobe, drops in the journal), cosmetics_worn (looks on the hero, their frame cost), cosmetics_journal (the journal's Cosmetics); perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -195,7 +195,7 @@ python3 tools/collections/build_collections.py
 |---|---|
 | `scenes/` | `title/` (the first scene), `main/` (the world), `player/`, `enemies/`, `world/` (forest viewer), `ui/` (toolbar, item slot) |
 | `scripts/` | `title/` (title screen: stage, backdrop, fireflies, menu), `main/` (composition root), `world/` (terrain, scatter, settlement, harvest, fx, map data), `player/` (Player3D, gathering, targeting, tool belt), `enemies/` (Enemy3D, camps, fireball, EnemyDefinition), `camera/`, `combat/` (health, hits, weapons, lightning), `items/`, `inventory/`, `treasure/` (chests), `skills/` (active skills: belt, caster, effects), `crafting/` (stations, recipes, rules), `progression/` (stats, levels, talents, rewards), `ui/` (HUD, windows, minimap, full map) |
-| `systems/` | Cross-cutting systems independent of any scene (today: `input/`, `save/`) |
+| `systems/` | Cross-cutting systems independent of any scene (today: `input/`, `save/`, `settings/`) |
 | `data/` | Content as resources: `items/`, `weapons/`, `sets/` (armour sets), `talents/`, `enemies/`, `spawns/` (who lives where), `chests/` (loot tables), `stations/`, `recipes/`, `harvestables/`, `skills/` |
 | `assets/` | `source_models/` (glTF/glb from our Blender scripts: `wildwood` kit + `catalog.json`, `hero`, `creatures` (all animals and enemies, rigged), `gear`, `tools`, `items` (drops, named by item id), `stations`, `chests`, `weapons`, `armor` (put on with `HeroOutfit`)), `textures/ground/`, `shaders/` (`world/`, `ui/`), `icons/` (item icons) |
 | `tools/` | Not used at runtime: `blender/` (generators, ignored by Godot), `render/kit_sheet_3d.gd`, `tests/test_world3d.gd` |
@@ -234,6 +234,8 @@ python3 tools/collections/build_collections.py
   `get_global_transform_interpolated()`; after a teleport call `reset_physics_interpolation()`.
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool`. Combat goes through
   `HealthComponent` + `HitInfo`; never subtract HP directly.
+- Settings (Esc, or the title): one for all journeys, `user://settings.cfg`. A new one = a row in `GameSettings.PARTS` (the page draws itself from it) + what it does: in `GameSettings._apply` if it belongs to no scene, else in `WorldSettings`, or ask `GameSettings.on(id)` where it matters. Tests use their own file, `--shots=` always the defaults.
+  Keys: `GameSettings.KEYS`; never write a key's letter into the UI, draw it with `UiStyle.draw_action()`. Every sound plays on a bus: `GameSettings.bus(GameSettings.FOREST / WEATHER)`; the first music or sounds of fighting get a bus and a slider of their own.
 - New item = `ItemDefinition` in `data/items/` (icon in `assets/icons/`). New harvestable
   = `HarvestableDefinition` in `data/harvestables/` with `families_3d`. Items live only in
   the player's `Inventory`.

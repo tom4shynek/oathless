@@ -13,13 +13,13 @@ var _progression: Progression
 func setup(progression: Progression, backpack: GameWindow, talents: GameWindow, map: WorldMap, journal: GameWindow = null, crafting: GameWindow = null) -> void:
 	_progression = progression
 	add_theme_constant_override("separation", 6)
-	_add("Backpack", preload("res://assets/icons/backpack.png"), "I", backpack.toggle)
+	_add("Backpack", preload("res://assets/icons/backpack.png"), CharacterWindow.ACTION, backpack.toggle)
 	if crafting != null:
-		_add("Crafting", preload("res://assets/icons/crafting.png"), "C", crafting.toggle)
-	var book: ItemSlot = _add("Talents", preload("res://assets/icons/talent_book.png"), "K", talents.toggle)
-	_add("Map", preload("res://assets/icons/explorers_map.png"), "M", map.toggle)
+		_add("Crafting", preload("res://assets/icons/crafting.png"), &"toggle_crafting", crafting.toggle)
+	var book: ItemSlot = _add("Talents", preload("res://assets/icons/talent_book.png"), TalentWindow.ACTION, talents.toggle)
+	_add("Map", preload("res://assets/icons/explorers_map.png"), WorldMap.ACTION, map.toggle)
 	if journal != null:
-		_add("Journal", preload("res://assets/icons/quest_journal.png"), "", journal.toggle)
+		_add("Journal", preload("res://assets/icons/quest_journal.png"), QuestJournal.ACTION, journal.toggle)
 	var points: Control = _badge(book, func() -> int: return _progression.points)
 	progression.points_changed.connect(func(_p: int) -> void: points.queue_redraw())
 
@@ -45,7 +45,7 @@ func _badge(on: Control, count: Callable) -> Control:
 	return b
 
 
-func _add(words: String, picture: Texture2D, key: String, open: Callable) -> ItemSlot:
+func _add(words: String, picture: Texture2D, action: StringName, open: Callable) -> ItemSlot:
 	var slot: ItemSlot = SLOT_SCENE.instantiate() as ItemSlot
 	slot.name = words
 	slot.custom_minimum_size = Vector2(SIDE, SIDE)
@@ -53,7 +53,10 @@ func _add(words: String, picture: Texture2D, key: String, open: Callable) -> Ite
 	slot.ground_alpha = 0.5
 	add_child(slot)
 	slot.show_picture(picture)
-	slot.set_key_hint(key)
+	slot.set_key_hint(GameSettings.key_name(GameSettings.key_of(action)))
+	GameSettings.news().changed.connect(func(id: StringName) -> void:
+		if id == &"" and is_instance_valid(slot):
+			slot.set_key_hint(GameSettings.key_name(GameSettings.key_of(action))))
 	slot.clicked.connect(func(_s: ItemSlot) -> void: open.call())
 	return slot
 

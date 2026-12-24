@@ -54,6 +54,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_wild: WildSpawns3D, p_che
 	_thunder = AudioStreamPlayer.new()
 	_thunder.stream = load(SOUNDS + "thunder.wav")
 	_thunder.volume_db = -4.0
+	_thunder.bus = GameSettings.bus(GameSettings.WEATHER)
 	add_child(_thunder)
 	_bolt = DirectionalLight3D.new()  # the flash: cold white from high up, for a blink or two
 	_bolt.light_color = Color(0.82, 0.88, 1.0)
@@ -143,10 +144,11 @@ func set_storm(k: float) -> void:
 
 func lightning() -> void:
 	if world.air != null:
-		world.air.flash = 1.0
-	_bolt_left = 0.35
-	_bolt.visible = true
-	_bolt.light_energy = 5.0
+		world.air.flash = 1.0 if not GameSettings.on(&"calm_flashes") else 0.12
+	if not GameSettings.on(&"calm_flashes"):
+		_bolt_left = 0.35
+		_bolt.visible = true
+		_bolt.light_energy = 5.0
 	_thunder.pitch_scale = _rng.randf_range(0.85, 1.1)
 	get_tree().create_timer(_rng.randf_range(0.8, 3.5)).timeout.connect(_thunder.play)
 

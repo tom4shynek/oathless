@@ -10,7 +10,7 @@ const EMBLEM: Texture2D = preload("res://assets/title/emblem_ring_steel.png")
 const MIDDLE: float = 390.0  # of the column, from the left edge
 const DARK: Color = Color(0.02, 0.025, 0.03)
 ## id, words, does it need a saved journey.
-const ITEMS: Array[Array] = [[&"new", "New Game", false], [&"continue", "Continue", true], [&"load", "Load Game", true]]
+const ITEMS: Array[Array] = [[&"new", "New Game", false], [&"continue", "Continue", true], [&"load", "Load Game", true], [&"settings", "Settings", false]]
 
 var buttons: Array[TitleButton] = []
 var selected: int = 0

@@ -1,6 +1,16 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-24 – Settings
+
+- Esc has a new button, **Settings**, and so has the title. A window in the journal's style with four parts, kept in one file for all journeys (`user://settings.cfg`), each part with "Back to defaults".
+- **Sound**: overall, the forest, weather, quiet in the background. A volume is heard while it is set. There are no sliders for music and fighting because the game has no such sounds yet.
+- **Picture**: quality (Light / Balanced / Beautiful) over sharpness, shadows, edges, mist, deep shade; brightness, full screen, frames per second. Balanced = the game as it was.
+- **Game**: size of windows and bars (75-100 %; larger would not fit), minimap, tracked quests, damage numbers, red edges, calm lightning, camera looking ahead, zoom turned round, pause when leaving the window, frame counter.
+- **Controls**: 16 actions can have another key or mouse button; if it was another's, the two change places. The journal can have a key at last. All key signs on the screen follow, by the letters of the player's own keyboard.
+- Measured at the homestead on the M1 (GPU ms a frame, showcase window): Light 23, Balanced 40, Beautiful 58.
+- Known: a few texts (two quests of the Prologue, doors, announcements) name the first keys, e.g. "Crafting (C)", whatever the key is now.
+
 ## 2026-12-23 – Seventeen wonders for the house, looks for the felled
 
 - **Every finished collection gives its own glowing thing for the house** (17): Antler Lights, The Chief's Last Word, Dream Web, The Quiet Ember, Moon of the First Wolf, Healer's Spring, Night Garden under Glass, Whispering Bells, Orrery of Five Promises, The Dreaming Stone, Owl of the Last Hunt, Little Heart Tree, The Hollow House, Circle of the Old Star, Sword of the Unnamed, Bottled Wisps, Gate to the Other Wood. Put up with the hammer (new tab Wonders), taken down again, never made. 9 000 to 17 000 triangles each (`tools/blender/wonders.py`). They replace the ordinary furniture the collections gave, which is still made at the bench. A journey that claimed a set earlier is given its thing when it is opened.

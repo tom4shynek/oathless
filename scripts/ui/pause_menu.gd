@@ -7,7 +7,7 @@ extends GameWindow
 signal chosen(id: StringName)
 
 const ACTION: StringName = &"pause_menu"
-const ITEMS: Array[Array] = [[&"resume", "Resume"], [&"title", "Main Menu"], [&"quit", "Quit Game"]]
+const ITEMS: Array[Array] = [[&"resume", "Resume"], [&"settings", "Settings"], [&"title", "Main Menu"], [&"quit", "Quit Game"]]
 const WIDE: float = 560.0
 const FIRST: float = 372.0  # middle of the first button
 const STEP: float = 92.0
@@ -16,6 +16,8 @@ const STEP: float = 92.0
 var saves: bool = true
 var buttons: Array[TitleButton] = []
 var selected: int = 0
+## The Settings have just closed over it (no moment for the journey's picture).
+var coming_back: bool = false
 var _left: bool = false
 
 
@@ -38,7 +40,7 @@ func _ready() -> void:
 
 func _build() -> Control:
 	var sheet: Control = Control.new()
-	sheet.custom_minimum_size = Vector2(WIDE, 660)
+	sheet.custom_minimum_size = Vector2(WIDE, 744)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sheet.draw.connect(func() -> void: _paint(sheet))
@@ -75,6 +77,14 @@ func _opened() -> void:
 	_select(0)
 
 
+## Back from the Settings, on their button.
+func come_back() -> void:
+	coming_back = true
+	set_open(true)
+	coming_back = false
+	_select(1)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _left:
 		return
@@ -109,7 +119,7 @@ func _choose(i: int) -> void:
 		return
 	if ITEMS[i][0] == &"resume":
 		set_open(false)
-	else:
+	elif ITEMS[i][0] != &"settings":  # (they close it by opening)
 		_left = true  # only once
 	chosen.emit(ITEMS[i][0])
 

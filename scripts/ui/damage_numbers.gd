@@ -34,7 +34,7 @@ func _watch(e: Enemy3D) -> void:
 
 func _show(at: Vector3, words: String, color: Color, font_size: int) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null or camera.is_position_behind(at):
+	if not GameSettings.on(&"numbers") or camera == null or camera.is_position_behind(at):
 		return
 	var l: Label = UiStyle.text(words, font_size, color, true)
 	add_child(l)

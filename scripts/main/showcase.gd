@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -2128,6 +2128,41 @@ func _cosmetics_journal() -> void:
 
 
 ## The glowing things of the finished collections, in a house.
+## The pause menu, the four parts of the Settings, and what a frame costs in each quality.
+func _settings() -> void:
+	main.pause_menu.set_open(true)
+	await _wait_drawn()
+	await _save("pause")
+	main.pause_menu._choose(1)
+	var page: SettingsPage = main.settings_window.page
+	for i: int in SettingsPage.TABS.size():
+		page.open_tab(i)
+		await _wait_drawn()
+		await _save("settings_" + SettingsPage.TABS[i].to_lower())
+	page.listen(&"toggle_journal")
+	await _wait_drawn()
+	await _save("settings_listening")
+	page.hear(GameSettings._event(KEY_L))
+	main.settings_window.set_open(false)
+	main.pause_menu.set_open(false)
+	await _frames(30)
+	for q: int in 3:
+		GameSettings.put(&"quality", q)
+		var ms: Vector2 = await ShowcaseCosmetics._cost(self)
+		print("Quality %d: frame CPU and GPU ms %.1f %.1f" % [q, ms.x, ms.y])
+		await _save("quality_%d" % q)
+	GameSettings.put(&"quality", 1)
+	GameSettings.put(&"ui_size", 0.75)
+	await _wait_drawn()
+	await _save("small_interface")
+	GameSettings.reset("Game")
+	GameSettings.reset("Controls")
+
+
+func _wait_drawn() -> void:
+	await get_tree().create_timer(0.5).timeout
+
+
 func _wonders() -> void:
 	await ShowcaseWonders.run(self, false)
 

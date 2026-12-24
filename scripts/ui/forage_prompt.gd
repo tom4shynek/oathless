@@ -22,7 +22,7 @@ func _ready() -> void:
 	var key: Control = Control.new()
 	key.custom_minimum_size = Vector2(34, 38)
 	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	key.draw.connect(func() -> void: UiStyle.draw_key(key, key.size * 0.5, "E", 14.0))
+	key.draw.connect(func() -> void: UiStyle.draw_action(key, key.size * 0.5, InputProvider.INTERACT, 14.0))
 	row.add_child(key)
 	_key = key
 	_icon = TextureRect.new()

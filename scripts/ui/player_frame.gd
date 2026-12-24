@@ -122,7 +122,7 @@ func _draw_bar() -> void:
 
 ## The harder the blow, the redder.
 func _flash(damage: int) -> void:
-	if _vignette == null:
+	if _vignette == null or not GameSettings.on(&"red_edges"):
 		return
 	var tw: Tween = create_tween()
 	_vignette.color.a = clampf(1.6 * damage / float(_health.max_health), 0.12, 0.42)

@@ -16,6 +16,7 @@ static var _skipped: bool = false
 var backdrop: TitleBackdrop
 var menu: TitleMenu
 var table: LoadTable
+var settings: SettingsWindow
 var _loading: LoadingScreen
 var _leaving: bool = false
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 		if a.begins_with("--saves="):  # another folder, for trying things out
 			SaveGames.folder = a.substr(8)
 	SaveGames.close()
+	GameSettings.start(get_window())
 	for a: String in OS.get_cmdline_user_args():
 		if not _skipped and (a == "--play" or a.begins_with("--shots=")):
 			_skipped = true
@@ -51,6 +53,10 @@ func _ready() -> void:
 		part.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.chosen.connect(_on_chosen)
 	table.picked.connect(_on_picked)
+	settings = SettingsWindow.new()
+	add_child(settings)
+	settings.over_title()
+	settings.toggled.connect(func(open: bool) -> void: menu.step_aside(open))
 	table.closed.connect(menu.step_aside.bind(false))
 	table.changed.connect(menu.refresh)
 	await get_tree().process_frame  # a dark screen first, while the wood is put together
@@ -92,6 +98,8 @@ func _on_chosen(id: StringName) -> void:
 				_show_table()
 		&"load":
 			_show_table()
+		&"settings":
+			settings.set_open(true)
 
 
 func _on_picked(slot: String) -> void:

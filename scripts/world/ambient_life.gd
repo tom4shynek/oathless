@@ -57,9 +57,9 @@ func setup(p_world: ForestWorld) -> void:
 	_butterflies = _make_butterflies()
 	_motes = _make_motes()
 	_rain = _make_rain()
-	_songs = _loop("forest_day", -9.0)
-	_wind = _loop("wind_high", -40.0)
-	_rain_sound = _loop("rain", -60.0)
+	_songs = _loop("forest_day", -9.0, GameSettings.FOREST)
+	_wind = _loop("wind_high", -40.0, GameSettings.WEATHER)
+	_rain_sound = _loop("rain", -60.0, GameSettings.WEATHER)
 	_brook = AudioStreamPlayer3D.new()
 	_brook.stream = _looping(load(SOUNDS + "brook.wav"))
 	_brook.unit_size = 4.0
@@ -76,6 +76,8 @@ func setup(p_world: ForestWorld) -> void:
 	_crow_call.unit_size = 30.0
 	_crow_call.max_distance = 220.0
 	add_child(_crow_call)
+	for near: AudioStreamPlayer3D in [_brook, _wings, _crow_call]:
+		near.bus = GameSettings.bus(GameSettings.FOREST)
 	for id: String in CROW_PLACES:
 		_crows(WorldPlaces.centre(id), 9)
 	for mark: Dictionary in WorldPlaces.LANDMARKS:
@@ -477,10 +479,11 @@ func _butterfly_mesh(mat: Material) -> ArrayMesh:
 
 # ---------------------------------------------------------------- sound
 
-func _loop(sound: String, db: float) -> AudioStreamPlayer:
+func _loop(sound: String, db: float, bus: StringName) -> AudioStreamPlayer:
 	var p: AudioStreamPlayer = AudioStreamPlayer.new()
 	p.stream = _looping(load(SOUNDS + sound + ".wav"))
 	p.volume_db = db
+	p.bus = GameSettings.bus(bus)
 	add_child(p)
 	p.play(_rng.randf() * 10.0)
 	return p

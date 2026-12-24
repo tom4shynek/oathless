@@ -5,8 +5,8 @@ extends VBoxContainer
 
 const ACTION: StringName = &"toggle_help"
 # Untyped on purpose: a typed const collection of [] literals holds plain Arrays where it promises Packed ones (crashes exports).
-const ROWS: Array = [["WASD", "Run"], ["Space", "Dodge roll"], ["Mouse", "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], ["E", "Pick up, open, craft, talk"],
-	["I", "Character and backpack"], ["C", "Crafting"], ["K", "Talents"], ["M", "Map"], ["Wheel", "Zoom"], ["Esc", "Pause"], ["H", "Show or hide this"]]
+const ROWS: Array = [["run", "Run"], [InputProvider.DODGE, "Dodge roll"], [InputProvider.ATTACK, "Attack, cast, chop (hold)"], ["skills", "Your three skills"], ["1 – 0", "Action bar"], [InputProvider.INTERACT, "Pick up, open, craft, talk"],
+	[&"toggle_backpack", "Character and backpack"], [&"toggle_crafting", "Crafting"], [&"toggle_talents", "Talents"], [&"toggle_map", "Map"], ["Wheel", "Zoom"], ["Esc", "Pause"], [ACTION, "Show or hide this"]]
 const FIRST: float = 22.0
 
 var _left: float = FIRST
@@ -26,6 +26,10 @@ func _ready() -> void:
 			if row[0] == "skills":
 				for i: int in InputProvider.SKILL_SLOTS:
 					UiStyle.draw_action(line, Vector2(11 + 23 * i, 13), InputProvider.skill_action(i), 10.5)
+			elif row[0] == "run":
+				UiStyle.draw_key(line, Vector2(34, 13), "".join([&"move_up", &"move_left", &"move_down", &"move_right"].map(func(a: StringName) -> String: return GameSettings.key_name(GameSettings.key_of(a)))), 11.0)
+			elif row[0] is StringName:
+				UiStyle.draw_action(line, Vector2(34, 13), row[0], 11.0)
 			else:
 				UiStyle.draw_key(line, Vector2(34, 13), row[0], 11.0)
 			line.draw_string_outline(MapView.map_font(), Vector2(76, 19), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))

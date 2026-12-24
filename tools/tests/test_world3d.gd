@@ -20,6 +20,8 @@ func _initialize() -> void:
 func _run() -> void:
 	print("WORLD 3D TEST")
 	SaveGames.folder = "user://test_saves"  # never the player's own
+	GameSettings.path = "user://test_settings.cfg"
+	DirAccess.remove_absolute(GameSettings.path)
 	for head: Dictionary in SaveGames.list():
 		SaveGames.erase(head["slot"])
 	var world: ForestWorld = ForestWorld.new()
@@ -77,6 +79,7 @@ func _run() -> void:
 		await _test_title()
 		await _test_saves(world)
 		_test_pause()
+		_test_settings()
 		await _test_explored(world)
 		await _test_carried_things(world)
 		await _test_collections(world)
@@ -3163,7 +3166,8 @@ func _test_title() -> void:
 	menu._choose(2)
 	_check("title: Continue and Load Game wait for saved games", picked.is_empty() and menu.selected == 0)
 	menu._step(1)
-	_check("title: the arrows stay on what can be chosen", menu.selected == 0 and menu.buttons[0].lit and not menu.buttons[1].lit)
+	_check("title: the arrows go only to what can be chosen", menu.selected == 3 and menu.buttons[3].lit and not menu.buttons[1].lit)
+	menu._step(1)
 	menu._choose(0)
 	_check("title: New Game is chosen", picked == ([&"new"] as Array[StringName]))
 	menu.free()
@@ -3358,11 +3362,77 @@ func _test_pause() -> void:
 	_check("pause: Esc again goes on", not menu.is_open and not paused)
 	_press(menu, KEY_ESCAPE)
 	_press(menu, KEY_S)
+	_press(menu, KEY_S)
 	_press(menu, KEY_ENTER)
 	_press(menu, KEY_ENTER)
 	_check("pause: Main Menu is chosen, only once", got == ([&"title"] as Array[StringName]))
 	paused = false
 	menu.free()
+
+
+func _test_settings(_world: ForestWorld = null) -> void:
+	var said: Array[StringName] = []
+	var hear: Callable = func(id: StringName) -> void: said.append(id)
+	GameSettings.news().changed.connect(hear)
+	var all: Array = GameSettings.PARTS.values().reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+	_check("settings: everything starts at its default, within its limits", all.all(func(r: Dictionary) -> bool:
+		return GameSettings.is_same_value(GameSettings.value(r["id"]), r["default"]) and (r["id"] == &"quality" or GameSettings.is_same_value(GameSettings._fit(r["id"], r["default"]), r["default"]))))
+	GameSettings.put(&"volume_weather", 0.5)
+	GameSettings.put(&"volume_weather", 0.5)
+	var bus: int = AudioServer.get_bus_index(GameSettings.bus(GameSettings.WEATHER))
+	_check("settings: a quieter storm, said once, on its own bus", said == ([&"volume_weather"] as Array[StringName]) and is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(0.25)))
+	GameSettings.put(&"volume_weather", 0.0)
+	_check("settings: at nothing it is silent", AudioServer.is_bus_mute(bus))
+	GameSettings.put(&"brightness", 99.0)
+	GameSettings.put(&"minimap", "yes")
+	_check("settings: no nonsense", GameSettings.value(&"brightness") == 1.5 and GameSettings.on(&"minimap"))
+	GameSettings.put(&"quality", 0)
+	var light: bool = GameSettings.value(&"quality") == 0 and not GameSettings.on(&"mist") and is_equal_approx(GameSettings.value(&"sharpness"), 0.7)
+	GameSettings.put(&"mist", true)
+	_check("settings: a quality sets the rest; changed by hand it is none of the three", light and GameSettings.value(&"quality") == -1)
+	InputProvider.ensure_action(&"toggle_map", [KEY_M] as Array[Key])
+	InputProvider.ensure_action(&"toggle_talents", [KEY_K, KEY_N] as Array[Key])
+	GameSettings.set_key(&"toggle_map", KEY_K)
+	var k: InputEvent = GameSettings._event(KEY_K)
+	k.pressed = true
+	k.device = InputEventKey.new().device
+	var n: InputEventKey = InputEventKey.new()  # as a keyboard sends it
+	n.physical_keycode = KEY_N
+	_check("settings: a second key works from the start", InputMap.event_is_action(n, &"toggle_talents"))
+	_check("settings: a key that was another's changes places", GameSettings.key_of(&"toggle_talents") == KEY_M and InputMap.event_is_action(k, &"toggle_map") and not InputMap.event_is_action(k, &"toggle_talents"))
+	GameSettings.set_key(&"toggle_map", KEY_N)
+	_check("settings: a second key goes to who asks for it", not InputMap.event_is_action(n, &"toggle_talents"))
+	_check("settings: Esc and the action bar are never given away", not GameSettings.set_key(&"toggle_map", KEY_ESCAPE) and not GameSettings.set_key(&"toggle_map", KEY_1) and GameSettings.key_of(&"toggle_map") == KEY_N)
+	GameSettings.load_file()
+	_check("settings: kept in their file", GameSettings.value(&"brightness") == 1.5 and GameSettings.key_of(&"toggle_map") == KEY_N and GameSettings.on(&"mist") and GameSettings.value(&"volume_weather") == 0.0)
+	var window: SettingsWindow = SettingsWindow.new()
+	root.add_child(window)
+	window.set_open(true)
+	var page: SettingsPage = window.page
+	_press(window, KEY_D)
+	_check("settings: right turns the chosen slider up", window.is_open and paused and page.part() == "Sound" and GameSettings.value(&"volume") == 1.0)
+	_press(window, KEY_A)
+	_check("... and left down", is_equal_approx(GameSettings.value(&"volume"), 0.95))
+	page.open_tab(3)
+	page.listen(&"toggle_journal")
+	var esc: InputEvent = GameSettings._event(KEY_ESCAPE)
+	esc.pressed = true
+	window._input(esc)
+	_check("settings: Esc while it waits for a key only stops the waiting", window.is_open and page.listening == &"" and GameSettings.key_of(&"toggle_journal") == 0)
+	page.listen(&"toggle_journal")
+	var l: InputEvent = GameSettings._event(KEY_L)
+	l.pressed = true
+	window._input(l)
+	_check("settings: the journal gets a key", GameSettings.key_of(&"toggle_journal") == KEY_L)
+	_press(window, KEY_ESCAPE)
+	_check("settings: Esc closes them", not window.is_open and not paused)
+	for part: String in SettingsPage.TABS:
+		GameSettings.reset(part)
+	_check("settings: back to defaults", GameSettings.key_of(&"toggle_map") == KEY_M and InputMap.event_is_action(k, &"toggle_talents") and InputMap.event_is_action(n, &"toggle_talents")
+		and all.all(func(r: Dictionary) -> bool: return GameSettings.is_same_value(GameSettings.value(r["id"]), r["default"])))
+	GameSettings.news().changed.disconnect(hear)
+	window.free()
+	DirAccess.remove_absolute(GameSettings.path)
 
 
 func _test_explored(world: ForestWorld) -> void:

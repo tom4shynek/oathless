@@ -147,13 +147,18 @@ static func draw_key(ci: CanvasItem, at: Vector2, text: String, r: float = 12.0)
 ## The key of an action as it is set now; a mouse button is a small mouse.
 static func draw_action(ci: CanvasItem, at: Vector2, action: StringName, r: float = 12.0) -> void:
 	for event: InputEvent in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
-		if event is InputEventMouseButton:
-			draw_mouse(ci, at, (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT, r)
+		var code: int = GameSettings.code_of(event)
+		if code != 0:
+			draw_code(ci, at, code, r)
 			return
-		if event is InputEventKey:
-			var code: Key = (event as InputEventKey).physical_keycode
-			draw_key(ci, at, OS.get_keycode_string(code if code != KEY_NONE else (event as InputEventKey).keycode), r)
-			return
+
+
+## A key, or a mouse button (-its number).
+static func draw_code(ci: CanvasItem, at: Vector2, code: int, r: float = 12.0) -> void:
+	if code == -MOUSE_BUTTON_LEFT or code == -MOUSE_BUTTON_RIGHT:
+		draw_mouse(ci, at, code == -MOUSE_BUTTON_RIGHT, r)
+	else:
+		draw_key(ci, at, GameSettings.key_name(code), r)
 
 
 ## A mouse with one of its buttons lit, on the same badge as the keys.
