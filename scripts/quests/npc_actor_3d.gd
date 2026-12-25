@@ -146,16 +146,18 @@ func can_talk() -> bool:
 
 static func make_ghostly(root: Node) -> void:
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var m: StandardMaterial3D = StandardMaterial3D.new()
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var src: BaseMaterial3D = (n as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
-		m.albedo_texture = src.albedo_texture if src != null else null
-		m.albedo_color = Color(0.55, 0.8, 1.0, 0.5)
-		m.emission_enabled = true
-		m.emission = Color(0.3, 0.6, 0.9)
-		m.emission_energy_multiplier = 0.6
-		m.rim_enabled = true
-		m.rim = 1.0
-		m.rim_tint = 0.2
-		m.cull_mode = BaseMaterial3D.CULL_BACK
-		(n as MeshInstance3D).material_override = m
+		var mesh: MeshInstance3D = n as MeshInstance3D
+		for i: int in mesh.mesh.get_surface_count():  # skin, hair and clothes have pictures of their own
+			var m: StandardMaterial3D = StandardMaterial3D.new()
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			var src: BaseMaterial3D = mesh.mesh.surface_get_material(i) as BaseMaterial3D
+			m.albedo_texture = src.albedo_texture if src != null else null
+			m.albedo_color = Color(0.55, 0.8, 1.0, 0.5)
+			m.emission_enabled = true
+			m.emission = Color(0.3, 0.6, 0.9)
+			m.emission_energy_multiplier = 0.6
+			m.rim_enabled = true
+			m.rim = 1.0
+			m.rim_tint = 0.2
+			m.cull_mode = BaseMaterial3D.CULL_BACK
+			mesh.set_surface_override_material(i, m)

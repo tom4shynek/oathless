@@ -1,6 +1,23 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-25 – A new head for the hero
+
+- **The hero has the Wanderer's head** (`FACE` in `hero_sculpt.py`, recipe in `hero_faces.py`): the face, eyes, hair and beard of the first detailed version with the old hero's nose. His body, clothes, skeleton and all 13 clips are the same as before; only the mesh `Head` is new (39 700 triangles, before 10 100).
+- All 12 helms and hoods and all 14 glowing headpieces were tried on him from three sides: nothing comes through.
+- Measured: the frame costs the same at eight places in the world (within 0.6 ms).
+- Tests: 593 passed, 0 failed.
+
+## 2026-12-25 – New faces for the people
+
+- **All 17 human quest givers have a new head** (`tools/blender/npc_faces.py`, one entry each; recipe in `hero_faces.py`): own features, age, brows, eyes, hair and beard as strands, women's faces, a braid for Wren, plaits and a child's bigger head for Tansy, a milky eye for Nan, bark for Mother Elm. Nose = the hero's. Cap, headscarf, wide hats and hoods made anew: the old ones hid the eyes or let the head through.
+- The faces are not baked (a baked skin got seams): the shared skin picture and vertex colours. Skin and fur are kept once in `npcs/npc_shared`; the heads' own pictures are compressed for the graphics card, with mipmaps.
+- `NpcActor3D.make_ghostly` gives every surface its own picture, so the Lantern Man has a face.
+- The journal's small faces of people are new too.
+- Measured, all 17 people at once in the picture (M1, 1600x900): 24 m away 5.2 -> 5.8 ms, 8 m away 5.8 -> 5.9 ms on the graphics card; video memory +36 MB. A person has 27 000 to 48 000 triangles instead of 15 000 to 25 000; Godot's own lighter versions work at a distance.
+- In the world itself (eight places, `world_look.gd --do=cost`) the frame costs the same as before, within 1 ms. Tests: 593 passed, 0 failed.
+- Open: a thin lit strip can show under a hat's brim in strong light. Tansy's body is still a grown-up's, made smaller. The single pictures `docs/quests/npc_<id>.jpg` still show the old faces (the sheet is new).
+
 ## 2026-12-25 – The main song
 
 - **"Whispers of the Ancient Woods" plays at the homestead** (`CampMusic`, `assets/audio/music/home.ogg`, 3 min): it begins when the loading screen is gone, not on the title. Whole to 20 m from the middle of the clearing, gone at 46 m. Back within two minutes it goes on where it stopped, later it begins anew; after its end 90 s of the wood alone. Quieter under a talk, silent while somebody fights within 26 m.

@@ -4014,6 +4014,23 @@ func _test_quests(world: ForestWorld) -> void:
 		if not ResourceLoader.exists(n.model_path()):
 			homeless.append(id + " (model)")
 	_check("every quest giver has a home and a model", homeless.is_empty(), ", ".join(homeless))
+	var faceless: PackedStringArray = []
+	for id: String in npcs:
+		if not npcs[id].model.begins_with("npc_"):
+			continue
+		var person: Node3D = (load(npcs[id].model_path()) as PackedScene).instantiate()
+		var face: MeshInstance3D = person.find_child("Head", true, false)
+		var clips: AnimationPlayer = person.find_child("AnimationPlayer", true, false)
+		if face == null or clips == null or not ["idle", "walk", "talk", "wave"].all(func(c: String) -> bool: return clips.has_animation(c)):
+			faceless.append(id)
+		elif npcs[id].ghost:
+			NpcActor3D.make_ghostly(person)
+			for i: int in face.mesh.get_surface_count():
+				var own: BaseMaterial3D = face.mesh.surface_get_material(i)
+				if (face.get_active_material(i) as BaseMaterial3D).albedo_texture != own.albedo_texture:
+					faceless.append(id + " (ghost)")
+		person.free()
+	_check("every person has a face and their moves, a ghost all its pictures", faceless.is_empty(), ", ".join(faceless))
 	var log: QuestLog = QuestLog.new()
 	var bag: Dictionary = {}
 	log.count_items = func(item: String) -> int: return bag.get(item, 0)

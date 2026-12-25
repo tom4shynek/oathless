@@ -369,9 +369,8 @@ PIECES = {"Head": head, "Torso": torso, "Belt": belt, "Arms": arms, "Hands": han
 
 # ------------------------------------------------------------------ game model
 
-TRIS, SIZE, REACH = 22000, 2048, 0.007
-FACE_DETAIL = 2.3  # the face gets this many times finer texture than the clothes
-PARTS_OF_FACE = ("face", "ew", "ei", "ep", "cap")
+TRIS, SIZE, REACH = 18800, 2048, 0.007  # without the head
+FACE = "a_wanderer"  # his head, from hero_faces.py; head() here is the older one, still what helms are tried on
 
 
 def weights(piece, name, P):
@@ -473,7 +472,9 @@ def ground(arm, amount):
 
 
 def game(made):
+    import hero_faces as F  # it imports this file too
     bpy.context.scene.render.fps = H.FPS
+    made = {k: v for k, v in made.items() if k != "Head"}
     solid, owner, locks = [], [], []
     for piece, parts in made.items():
         for p in parts:
@@ -484,16 +485,7 @@ def game(made):
                 owner.append((piece, p.name))
     heavy = sum(G.tris(p) for p in solid) + sum(G.tris(p) for _, _, p in locks)
     lows = [G.decimated(p, t) for p, t in zip(solid, G.budget(solid, TRIS))]
-    fine = [n in PARTS_OF_FACE for _, n in owner]
-
-    def scale(obs, k):
-        for o, f in zip(obs, fine):
-            if f:
-                o.data.vertices.foreach_set("co", (S.verts(o) * k).ravel())
-                o.data.update()
-    scale(lows, FACE_DETAIL)
     lows = G.unwrap(lows, SIZE)
-    scale(lows, 1 / FACE_DETAIL)
     im = G.bake("wanderer", [(lo, [hi]) for lo, hi in zip(lows, solid)], SIZE, REACH)
     im.pop("glow")
     m = G.baked_material("wanderer", im)
@@ -507,6 +499,7 @@ def game(made):
         pieces[piece].append((name, G.light_locks(p)))
     for p in solid + [p for _, _, p in locks]:
         bpy.data.objects.remove(p)
+    pieces["Head"] = F.light(F.head({**F.BASE, **F.VARIANTS[FACE], "rough": 1.0}), "wanderer")
     arm = H.make_armature()
     out, total = [], 0
     for piece, parts in pieces.items():
@@ -563,7 +556,7 @@ if __name__ == "__main__":
     folder = next((a[5:] for a in argv if a.startswith("look=")), None)
     only = next((a[5:].split(",") for a in argv if a.startswith("only=")), list(PIECES))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    made = {n: PIECES[n]() for n in only}
+    made = {n: PIECES[n]() for n in only if n != "Head" or folder}
     if "game" in argv or not folder:
         rig = game(made)
         if folder:

@@ -181,9 +181,11 @@ python3 tools/build/build_pieces.py
 # side quests: people and quests from tools/quests/quest_plan.py → data/npcs, data/quests; the lists → docs/quests/QUESTS.md, NPCS.md
 python3 tools/quests/build_quests.py
 python3 tools/quests/quest_docs.py
-# ... the quest givers' models on the hero's skeleton → assets/source_models/npcs (only=bram,maud; look=/dir = check pictures only); sheet → docs/quests/npc_sheet.jpg
+# ... the quest givers' models on the hero's skeleton → assets/source_models/npcs (only=bram,maud; look=/dir = check pictures only; ~2 min a person, at most three at once on 8 GB), then re-import and journal_art.gd for their small faces; sheet → docs/quests/npc_sheet.jpg
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/npcs.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/model_sheet.gd -- --sheet=npcs
+# the recipe of the faces: the hero's (hero_sculpt.py takes `FACE` = a_wanderer) and the people's (npc_faces.py); by itself it makes the five proposed heads (only=a_wanderer; look = quick, not baked)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_faces.py -- out=/abs/dir
 # the journal's Collections: sets, texts, rewards from tools/collections/collections_plan.py → data/collections
 python3 tools/collections/build_collections.py
 # ... portraits of creatures, plants, treasures, faces of people → assets/journal/portraits, small (needs a window; then re-import, mipmaps on)
@@ -272,7 +274,7 @@ python3 tools/collections/build_collections.py
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site). `refill_time = 0` = opens once in a journey; `grand` = stands exactly there.
 - The maps know only what the player has seen: `ExploredMap` (`main.explored`). A new mark on the map must ask `MapView._visible()` / `_known()`; tools that need the whole map call `explored.reveal_all()`.
 - New building piece = a model in `building_kit.py` / `building_kit_furnish.py` (front −Y, base at z 0, walls 3 m wide on the edge line; the grid is 1.5 m, `BuildPieceDefinition.STEP`, a piece smaller than 3 m says its `size` in `build_pieces.py`) + a line in `tools/build/build_pieces.py` (snap kind, tab, and a recipe, or for a shape of a house its building material and cost); never edit `data/build/`. A new building material = a line in `MATERIALS` there + its pile in `gen_block` (`building_kit_shapes.py`) + `BuildIcons.BLOCKS`. Snap rules live in `BuildSnap`, what a placed piece is in `BaseBuilder`. Physics layer 4 (value 8) = built pieces.
-- Side quests (`docs/quests/`): change people and quests in `tools/quests/quest_plan.py`, never in `data/npcs/` or `data/quests/`; a new look = a line in `npcs.py` `LOOKS`.
+- Side quests (`docs/quests/`): change people and quests in `tools/quests/quest_plan.py`, never in `data/npcs/` or `data/quests/`; a new look = a line in `npcs.py` `LOOKS` (clothes, colours) and one in `npc_faces.py` `FACES` (features, hair, beard; hats are there too). Their skin and fur pictures are shared (`npcs/npc_shared`), the face itself is never baked: its paint is vertex colours.
   `QuestLog` keeps the state and hears what happens (`killed`, `talked`, `touched`, `reached`, `built`, `crafted`, `refresh`); `QuestWorld3D` (`main.quests`) puts it in the world (givers, quest things, talks, rewards) and the game feeds it through its `on_*` functions; UI: `DialogueWindow` (the game camera stays), `QuestTracker`, `QuestJournal` (no key, a button in `MenuButtons`), `MapView.quest_pins`, the sign over a head `QuestMarker3D` (shapes in `quest_mark.gdshader`).
   The map's look and what shows at which zoom = `MapLook` (`DEFAULT`). On the full map a tracked quest's goal is a gold zone with its number on a gold coin, the same as in the tracker (`MapView._goal`, `quest_badge`, `GOAL_ZONE` m;
   pins from `QuestWorld3D.pins()` are `[where, kind, title, line, number]`), and pointing at a sign shows a dark tooltip (`MapView.tips`: whatever draws a sign calls `_hit()` with its name and words).

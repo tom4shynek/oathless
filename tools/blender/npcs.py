@@ -1,16 +1,18 @@
 """The people of the Wildwood (quest givers), sculpted like the hero and on his skeleton (Blender, headless).
 
-Each NPC is the hero's body with its own look: face (beard, hair, age, a woman's features), build, clothes
+Each NPC is the hero's body with its own look: face, hair and headwear (npc_faces.py), build, clothes
 (gambeson or tunic, long dress or robe, apron, cloak, hood, shawl, fur), a hat and a thing in the hand.
 Same bones as the hero, so HeroAnimator-style clips work; clips: idle, walk, talk, wave.
 
 Run:
   Blender -b --factory-startup --python tools/blender/npcs.py [-- only=bram,maud] [look=/dir]
-    -> assets/source_models/npcs/npc_<id>.gltf (+ npc_<id>_textures/)
+    -> assets/source_models/npcs/npc_<id>.gltf (+ npc_<id>_textures/, npc_shared/)
 """
+import json
 import math
 import os
 import sys
+import zlib
 
 import bpy
 import numpy as np
@@ -21,54 +23,55 @@ import creatures as C  # noqa: E402
 import creatures_game as G  # noqa: E402
 import hero as H  # noqa: E402
 import hero_sculpt as HS  # noqa: E402
+import npc_faces as faces  # noqa: E402
 import sculpt as S  # noqa: E402
-from creatures import eye_mask, grime, mat, mix, rag  # noqa: E402
+from creatures import grime, mat, mix, rag  # noqa: E402
 from sculpt import Sdf, V, fbm, lerp, noise, rgb, rot, smoothstep  # noqa: E402
 
-OUT = os.path.join(C.ROOT, "assets", "source_models", "npcs")
+OUT = next((a[4:] for a in sys.argv if a.startswith("out=")), os.path.join(C.ROOT, "assets", "source_models", "npcs"))  # out= to try things elsewhere
 h = HS.h
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 
 # ------------------------------------------------------------------ who looks how
-# skin, hair (colour), hair: short|long|braid|bun|bald|tonsure|none ; beard: none|stubble|short|full|long ; woman ; age 0..1
+# skin, hair = their colours (the rest of the head: FACES in npc_faces.py) ; woman = a narrower body
 # body: gambeson|tunic ; cloth, cloth2 (sleeves/trousers) ; dress: None|colour (long skirt) ; apron: None|colour
 # cloak: None|cloak|fur|shawl ; wool (cloak colour) ; hat: None|cap|wide|scarf|hood ; hatc ; prop: None|stick|staff|lantern|basket|rod|book|hammer|sword|bow
 # grow: wider body (m) ; game scale is set in Godot (npc definition), not here.
 LOOKS = {
-    "bram": dict(skin="#a77a62", hair="#c9c3b8", style="short", beard="long", age=1.0, body="tunic", cloth="#5b4a36", cloth2="#3a3229",
+    "bram": dict(skin="#a77a62", hair="#c9c3b8", body="tunic", cloth="#5b4a36", cloth2="#3a3229",
                  cloak="shawl", wool="#4b3f33", hat="cap", hatc="#6a5a44", prop="stick", grow=0.01),
-    "maud": dict(skin="#b98468", hair="#4a3424", style="bun", beard="none", woman=True, age=0.4, body="tunic", cloth="#6f7a55", cloth2="#6f7a55",
+    "maud": dict(skin="#b98468", hair="#4a3424", woman=True, body="tunic", cloth="#6f7a55", cloth2="#6f7a55",
                  dress="#5a6646", apron="#cfc4ad", hat="scarf", hatc="#8a8478", prop="basket", grow=0.012),
-    "tor": dict(skin="#9a6a50", hair="#1d1712", style="bald", beard="short", age=0.3, body="tunic", cloth="#4a4136", cloth2="#2d2924",
+    "tor": dict(skin="#9a6a50", hair="#1d1712", body="tunic", cloth="#4a4136", cloth2="#2d2924",
                 apron="#3b2a1e", prop="hammer", grow=0.03),
-    "wren": dict(skin="#c69477", hair="#7a3b22", style="braid", beard="none", woman=True, age=0.0, body="tunic", cloth="#6b6146", cloth2="#3f4a35",
+    "wren": dict(skin="#c69477", hair="#7a3b22", woman=True, body="tunic", cloth="#6b6146", cloth2="#3f4a35",
                  dress="#4f5c3c", cloak="cloak", wool="#3d5236", prop="basket"),
-    "fenwick": dict(skin="#a8735a", hair="#d8d2c8", style="short", beard="stubble", age=0.8, body="tunic", cloth="#596052", cloth2="#3c3a33",
+    "fenwick": dict(skin="#a8735a", hair="#d8d2c8", body="tunic", cloth="#596052", cloth2="#3c3a33",
                     hat="wide", hatc="#4b4a36", prop="rod", grow=-0.01),
-    "edric": dict(skin="#a2725a", hair="#4a3021", style="short", beard="short", age=0.3, body="gambeson", cloth="#5a4f3e", cloth2="#2f2a24",
+    "edric": dict(skin="#a2725a", hair="#4a3021", body="gambeson", cloth="#5a4f3e", cloth2="#2f2a24",
                   cloak="fur", wool="#3b3328", hat="hood", hatc="#3f3a2e", prop="bow"),
-    "tansy": dict(skin="#d09c80", hair="#c8a560", style="braid", beard="none", woman=True, age=0.0, body="tunic", cloth="#56708a", cloth2="#56708a",
+    "tansy": dict(skin="#d09c80", hair="#c8a560", woman=True, body="tunic", cloth="#56708a", cloth2="#56708a",
                   dress="#4d6680", prop="sword"),
-    "hobb": dict(skin="#c08468", hair="#6b4a2e", style="short", beard="stubble", age=0.5, body="tunic", cloth="#7a5a3a", cloth2="#3d3428",
+    "hobb": dict(skin="#c08468", hair="#6b4a2e", body="tunic", cloth="#7a5a3a", cloth2="#3d3428",
                  cloak="pack", hat="wide", hatc="#5a4a35", prop="lantern", grow=0.04),
-    "silas": dict(skin="#8d5f48", hair="#2b2420", style="long", beard="full", age=0.45, body="gambeson", cloth="#2f5a54", cloth2="#33302c",
+    "silas": dict(skin="#8d5f48", hair="#2b2420", body="gambeson", cloth="#2f5a54", cloth2="#33302c",
                   cloak="pack", hat="wide", hatc="#4a2f4d", prop="lantern", grow=0.012, apron="#6b4a2a"),
-    "aldous": dict(skin="#a47962", hair="#b8b4ac", style="short", beard="stubble", age=0.85, body="gambeson", cloth="#7a2a22", cloth2="#2e2b27",
+    "aldous": dict(skin="#a47962", hair="#b8b4ac", body="gambeson", cloth="#7a2a22", cloth2="#2e2b27",
                    cloak="cloak", wool="#5a1e18", prop="sword", tabard="#7a2a22"),
-    "ysolde": dict(skin="#b68a70", hair="#3a2a20", style="none", beard="none", woman=True, age=0.5, body="tunic", cloth="#a39a86", cloth2="#a39a86",
+    "ysolde": dict(skin="#b68a70", hair="#3a2a20", woman=True, body="tunic", cloth="#a39a86", cloth2="#a39a86",
                    dress="#9a917c", hat="hood", hatc="#8f8672", prop="lantern"),
-    "nan": dict(skin="#a98a72", hair="#9a958c", style="long", beard="none", woman=True, age=1.0, body="tunic", cloth="#2e2a26", cloth2="#2a2622",
+    "nan": dict(skin="#a98a72", hair="#9a958c", woman=True, body="tunic", cloth="#2e2a26", cloth2="#2a2622",
                 dress="#262320", cloak="shawl", wool="#1e1c1a", hat="wide", hatc="#2b2620", prop="staff", grow=-0.015),
-    "ingrith": dict(skin="#c39a80", hair="#b3a27a", style="bun", beard="none", woman=True, age=0.6, body="tunic", cloth="#4c4f55", cloth2="#2e3036",
+    "ingrith": dict(skin="#c39a80", hair="#b3a27a", woman=True, body="tunic", cloth="#4c4f55", cloth2="#2e3036",
                     dress="#3e4148", cloak="cloak", wool="#4a3d33", prop="book"),
-    "gideon": dict(skin="#a3826e", hair="#3b3631", style="short", beard="stubble", age=0.45, body="tunic", cloth="#8c8576", cloth2="#2f2c28",
+    "gideon": dict(skin="#a3826e", hair="#3b3631", body="tunic", cloth="#8c8576", cloth2="#2f2c28",
                    grow=-0.02),
-    "rook": dict(skin="#a8765c", hair="#221a14", style="short", beard="stubble", age=0.1, body="gambeson", cloth="#3a3024", cloth2="#25211c",
+    "rook": dict(skin="#a8765c", hair="#221a14", body="gambeson", cloth="#3a3024", cloth2="#25211c",
                  cloak="cloak", wool="#2a2722", hat="hood", hatc="#2c2a24", prop="dagger"),
-    "cuthbert": dict(skin="#c08a70", hair="#e2ddd2", style="tonsure", beard="long", age=0.9, body="tunic", cloth="#5a4530", cloth2="#5a4530",
+    "cuthbert": dict(skin="#c08a70", hair="#e2ddd2", body="tunic", cloth="#5a4530", cloth2="#5a4530",
                      dress="#54402c", prop="book", grow=0.035),
-    "mother_elm": dict(skin="#6f6a5c", hair="#5d7038", style="long", beard="none", woman=True, age=0.0, body="tunic", cloth="#4b5a32", cloth2="#4b5a32",
-                       dress="#3e4d2a", cloak="ivy", wool="#3c4c28", bark=True),
+    "mother_elm": dict(skin="#6f6a5c", hair="#5d7038", woman=True, body="tunic", cloth="#4b5a32", cloth2="#4b5a32",
+                       dress="#3e4d2a", cloak="ivy", wool="#3c4c28"),
 }
 
 
@@ -80,7 +83,6 @@ def look_of(name):
     d = LOOKS[name]
     L.name = name
     L.skin, L.hair = rgb(d["skin"]), rgb(d["hair"])
-    L.style, L.beard, L.woman, L.age = d.get("style", "short"), d.get("beard", "none"), d.get("woman", False), d.get("age", 0.3)
     L.body, L.cloth, L.cloth2 = d.get("body", "tunic"), rgb(d["cloth"]), rgb(d["cloth2"])
     L.dress = rgb(d["dress"]) if d.get("dress") else None
     L.apron = rgb(d["apron"]) if d.get("apron") else None
@@ -88,8 +90,8 @@ def look_of(name):
     L.hat, L.hatc = d.get("hat"), rgb(d.get("hatc", "#4a3a2c"))
     L.prop, L.grow = d.get("prop"), d.get("grow", 0.0) - (0.016 if d.get("woman") else 0.0)  # women narrower
     L.tabard = rgb(d["tabard"]) if d.get("tabard") else None
-    L.bark = d.get("bark", False)
-    L.rng = np.random.default_rng(abs(hash(name)) % 2 ** 31)
+    L.rough = 1.0  # > 1: coarser hair, for a quick look
+    L.rng = np.random.default_rng(zlib.crc32(name.encode()))
     # The hero's pieces read these.
     HS.SKIN, HS.HAIR, HS.LINEN, HS.WOOL, HS.TROUSERS = L.skin, L.hair, L.cloth, L.wool, L.cloth2
 
@@ -119,191 +121,8 @@ def dirt(P, N, col):
 # ------------------------------------------------------------------ head
 
 def head():
-    rng = L.rng
-    w = L.woman
-    jaw = 0.9 if w else 1.0
-    nose = 0.82 if w else 1.0
-    skin = L.skin
-    f = Sdf()
-    f.ell(h + V(0, 0.022, 0.045), (0.072 if w else 0.074, 0.092, 0.083), k=0.03, col=skin)
-    f.ell(h + V(0, -0.035, 0.055), (0.058, 0.046, 0.05), k=0.04, col=skin)
-    f.ell(h + V(0, -0.028, -0.035), (0.057 * jaw, 0.056, 0.074 * jaw), k=0.04, col=skin)
-    f.cone(h + V(0.054 * jaw, 0.005, -0.045), h + V(0.018, -0.066, -0.098 * jaw), 0.02 * jaw, 0.016 * jaw, k=0.035, col=skin, sym=True)
-    f.ell(h + V(0, -0.076, -0.1 * jaw), (0.021 * jaw, 0.015, 0.016), k=0.025, col=skin)
-    f.ell(h + V(0.045, -0.058, -0.016), (0.017, 0.015, 0.011) if w else (0.021, 0.019, 0.014), k=0.028, col=skin, sym=True)
-    f.cone(h + V(0.012, -0.086, 0.027), h + V(0.052, -0.066, 0.03), 0.0125 if not w else 0.0072, 0.0105 if not w else 0.006, k=0.016, col=skin, sym=True)
-    f.ell(h + V(0.032, -0.1, 0.006), (0.021, 0.0185, 0.0135), k=0.012, mode="-", sym=True)
-    f.chain([tuple(h + V(0, -0.084, 0.022)), tuple(h + V(0, -0.1 * nose - 0.0, -0.002)), tuple(h + V(0, -0.084 - 0.029 * nose, -0.026))],
-            [0.0058 * nose, 0.0068 * nose, 0.0088 * nose], k=0.011, col=skin)
-    f.ell(h + V(0.0105 * nose, -0.084 - 0.015 * nose, -0.03), (0.0065 * nose, 0.01 * nose, 0.0068 * nose), k=0.007, col=skin, sym=True)
-    for z0, z1, r in (((0.0148, 0.0145, 0.003), (-0.0046, -0.001, 0.0022)) if w else ((0.0148, 0.0145, 0.0042), (-0.0046, -0.001, 0.0028))):
-        for sx in (1, -1):
-            f.chain([tuple(h + V(sx * 0.0165, -0.079, 0.005)), tuple(h + V(sx * 0.03, -0.0862, z0)), tuple(h + V(sx * 0.047, -0.073, z1 * 0.5 + 0.003))], [0.003, r, 0.003], k=0.006, col=skin * 0.86)
-    lip = rgb("#8a4a42") if w else rgb("#7a4a3a")
-    f.ell(h + V(0, -0.084, -0.06), (0.025, 0.016, 0.02), k=0.02, col=skin)
-    f.cone(h + V(0, -0.0985, -0.0595), h + V(0.019, -0.088, -0.063), 0.0055 if w else 0.0052, 0.003, k=0.006, col=lip, sym=True)
-    f.cone(h + V(0, -0.0965, -0.0705), h + V(0.016, -0.087, -0.0675), 0.0066 if w else 0.006, 0.0035, k=0.006, col=lip, sym=True)
-    f.cone(h + V(0, -0.104, -0.065), h + V(0.023, -0.091, -0.0655), 0.0016, 0.0012, k=0.003, mode="-", sym=True)
-    f.ell(h + V(0.077, 0.014, 0.0), (0.0075, 0.018, 0.03), rot(x=-12, z=-18), k=0.01, col=skin, sym=True)
-    f.chain([tuple(h + V(0, 0.03, -0.05)), (0, 0.02, 1.53), (0, 0.016, 1.42)], [0.05 if w else 0.056, 0.053 if w else 0.058, 0.066 if w else 0.07], k=0.03, col=skin)
-    if L.bark:  # Mother Elm: her face is bark
-        f.disp(lambda P: (1 - np.abs(np.sin(P[..., 0] * 160 + noise(P, 18, 4) * 7))) ** 2 * 0.0035)
-
-    def beardy(q):
-        x = np.abs(q[:, 0])
-        line = -0.032 - 0.034 * smoothstep(0.06, 0.018, x) + 0.04 * smoothstep(-0.03, -0.006, q[:, 1])
-        g = smoothstep(line + 0.006, line - 0.008, q[:, 2]) * smoothstep(0.03, 0.005, q[:, 1]) * smoothstep(-0.122, -0.108, q[:, 2])
-        lips = (x < 0.026) & (np.abs(q[:, 2] + 0.065) < 0.0115)
-        tache = (x < 0.034) & (q[:, 2] < -0.043) & (q[:, 2] > -0.07) & (q[:, 1] < -0.07)
-        return np.where(lips, 0, np.maximum(g, tache * 1.0))
-
-    def facep(P, N, col):
-        q = P - h
-        n = fbm(P, 30, 4, 4)
-        col = mix(col, rgb("#b5634a"), eye_mask(q, (0.046, -0.066, -0.022), 0.008, 0.034) * (0.45 if w else 0.35))
-        col = mix(col, rgb("#b5634a"), eye_mask(q, (0.0, -0.114, -0.028), 0.006, 0.02) * 0.35)
-        col = mix(col, rgb("#5b3529"), eye_mask(q, (0.032, -0.084, 0.004), 0.013, 0.027) * (0.2 + 0.25 * L.age))
-        if L.age > 0.4:  # lines of age: brow, eye corners, cheeks
-            lines = np.abs(np.sin(q[:, 2] * 520 + noise(P, 40, 2) * 3)) < 0.18
-            wr = (q[:, 2] > 0.03) * (q[:, 1] < -0.06) + eye_mask(q, (0.06, -0.06, 0.0), 0.006, 0.02) + eye_mask(q, (0.03, -0.075, -0.05), 0.01, 0.03)
-            col = mix(col, col * 0.62, np.clip(wr, 0, 1) * lines * L.age * 0.7)
-        if L.bark:
-            col = mix(col, rgb("#3a3a30"), smoothstep(0.4, 0.75, fbm(P * V(4, 4, 1), 25, 4, 3)) * 0.7)
-            col = mix(col, rgb("#6e7e3a"), smoothstep(0.6, 0.8, fbm(P, 30, 3, 5)) * 0.5)
-        if L.woman:
-            col = mix(col, rgb("#c0705a"), eye_mask(q, (0.045, -0.07, -0.03), 0.012, 0.03) * 0.25)
-        if L.beard in ("stubble", "short", "full", "long"):
-            col = mix(col, L.hair * 0.9, beardy(q) * (0.55 if L.beard == "stubble" else 0.75))
-        return col * (0.8 + 0.4 * n)[:, None]
-    face = S.body("face", f, mat("skin"), 0.0034, 12000, facep, uv=7, width=0.006, ao=0.5)
-    out = [face]
-    eyec = rgb("#6f8a52") if L.bark else rgb(["#3f4d46", "#4b3a2a", "#3d4f5e", "#5a4a30"][int(L.rng.integers(4))])
-    out += [S.eyes("ew", [(h + V(s * 0.0315, -0.0718, 0.0058), 0.0146, rgb("#887c6c")) for s in (-1, 1)], mat("wet"), 16),
-            S.eyes("ei", [(h + V(s * 0.0312, -0.0808, 0.0054), 0.0072, eyec) for s in (-1, 1)], mat("wet"), 12),
-            S.eyes("ep", [(h + V(s * 0.0311, -0.0856, 0.0055), 0.0034, rgb("#0b0908")) for s in (-1, 1)], mat("wet"), 8)]
-    tone = [L.hair, L.hair * 1.25, L.hair * 0.8, L.hair * 1.1, L.hair * 0.65]
-    covered = L.hat in ("scarf", "hood")
-    hatted = L.hat in ("cap", "wide")
-    if L.style not in ("bald", "none") and not covered:
-        sk = Sdf()
-        sk.ell(h + V(0, 0.024, 0.047), (0.079, 0.098, 0.087), k=0.03, col=L.hair)
-        sk.ell(h + V(0, -0.033, 0.056), (0.064, 0.053, 0.055), k=0.04, col=L.hair)
-        sk.ell(h + V(0, 0.055, -0.02), (0.068, 0.062, 0.075), k=0.05, col=L.hair)
-        low = 0.0 if L.style != "tonsure" else 1.0
-
-        def hairline(P):
-            y = P[..., 1] - h[1]
-            z = 0.079 - 0.05 * smoothstep(-0.052, -0.022, y) - 0.055 * smoothstep(-0.018, 0.004, y) - 0.07 * smoothstep(0.012, 0.04, y)
-            return z + (noise(P, 70, 3) - 0.5) * 0.008 - (P[..., 2] - h[2])
-        sk.clip(hairline, k=0.004)
-        if low:  # a monk's ring: the crown is bare
-            sk.clip(lambda P: (P[..., 2] - h[2]) - 0.05, k=0.006)
-        if hatted:  # only what shows under the hat
-            sk.clip(lambda P: (P[..., 2] - h[2]) - 0.035, k=0.006)
-        cap = S.body("cap", sk, mat("fur"), 0.0055, 3000, lambda P, N, c: c * (0.7 + 0.6 * fbm(P * V(3, 1, 1), 40, 3))[:, None], uv=6)
-        out.append(cap)
-        longh = {"long": 0.32, "braid": 0.12, "bun": 0.12}.get(L.style, 0.088)
-
-        def hflow(P, N):
-            q = P - h
-            side = np.sign(q[:, 0]) * smoothstep(0.0, 0.05, np.abs(q[:, 0] - 0.012))
-            down = -0.25 - 1.3 * smoothstep(-0.02, 0.1, q[:, 1]) - 0.5 * smoothstep(0.06, 0.0, q[:, 2])
-            if L.style in ("long", "braid", "bun"):  # combed back
-                return np.stack([side * 0.2, 1.1 + q[:, 1] * 0, down - 0.6], 1)
-            return np.stack([side * 0.35, 0.95 - 0.5 * smoothstep(0.02, 0.1, q[:, 1]), down], 1)
-        out.append(S.fur("hair", cap, sk, mat("fur"), hflow, lambda P, N: (longh, 0.017), rng, tries=14000, split=3, stations=5 if L.style != "long" else 7,
-                         lift=0.1, spacing=0.3, tip=1.35, root=0.65, curl=0.16 if not L.bark else 0.5, pal=tone))
-        if L.style in ("braid", "bun"):
-            b = Sdf()
-            if L.style == "braid":
-                pts = [h + V(0, 0.09, -0.02), V(0.0, 0.1 + h[1], 1.55), V(0.02, 0.12 + h[1], 1.42), V(0.03, 0.12 + h[1], 1.3)]
-                b.chain([tuple(p) for p in pts], [0.026, 0.024, 0.02, 0.015], k=0.01, col=L.hair)
-                b.disp(lambda P: np.abs(np.sin(P[..., 2] * 140 + np.sign(P[..., 0] - 0.01) * 1.5)) * 0.005)
-                b.ell(V(0.03, 0.12 + h[1], 1.28), (0.018, 0.018, 0.012), k=0.004, col=rgb("#5a4030"))
-            else:
-                b.ell(h + V(0, 0.095, 0.02), (0.042, 0.035, 0.04), k=0.01, col=L.hair)
-                b.disp(lambda P: np.abs(np.sin(np.arctan2(P[..., 0], P[..., 2] - h[2]) * 9 + noise(P, 40, 3) * 3)) * 0.004)
-            out.append(S.body("braid", b, mat("fur"), 0.004, 2500, lambda P, N, c: c * (0.7 + 0.6 * fbm(P, 50, 3))[:, None], uv=6))
-    if L.beard in ("short", "full", "long"):
-        blen = {"short": 0.6, "full": 1.0, "long": 2.6}[L.beard]
-
-        def bregion(P, N):
-            q = P - h
-            g = beardy(q)
-            ln = 0.026 + 0.026 * smoothstep(-0.05, -0.1, q[:, 2]) * smoothstep(0.06, 0.02, np.abs(q[:, 0]))
-            ln = np.where(q[:, 2] > -0.06, 0.018, ln * blen)
-            return np.where(g > 0.5, ln * (1 if L.beard != "short" else 0.7), 0), np.where(g > 0.5, 0.0062, 0)
-
-        def bflow(P, N):
-            q = P - h
-            t = (q[:, 2] > -0.06) & (q[:, 1] < -0.06) & (np.abs(q[:, 0]) < 0.036)
-            return np.where(t[:, None], np.stack([np.sign(q[:, 0]) * 0.9, q[:, 1] * 0, -0.7 + q[:, 2] * 0], 1), np.stack([-q[:, 0] * 4, q[:, 1] * 0 - 0.25, q[:, 2] * 0 - 1], 1))
-        out.append(S.fur("beard", face, f, mat("fur"), bflow, bregion, rng, tries=50000, split=1, stations=4 if L.beard != "long" else 6, lift=0.16, spacing=0.42, tip=1.4, root=0.7,
-                         curl=0.2, pal=tone))
-
-    def brow(P, N):
-        q = P - h
-        x = np.abs(q[:, 0])
-        z = 0.0235 + 0.2 * (x - 0.012) * (x < 0.04) + (0.0056 - 0.3 * (x - 0.04)) * (x >= 0.04)
-        g = (x > 0.011) & (x < 0.054) & (np.abs(q[:, 2] - z) < (0.0024 if w else 0.0034)) & (q[:, 1] < -0.05)
-        return np.where(g, 0.011 if w else 0.013 + 0.006 * L.age, 0), np.where(g, 0.003, 0)
-    out.append(S.fur("brows", face, f, mat("fur"), lambda P, N: np.stack([np.sign(P[:, 0]), P[:, 1] * 0 + 0.3, P[:, 2] * 0 + 0.25], 1), brow, rng, tries=60000, split=1, stations=4,
-                     lift=0.06, spacing=0.34, tip=1.2, root=0.8, curl=0.12 + 0.2 * L.age, pal=[L.hair * 0.8, L.hair]))
-    out += headwear()
-    return out
-
-
-def headwear():
-    """Hat, cap, headscarf or a hood up: all part of the head."""
-    out = []
-    col = L.hatc
-    paint = lambda P, N, c: dirt(P, N, c * (0.75 + 0.5 * fbm(P, 20, 3))[:, None])  # noqa: E731
-    if L.hat == "cap":  # a knitted wool cap
-        s = Sdf()
-        s.ell(h + V(0, 0.02, 0.06), (0.084, 0.1, 0.075), k=0.02, col=col)
-        s.ell(h + V(0, 0.01, 0.035), (0.076, 0.092, 0.07), k=0.01, mode="-")
-        s.clip(lambda P: (h[2] + 0.025 - 0.03 * smoothstep(-0.06, 0.06, P[..., 1] - h[1])) - P[..., 2], k=0.004)
-        s.disp(lambda P: np.abs(np.sin(np.arctan2(P[..., 0], P[..., 1] - h[1]) * 18)) * 0.003)
-        out.append(S.body("hat", s, mat("cloth"), 0.004, 3500, paint, uv=6))
-    elif L.hat == "wide":  # wide slouched felt hat
-        s = Sdf()
-        s.ell(h + V(0, 0.015, 0.085), (0.09, 0.1, 0.07), k=0.03, col=col)
-        s.ell(h + V(0, 0.015, 0.04), (0.172, 0.18, 0.013), k=0.02, col=col)
-        s.ell(h + V(0, 0.01, 0.025), (0.082, 0.098, 0.07), k=0.01, mode="-")
-        s.disp(lambda P: -0.03 * smoothstep(0.1, 0.17, np.sqrt(P[..., 0] ** 2 + (P[..., 1] - h[1]) ** 2)) * (0.5 + 0.5 * np.sin(np.arctan2(P[..., 0], P[..., 1]) * 2 + 1)))
-        s.ell(h + V(0, 0.015, 0.06), (0.093, 0.103, 0.012), k=0.004, col=rgb("#3a2c20"))
-        if L.name in ("nan", "hobb"):  # herbs or a feather in the band
-            s.cone(h + V(0.07, 0.04, 0.07), h + V(0.11, 0.1, 0.16), 0.006, 0.002, k=0.004, col=rgb("#6d7a46") if L.name == "nan" else rgb("#8a3a2a"))
-        out.append(S.body("hat", s, mat("cloth"), 0.0045, 5000, paint, uv=6))
-    elif L.hat == "scarf":  # headscarf tied at the nape
-        b = Sdf()
-        b.ell(h + V(0, 0.022, 0.047), (0.085, 0.104, 0.094), k=0.03)
-        b.ell(h + V(0, 0.06, -0.02), (0.074, 0.066, 0.08), k=0.05)
-        s = Sdf()
-
-        def shell(P):
-            y, z = P[..., 1] - h[1], P[..., 2] - h[2]
-            front = -0.085 - y + 0.0 * z  # < 0 behind the hairline
-            low = -0.03 - 0.035 * smoothstep(-0.02, 0.06, y) - z  # < 0 above the ears, lower at the back
-            return np.maximum.reduce([np.abs(b.eval(P)) - 0.006, front, low])
-        s.fn(shell, h + V(-0.12, -0.14, -0.12), h + V(0.12, 0.16, 0.16), k=0.002, col=col)
-        s.ell(h + V(0, 0.1, -0.03), (0.03, 0.025, 0.028), k=0.01, col=col)
-        s.chain([tuple(h + V(0.01, 0.11, -0.04)), tuple(h + V(0.02, 0.12, -0.1))], [0.016, 0.01], k=0.008, col=col)
-        s.disp(lambda P: np.sin((P[..., 1] + P[..., 2]) * 120 + noise(P, 10, 2) * 6) * 0.0018)
-        out.append(S.body("hat", s, mat("cloth"), 0.004, 4500, paint, uv=6))
-    elif L.hat == "hood":  # a hood up, over the shoulders
-        o = V(0, 0.038, 0.015)
-        s = Sdf()
-        s.ell(h + o + V(0, 0.03, 0.04), (0.118, 0.135, 0.128), k=0.03, col=col)
-        s.cone(h + o + V(0, 0.08, 0.1), h + o + V(0, 0.17, 0.05), 0.065, 0.02, k=0.06, col=col)
-        s.chain([tuple(h + o + V(0, 0.06, -0.06)), (0, 0.05, 1.46)], [0.112, 0.16], k=0.05, col=col)
-        s.ell(h + o + V(0, 0.005, 0.015), (0.098, 0.12, 0.11), k=0.015, mode="-")
-        s.ell(h + o + V(0, -0.13, -0.005), (0.088, 0.118, 0.105), k=0.02, mode="-")
-        s.ell((0, 0.03, 1.42), (0.15, 0.13, 0.1), k=0.02, mode="-")  # room for the shoulders
-        s.clip(lambda P: 1.36 - P[..., 2], k=0.004)
-        s.disp(lambda P: np.sin((P[..., 1] - P[..., 2] * 0.6) * 95 + noise(P, 9, 2) * 7) * 0.0026)
-        out.append(S.body("hat", s, mat("cloth"), 0.0055, 6000, paint, uv=5))
-    return out
+    """Face, hair, beard, hat: npc_faces.py."""
+    return faces.head(L.name, LOOKS[L.name], L.rough)
 
 
 # ------------------------------------------------------------------ clothes beyond the hero's
@@ -566,8 +385,50 @@ def wave_pose(t):
     return r, up
 
 
-def game(name, made, tris=15000, size=1024):
+def shared_textures(name):
+    """Skin and fur are the same picture for everybody: kept once, in npc_shared, not in every person's folder. The head's own
+    pictures are compressed for the graphics card (there are many people)."""
+    path = os.path.join(OUT, "npc_%s.gltf" % name)
+    own, common = os.path.join(OUT, "npc_%s_textures" % name), os.path.join(OUT, "npc_shared")
+    os.makedirs(common, exist_ok=True)
+    with open(path) as f:
+        d = json.load(f)
+    for im in d["images"]:
+        folder, file = os.path.split(im["uri"])
+        if file.startswith(("cr_fur", "cr_skin")):
+            os.replace(os.path.join(own, file), os.path.join(common, file))
+            im["uri"] = "npc_shared/" + file
+            import_as(os.path.join(common, file), 0)
+            old = os.path.join(own, file + ".import")
+            if os.path.exists(old):
+                os.remove(old)
+        elif file.startswith("cr_head_"):
+            import_as(os.path.join(own, file), 2)
+    with open(path, "w") as f:
+        json.dump(d, f, separators=(",", ":"))
+
+
+def import_as(path, mode):
+    """How Godot takes a picture in (0 = as it is, 2 = compressed on the card), with smaller copies for a distance."""
+    if os.path.exists(path + ".import"):
+        return
+    with open(path + ".import", "w") as f:
+        f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://%s"\n\n[params]\n\ncompress/mode=%d\ncompress/high_quality=%s\ncompress/normal_map=%d\nmipmaps/generate=true\n'
+                % (os.path.relpath(path, C.ROOT), mode, "true" if mode == 2 else "false", 1 if "normal" in path or path.endswith("_n.png") else 0))
+
+
+def grown(ob, k):
+    """A child's head: bigger for its body, growing out of the neck."""
+    P = S.verts(ob)
+    base = V(0, 0.020, 1.545)
+    w = smoothstep(1.50, 1.60, P[:, 2] + np.clip(np.hypot(P[:, 0], P[:, 1] - 0.02) - 0.05, 0, 0.1))[:, None]
+    ob.data.vertices.foreach_set("co", (base + (P - base) * (1 + (k - 1) * w)).astype(np.float32).ravel())
+    ob.data.update()
+
+
+def game(name, made, tris=12400, size=1024):
     bpy.context.scene.render.fps = H.FPS
+    head_parts = made.pop("Head")
     solid, owner, locks = [], [], []
     for piece, parts in made.items():
         for p in parts:
@@ -578,18 +439,9 @@ def game(name, made, tris=15000, size=1024):
                 owner.append((piece, p.name))
     heavy = sum(G.tris(p) for p in solid) + sum(G.tris(p) for _, _, p in locks)
     lows = [G.decimated(p, t) for p, t in zip(solid, G.budget(solid, tris))]
-    fine = [n in HS.PARTS_OF_FACE for _, n in owner]
-
-    def scale(obs, k):
-        for o, f in zip(obs, fine):
-            if f:
-                o.data.vertices.foreach_set("co", (S.verts(o) * k).ravel())
-                o.data.update()
-    scale(lows, HS.FACE_DETAIL)
     lows = G.unwrap(lows, size)
-    scale(lows, 1 / HS.FACE_DETAIL)
     im = G.bake("npc_" + name, [(lo, [hi]) for lo, hi in zip(lows, solid)], size, HS.REACH)
-    im.pop("glow")
+    im.pop("glow", None)
     m = G.baked_material("npc_" + name, im)
     pieces = {}
     for (piece, pname), lo in zip(owner, lows):
@@ -601,12 +453,15 @@ def game(name, made, tris=15000, size=1024):
         pieces.setdefault(piece, []).append((pname, G.light_locks(p)))
     for p in solid + [p for _, _, p in locks]:
         bpy.data.objects.remove(p)
+    pieces["Head"] = faces.F.light(head_parts, name, size)
     arm = H.make_armature()
     total = 0
     for piece, parts in pieces.items():
         counts = [(n, len(o.data.vertices)) for n, o in parts]
         ob = S.join(piece, [o for _, o in parts])
         HS.bind(ob, piece, counts)
+        if piece == "Head" and faces.FACES[name].get("child"):
+            grown(ob, faces.FACES[name]["child"])
         ob.parent = arm
         ob.modifiers.new("rig", "ARMATURE").object = arm
         total += G.tris(ob)
@@ -624,6 +479,7 @@ def game(name, made, tris=15000, size=1024):
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "npc_%s.gltf" % name), export_format="GLTF_SEPARATE", export_texture_dir="npc_%s_textures" % name,
                               export_apply=False, export_yup=True, export_vertex_color="MATERIAL", export_animations=True, export_animation_mode="ACTIONS",
                               export_skins=True, export_cameras=False, export_lights=False, export_extras=False)
+    shared_textures(name)
     return arm
 
 
@@ -634,6 +490,7 @@ if __name__ == "__main__":
     for name in only:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         look_of(name)
+        L.rough = 1.45 if folder else 1.0
         made = {}
         for piece, fn in PIECES.items():
             parts = fn()
