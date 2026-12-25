@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_stones"
+giver = "cuthbert"
+display_name = "Stones Remember"
+level = 11
+area = "Chapter II"
+after = "story_pages"
+needs = ""
+receiver = "ingrith"
+objectives = Array[Dictionary]([{"kind": "use", "target": "oath_stone_1", "count": 1, "place": "ancient_ruins", "model": "story_oathstone_01", "label": "Listen to an oath stone", "at": [-19, 13], "stays": true}, {"kind": "use", "target": "oath_stone_2", "count": 1, "place": "stone_ring", "model": "story_oathstone_02", "label": "Listen to an oath stone", "at": [4, 3], "stays": true}, {"kind": "use", "target": "oath_stone_3", "count": 1, "place": "old_stones", "model": "story_oathstone_03", "label": "Listen to an oath stone", "at": [4, 5], "stays": true}])
+xp = 500
+coins = 50
+items = Dictionary[String, int]({"crystal_shard": 4})
+offer = PackedStringArray("Three stones, it says. The Oath was sworn at three stones, so that no single storm could forget it.", "One is right here! I've been hanging my washing on it. The second is in the ring on the plateau above your village. The third stands with the Old Stones, in the east.", "Put your hand on each, in that order, and listen. Then tell Ingrith, she lives among the last ones. Don't mention the washing.")
+questions = PackedStringArray()
+accept = "Three stones."
+decline = "Stones can wait. They're stones."
+waiting = "Here, then the ring on the plateau, then the Old Stones. Hand flat. Listen."
+done = PackedStringArray("You touched them. All three. With your hand. On the SIGN?", "And they spoke. They haven't spoken to me in nine years, and they speak to the first person who walks in with mud on their boots.", "...Of course. They can't speak to anyone who is bound to something. Bound to a lord, a house, a book. You swore nothing to nobody. You're oathless.", "Do you understand what that means? No. Nor do I. Yet.")
+journal = "The Oath between people and the forest was sworn at three stones: in the Ancient Ruins, in the stone ring on the plateau and by the Old Stones in the east. Lay your hand on each of them, then find Ingrith by the last one."
+summary = "Listen to the three oath stones"
+reads = {"oath_stone_1": ["The first stone", "“We will take what we need, and no more.”"], "oath_stone_2": ["The second stone", "“And the wood will keep our borders, as if they were its own.”"], "oath_stone_3": ["The third stone", "It is split from top to bottom. You hear only wind, and far away, something weeping."]}

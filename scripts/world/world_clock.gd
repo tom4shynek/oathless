@@ -58,9 +58,13 @@ func is_night() -> bool:
 	return darkness() > 0.5
 
 
-## Jumps to the next dusk (sleeping, waiting).
-func skip_to_dusk() -> void:
-	time = DUSK
+## Goes on to the next full night (waiting by a fire).
+func skip_to_night() -> void:
+	if time >= DAWN:  # tonight is over: the next one
+		day += 1
+		new_day.emit(day)
+	time = DEEP
+	_apply()
 
 
 func _apply() -> void:

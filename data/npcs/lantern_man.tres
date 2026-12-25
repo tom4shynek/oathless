@@ -16,4 +16,4 @@ look = "A see-through soldier in old mail with a lantern that gives no warmth; o
 voice = "Echoes, repeats the end of his sentences, does not know he is dead."
 greeting = "Is it morning yet? ...yet?"
 idle_lines = PackedStringArray("Hold the line. ...the line.", "Who has my banner? ...banner?", "So cold. ...cold.")
-quests = PackedStringArray("lantern_banner", "lantern_rest")
+quests = PackedStringArray("story_camp", "lantern_banner", "lantern_rest")

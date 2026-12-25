@@ -97,7 +97,7 @@ static func pages(s: Showcase) -> void:
 	_under_way(log)
 	book.set_open(true)
 	await _wait(s, 0.8)
-	for id: String in ["story_furnace", "story_hides", "maud_sheep", "edric_moonfang", "ingrith_rubbings", "story_chief"]:
+	for id: String in ["story_furnace", "story_hides", "maud_sheep", "edric_moonfang", "ingrith_serpent", "story_chief"]:
 		book.quests.open_quest(QuestDefinition.by_id(id))
 		await _wait(s, 0.4)
 		await s._save("journal_quest_" + id)
@@ -168,7 +168,7 @@ static func _under_way(log: QuestLog) -> void:
 	log.quests["story_hides"] = {"state": "active", "steps": [0, 0], "choice": ""}
 	log.quests["maud_sheep"] = {"state": "active", "steps": _steps("maud_sheep", 1), "choice": ""}
 	log.quests["edric_moonfang"] = {"state": "active", "steps": _steps("edric_moonfang", 0), "choice": ""}
-	log.quests["ingrith_rubbings"] = {"state": "active", "steps": _steps("ingrith_rubbings", 1), "choice": ""}
+	log.quests["ingrith_serpent"] = {"state": "active", "steps": _steps("ingrith_serpent", 1), "choice": ""}
 	log.quests["wren_bloodroot"] = {"state": "ready", "steps": _steps("wren_bloodroot", 9), "choice": ""}
 	log.quests["story_chief"] = {"state": "active", "steps": [1, 1, 0, 0, 0], "choice": ""}
 	log.tracked.assign(["story_furnace", "maud_sheep"])

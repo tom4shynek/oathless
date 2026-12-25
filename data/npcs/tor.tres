@@ -15,4 +15,4 @@ look = "Huge, bald, short black beard, burnt leather apron, sleeves rolled to th
 voice = "Few words, all of them about metal."
 greeting = "Iron?"
 idle_lines = PackedStringArray("Good iron sings.", "Copper's soft. So are most people.", "Hm.")
-quests = PackedStringArray("story_ore", "story_furnace", "story_weapons", "tor_ore", "tor_bellows", "tor_old_blade", "tor_masterwork")
+quests = PackedStringArray("story_ore", "story_furnace", "story_weapons", "story_hardwood", "story_steel", "story_rare", "tor_ore", "tor_bellows", "tor_old_blade", "tor_masterwork")

@@ -379,6 +379,7 @@ func run() -> void:
 	await _ground_cover()
 	lap.call("cover")
 	if extras:
+		_open_ground()
 		StationYard.new(self).build()
 	await _tell(0.84, "Treading the paths")
 	terrain.tread_paths()
@@ -1055,6 +1056,36 @@ func _gatherables() -> void:
 	_own_streams()
 	_home_ores()
 	_more_plants()
+
+
+## Clearings made after the forest was laid out: [middle, m without trees, m of trodden ground]. What had grown there is
+## taken away at the very end, so that nothing else moves (the Company's old camp, QuestDefinition.SPOTS).
+const OPENED: Array[Array] = [[Vector2(-346.0, 184.0), 12.0, 5.0]]
+
+
+func _open_ground() -> void:
+	for o: Array in OPENED:
+		var c: Vector2 = o[0]
+		var gone: Dictionary = {}
+		for name: String in buckets:
+			var small: bool = is_small(name.substr(0, name.rfind("_")))
+			var reach: float = o[2] if small else o[1]
+			var low: Vector2i = _cell(c.x - reach, c.y - reach, CHUNK)
+			var high: Vector2i = _cell(c.x + reach, c.y + reach, CHUNK)
+			for x: int in range(low.x, high.x + 1):
+				for y: int in range(low.y, high.y + 1):
+					var all: Array = buckets[name].get(Vector2i(x, y), [])
+					for i: int in all.size():
+						var at: Vector3 = (all[i] as Transform3D).origin
+						if Vector2(at.x, at.z).distance_to(c) < reach:
+							all[i] = Transform3D(Basis().scaled(Vector3.ZERO), at)
+							gone["%s|%s|%d" % [name, Vector2i(x, y), i]] = true
+		harvest_refs = harvest_refs.filter(func(r: Dictionary) -> bool: return not gone.has("%s|%s|%d" % [r["name"], r["chunk"], r["index"]]))
+		for i: int in obstacles.size():
+			if Vector2(obstacles[i].x, obstacles[i].y).distance_to(c) < float(o[1]):
+				obstacles[i].z = 0.0
+		trees = trees.filter(func(tree: Vector3) -> bool: return Vector2(tree.x, tree.y).distance_to(c) >= float(o[1]))
+		terrain.paint(c, float(o[2]) + 2.0, ForestTerrain.CH_DIRT, 0.8, 0.45)
 
 
 ## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.

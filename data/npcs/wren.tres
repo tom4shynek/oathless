@@ -15,4 +15,4 @@ look = "Nineteen, freckled, a long red-brown braid, a green hooded cloak with th
 voice = "Fast, curious, names every plant in Latin she made up herself."
 greeting = "Don't step on the - oh. Never mind, it'll grow back."
 idle_lines = PackedStringArray("Moonflower only opens for the dark.", "My brother says I talk to plants. They're better listeners.", "Smell this. No - really.")
-quests = PackedStringArray("wren_moonflower", "wren_brother_fever", "wren_glowcaps", "wren_bloodroot", "wren_herbarium")
+quests = PackedStringArray("story_herbs", "wren_moonflower", "wren_brother_fever", "wren_glowcaps", "wren_bloodroot", "wren_herbarium")

@@ -257,6 +257,10 @@ static func _picture(o: Dictionary) -> Texture2D:
 			return icon(target) if icon(target) != null else icon("building_hammer")
 		"night":
 			return null
+		"enchant":
+			return icon("enchanting_stone")
+		"craft":
+			return icon(QuestDefinition.CLASSES.get(target, target))
 	return icon(target)
 
 
@@ -338,6 +342,10 @@ static func _great(o: Dictionary) -> Texture2D:
 	if o["kind"] in ["find", "use"]:
 		var model: String = o.get("model", "")
 		id = "waystone_01" if model in ["-", ""] else QuestWorld3D.STAND_IN.get(model, model)
+	elif o["kind"] == "enchant":
+		id = "enchanting_stone"
+	elif o["kind"] == "craft":
+		id = QuestDefinition.CLASSES.get(id, id)
 	return portrait(id) if portrait(id) != null else _picture(o)
 
 

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_camp"
+giver = "lantern_man"
+display_name = "Where the Company Camped"
+level = 14
+area = "Chapter II"
+after = "story_lantern"
+needs = ""
+receiver = "rook"
+objectives = Array[Dictionary]([{"kind": "follow", "target": "lantern_man", "count": 1, "place": "company_camp", "model": "", "label": ""}, {"kind": "use", "target": "vision_fire", "count": 1, "place": "company_camp", "model": "camp_fire_02", "label": "Touch the cold ashes", "at": [0, 0], "stays": true}, {"kind": "use", "target": "vision_tent", "count": 1, "place": "company_camp", "model": "camp_tent_03", "label": "Look into the captain's tent", "at": [-6.5, -2.5], "stays": true}, {"kind": "use", "target": "vision_table", "count": 1, "place": "company_camp", "model": "war_table_01", "label": "Touch the map table", "at": [5.5, -4], "stays": true}])
+xp = 600
+coins = 0
+items = Dictionary[String, int]({"spirit_essence": 3})
+offer = PackedStringArray("I remember where we slept. Before. ...before.", "The fires are cold, but they still talk, if you put your hand in the ashes. ...the ashes.", "Come. I'll show you the way. I have the lantern. ...the lantern.")
+questions = PackedStringArray()
+accept = "Show me."
+decline = "(back away slowly)"
+waiting = "Stay by the light. ...the light."
+done = PackedStringArray("Whoa. Easy. You smell like a graveyard. Where have you BEEN?", "Vane? Garrick Vane? Keep your voice down!", "He runs Cutthroat Camp. Has done since before I was born. Wears half a dead captain's armour and a red cloak, and there's a tube on his belt nobody's allowed to touch.")
+journal = "The Lantern Man is Edwin Grey, and he does not know he is dead. He leads you to the place where the Company camped before the fire. Touch what is left there and the past speaks. Then ask about Garrick Vane; Rook, the deserter by Cutthroat Camp, knows every robber in the wood."
+summary = "See what happened in the Company's camp"
+visions = {"vision_fire": {"who": [["npc_gideon", -1.7, 0.6, "Hale"], ["npc_edric", 1.5, 1.2, "Brennick"], ["npc_rook", 0.3, -1.8, "Thomas Wyle"]], "says": [[0, "Three weeks without rain. One spark and it all goes."], [2, "That's what the captain said. Only he didn't say it like a warning."], [1, "We took our helmets off to those trees, Tom. I'm not setting fire to them."], [2, "He'll ask us at dawn. What do we say?"], [0, "What we always say. Yes, Captain."]]}, "vision_tent": {"who": [["npc_aldous", -1.4, 1.7, "Aldous Grey"], ["npc_aldous", 1.4, 1.7, "Edwin Grey"]], "says": [[1, "You gave your word, Aldous. At the stones. I was standing next to you."], [0, "I gave forty-one men my word first. That I'd bring them home."], [1, "Then bring them home. Tonight. Leave the wood be."], [0, "It's one wood, Edwin. It will grow back."], [1, "Not to us, it won't."]]}, "vision_table": {"who": [["npc_rook", -1.5, 1.6, "Garrick Vane"], ["npc_aldous", 1.5, 1.4, "Aldous Grey"]], "says": [[1, "Put the Oath on the fire, Vane. There's no Oath any more."], [0, "Burn it? With the wood's own seal on it?"], [1, "That's an order."], [0, "...Yes, Captain."], [0, "(A thing like that will be worth something one day.)"]]}}
+dressing = [["camp_tent_01", "company_camp", [-4.5, 6], 200], ["camp_bedroll_01", "company_camp", [2.2, 2.6], 40], ["camp_bedroll_02", "company_camp", [-2.4, 2.4], -60], ["war_shields_01", "company_camp", [7, 2], -70], ["story_banner_03", "company_camp", [1, -7], 0]]

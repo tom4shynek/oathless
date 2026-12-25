@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+any_order = true
+id = "story_pages"
+giver = "cuthbert"
+display_name = "Pages in the Ruins"
+level = 11
+area = "Chapter II"
+after = "story_chronicle"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "find", "target": "chronicle_page_1", "count": 1, "place": "ancient_ruins", "model": "story_page_01", "label": "Find a page of the chronicle", "at": [12, 9]}, {"kind": "find", "target": "chronicle_page_2", "count": 1, "place": "ancient_ruins", "model": "story_page_02", "label": "Find a page of the chronicle", "at": [15, -8]}, {"kind": "find", "target": "chronicle_page_3", "count": 1, "place": "ancient_ruins", "model": "story_page_01", "label": "Find a page of the chronicle", "at": [1, -17]}, {"kind": "find", "target": "chronicle_page_4", "count": 1, "place": "ancient_ruins", "model": "story_page_02", "label": "Find a page of the chronicle", "at": [-15, -9]}, {"kind": "find", "target": "chronicle_page_5", "count": 1, "place": "ancient_ruins", "model": "story_page_01", "label": "Find a page of the chronicle", "at": [-3, 16]}, {"kind": "kill", "target": "forest_skeleton", "count": 5, "place": "ancient_ruins", "model": "", "label": "Defeat Skeletons"}])
+xp = 520
+coins = 50
+items = Dictionary[String, int]({"crystal_shard": 4, "ancient_fragment": 2})
+offer = PackedStringArray("The wind took the pages, you see. And then the skeletons took the wind's side.", "Five of them, somewhere between these walls. They read them, I think. Or they sit on them. It's hard to tell with skeletons.", "Bring me the five and I'll put them in order. Ordering things is most of what a monk does.")
+questions = PackedStringArray("Who wrote it?", "Brother Anselm. He joined the Company for the walking. A great walker. Not, in the end, a great runner.")
+accept = "Five pages."
+decline = "Later, Brother."
+waiting = "Paper, about so big, writing on it. The writing is the important part."
+done = PackedStringArray("Oh. Oh dear. I had always supposed the ending was missing because it was dull.", "They swore an Oath with the forest. And then they burned it. The forest, I mean. And so also the Oath.", "That is what is wrong in the north! It isn't a sickness. It's grief. The Guardian is grieving.", "Take these, they were in the cover. There is one who knows the oath stones better than I. Ingrith. She'll be rude. It means she's interested.")
+journal = "The chronicle of the Company is scattered all over the Ancient Ruins. Find five of its pages and quiet the skeletons that guard them, then bring the pages to Brother Cuthbert."
+summary = "Find five pages of the chronicle"
+reads = {"chronicle_page_1": ["A page of the chronicle", "“They swore it at three stones: take no more than you need, and the wood will keep your borders.”"], "chronicle_page_2": ["A page of the chronicle", "“The Guardian came to hear it. The men took off their helmets. So did the horses, nearly.”"], "chronicle_page_3": ["A page of the chronicle", "“The enemy hides among the trees. There is talk in the camp that trees burn.”"], "chronicle_page_4": ["A page of the chronicle", "“It burned three days. On the fourth something in the north began to scream, and has not stopped.”"], "chronicle_page_5": ["A page of the chronicle", "“The order was given at dawn, by” - and there the page is torn."]}

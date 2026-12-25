@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+any_order = true
+id = "story_scroll"
+giver = "rook"
+display_name = "The Oath Scroll"
+level = 15
+area = "Chapter II"
+after = "story_camp"
+needs = ""
+receiver = "aldous"
+objectives = Array[Dictionary]([{"kind": "kill", "target": "bandit_captain", "count": 1, "place": "cutthroat_camp", "model": "", "label": "Defeat Garrick Vane"}, {"kind": "find", "target": "oath_scroll", "count": 1, "place": "cutthroat_camp", "model": "story_scroll_01", "label": "Find the Oath in Vane's chest", "at": [-5, -11]}])
+xp = 900
+coins = 120
+items = Dictionary[String, int]({"health_potion": 3})
+offer = PackedStringArray("So that's what he keeps in his chest. An oath. I had a bet on teeth.", "Vane's down there, in the middle of the camp, with everybody who'd like to be Vane one day. He throws three knives at once and he hits like a falling barn.", "Put him down and the rest won't know what to do. The scroll's in the old field chest with the red cloth. The tube on his belt is just for show. I looked. Once.")
+questions = PackedStringArray("Will you come with me?", "I'll come with you in spirit. My spirit's very brave.", "How do I beat him?", "He throws when you're far off. So don't be far off. And drink something first.")
+accept = "Vane and the scroll."
+decline = "I'm not ready for him."
+waiting = "Still breathing? Him, I mean. And you."
+done = PackedStringArray("...That is my signature. That one, there. The ink ran, because it rained, and we all laughed.", "'We will take what we need, and no more.' I could recite it in my sleep. I do.", "And Vane? ...I see. Forty-one, then. All of them.")
+journal = "Garrick Vane, once of the Company, never burned the Oath: he kept it and became the leader of the bandits of Cutthroat Camp. Defeat him and take the scroll from his field chest, then bring it to Captain Aldous."
+summary = "Defeat Garrick Vane, take the Oath"

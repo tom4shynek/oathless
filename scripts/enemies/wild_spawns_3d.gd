@@ -112,6 +112,8 @@ func _at_place(g: SpawnGroup) -> void:
 	ordered.append_array(later)
 	_add_band(c, ordered, g.spread, g.respawn_time, spots)
 	band_group.append(g.id)
+	if g.alone:
+		return
 	# Round the old heart, by every cluster of its outskirts: as many again, without its leaders.
 	var common: Array[EnemyDefinition] = []
 	for def: EnemyDefinition in g.members:

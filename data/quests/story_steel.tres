@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_steel"
+giver = "tor"
+display_name = "Steel of the Company"
+level = 13
+area = "Chapter II"
+after = "story_hardwood"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "station", "target": "armor_station", "count": 1, "place": "", "model": "", "label": "Make and place the Armor Station"}, {"kind": "craft", "target": "any_armor", "count": 2, "place": "", "model": "", "label": "Make any pieces of armour"}])
+xp = 580
+coins = 50
+items = Dictionary[String, int]({"reinforced_iron_gloves": 1, "hardwood": 2, "iron_ingot": 3})
+offer = PackedStringArray("Weapon Station you have. Now the other half.", "Armor Station. Stone, wood, fibre. Then two pieces of armour. Any two. Leather, cloth, iron, I don't judge.", "I do judge. Make them good.")
+questions = PackedStringArray()
+accept = "Two pieces of armour."
+decline = "I like my old coat."
+waiting = "Station. Two pieces. Then talk."
+done = PackedStringArray("Turn round. ...Straps are crooked.", "First ones always are. Here. Company gloves. Look how they did it.")
+journal = "Tor teaches you the Armor Station. Make and place it, then make any two pieces of armour at it."
+summary = "Build an Armor Station, make two pieces"

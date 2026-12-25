@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -268,6 +268,85 @@ func _chapter1() -> void:
 	for id: String in log.quests.keys():
 		log.quests.erase(id)
 	qw._refresh_all()
+	main.story.enabled = false
+	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## The main story's Chapter II in the world: a grave of the Company, a page of the chronicle, the oath stones, the White
+## Stag called to Green Hollow, the watch fire, the Lantern Man, the old camp and its past, Garrick Vane, the Oath, the beacon.
+func _chapter2() -> void:
+	var qw: QuestWorld3D = main.quests
+	var log: QuestLog = qw.log
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.story.enabled = true
+	var show: Callable = func(qid: String, step: int, shot: String, side: Vector2, far: float, height: float) -> Vector2:
+		for id: String in log.quests.keys():
+			log.quests.erase(id)
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		var steps: Array = []
+		for i: int in q.objectives.size():
+			steps.append(int(q.objectives[i].get("count", 1)) if i < step else 0)
+		log.quests[qid] = {"state": "active", "steps": steps, "choice": ""}
+		qw._refresh_all()
+		var key: String = "%s|%d" % [qid, step]
+		var at: Vector2 = qw.things[key]["pos"]
+		await _go(at + side.normalized() * 9.0, 20.0)
+		for e: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):  # nobody in the way of the picture
+			if (e as Enemy3D).ground().distance_to(at) < 30.0:
+				(e as Node3D).visible = false
+				(e as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		await _physics(10)
+		await _view(shot, at + side.normalized() * far, height, _ground3(at, 0.8))
+		return at
+	await show.call("story_roll_call", 0, "ch2_grave", Vector2(0.4, 1.0), 5.0, 2.2)
+	await show.call("story_pages", 0, "ch2_page", Vector2(0.3, 1.0), 3.4, 2.0)
+	await show.call("story_pages", 1, "ch2_book", Vector2(0.3, 1.0), 3.4, 2.0)
+	for k: int in 3:
+		await show.call("story_stones", k, "ch2_stone_%d" % (k + 1), Vector2(0.25, 1.0), 5.0, 1.9)
+	await show.call("story_scroll", 1, "ch2_scroll", Vector2(0.2, 1.0), 3.6, 2.1)
+	await show.call("story_shame", 0, "ch2_colours", Vector2(0.0, 1.0), 8.0, 2.6)
+	await show.call("story_shame", 1, "ch2_beacon", Vector2(0.0, 1.0), 8.0, 2.6)
+	# Vane among his men.
+	var den: Vector2 = QuestDefinition.spot(world, "cutthroat_camp")
+	await _go(den + Vector2(0.0, 12.0), 20.0)
+	await _physics(6)
+	for e: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
+		if (e as Enemy3D).definition.id == "bandit_captain":
+			var v: Enemy3D = e as Enemy3D
+			v.set_physics_process(false)
+			v.visible = true
+			v.rotation.y = 0.35
+			var vp: Vector2 = v.ground()
+			await _view("ch2_vane", vp + Vector2(1.6, 4.4), 1.9, _ground3(vp, 1.35))
+			await _view("ch2_vane_back", vp + Vector2(-2.0, -4.0), 2.2, _ground3(vp, 1.2))
+	# The night at the Field of Crows and the past of the camp.
+	await show.call("story_lantern", 0, "ch2_watch_fire", Vector2(1.0, 0.6), 6.0, 2.4)
+	var fire_at: Vector2 = qw.things["story_lantern|0"]["pos"]
+	log.quests["story_camp"] = {"state": "active", "steps": [1, 1, 1, 1], "choice": ""}
+	qw._refresh_all()
+	var camp: Vector2 = QuestDefinition.spot(world, "company_camp")
+	await _go(camp + Vector2(0.0, 13.0), 20.0)
+	await _view("ch2_camp_day", camp + Vector2(1.0, 13.0), 4.5, _ground3(camp, 0.6))
+	log.quests.erase("story_camp")
+	log.quests["story_lantern"] = {"state": "active", "steps": [1, 0], "choice": ""}
+	main.clock.skip_to_night()
+	qw._refresh_all()
+	await _go(fire_at + Vector2(4.0, 6.0), 20.0)
+	await _view("ch2_fire_lit", fire_at + Vector2(3.0, 5.0), 2.2, _ground3(fire_at, 0.8))
+	qw._refresh_all()
+	var man: NpcActor3D = qw.actors["lantern_man"]
+	var mp: Vector2 = Vector2(man.global_position.x, man.global_position.z)
+	await _go(mp + Vector2(3.0, 6.0), 20.0)
+	await _view("ch2_lantern_man", mp + Vector2(1.5, 5.0), 2.0, _ground3(mp, 1.2))
+	for k: int in [1, 2, 3]:
+		var at: Vector2 = await show.call("story_camp", k, "ch2_camp_%d" % k, Vector2(0.2, 1.0), 9.0, 3.4)
+		qw._use({"thing": "story_camp|%d" % k})
+		await _physics(int(CompanyVision.FADE * 60.0) + 40)
+		await _view("ch2_vision_%d" % k, at + Vector2(0.8, 6.4), 2.3, _ground3(at, 1.4))
+	for id: String in log.quests.keys():
+		log.quests.erase(id)
+	qw._refresh_all()
+	main.clock.time = 0.1
 	main.story.enabled = false
 	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
 

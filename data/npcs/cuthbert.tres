@@ -15,4 +15,4 @@ look = "Round, bald on top with a ring of white hair, a long white beard, a brow
 voice = "Jolly, rambling, quotes books nobody has heard of."
 greeting = "A guest! Mind the floor. And the ceiling. And the walls, frankly."
 idle_lines = PackedStringArray("As the Third Chronicle says - or was it the fourth?", "Every stone here had a name.", "Bread and silence. Mostly silence.")
-quests = PackedStringArray("cuthbert_fragments", "cuthbert_bell_tower", "cuthbert_chronicle")
+quests = PackedStringArray("story_pages", "story_stones", "cuthbert_fragments", "cuthbert_bell_tower", "cuthbert_chronicle")

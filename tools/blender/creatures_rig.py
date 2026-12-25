@@ -661,6 +661,7 @@ BANDIT = {"hips": (0, 0.02, 0.96), "chest": (0, 0.02, 1.18), "neck": [(0, -0.01,
           "r_arm": (0.07, 0.055, 0.045), "legR": [(-0.11, 0.02, 0.93), (-0.16, 0.0, 0.5), (-0.21, 0.14, 0.1)], "legL": [(0.11, 0.02, 0.93), (0.17, -0.12, 0.5), (0.19, -0.1, 0.1)],
           "r_leg": (0.1, 0.075, 0.06), "foot": 0.18, "held": [("armR3", (-0.345, 0.0, 0.88), (-0.29, -0.54, 1.41), 0.12), ("armL3", (0.33, -0.1, 1.0), (0.345, -0.6, 1.06), 0.07)],
           "moves": {"walk": 0.52, "walk_t": 1.0, "run": 0.95, "run_t": 0.62, "lift": 0.09, "drop": 69, "attack": "strike", "strike": ((-100, 20, 0), (-30, -4, 28), (-34, 20, -30, 30))}}
+CAPTAIN = dict(BANDIT, cape=[(0, 0.1, 1.46), (0, 0.16, 0.95), (0, 0.24, 0.3)], moves=dict(BANDIT["moves"], slow=1.2, heavy=1.25, walk_t=1.1, run_t=0.68))
 TREANT = {"hips": (0, 0.05, 1.05), "chest": (0, 0.02, 1.6), "neck": [(0, 0.0, 2.2)], "crown": (0, 0.0, 3.1), "r": (0.34, 0.34, 0.34),
           "armR": [(-0.32, 0.0, 2.04), (-0.64, 0.1, 1.98), (-0.95, -0.05, 1.72), (-1.0, -0.6, 1.6)], "armL": [(0.32, 0.0, 2.08), (0.62, 0.06, 1.95), (0.86, 0.02, 1.5), (0.88, -0.45, 1.0)],
           "r_arm": (0.13, 0.12, 0.12), "legR": [(-0.14, 0.05, 1.0), (-0.36, 0.02, 0.58), (-0.42, 0.2, 0.16)], "legL": [(0.14, 0.05, 1.0), (0.36, -0.2, 0.58), (0.36, -0.16, 0.16)],
@@ -839,12 +840,12 @@ CREATURES = {
     "forest_goblin": (lambda: biped(GOBLIN, 1.0), two_clips), "goblin_mage": (lambda: biped(MAGE, 1.0), two_clips),
     "goblin_shaman": (lambda: biped(SHAMAN, 1.16), two_clips),
     "forest_skeleton": (lambda: biped(SKELETON, 1.0), two_clips), "ancient_guardian": (lambda: biped(GUARDIAN, 1.32), two_clips),
-    "forest_bandit": (lambda: biped(BANDIT, 1.0), two_clips), "corrupted_treant": (lambda: biped(TREANT, 1.0), two_clips),
+    "forest_bandit": (lambda: biped(BANDIT, 1.0), two_clips), "bandit_captain": (lambda: biped(CAPTAIN, 1.16), two_clips), "corrupted_treant": (lambda: biped(TREANT, 1.0), two_clips),
     "blighted_treant": (lambda: biped(TREANT, 1.0), two_clips), "elder_treant": (lambda: biped(TREANT, 1.36), two_clips),
     "corrupted_guardian": (lambda: __import__("guardian_rig").rig(), lambda r: __import__("guardian_rig").clips(r)),
     "giant_spider": (lambda: spider(1.0), spider_clips), "forest_slime": (lambda: slime(1.0), slime_clips),
 }
-SOFT = {"deer": 0.014, "wolf": 0.02, "alpha_wolf": 0.02, "rabbit": 0.012, "corrupted_treant": 0.07, "blighted_treant": 0.07, "elder_treant": 0.09, "bear": 0.06, "giant_bear": 0.06, "wild_boar": 0.04, "forest_skeleton": 0.012, "ancient_guardian": 0.015, "corrupted_guardian": 0.08}
+SOFT = {"bandit_captain": 0.012, "deer": 0.014, "wolf": 0.02, "alpha_wolf": 0.02, "rabbit": 0.012, "corrupted_treant": 0.07, "blighted_treant": 0.07, "elder_treant": 0.09, "bear": 0.06, "giant_bear": 0.06, "wild_boar": 0.04, "forest_skeleton": 0.012, "ancient_guardian": 0.015, "corrupted_guardian": 0.08}
 
 
 # ---------------------------------------------------------------- the file

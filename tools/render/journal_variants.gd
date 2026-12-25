@@ -120,7 +120,7 @@ func _things(q: QuestDefinition) -> Dictionary:
 
 func _map(q: QuestDefinition) -> void:
 	var r: Rect2 = Rect2(24, 24, 1050, H - 48)
-	log.tracked.assign([q.id, "ingrith_rubbings", "edric_moonfang"])
+	log.tracked.assign([q.id, "ingrith_serpent", "edric_moonfang"])
 	var view: MapView = MapView.new()
 	view.follow = false
 	view.show_labels = true

@@ -12,7 +12,7 @@ const CREATURE_VIEWS: Dictionary = {
 	"forest_goblin": ["", 26.0, 6.0], "goblin_mage": ["", 26.0, 6.0], "goblin_shaman": ["", 25.0, 6.0], "goblin_chief": ["", 10.0, -4.0],
 	"giant_spider": ["", 28.0, 20.0], "forest_slime": ["", 14.0, 12.0], "forest_skeleton": ["", 22.0, 6.0], "forest_bandit": ["", 26.0, 6.0],
 	"corrupted_treant": ["", 18.0, 5.0], "blighted_treant": ["", 22.0, 6.0], "elder_treant": ["", 22.0, 6.0], "corrupted_guardian": ["", 20.0, 6.0],
-	"alpha_wolf": ["", 38.0, 8.0], "giant_bear": ["", 38.0, 8.0], "ancient_guardian": ["", 22.0, 6.0], "white_stag": ["", -34.0, 4.0],
+	"alpha_wolf": ["", 38.0, 8.0], "giant_bear": ["", 38.0, 8.0], "ancient_guardian": ["", 22.0, 6.0], "white_stag": ["", -34.0, 4.0], "bandit_captain": ["", 26.0, 6.0],
 }
 const BIG: int = 640
 const SMALL: int = 160

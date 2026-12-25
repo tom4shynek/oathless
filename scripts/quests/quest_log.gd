@@ -24,6 +24,9 @@ var near_place: Callable = func(_place: String, _at: Vector2) -> bool: return tr
 ## Does this crafting station stand already? Set by the game (Story); without it every one does.
 var has_station: Callable = func(_id: String) -> bool: return true
 
+## Does the player have a weapon with a stone's light in it? Set by the game.
+var has_enchanted: Callable = func() -> bool: return false
+
 ## Does the main story lead on by itself (`leads`)? Set by the game (Story).
 var story_on: Callable = func() -> bool: return false
 
@@ -188,7 +191,7 @@ func station_built(station_id: String) -> void:
 
 func crafted(item: ItemDefinition, amount: int) -> void:
 	for _n: int in amount:
-		_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "craft" and o["target"] == item.id)
+		_each(func(_q: QuestDefinition, _i: int, o: Dictionary) -> bool: return o["kind"] == "craft" and QuestDefinition.wants_made(o["target"], item))
 
 
 ## Steps that depend on what is in the backpack or on the time of day are looked at again.
@@ -207,6 +210,8 @@ func refresh(only: QuestDefinition = null) -> void:
 			if o["kind"] == "gather":
 				_set_step(q, i, mini(count_items.call(o["target"]), int(o.get("count", 1))))
 			elif o["kind"] == "night" and is_night.call():
+				_set_step(q, i, 1)
+			elif o["kind"] == "enchant" and has_enchanted.call():
 				_set_step(q, i, 1)
 			elif o["kind"] == "station" and has_station.call(o["target"]):
 				_set_step(q, i, 1)

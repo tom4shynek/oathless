@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_rare"
+giver = "tor"
+display_name = "Rare Steel"
+level = 13
+area = "Chapter II"
+after = "story_steel"
+needs = ""
+receiver = "aldous"
+objectives = Array[Dictionary]([{"kind": "craft", "target": "any_rare", "count": 1, "place": "", "model": "", "label": "Make a rare weapon or piece of armour"}])
+xp = 640
+coins = 60
+items = Dictionary[String, int]({"health_potion": 3})
+offer = PackedStringArray("Now the real thing. Rare steel. You don't make it new. You take a good piece and make it better.", "Those gloves, say. Iron and hardwood on top, at the Armor Station. Or your blade, at the Weapon Station.", "One piece. Then show it to Aldous. He'll know what he's looking at. Might even talk.")
+questions = PackedStringArray("Which piece should I make?", "The gloves are easiest, you have all it takes. But any rare weapon or armour will do. Blue name, not green.")
+accept = "One piece of rare steel."
+decline = "Not yet."
+waiting = "Good piece, iron, hardwood. Blue name. Then Aldous."
+done = PackedStringArray("That's Company work. I'd know that edge in the dark.", "Tor made it? You made it? ...Then you've read the chronicle. I can see it on you.", "Sit down. There's something I should have asked somebody to do thirty years ago.")
+journal = "Rare gear is made by bettering an uncommon piece with iron and hardwood: Tor's gloves at the Armor Station, or a weapon at the Weapon Station. Make any one rare piece and show it to Captain Aldous."
+summary = "Make a piece of rare gear"

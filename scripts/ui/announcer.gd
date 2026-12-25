@@ -49,7 +49,7 @@ func _next() -> void:
 	tw.parallel().tween_method(func(v: float) -> void:
 		_spread = v
 		queue_redraw(), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(STAY)
+	tw.tween_interval(STAY + maxf(0.0, _sub.length() - 50) * 0.04)  # long words need longer
 	tw.tween_property(self, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(_next)
 
@@ -57,7 +57,8 @@ func _next() -> void:
 func _draw() -> void:
 	var c: Vector2 = Vector2(size.x * 0.5, 0.0)
 	var font: Font = MapView.map_font()
-	var half: float = maxf(230.0, font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 70.0) * _spread
+	var half: float = maxf(230.0, font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5 + 70.0)
+	half = maxf(half, font.get_string_size(_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x * 0.5 + 30.0) * _spread
 	for k: int in 9:  # a soft dark band so it reads over bright ground
 		var h: float = 104.0 - k * 9.0
 		draw_polygon(PackedVector2Array([c + Vector2(-half * 1.5, 52 - h * 0.5), c + Vector2(0, 52 - h * 0.5), c + Vector2(0, 52 + h * 0.5), c + Vector2(-half * 1.5, 52 + h * 0.5)]),

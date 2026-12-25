@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+any_order = true
+id = "story_shame"
+giver = "aldous"
+display_name = "Aldous's Shame"
+level = 15
+area = "Chapter II"
+after = "story_scroll"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "company_colours", "count": 1, "place": "beacon_tower", "model": "story_banner_03", "label": "Raise the Company's colours", "at": [7, 8], "stays": true}, {"kind": "use", "target": "company_beacon", "count": 1, "place": "beacon_tower", "model": "war_beacon_01", "label": "Light the beacon for the forty-one", "at": [-6, 8], "stays": true}])
+xp = 800
+coins = 100
+items = Dictionary[String, int]({"spirit_essence": 3, "hardwood": 4})
+offer = PackedStringArray("The page is torn, isn't it? In the monk's book. Where it says who gave the order.", "I tore it out. It was me. I stood in front of forty men and told them to burn what they had sworn to keep.", "Edwin said no. He took his lantern and went to stand between the fire and the trees. I called it desertion. I have been waiting thirty years for someone to come and say it to my face.", "No? Then do one thing for me. Raise the colours, out there where everyone can see them. And light the beacon. Not for the war. For them.")
+questions = PackedStringArray("Why are you telling me?", "Because you never swore anything. You're the only one I've met who can't be disappointed in me.", "Can it be put right?", "Not by me. An oath can't be mended by the one who broke it. But perhaps by someone who has none.")
+accept = "I'll light it."
+decline = "I need a moment."
+waiting = "The colours. And the fire. Take your time, they've waited longer."
+done = PackedStringArray("There. Edwin always said it looked like a small sun.", "Listen. The Guardian of the wood isn't dead. It's mad with grief, up there in the north, and the blight is its weeping. The Oath can be sworn again, but not by a soldier.", "There's one who was there before all of us. Mother Elm, at the Elder Oak. If the wood can still forgive, she'll know how to ask.", "Go when you're strong enough. And, wanderer. Thank you for not saying anything kind.")
+journal = "It was Captain Aldous himself who gave the order to burn the wood and broke the Oath. Raise the Company's colours by the Beacon Tower and light the beacon for the forty-one."
+summary = "Raise the colours, light the beacon"

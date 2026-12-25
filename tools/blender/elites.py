@@ -5,6 +5,7 @@ creatures.py and is made bigger, heavier and given its own gear:
   giant_bear        the bear: a mossy hump, grizzled fur, a broken spear, one blind eye
   goblin_shaman     the goblin: crow mantle, skull cap, ragged cape, war paint, crystal staff, spirit vials
   ancient_guardian  the skeleton: carved stone and gold armour, a glowing core in the ribs, greatsword and stone shield
+  bandit_captain    the bandit: a plundered captain's helm with one antler, plates, the Company's ragged cloak, a scroll case
   blighted_treant   the treant with the Guardian's green sap instead of the violet (not an elite)
   elder_treant      a third bigger: antlers of root, thorns, a heart of green fire in the open chest, a mantle of moss
 
@@ -424,6 +425,110 @@ def goblin_shaman():
     return scaled(parts, 1.16)
 
 
+# ------------------------------------------------------------------ bandit captain
+
+def bandit_captain():
+    """Garrick Vane, who took the Company's colours with him when he ran: the bandit in a plundered captain's gear, a steel
+    helm with one antler left, a breastplate and a shoulder of plates, the Company's red cloak in rags, the Oath's scroll case."""
+    parts = C.bandit()
+    drop(parts, "hood", "mf", "mantle")
+    h = V(0, -0.05, 1.66)
+    red, red_d, brass = rgb("#6e1f18"), rgb("#34100c"), rgb("#a8813c")
+    steel, steel_d, horn, horn_d = rgb("#6c6e70"), rgb("#2a2624"), rgb("#b09a74"), rgb("#4c3a28")
+
+    def worn(P, N, c):
+        c = c * (0.55 + 0.9 * fbm(P, 14, 4, 2))[:, None]
+        c = mix(c, rgb("#5a3420"), ss(0.56, 0.74, fbm(P, 9, 4, 8)) * 0.6)
+        return mix(c, steel_d, ss(0.02, 0.0, np.abs(fbm(P, 13, 3, 4) - 0.5)) * 0.35)
+    recolour(part(parts, "scarf"), lambda P, c: shade(c, rgb("#2c2824"), 0.8))
+    recolour(part(parts, "jerkin"), lambda P, c: shade(c, rgb("#33241a"), 0.5))
+    metal, gold = Sdf(), Sdf()
+    # Helm: a round bowl, a brow band, a nose guard, cheek plates and a neck guard.
+    o = Sdf().ell(h + V(0, 0.022, 0.035), (0.108, 0.126, 0.118), k=0.02)
+    o.ell(h + V(0, 0.03, -0.05), (0.102, 0.112, 0.085), k=0.04)
+
+    def helm(P):
+        f = P - h
+        face = np.maximum(np.maximum(np.abs(f[..., 0]) - 0.066, f[..., 2] - 0.05), f[..., 1] + 0.02)
+        return np.maximum(-face, -0.085 - f[..., 2] + 0.05 * ss(0.0, -0.06, f[..., 1]))
+    plate(metal, o, 0.009, helm, h - 0.22, h + 0.22, steel, 0.009)
+    plate(gold, o, 0.012, lambda P: np.abs((P - h)[..., 2] - 0.058) - 0.011, h - 0.2, h + 0.2, brass, 0.012)
+    plate(metal, o, 0.012, lambda P: np.maximum(np.abs((P - h)[..., 0]) - 0.009, 0.06 - (P - h)[..., 2]), h - 0.2, h + 0.22, steel * 0.9, 0.013)
+    metal.cone(h + V(0, -0.127, 0.06), h + V(0, -0.135, -0.012), 0.012, 0.009, k=0.006, col=steel)
+    # Breastplate with a ridge, dented; a gorget under it.
+    rib = Sdf().chain([(0, 0.02, 1.02), (0, 0.0, 1.14), (0, -0.004, 1.28), (0, 0.01, 1.4)], [0.17, 0.164, 0.185, 0.172], k=0.05, squash=((0, 1, 0), 0.88))
+    lo, hi = V(-0.3, -0.32, 1.0), V(0.3, 0.3, 1.56)
+
+    def breast(P):
+        x, z = P[..., 0], P[..., 2]
+        out = np.maximum(z - 1.44 + 0.05 * ss(0.1, 0.02, np.abs(x)), 1.075 - z - 0.04 * ss(0.12, 0.0, np.abs(x)))
+        arm = 0.1 - np.sqrt((np.abs(x) - 0.235) ** 2 + ((z - 1.41) * 0.8) ** 2)
+        return np.maximum(np.maximum(out, arm), P[..., 1] - 0.03)
+    plate(metal, rib, 0.011, breast, lo, hi, steel, 0.018)
+    metal.disp(lambda P: -0.007 * ss(0.05, 0.0, np.abs(P[..., 0])) * (P[..., 1] < -0.08) * (P[..., 2] < 1.42) * (P[..., 2] > 1.08) + 0.006 * ss(0.045, 0.0, np.sqrt((P[..., 0] - 0.09) ** 2 + (P[..., 2] - 1.27) ** 2)) * (P[..., 1] < 0))
+    plate(gold, rib, 0.015, lambda P: np.maximum(np.abs(P[..., 2] - 1.1 + 0.03 * ss(0.12, 0.0, np.abs(P[..., 0]))) - 0.008, breast(P) - 0.012), lo, hi, brass, 0.018)
+    # The Company's mark on the breast: antlers round a blade.
+    front = lambda x, z: V(x, float(S.hit(rib, (x, 0, z), (0, -1, 0))[1]) - 0.028 - 0.009 * max(0.0, 1 - abs(x) / 0.05), z)  # noqa: E731
+    gold.chain([tuple(front(0, z)) for z in (1.38, 1.3, 1.2)], [0.006, 0.0075, 0.002], k=0.003, col=brass)
+    gold.cone(front(-0.028, 1.345), front(0.028, 1.345), 0.005, k=0.002, col=brass)
+    for sx in (-1, 1):
+        gold.chain([tuple(front(sx * x, z)) for x, z in ((0.012, 1.24), (0.045, 1.265), (0.068, 1.31), (0.07, 1.365))], [0.0065, 0.006, 0.005, 0.002], k=0.003, col=brass)
+        gold.cone(front(sx * 0.05, 1.27), front(sx * 0.092, 1.295), 0.005, 0.002, k=0.003, col=brass)
+        gold.cone(front(sx * 0.068, 1.31), front(sx * 0.04, 1.345), 0.005, 0.002, k=0.003, col=brass)
+    # One great shoulder of three plates on the axe's side, a small one on the other.
+    for sx, n in ((-1, 3), (1, 2)):
+        c = V(sx * 0.215, 0.01, 1.43)
+        for i in range(n):
+            r = (0.128 if sx < 0 else 0.108) - i * 0.008
+            e = Sdf().ell(c + V(sx * 0.024 * i, 0, -0.042 * i), (r, r * 1.06, r * 0.95))
+            z1 = c[2] - 0.004 - 0.05 * i
+            w = lambda P, z1=z1, sx=sx: np.maximum(z1 - P[..., 2] - sx * (P[..., 0] - sx * 0.2) * 0.35, 0.115 - sx * P[..., 0])  # noqa: E731
+            plate(metal, e, 0.0105, w, c - 0.24, c + 0.24, steel * (1.08 - 0.12 * i), 0.0)
+            plate(gold, e, 0.0135, lambda P, w=w, sx=sx: np.maximum(np.abs(w(P) + 0.006) - 0.0055, 0.115 - sx * P[..., 0]), c - 0.24, c + 0.24, brass, 0.0)
+    parts += [S.body("plates", metal, mat("metal"), 0.0055, 26000, worn, uv=4), S.body("brass", gold, mat("gold"), 0.0042, 15000, aged, uv=4)]
+    # The crest: a stag's antler on the left of the helm, on the right only a stump.
+    it = []
+    a = h + V(0.098, 0.02, 0.085)
+    main = [a, a + V(0.07, 0.03, 0.06), a + V(0.14, 0.04, 0.15), a + V(0.145, 0.01, 0.27), a + V(0.1, -0.03, 0.37)]
+    it.append((main, [0.019, 0.017, 0.0145, 0.011, 0.001], horn_d, horn))
+    for k, d, L in ((1, V(0.05, -0.12, 0.09), 1.0), (2, V(0.11, -0.05, 0.1), 1.0), (3, V(0.1, -0.02, 0.09), 0.9)):
+        it.append(([main[k], main[k] + d * 0.55 * L, main[k] + d * L + V(0, 0, 0.03)], [0.0125, 0.0095, 0.001], horn_d, horn))
+    b = h + V(-0.098, 0.02, 0.085)
+    it.append(([b, b + V(-0.05, 0.02, 0.04), b + V(-0.072, 0.024, 0.062)], [0.019, 0.017, 0.013], horn_d, horn * 0.8))
+    parts.append(S.spikes("antler", it, mat("bone"), 8, 4))
+    # The Company's cloak in rags, hung from both shoulders, a fur collar over it.
+    ca = Sdf()
+    ca.chain([(0, 0.05, 1.45), (0, 0.075, 1.15), (0, 0.12, 0.7), (0, 0.17, 0.28)], [0.2, 0.25, 0.3, 0.34], k=0.05, col=red)
+    ca.chain([(0, 0.032, 1.5), (0, 0.055, 1.15), (0, 0.1, 0.7), (0, 0.15, 0.2)], [0.183, 0.23, 0.28, 0.32], k=0.03, mode="-")
+    ca.disp(folds(11, 0.015, 1.4, 0.5, 2))
+    ca.clip(lambda P: 0.105 - P[..., 1] + 0.03 * np.abs(P[..., 0]))
+    ca.clip(lambda P: P[..., 2] - 1.45)
+    ca.clip(rag(0.34, 0.13, 7, 3))
+
+    def cloak(P, N, c):
+        c = mix(grime(P, c, 0.45, 4, 0.8), red_d, ss(0.42, 0.7, fbm(P, 5, 3, 5)) * 0.6)
+        hem = ss(0.014, 0.008, np.abs(np.abs(P[:, 0]) - 0.205 - 0.09 * (1.2 - P[:, 2])))
+        return mix(c, brass * 0.7, hem * 0.55 * (P[:, 2] < 1.3))
+    parts.append(S.body("cloak", ca, mat("cloth"), 0.0105, 12000, cloak, uv=4))
+    fc, m = rgb("#2c2622"), Sdf()
+    m.ell((0, 0.09, 1.47), (0.2, 0.09, 0.06), k=0.05, col=fc)
+    m.ell((0.14, 0.05, 1.475), (0.08, 0.09, 0.05), k=0.05, col=fc, sym=True)
+    m.ell((0, -0.08, 1.52), (0.115, 0.13, 0.12), k=0.04, mode="-")
+    mo = S.body("collar", m, mat("fur"), 0.013, 3000, None, uv=4)
+    parts += [mo, S.fur("collar_fur", mo, m, mat("fur"), lambda P, N: np.stack([P[:, 0] * 2.0, np.where(P[:, 1] > 0.02, 0.8, -0.5), P[:, 2] * 0 - 0.6], 1),
+                        lambda P, N: (0.1, 0.03), np.random.default_rng(14), split=3, stations=4, lift=0.3, spacing=0.45, tip=1.7, root=0.5)]
+    # The scroll case at his belt: dark leather, brass caps.
+    tube, caps = Sdf(), Sdf()
+    p0, p1 = V(0.235, -0.1, 0.98), V(0.29, 0.14, 0.83)
+    tube.cone(p0, p1, 0.031, 0.031, k=0.003, col=rgb("#3c2416"))
+    for t in (0.0, 0.5, 1.0):
+        q = lerp(p0, p1, t)
+        d = nrm(p1 - p0) * (0.017 if t != 0.5 else 0.007)
+        caps.cone(q - d, q + d, 0.036, 0.036, k=0.003, col=brass)
+    parts += [S.body("scrollcase", tube, mat("leather"), 0.0055, 2500, lambda P, N, c: grime(P, c, 0.4, 2), uv=4), S.body("casecaps", caps, mat("gold"), 0.0045, 2500, aged, uv=4)]
+    return scaled(parts, 1.16)
+
+
 # ------------------------------------------------------------------ ancient guardian
 
 def rock(P, N, c):
@@ -707,12 +812,12 @@ def elder_treant():
     return scaled(parts, 1.36)
 
 
-ELITES = {"alpha_wolf": alpha_wolf, "giant_bear": giant_bear, "goblin_shaman": goblin_shaman, "ancient_guardian": ancient_guardian, "blighted_treant": blighted_treant, "elder_treant": elder_treant}
+ELITES = {"alpha_wolf": alpha_wolf, "giant_bear": giant_bear, "goblin_shaman": goblin_shaman, "ancient_guardian": ancient_guardian, "blighted_treant": blighted_treant, "elder_treant": elder_treant, "bandit_captain": bandit_captain}
 # name: (file id, triangles for the baked parts, texture size, bake ray reach in metres)
 G.GAME.update({"alpha_wolf": ("alpha_wolf", 7500, 2048, 0.016), "giant_bear": ("giant_bear", 8500, 2048, 0.028), "goblin_shaman": ("goblin_shaman", 20000, 2048, 0.01),
-        "ancient_guardian": ("ancient_guardian", 24000, 2048, 0.01), "blighted_treant": ("blighted_treant", 15000, 2048, 0.024), "elder_treant": ("elder_treant", 20000, 2048, 0.032)})
+        "ancient_guardian": ("ancient_guardian", 24000, 2048, 0.01), "blighted_treant": ("blighted_treant", 15000, 2048, 0.024), "elder_treant": ("elder_treant", 20000, 2048, 0.032), "bandit_captain": ("bandit_captain", 21000, 2048, 0.01)})
 C.CREATURES.update({n: (f, 1) for n, f in ELITES.items()})
-C.VIEWS.update({"blighted_treant": (-18, 7), "elder_treant": (-18, 7), "goblin_shaman": (-25, 9), "ancient_guardian": (-22, 8)})
+C.VIEWS.update({"blighted_treant": (-18, 7), "elder_treant": (-18, 7), "goblin_shaman": (-25, 9), "ancient_guardian": (-22, 8), "bandit_captain": (-26, 8)})
 
 
 def main():

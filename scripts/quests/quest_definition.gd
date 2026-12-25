@@ -3,7 +3,7 @@ extends Resource
 ## A side quest (data/quests/<id>.tres, written by tools/quests/build_quests.py from
 ## tools/quests/quest_plan.py; change it there).
 ## objectives: each {"kind", "target", "count", "place", "model"} – kinds: kill, gather, go, talk, find, use, build,
-## craft, night, follow, station (see quest_plan.py). The tracker shows them as lines, ticked off one by one.
+## craft, night, follow, station, enchant (see quest_plan.py). The tracker shows them as lines, ticked off one by one.
 
 @export var id: String = ""
 ## A quest of the main story: blue signs (over the head, on the maps, in the tracker and journal) instead of gold.
@@ -43,6 +43,22 @@ extends Resource
 @export var summary: String = ""
 ## A choice at the end: {"prompt": text, "options": [[answer, choice id, {"xp", "coin", "items"}], ...]}
 @export var choice: Dictionary = {}
+## Quest thing -> [heading, words]: what is told when it is taken or used.
+@export var reads: Dictionary = {}
+## Quest thing -> {"who", "says"}: the past seen at it (CompanyVision).
+@export var visions: Dictionary = {}
+## [[kit model, place, [x, z] from its middle, degrees], ...]: what stands about from this quest on, and stays.
+@export var dressing: Array = []
+
+## Spots of the story that are no great place, site or landmark: id -> [name, where].
+const SPOTS: Dictionary = {
+	"green_hollow": ["Green Hollow", Vector2(380.0, 160.0)],
+	"crooked_wood": ["the Crooked Wood", Vector2(-272.0, -196.0)],
+	"crows_edge": ["the edge of the Field of Crows", Vector2(-388.0, 230.0)],
+	"company_camp": ["the Company's camp", Vector2(-346.0, 184.0)],
+}
+## "craft" steps that take a whole class of things: what stands for it in pictures.
+const CLASSES: Dictionary = {"any_armor": "iron_armor_chestplate", "any_rare": "ironbark_sword"}
 
 
 static var _all: Dictionary[String, QuestDefinition] = {}
@@ -57,6 +73,17 @@ static func load_all() -> Dictionary[String, QuestDefinition]:
 					var q: QuestDefinition = load("res://data/quests/" + f)
 					_all[q.id] = q
 	return _all
+
+
+## Is `item` what a "craft" step asks for: the very thing, or one of its class (CLASSES)?
+static func wants_made(target: String, item: ItemDefinition) -> bool:
+	var worn: bool = item.equipment != null and item.equipment.slot in ["head", "chest", "legs", "feet", "hands"]
+	match target:
+		"any_armor":
+			return worn
+		"any_rare":
+			return item.rarity >= 2 and (worn or item.weapon != null or (item.equipment != null and item.equipment.slot == "shield"))
+	return target == item.id
 
 
 static func by_id(quest_id: String) -> QuestDefinition:
@@ -127,6 +154,8 @@ func giver_place() -> String:
 static func place_name(place: String) -> String:
 	if place == "":
 		return ""
+	if SPOTS.has(place):
+		return SPOTS[place][0]
 	if WorldPlaces.PLACES.has(place):
 		return WorldPlaces.PLACES[place]["name"]
 	if ForestWorld.SITE_NAMES.has(place):
@@ -139,6 +168,8 @@ static func place_name(place: String) -> String:
 static func spot(world: ForestWorld, place: String) -> Vector2:
 	if world.scatter.sites.has(place):
 		return world.scatter.sites[place]
+	if SPOTS.has(place):
+		return SPOTS[place][1]
 	if WorldPlaces.PLACES.has(place):
 		return WorldPlaces.centre(place)
 	var named: String = place_name(place)

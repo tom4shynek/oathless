@@ -15,4 +15,4 @@ look = "Fifty, tall, grey-blonde hair in a knot, ink on her fingers, a long trav
 voice = "Precise, excited by old things, impatient with new ones."
 greeting = "Don't touch the stones. Well. Touch them gently. Gently!"
 idle_lines = PackedStringArray("Eleven stones. There should be twelve.", "The runes aren't words. They're directions.", "Ink, ink, I need more ink.")
-quests = PackedStringArray("ingrith_rubbings", "ingrith_twelfth_stone", "ingrith_serpent", "ingrith_old_road")
+quests = PackedStringArray("story_stag", "ingrith_twelfth_stone", "ingrith_serpent", "ingrith_old_road")

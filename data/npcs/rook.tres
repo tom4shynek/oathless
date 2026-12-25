@@ -15,4 +15,4 @@ look = "Young, hard-faced, hood up, a dark scarf pulled down, scuffed bandit lea
 voice = "Sharp, suspicious, jokes when he's afraid."
 greeting = "Easy. I'm not with them. Not any more."
 idle_lines = PackedStringArray("They'll hang me if they find me.", "I only held the horses. Mostly.", "Don't look at me like that.")
-quests = PackedStringArray("rook_stash", "rook_choice", "rook_new_name")
+quests = PackedStringArray("story_scroll", "rook_stash", "rook_choice", "rook_new_name")

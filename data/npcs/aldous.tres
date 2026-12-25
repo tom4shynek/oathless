@@ -15,4 +15,4 @@ look = "Sixty, straight as a spear, grey moustache, a faded red tabard over old 
 voice = "Clipped, formal, remembers every name of his old company."
 greeting = "Halt. State your business. ... Oh, sit down, I'm only practising."
 idle_lines = PackedStringArray("The beacon burns. Always.", "Forty-one of us went north.", "Stand straight. Habit.")
-quests = PackedStringArray("aldous_oil", "aldous_banners", "aldous_roll_call", "aldous_lantern_man")
+quests = PackedStringArray("story_roll_call", "story_chronicle", "story_lantern", "story_shame", "aldous_oil", "aldous_banners")

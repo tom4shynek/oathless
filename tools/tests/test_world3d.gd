@@ -2438,7 +2438,7 @@ func _test_enemy_kit() -> void:
 		if def.id + ".tres" != f or def.loot.is_empty() or def.loot.any(func(l: LootEntry) -> bool: return l.item == null):
 			bad.append("%s: id or loot" % f)
 		model.free()
-	_check("21 enemies with animated models and loot", n == 21 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
+	_check("22 enemies with animated models and loot", n == 22 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
 
 
 func _test_tempers(world: ForestWorld) -> void:
@@ -2574,6 +2574,15 @@ func _test_white_stag(world: ForestWorld) -> void:
 	s._here = 0.0
 	for i: int in 3:
 		await physics_frame
+	s.called = at + Vector2(20.0, 0.0)
+	s._call_rest = 0.0
+	s.rest = 999.0
+	for i: int in 3:
+		await physics_frame
+	var by_call: Enemy3D = s.stag()
+	_check("a quest calls it to a place: there it comes surely, whatever its rest", by_call != null and by_call.ground().distance_to(s.called) <= SpiritStag3D.CALL_ROUND + 1.0 and by_call.ground().distance_to(at) >= 20.0)
+	s.called = Vector2.INF
+	s._fade(by_call)
 	_check("if nobody comes it melts away", second != null and s.stag() == null and s.rest >= SpiritStag3D.REST - 1.0)
 	var later: SpiritStag3D = SpiritStag3D.new()
 	root.add_child(later)
@@ -2643,7 +2652,7 @@ func _test_wildlife(world: ForestWorld) -> void:
 	var elites: Dictionary = {}
 	var kinds: Dictionary = {}
 	for g: SpawnGroup in wild.groups:
-		wanted += 1 + (world.scatter.outskirts.get(g.place, []) as Array).size() if g.place != "" else g.bands
+		wanted += 1 + (0 if g.alone else (world.scatter.outskirts.get(g.place, []) as Array).size()) if g.place != "" else g.bands
 	for site: Dictionary in world.scatter.wild_sites:
 		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
 	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
@@ -2670,9 +2679,9 @@ func _test_wildlife(world: ForestWorld) -> void:
 		if not wild._open_ground(e.ground(), 0.1):
 			in_rock.append("%s at %s" % [e.definition.id, e.ground()])
 		awake += 1 if e.is_in_group(Enemy3D.AWAKE) else 0
-	_check("18 kinds of creatures live in the wild (the goblin shaman since the copper mine)", kinds.size() == 18, str(kinds.size()))
+	_check("19 kinds of creatures live in the wild (the goblin shaman since the copper mine, Garrick Vane since Chapter II)", kinds.size() == 19, str(kinds.size()))
 	_check("elites rule their places", elites == {"alpha_wolf": ["wolf_territory", "moonfang_den"], "giant_bear": ["bear_territory", "grizzly_dell"], "ancient_guardian": ["ancient_ruins", "fallen_spires"],
-		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"], "goblin_shaman": ["copper_mine"]}, str(elites))
+		"elder_treant": ["bone_glade", "blight_gate", "hollow_giant", "thornheart", "weeping_pools", "withered_circle"], "goblin_shaman": ["copper_mine"], "bandit_captain": ["cutthroat_camp"]}, str(elites))
 	var strangers: PackedStringArray = []
 	var treants: int = 0
 	for e: Enemy3D in wild.enemies():
@@ -3041,7 +3050,7 @@ func _test_location_kit() -> void:
 func _test_creature_kit() -> void:
 	var sizes: Dictionary = {"deer": 2.4, "wild_boar": 1.3, "wolf": 1.15, "rabbit": 0.41, "bear": 1.5, "forest_goblin": 1.4, "goblin_mage": 1.39,
 		"forest_skeleton": 1.85, "giant_spider": 1.3, "corrupted_treant": 3.8, "forest_slime": 1.13, "forest_bandit": 1.85,
-		"alpha_wolf": 1.84, "giant_bear": 2.57, "goblin_shaman": 1.73, "ancient_guardian": 2.65}
+		"alpha_wolf": 1.84, "giant_bear": 2.57, "goblin_shaman": 1.73, "ancient_guardian": 2.65, "bandit_captain": 2.44}
 	var wrong: PackedStringArray = []
 	for id: String in sizes:
 		var scene: PackedScene = load("res://assets/source_models/creatures/%s.gltf" % id) as PackedScene
@@ -3824,7 +3833,7 @@ func _test_quests(world: ForestWorld) -> void:
 				"kill":
 					ok = ResourceLoader.exists("res://data/enemies/%s.tres" % t)
 				"gather", "craft":
-					ok = ItemDefinition.by_id(t) != null
+					ok = ItemDefinition.by_id(QuestDefinition.CLASSES.get(t, t)) != null
 				"talk", "follow":
 					ok = npcs.has(t)
 			if o.get("place", "") != "" and QuestDefinition.spot(world, o["place"]) == world.scatter.sites.get("homestead", Vector2.ZERO) + Vector2(0, -60):
@@ -4262,6 +4271,7 @@ func _test_story(world: ForestWorld) -> void:
 		log.quests.erase(key)
 	_test_one_trip(log, qw)
 	qw._refresh_all()
+	await _test_chapter2(log, qw)
 	var back_in: Vector2 = world.scatter.sites["encampment_backway"]
 	var back_out: Vector2 = world.scatter.sites["encampment_back_out"]
 	var way_open: bool = true
@@ -4296,6 +4306,148 @@ func _test_story(world: ForestWorld) -> void:
 	story.enabled = false
 	for n: Node in [mode, crafting, qw, story, story2, old, stations, base, clock, player]:
 		n.queue_free()
+
+
+## Chapter II, The Broken Oath: its line, its new steps (enchant, a class of things made), the fire that brings the night,
+## the ghost who does not wait for the dark, the past seen in the old camp, what stays in the world.
+func _test_chapter2(log: QuestLog, qw: QuestWorld3D) -> void:
+	var kept: Dictionary = log.quests.duplicate(true)
+	log.quests.clear()
+	var ch2: Array[String] = ["story_colours", "story_roll_call", "story_chronicle", "story_pages", "story_stones", "story_stag", "story_herbs", "story_hardwood",
+		"story_steel", "story_rare", "story_lantern", "story_camp", "story_scroll", "story_shame"]
+	var chained: bool = QuestDefinition.by_id(ch2[0]).after == "story_waystone"
+	var stations: Array[String] = []
+	var bad: PackedStringArray = []
+	for k: int in ch2.size():
+		var q: QuestDefinition = QuestDefinition.by_id(ch2[k])
+		chained = chained and q.main and q.area == "Chapter II" and (k == 0 or q.after == ch2[k - 1]) and NpcDefinition.by_id(q.giver).quests.has(q.id)
+		if k > 0:  # whoever one is handed in to gives the next: no walking back
+			chained = chained and QuestDefinition.by_id(ch2[k - 1]).handed_to() == q.giver
+		for i: int in q.objectives.size():
+			var o: Dictionary = q.objectives[i]
+			if o["kind"] == "station":
+				stations.append(o["target"])
+			if o.get("model", "") != "" and not ResourceLoader.exists(QuestWorld3D.THINGS_DIR % o["model"]):
+				bad.append("%s: no model %s" % [q.id, o["model"]])
+			if JournalQuests._picture(o) == null:
+				bad.append("%s: no picture of step %d" % [q.id, i])
+		for id: String in q.items:
+			if ItemDefinition.by_id(id) == null:
+				bad.append("%s: no item %s" % [q.id, id])
+		for d: Array in q.dressing:
+			if not ResourceLoader.exists(QuestWorld3D.THINGS_DIR % d[0]):
+				bad.append("%s: no model %s" % [q.id, d[0]])
+		if q.needs != "":
+			bad.append(q.id + " waits for something, the story would stop")
+	_check("Chapter II: fourteen main quests in one line, each taken where the last one ended", chained)
+	_check("... alchemy table, enchanting table and armor station are built in it", stations == ["enchanting_table", "alchemy_table", "armor_station"], str(stations))
+	_check("... every thing, item and picture it needs is there", bad.is_empty(), ", ".join(bad))
+	# Its things stand where they can be reached, the graves and pages apart from each other.
+	bad.clear()
+	for id: String in ch2:
+		var q: QuestDefinition = QuestDefinition.by_id(id)
+		log.quests.clear()
+		var steps: Array = []
+		steps.resize(q.objectives.size())
+		steps.fill(0)
+		log.quests[id] = {"state": "active", "steps": steps, "choice": ""}
+		var seen: Array[Vector2] = []
+		for i: int in q.objectives.size():
+			var o: Dictionary = q.objectives[i]
+			if o["kind"] in ["find", "use"]:
+				qw._refresh_all()
+				var t: Dictionary = qw.things.get("%s|%d" % [id, i], {})
+				if t.is_empty():
+					bad.append("%s step %d is not there" % [id, i])
+				else:
+					var p: Vector2 = t["pos"]
+					if not qw.world.is_walkable(p.x, p.y) or p.distance_to(QuestDefinition.spot(qw.world, o["place"])) > 26.0 or seen.any(func(s: Vector2) -> bool: return s.distance_to(p) < 3.0):
+						bad.append("%s step %d stands badly at %s" % [id, i, p])
+					seen.append(p)
+			steps[i] = int(o.get("count", 1))
+	_check("... what it asks for stands in reach, each thing on its own", bad.is_empty(), ", ".join(bad))
+	var in_way: int = 0
+	var old_camp: Vector2 = QuestDefinition.spot(qw.world, "company_camp")
+	for o: Vector3 in qw.world.scatter.obstacles:
+		in_way += 1 if o.z > 0.0 and Vector2(o.x, o.y).distance_to(old_camp) < 11.0 else 0
+	_check("the Company's old camp lies in a clearing of its own", in_way == 0, "%d in the way" % in_way)
+	# The White Stag is called while its stone is wanted; the stone then goes into a weapon.
+	var stag_q: QuestDefinition = QuestDefinition.by_id("story_stag")
+	var bag: Inventory = qw.player.inventory
+	bag.remove("enchanting_stone", bag.get_amount("enchanting_stone"))
+	log.quests.clear()
+	log.quests[stag_q.id] = {"state": "active", "steps": [0, 0, 0], "choice": ""}
+	var called: bool = qw._stag_wanted() == Vector2(380.0, 160.0)
+	log.quests[stag_q.id]["steps"] = [1, 1, 0]
+	log.refresh(stag_q)
+	var waits: bool = log.state(stag_q.id) == "active" and qw._stag_wanted() == Vector2.INF
+	bag.add(ItemDefinition.by_id("short_sword"), 1)
+	bag.set_enchant(bag.slot_of("short_sword"), 1)
+	log.refresh(stag_q)
+	qw.recheck(stag_q)
+	_check("the White Stag is called to Green Hollow for its stone; an enchanted weapon ends the quest, though the stone is gone", called and waits and log.state(stag_q.id) == "ready", "%s %s %s" % [called, waits, log.state(stag_q.id)])
+	bag.remove("short_sword", 1)
+	var item: Callable = func(id: String) -> ItemDefinition: return ItemDefinition.by_id(id)
+	_check("steps that ask for a class of things: any armour, any rare piece", QuestDefinition.wants_made("any_armor", item.call("scout_armor_hood")) and not QuestDefinition.wants_made("any_armor", item.call("ironbark_sword"))
+		and QuestDefinition.wants_made("any_rare", item.call("ironbark_sword")) and QuestDefinition.wants_made("any_rare", item.call("guardian_iron_gloves")) and not QuestDefinition.wants_made("any_rare", item.call("forged_copper_sword"))
+		and QuestDefinition.wants_made("wooden_club", item.call("wooden_club")))
+	# The fire brings the night; the ghost is there by day too when it is his turn.
+	var lantern: NpcActor3D = qw.actors["lantern_man"]
+	log.quests.clear()
+	qw.clock.time = 0.3
+	qw.clock._apply()
+	qw._refresh_all()
+	var hidden: bool = not lantern.visible
+	log.quests["story_lantern"] = {"state": "active", "steps": [0, 0], "choice": ""}
+	qw._refresh_all()
+	hidden = hidden and not lantern.visible
+	qw._use({"thing": "story_lantern|0"})
+	await create_timer(NightRest.DARK + 0.4).timeout
+	_check("the watch fire at the field's edge brings the night, and the Lantern Man", hidden and qw.clock.is_night() and log.have(QuestDefinition.by_id("story_lantern"), 0) == 1)
+	qw.clock.time = 0.3
+	qw.clock._apply()
+	qw._refresh_all()
+	_check("... who waits by day too while the story needs him", lantern.visible)
+	# He leads to the old camp; the past speaks there, the camp stays.
+	log.quests.clear()
+	log.quests["story_camp"] = {"state": "active", "steps": [0, 0, 0, 0], "choice": ""}
+	qw._refresh_all()
+	var camp: Vector2 = QuestDefinition.spot(qw.world, "company_camp")
+	var here: Vector2 = Vector2(lantern.global_position.x, lantern.global_position.z)
+	for k: int in 900:
+		qw.player.global_position = lantern.global_position + Vector3(2.0, 0.0, 0.0)
+		qw._follow(0.1)
+		if log.have(QuestDefinition.by_id("story_camp"), 0) == 1:
+			break
+	_check("the Lantern Man leads the way to the Company's camp", log.have(QuestDefinition.by_id("story_camp"), 0) == 1, "from %s, now %.0f m off" % [here, Vector2(lantern.global_position.x, lantern.global_position.z).distance_to(camp)])
+	qw._refresh_all()
+	qw._use({"thing": "story_camp|1"})
+	var ghosts: bool = qw.vision != null and qw.vision.people.size() == 3 and qw.vision.people.all(func(a: NpcActor3D) -> bool: return a.model != null)
+	qw.vision._left = 0.0
+	qw.vision._process(0.1)
+	_check("the ashes show the past: three of the Company, and one speaks", ghosts and qw.vision.line == 0 and qw.vision.people[0]._say.visible and log.have(QuestDefinition.by_id("story_camp"), 1) == 1)
+	log.quests["story_camp"] = {"state": "done", "steps": [1, 1, 1, 1], "choice": ""}
+	qw._refresh_all()
+	var still: Dictionary = qw.things.get("story_camp|2|still", {})
+	_check("the camp stays afterwards, with nothing more to do there", not still.is_empty() and qw.dressings.size() >= 5 and qw._offer(still["pos"], 2.0).get("thing", "") == "")
+	qw.player.global_position = Vector3(0.0, 0.0, 0.0)
+	qw._send_home(Vector2.ZERO)
+	_check("... and he is back on his field once nobody needs him", Vector2(lantern.global_position.x, lantern.global_position.z).distance_to(qw.home_of(lantern.npc)) < 1.0)
+	log.quests.clear()
+	log.quests["story_scroll"] = {"state": "active", "steps": [0, 0], "choice": ""}
+	log.killed("bandit_captain", QuestDefinition.spot(qw.world, "cutthroat_camp"))
+	qw._refresh_all()
+	qw._use({"thing": "story_scroll|1"})
+	_check("Vane falls and the Oath is taken, in whatever order; Aldous waits for it", log.state("story_scroll") == "ready" and qw.mark_of(qw.actors["aldous"].npc) == "ready")
+	var irons: int = 0
+	for t: Dictionary in qw.world.harvest.targets:
+		if (t["def"] as HarvestableDefinition).id == "old_ironwood" and (t["pos"] as Vector2).distance_to(QuestDefinition.spot(qw.world, "crooked_wood")) < 60.0:
+			irons += 1
+	_check("ironwoods enough for eight pieces of hardwood stand in the Crooked Wood", irons >= 4, str(irons))
+	var stone: RecipeDefinition = load("res://data/recipes/enchanting_stone.tres")
+	_check("the Enchanting Table makes more of the stag's stones", stone.stations == PackedStringArray(["enchanting_table"]) and stone.result.id == "enchanting_stone")
+	log.quests = kept
+	qw._refresh_all()
 
 
 ## The encampment is visited once: totems, chief and banner in any order, Grimble's own quest along with them, the coin.

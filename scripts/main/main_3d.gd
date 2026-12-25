@@ -285,6 +285,7 @@ func _add_quests() -> void:
 	quests.story = story
 	add_child(quests)
 	quests.setup(world, player, clock, null)
+	quests.stag = stag
 	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
 		b.enemy_died.connect(quests.on_enemy_died)
 	crafting.crafted.connect(quests.on_crafted)
@@ -512,6 +513,7 @@ func _add_hud() -> void:
 		for next: QuestDefinition in quests.log.leads():  # the story leads on at once
 			if what == "completed" and next.after == q.id and next.giver != q.handed_to():  # (the same person offers it in the same talk)
 				announcer.announce(next.display_name, "%s  ·  %s" % [next.lead_line(), next.giver_place()]))
+	quests.read.connect(announcer.announce)
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))

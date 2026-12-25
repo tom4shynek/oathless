@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+any_order = true
+id = "story_roll_call"
+giver = "aldous"
+display_name = "Roll Call"
+level = 10
+area = "Chapter II"
+after = "story_colours"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "company_grave_1", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [-15, 6]}, {"kind": "use", "target": "company_grave_2", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [13, 11]}, {"kind": "use", "target": "company_grave_3", "count": 1, "place": "old_battlefield", "model": "old_grave_02", "label": "Read a grave of the Company", "at": [12, -13]}, {"kind": "use", "target": "company_grave_4", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [-10, -14]}, {"kind": "kill", "target": "forest_skeleton", "count": 8, "place": "old_battlefield", "model": "", "label": "Defeat Skeletons"}])
+xp = 520
+coins = 60
+items = Dictionary[String, int]({"reinforced_iron_helm": 1})
+offer = PackedStringArray("Forty-one of us went north. I have thirty-seven names on the wall. Four are missing.", "They lie on the Old Battlefield, up the valley. I have not been back. I... the stairs, you understand. My knees.", "Read me their names. And if the dead there still walk, see that they lie down. That's an order. ...That's a request.")
+questions = PackedStringArray("Why don't you go yourself?", "Because I know what I would find. Next question.", "What is the mark on the banner?", "Antlers for the forest, a blade for us. It used to be a leaf. Somebody thought a blade looked better.")
+accept = "Four names, Captain."
+decline = "Leave the dead be."
+waiting = "Four names, soldier. I'll wait. I'm good at it."
+done = PackedStringArray("Hale. Brennick. Thomas Wyle.", "...Grey. Edwin Grey. My brother.", "An empty grave? Then he... no. No. Take this helm, it was made for a man with a future.", "Forty-one. The roll call is done. Forty-one, and not one of them knows why. I do.")
+journal = "Four names are missing from Captain Aldous's roll of the Company. Their graves are on the Old Battlefield, among the dead who still walk there. Read the names and give the dead their rest, in whatever order you like."
+summary = "Read four graves on the Old Battlefield"
+reads = {"company_grave_1": ["Hale", "He carried the water. He gave most of it away."], "company_grave_2": ["Brennick", "He sang on the march. Badly, and always."], "company_grave_3": ["Thomas Wyle", "The youngest of us. Seventeen."], "company_grave_4": ["Edwin Grey", "The stone is there. The grave is empty."]}

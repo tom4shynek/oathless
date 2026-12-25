@@ -9,6 +9,8 @@ extends Node3D
 signal changed()
 ## A quest accepted or completed (for the banners): what = "accepted" / "completed".
 signal told(what: String, quest: QuestDefinition)
+## Something was read: its heading and words (for the banner).
+signal read(heading: String, words: String)
 ## He wants to see what a merchant sells.
 signal trade_wanted(npc: NpcDefinition)
 
@@ -18,6 +20,8 @@ const THING_REACH: float = 2.2
 const ARRIVE: float = 24.0
 const FOLLOW_NEAR: float = 12.0
 const FOLLOW_SPEED: float = 1.6
+## Someone who walked off goes back home when the player is this far from them (m).
+const GOES_HOME: float = 60.0
 const THINGS_DIR: String = "res://assets/source_models/wildwood/%s.gltf"
 ## Quest things not modelled yet stand in as kit pieces that look alike.
 const STAND_IN: Dictionary = {"quest_bundle_01": "camp_stuff_01", "quest_box_01": "camp_stuff_02", "quest_hat_01": "camp_stuff_03", "quest_seed_01": "camp_stuff_03"}
@@ -32,10 +36,16 @@ var clock: WorldClock
 var log: QuestLog
 ## The main story's stations (set before setup; none in tools and tests = every station stands).
 var story: Story
+## The White Stag: a quest that asks for its stone at a place calls it there (set by the game).
+var stag: SpiritStag3D
 var talk: DialogueWindow
 var actors: Dictionary[String, NpcActor3D] = {}
 ## "<quest id>|<step>" -> {node, target, kind, label, pos}
 var things: Dictionary = {}
+## What stands about since a quest of the story (its `dressing`): "<quest id>|<n>" -> node.
+var dressings: Dictionary[String, Node3D] = {}
+## The past being seen now (null = none).
+var vision: CompanyVision
 ## A camera for the talks; the game's own comes back after.
 var game_camera: Camera3D
 
@@ -43,6 +53,7 @@ var _talking: NpcActor3D
 var _page: String = ""
 var _quest: QuestDefinition
 var _tick: float = 0.0
+var _strayed: Dictionary[String, bool] = {}
 
 
 func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_camera: Camera3D) -> void:
@@ -56,6 +67,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	log.count_items = func(id: String) -> int: return player.inventory.get_amount(id)
 	log.is_night = func() -> bool: return clock != null and clock.is_night()
 	log.near_place = func(place: String, at: Vector2) -> bool: return _near(place, at, 30.0)  # a fight spills out round the place (a raid comes from 30-40 m off)
+	log.has_enchanted = _has_enchanted
 	log.has_station = func(id: String) -> bool: return story == null or story.is_built(id)
 	if story != null:
 		log.story_on = func() -> bool: return story.enabled
@@ -154,7 +166,71 @@ func _process(delta: float) -> void:
 		if i < q.objectives.size() and q.objectives[i]["kind"] == "go" and _near(q.objectives[i]["target"], me, 0.0):
 			log.reached(q.objectives[i]["target"])
 	log.refresh()  # night steps, things in the backpack
+	if stag != null:
+		stag.called = _stag_wanted()
+	_send_home(me)
 	_refresh_all()
+
+
+func _has_enchanted() -> bool:
+	for i: int in player.inventory.size():
+		var s: ItemStack = player.inventory.get_slot(i)
+		if s != null and s.enchant > 0:
+			return true
+	return false
+
+
+## Where a quest wants the White Stag now, INF = nowhere.
+func _stag_wanted() -> Vector2:
+	for qid: String in log.quests:
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		if q == null or log.state(qid) != "active":
+			continue
+		for i: int in log.open_steps(q):
+			var o: Dictionary = q.objectives[i]
+			if o["kind"] == "gather" and o["target"] == "enchanting_stone" and o.get("place", "") != "":
+				return QuestDefinition.spot(world, o["place"])
+	return Vector2.INF
+
+
+## Whoever walked off with the player goes home once no quest needs them and nobody sees it.
+func _send_home(me: Vector2) -> void:
+	for id: String in _strayed.keys():
+		var a: NpcActor3D = actors[id]
+		var home: Vector2 = home_of(a.npc)
+		if a == _talking or _needed(id) or me.distance_to(Vector2(a.global_position.x, a.global_position.z)) < GOES_HOME or me.distance_to(home) < GOES_HOME:
+			continue
+		a.walking = false
+		a.global_position = _ground(home)
+		_strayed.erase(id)
+
+
+## Does a quest under way still need this person (its giver, someone in its steps, who it is handed in to)?
+func _needed(id: String) -> bool:
+	for qid: String in log.quests:
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		if q != null and log.state(qid) in ["active", "ready"] and (q.giver == id or q.handed_to() == id or q.objectives.any(func(o: Dictionary) -> bool: return o["target"] == id)):
+			return true
+	return false
+
+
+## A ghost walks at night; for the main story also by day, when it is his turn (so that it never waits for the dark).
+func _ghost_wanted(id: String) -> bool:
+	if log.leads().any(func(q: QuestDefinition) -> bool: return q.giver == id):
+		return true
+	for qid: String in log.quests:
+		var q: QuestDefinition = QuestDefinition.by_id(qid)
+		if q == null or not q.main:
+			continue
+		match log.state(qid):
+			"ready":
+				if q.handed_to() == id:
+					return true
+			"active":
+				var i: int = log.current_step(q)
+				if q.giver == id or (i < q.objectives.size() and q.objectives[i]["target"] == id):
+					return true
+	return false
 
 
 # ---------------------------------------------------------------- what the game tells
@@ -182,7 +258,7 @@ func _refresh_all() -> void:
 	var night: bool = clock != null and clock.is_night()
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
-		a.visible = not a.npc.ghost or night
+		a.visible = not a.npc.ghost or night or _ghost_wanted(id)
 		var m: Array = _mark(a.npc)
 		a.marker.main = m[1]
 		a.marker.kind = m[0]
@@ -257,12 +333,19 @@ func _mark(n: NpcDefinition) -> Array:
 func _place_things() -> void:
 	var want: Dictionary = {}
 	for qid: String in log.quests:
-		if log.state(qid) != "active":
-			continue
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
-		for i: int in log.open_steps(q):
-			if q.objectives[i]["kind"] in ["find", "use"]:
-				want["%s|%d" % [qid, i]] = q.objectives[i]
+		if q == null:
+			continue
+		_dress(q)
+		var open: Array[int] = log.open_steps(q) if log.state(qid) == "active" else ([] as Array[int])
+		for i: int in q.objectives.size():
+			var step: Dictionary = q.objectives[i]
+			if step["kind"] not in ["find", "use"]:
+				continue
+			if open.has(i):
+				want["%s|%d" % [qid, i]] = step
+			elif step.get("stays", false) and (log.state(qid) == "done" or log.have(q, i) > 0 or log.state(qid) == "ready"):
+				want["%s|%d|still" % [qid, i]] = step
 	for key: String in things.keys():
 		if not want.has(key):
 			(things[key]["node"] as Node3D).queue_free()
@@ -276,10 +359,13 @@ func _place_things() -> void:
 		var place_at: Vector2 = QuestDefinition.spot(world, o["place"])
 		if (o["place"] as String).begins_with("encampment_"):  # by a watchtower or the hut: towards the middle, inside the palisade
 			seed_off = (ForestTerrain.ENCAMP_C - place_at).normalized() * 5.0 + seed_off.normalized() * 1.5
+		if o.has("at"):  # just there
+			seed_off = Vector2(float(o["at"][0]), float(o["at"][1]))
 		var at: Vector2 = place_at + Vector2(0.0, 2.6) if bare else free_spot(place_at + seed_off, 0.6)
 		var node: Node3D = Node3D.new()
 		add_child(node)
 		node.global_position = _ground(at)
+		node.rotation.y = deg_to_rad(float(o.get("yaw", 0.0)))
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		var model: String = STAND_IN.get(o.get("model", ""), o.get("model", ""))
 		var mesh: Mesh = world.scatter.kit_mesh(model) if model != "" and ResourceLoader.exists(THINGS_DIR % model) else null
@@ -293,6 +379,11 @@ func _place_things() -> void:
 			mesh = box
 		mi.mesh = mesh
 		node.add_child(mi)
+		if key.ends_with("|still"):  # it only stands there now
+			if o.has("burns") and world.fx != null:
+				world.fx.light_fire(node, Vector3(0.0, 0.1, 0.0), float(o["burns"]))
+			things[key] = {"node": node, "target": o["target"], "kind": "still", "label": "", "pos": at}
+			continue
 		var glow: OmniLight3D = OmniLight3D.new()  # a soft gold light: something is here
 		glow.light_color = Color(1.0, 0.78, 0.4)
 		glow.light_energy = 1.3
@@ -304,6 +395,22 @@ func _place_things() -> void:
 		spark.position.y = maxf(1.4, mesh.get_aabb().end.y + 0.6)
 		node.add_child(spark)
 		things[key] = {"node": node, "target": o["target"], "kind": o["kind"], "label": o.get("label", ""), "pos": at}
+
+
+## Puts out what stands about since a quest was taken (an old camp), once.
+func _dress(q: QuestDefinition) -> void:
+	for n: int in q.dressing.size():
+		var key: String = "%s|%d" % [q.id, n]
+		if dressings.has(key):
+			continue
+		var d: Array = q.dressing[n]
+		var mesh: Mesh = world.scatter.kit_mesh(d[0]) if ResourceLoader.exists(THINGS_DIR % d[0]) else null
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = mesh
+		add_child(mi)
+		mi.global_position = _ground(free_spot(QuestDefinition.spot(world, d[1]) + Vector2(float(d[2][0]), float(d[2][1])), 0.6))
+		mi.rotation.y = deg_to_rad(float(d[3]))
+		dressings[key] = mi
 
 
 func _follow(delta: float) -> void:
@@ -336,6 +443,7 @@ func _follow(delta: float) -> void:
 		if not world.is_walkable(next.x, next.y):  # round what is in the way
 			next = here + step.rotated(0.9)
 		a.walking = true
+		_strayed[a.npc.id] = true
 		a.global_position = _ground(next)
 		a.rotation.y = atan2(step.x, step.y)
 
@@ -472,6 +580,8 @@ func _offer(me: Vector2, _reach: float) -> Dictionary:
 			best = {"name": "npc|" + id, "extra": true, "npc": id, "pos": Vector2(a.global_position.x, a.global_position.z), "label": "Talk to " + a.npc.display_name}
 	for key: String in things:
 		var t: Dictionary = things[key]
+		if t["kind"] == "still":
+			continue
 		var d: float = (t["pos"] as Vector2).distance_to(me)
 		if d < minf(bd, THING_REACH):
 			bd = d
@@ -486,8 +596,27 @@ func _use(offer: Dictionary) -> void:
 	elif offer.has("thing") and things.has(offer["thing"]):
 		var t: Dictionary = things[offer["thing"]]
 		player.bend_down(0.5)
+		var key: String = offer["thing"]
+		var q: QuestDefinition = QuestDefinition.by_id(key.get_slice("|", 0))
+		var o: Dictionary = q.objectives[key.get_slice("|", 1).to_int()]
+		if q.reads.has(t["target"]):
+			read.emit(q.reads[t["target"]][0], q.reads[t["target"]][1])
+		if q.visions.has(t["target"]):
+			see(q.visions[t["target"]], t["pos"])
+		if o.get("till_night", false):
+			NightRest.begin(self, clock)
 		log.touched(t["target"])
 		_refresh_all()
+
+
+## The past comes up round `at`; one that is still there goes.
+func see(data: Dictionary, at: Vector2) -> void:
+	if vision != null and is_instance_valid(vision):
+		vision.queue_free()
+	vision = CompanyVision.make(data)
+	add_child(vision)
+	vision.global_position = _ground(at)
+	vision.begin(func(x: float, z: float) -> float: return _ground(Vector2(x, z)).y)
 
 
 # ---------------------------------------------------------------- talking
@@ -553,7 +682,10 @@ func quests_of(n: NpcDefinition) -> Array:
 func recheck(q: QuestDefinition) -> void:
 	if q == null or log.state(q.id) != "ready":
 		return
-	for o: Dictionary in q.objectives:
+	for i: int in q.objectives.size():
+		var o: Dictionary = q.objectives[i]
+		if q.keep_items and range(i + 1, q.objectives.size()).any(func(k: int) -> bool: return q.objectives[k]["kind"] != "gather"):
+			continue  # it was for the next steps, and went into them
 		if o["kind"] == "gather" and player.inventory.get_amount(o["target"]) < int(o["count"]):
 			log.quests[q.id]["state"] = "active"
 			log.refresh(q)

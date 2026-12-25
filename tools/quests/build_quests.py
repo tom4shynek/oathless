@@ -15,7 +15,7 @@ SCALE = {"tansy": 0.74, "mother_elm": 1.14, "grimble": 1.0, "hobb": 0.97}
 # A side quest is offered only once the stations its things are made at stand (in the main story they are built one by
 # one), and its level is at least the level at which the story builds them. The stations' levels come from the story's
 # own steps ("station" objectives); stations the story does not build yet stand at LATER.
-LATER = {"alchemy_table": 11, "armor_station": 11, "enchanting_table": 12, "arcane_station": 20}
+LATER = {"arcane_station": 20}
 FIRST = ("campfire", "workbench", "builder_bench")
 
 
@@ -107,12 +107,12 @@ def gd(v):
 PLURAL = {"wolf": "Wolves", "alpha_wolf": "Alpha Wolves", "wild_boar": "Wild Boars", "forest_goblin": "Goblins", "goblin_shaman": "Goblin Shamans",
           "goblin_chief": "Goblin Chief", "forest_skeleton": "Skeletons", "forest_slime": "Slimes", "giant_spider": "Giant Spiders", "forest_bandit": "Bandits",
           "corrupted_treant": "Corrupted Treants", "blighted_treant": "Blighted Treants", "elder_treant": "Elder Treant", "giant_bear": "Giant Bear",
-          "corrupted_guardian": "Corrupted Guardian"}
+          "corrupted_guardian": "Corrupted Guardian", "bandit_captain": "Garrick Vane"}
 THINGS = {"banner": "the torn war banner", "biscuit": "Biscuit the dog", "black_seed": "the black seed", "broken_blade": "the broken blade",
           "cub": "the lost bear cub", "fenwick_lines": "Fenwick's fishing lines", "gideon_box": "Gideon's tin box", "grimble_goat": "Grimble's goat",
           "hobb_strongbox": "Hobb's strongbox", "lissa_ribbon": "Lissa's ribbon", "maud_ring": "Maud's wedding ring", "moonfang_skull": "the skull of Moonfang",
           "pell": "a lost page of Pell's diary", "rook_stash": "Rook's hidden stash", "scarecrow_hat": "the scarecrow's hat", "smoking_camp": "the smoking camp",
-          "twelfth_stone": "the twelfth stone", "company_banner": "the Company's old banner"}
+          "twelfth_stone": "the twelfth stone", "company_banner": "the Company's old banner", "chronicle_page": "a page of the chronicle", "oath_scroll": "the Oath in Vane's chest"}
 USES = {"acorn_bed": "Plant acorns", "bram_chest": "Open Bram's old chest", "adder_stone": "Touch the adder stone", "beacon": "Light the beacon", "bell_rope": "Ring the old bell",
         "bram_bench": "Sit on Bram's bench", "coil": "Burn the serpent coil", "deep_pool": "Look into the deep pool", "grave": "Tend a grave",
         "grave_marker": "Raise a grave marker", "heron_nest": "Mend the heron's nest", "hex_doll": "Burn a hex doll", "pool_cleanse": "Cleanse the pool",
@@ -120,7 +120,11 @@ USES = {"acorn_bed": "Plant acorns", "bram_chest": "Open Bram's old chest", "add
         "shrine_oak": "Pray at the Elder Oak", "shrine_stones": "Pray at the Serpent Stones", "standard": "Raise the standard", "trap": "Check a trap",
         "vigil_stone": "Keep vigil at the stone", "warden_door": "Open the Warden's door", "watch_post": "Keep watch at the post",
         "burnt_haystack": "Look over the burnt haystack", "burnt_cart": "Look over the burnt cart", "goblin_tracks": "Follow the tracks in the ash",
-        "war_totem": "Bring down a war totem", "waystone_tune": "Tune the Waystone with Bram"}
+        "war_totem": "Bring down a war totem", "waystone_tune": "Tune the Waystone with Bram",
+        "company_grave": "Read a grave of the Company", "oath_stone": "Listen to an oath stone", "watch_fire": "Light the watch fire, wait for the dark",
+        "vision_fire": "Touch the cold ashes", "vision_tent": "Look into the captain's tent", "vision_table": "Touch the map table",
+        "company_colours": "Raise the Company's colours", "company_beacon": "Light the beacon for the forty-one"}
+MAKES = {"any_armor": "Make any pieces of armour", "any_rare": "Make a rare weapon or piece of armour"}
 BUILDS = {"fence_rail": "a fence", "gate_rail": "a gate", "pillar_stone": "a stone pillar", "stone_steps": "stone steps"}
 
 
@@ -138,6 +142,10 @@ def label(o):
         return USES.get(base(t), USES.get(t, "Use " + t.replace("_", " ")))
     if k == "station":
         return "Make and place the " + t.replace("_", " ").title().replace("Builder Bench", "Builder's Bench")
+    if k == "craft":
+        return MAKES.get(t, "")
+    if k == "enchant":
+        return "Lay the stone's light into a weapon"
     if k == "build":
         return "Build " + (t if t[0].isupper() else BUILDS.get(t, t.replace("_", " ")))
     return ""
@@ -172,7 +180,7 @@ def quest(qid, q, stations=()):
             d.update(count=o[2], place=o[3])
         elif k in ("gather", "craft", "build"):
             d.update(count=o[2])
-            if len(o) > 3:  # where it is to be had: the map shows it
+            if len(o) > 3 and isinstance(o[3], str):  # where it is to be had: the map shows it
                 d.update(place=o[3])
             elif k == "gather" and o[1] in ORE_MINES:  # ore: its mine
                 d.update(place=ORE_MINES[o[1]])
@@ -180,6 +188,8 @@ def quest(qid, q, stations=()):
             d.update(place=o[2], model=o[3])
         elif k == "follow":
             d.update(place=o[2])
+        if isinstance(o[-1], dict):  # where exactly, turned how, does it stay
+            d.update(o[-1])
         objs.append(d)
     out = '[gd_resource type="Resource" script_class="QuestDefinition" format=3]\n\n'
     out += '[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'
@@ -203,6 +213,11 @@ def quest(qid, q, stations=()):
     out += "xp = %d\ncoins = %d\nitems = Dictionary[String, int](%s)\n" % (r.get("xp", 0), r.get("coin", 0), gd(r.get("items", {})))
     out += "offer = %s\nquestions = %s\naccept = %s\ndecline = %s\nwaiting = %s\ndone = %s\njournal = %s\nsummary = %s\n" % (
         arr(q["offer"]), arr(qa), s(q["accept"]), s(q["decline"]), s(q["waiting"]), arr(q["done"]), s(q["journal"]), s(q["summary"]))
+    for part in ("reads", "visions"):
+        if q.get(part):
+            out += "%s = %s\n" % (part, gd(q[part]))
+    if q.get("dressing"):
+        out += "dressing = %s\n" % gd(q["dressing"])
     if q.get("choice"):
         c = q["choice"]
         out += "choice = %s\n" % gd({"prompt": c["prompt"], "options": [[a, b, rw] for a, b, rw in c["options"]]})

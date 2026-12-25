@@ -29,6 +29,11 @@ const STORY_CH1: Dictionary = {
 	"story_wartotem_01": ["A: Hide Drum Totem", 30.0, 14.0], "story_wartotem_02": ["B: Skull Cairn", 30.0, 14.0], "story_wartotem_03": ["C: Antler Frame", 30.0, 14.0],
 	"story_burnt_01": ["Burnt Haystack", 35.0, 28.0], "story_burnt_02": ["Burnt Fence", 35.0, 28.0], "story_burnt_03": ["Burnt Cart", 35.0, 28.0],
 }
+## Chapter II.
+const STORY_CH2: Dictionary = {
+	"story_oathstone_01": ["Oath Stone", 25.0, 14.0], "story_oathstone_02": ["Oath Stone, leaning", 25.0, 14.0], "story_oathstone_03": ["Oath Stone, split", 25.0, 14.0],
+	"story_page_01": ["Page on a Block", 25.0, 40.0], "story_page_02": ["Open Book", 25.0, 40.0], "story_scroll_01": ["The Oath", 25.0, 34.0],
+}
 ## The gables of every wall material and the half pieces for the 1.5 m grid (whole model names).
 const BUILD_HALF: Dictionary = {
 	"build_gable_wattle_01": ["Wattle Gable", 30.0, 14.0], "build_gable_wattle_02": ["Wattle Peak Gable", 30.0, 14.0], "build_gable_wattle_03": ["Half Wattle Gable", 30.0, 14.0],
@@ -85,7 +90,7 @@ const STATIONS: Dictionary = {
 ## The elite enemies (chapter 9.3), then each next to its common relative.
 const ELITES: Dictionary = {
 	"alpha_wolf": ["Alpha Wolf", 40.0, 12.0], "giant_bear": ["Giant Bear", 40.0, 12.0], "goblin_shaman": ["Goblin Shaman", 25.0, 9.0], "ancient_guardian": ["Ancient Guardian", 22.0, 8.0],
-	"blighted_treant": ["Blighted Treant", 22.0, 8.0], "elder_treant": ["Elder Treant", 22.0, 8.0],
+	"blighted_treant": ["Blighted Treant", 22.0, 8.0], "elder_treant": ["Elder Treant", 22.0, 8.0], "bandit_captain": ["Garrick Vane", 26.0, 8.0],
 }
 ## Shown closed and open; the lid turns on its hinge.
 const CHESTS: Dictionary = {
@@ -182,7 +187,7 @@ func _init() -> void:
 		_run.call_deferred()
 		return
 	if sheet_name != "creatures":
-		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "build_half": BUILD_HALF, "story_ch1": STORY_CH1, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
+		models = ({"minerals": MINERALS, "plants": PLANTS, "items": ITEMS, "stations": STATIONS, "weapons": WEAPONS, "armor": ARMOR, "elites": ELITES, "build_half": BUILD_HALF, "story_ch1": STORY_CH1, "story_ch2": STORY_CH2, "treasure": CHESTS.merged(FINDS).merged(MATERIALS)}[sheet_name] as Dictionary).duplicate()
 		out = "res://docs/wildwood/wildwood_%s.png" % sheet_name if asked.begins_with("res://") else asked
 	if sheet_name == "items":
 		cell = Vector2i(480, 450)
@@ -255,7 +260,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) and not STORY_CH1.has(id) else id))
+	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) and not STORY_CH1.has(id) and not STORY_CH2.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D

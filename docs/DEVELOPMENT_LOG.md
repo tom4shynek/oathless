@@ -1,6 +1,18 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-25 – Chapter II, The Broken Oath
+
+- **Fourteen main quests** (levels 10 to 15) after The Waystone Wakes: Bram's banner to Captain Aldous, the four graves, Cuthbert's chronicle and its five pages, Ingrith's oath stones, the White Stag and the first enchanting (Wren), potions, ironwood, armour and a first rare piece (Tor), the Lantern Man at night, the Company's old camp with three visions of the past, Garrick Vane and the stolen Oath, the lit beacon. It ends pointing north to Mother Elm (Chapter III).
+- **Three stations are earned in it**: Enchanting Table, Alchemy Table, Armor Station. Only the Arcane Station still waits.
+- New: Garrick Vane (elite, level 12, Cutthroat Camp, comes back after 5 minutes; loot coins, crystal shards, leather, hunter gear); oath stones, pages, the Oath; a clearing for the old camp near the Field of Crows, opened after the forest is laid out so that nothing else moved.
+- The White Stag comes surely to Green Hollow while the quest wants its stone. A watch fire brings the night. The Lantern Man waits by day too while the story needs him.
+- **More Enchanting Stones can be made** at the Enchanting Table: 6 Crystal Shards, 3 Spirit Essence, 1 Mooncap.
+- Taken into the story, so no longer side quests: Roll Call, The Lantern on the Field, Rubbings. "Colours of the Company" of the side quests is now "Two Fields". Old journeys drop the three by themselves.
+- Tests: 569 passed (134 + 126 + 309), 0 failed. Pictures: showcase part `chapter2`.
+- Open: not played through by hand; Vane's strength and the amounts asked for are first estimates. The private Content Bible still lists the three old side quests. "Rest" of the Lantern Man (`lantern_rest`) must be squared with Chapter III, The Company's Debt.
+
+
 ## 2026-12-24 – Settings
 
 - Esc has a new button, **Settings**, and so has the title. A window in the journal's style with four parts, kept in one file for all journeys (`user://settings.cfg`), each part with "Back to defaults".

@@ -11,7 +11,7 @@ import build_quests as B  # noqa: E402
 import quest_plan as Q  # noqa: E402
 
 KIND_CZ = {"kill": "zabít", "gather": "nasbírat", "go": "dojít", "talk": "promluvit", "find": "najít", "use": "použít (E)", "build": "postavit",
-           "craft": "vyrobit", "night": "počkat na noc", "follow": "doprovodit"}
+           "craft": "vyrobit", "night": "počkat na noc", "follow": "doprovodit", "enchant": "očarovat"}
 
 
 def step(o):

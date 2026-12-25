@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_chronicle"
+giver = "aldous"
+display_name = "The Brother's Chronicle"
+level = 11
+area = "Chapter II"
+after = "story_roll_call"
+needs = ""
+receiver = "cuthbert"
+objectives = Array[Dictionary]([{"kind": "talk", "target": "cuthbert", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 200
+coins = 20
+items = Dictionary[String, int]({"health_potion": 2})
+offer = PackedStringArray("You want to know what we did up there. Everyone wants to know, and then they wish they hadn't.", "I won't say it. But it was written down. A monk marched with us and wrote everything, the weather too.", "His order sat in the Ancient Ruins. One of them is still there, I'm told. Round fellow. Talks. Ask him for the chronicle of the Company.")
+questions = PackedStringArray()
+accept = "I'll ask the monk."
+decline = "Tell me yourself."
+waiting = "The ruins, west of here. Follow the talking."
+done = PackedStringArray("The Company? The Company's chronicle! Nobody has asked me for that in - well, nobody has asked me.", "I have the cover. A splendid cover. The inside is, how shall I put it, distributed.")
+journal = "Aldous will not say what the Company did in the north, but a monk who marched with it wrote it all down. Brother Cuthbert in the Ancient Ruins may still have his chronicle."
+summary = "Ask Brother Cuthbert for the chronicle"

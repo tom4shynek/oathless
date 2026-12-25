@@ -12,7 +12,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Slow, kind, dry; calls the player 'lad' or 'lass' and every animal by a name.
 - **Greeting:** *Ah. You're up. Kettle's cold, but the fire's not.*
 - **In passing:** *Wood won't split itself.* · *Smells like rain. My knee says so too.* · *Mind the wolves past the brook.*
-- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 2), Bench and Blade (lv 2), Something to Eat (lv 3), Bram's Old Chest (lv 3), Wolves at the Fence (lv 4), A Roof for the Wanderer (lv 5), Smoke on the Hill (lv 5), Iron? (lv 6), The Waystone Wakes (lv 10), A Letter for Maud (lv 2), The Long Way Round (lv 5)
+- **Quests:** Wake Up (lv 1), Kindling (lv 1), A Fire of Your Own (lv 2), Bench and Blade (lv 2), Something to Eat (lv 3), Bram's Old Chest (lv 3), Wolves at the Fence (lv 4), A Roof for the Wanderer (lv 5), Smoke on the Hill (lv 5), Iron? (lv 6), The Waystone Wakes (lv 10), Colours of the Company (lv 10), A Letter for Maud (lv 2), The Long Way Round (lv 5)
 
 ## Maud Hollins – Widow of Hollow Farm
 
@@ -36,7 +36,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Few words, all of them about metal.
 - **Greeting:** *Iron?*
 - **In passing:** *Good iron sings.* · *Copper's soft. So are most people.* · *Hm.*
-- **Quests:** Stone and Ore (lv 6), The Furnace (lv 7), The Weapon Bench (lv 8), Iron in the Hill (lv 5), Hot Air (lv 4), The Broken Blade (lv 6), Masterwork (lv 9)
+- **Quests:** Stone and Ore (lv 6), The Furnace (lv 7), The Weapon Bench (lv 8), Hardwood from the Far Woods (lv 12), Steel of the Company (lv 13), Rare Steel (lv 13), Iron in the Hill (lv 5), Hot Air (lv 4), The Broken Blade (lv 6), Masterwork (lv 9)
 
 ## Wren – Herb-gatherer
 
@@ -48,7 +48,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Fast, curious, names every plant in Latin she made up herself.
 - **Greeting:** *Don't step on the - oh. Never mind, it'll grow back.*
 - **In passing:** *Moonflower only opens for the dark.* · *My brother says I talk to plants. They're better listeners.* · *Smell this. No - really.*
-- **Quests:** What Opens in the Dark (lv 2), Fever (lv 4), Light Underground (lv 4), Red Roots (lv 5), The Herbarium (lv 7)
+- **Quests:** Wren's Herbs (lv 12), What Opens in the Dark (lv 2), Fever (lv 4), Light Underground (lv 4), Red Roots (lv 5), The Herbarium (lv 7)
 
 ## Fenwick Moss – Fisherman of Mirror Tarn
 
@@ -120,7 +120,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Clipped, formal, remembers every name of his old company.
 - **Greeting:** *Halt. State your business. ... Oh, sit down, I'm only practising.*
 - **In passing:** *The beacon burns. Always.* · *Forty-one of us went north.* · *Stand straight. Habit.*
-- **Quests:** The Beacon Burns (lv 4), Colours of the Company (lv 6), Roll Call (lv 8), The Lantern on the Field (lv 9)
+- **Quests:** Roll Call (lv 10), The Brother's Chronicle (lv 11), The Lantern at Night (lv 14), Aldous's Shame (lv 15), The Beacon Burns (lv 4), Two Fields (lv 6)
 
 ## Sister Ysolde – Wayfarer of the old faith
 
@@ -156,7 +156,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Precise, excited by old things, impatient with new ones.
 - **Greeting:** *Don't touch the stones. Well. Touch them gently. Gently!*
 - **In passing:** *Eleven stones. There should be twelve.* · *The runes aren't words. They're directions.* · *Ink, ink, I need more ink.*
-- **Quests:** Rubbings (lv 5), The Twelfth Stone (lv 7), The Serpent's Coil (lv 8), The Old Road North (lv 11)
+- **Quests:** The White Stag (lv 12), The Twelfth Stone (lv 7), The Serpent's Coil (lv 8), The Old Road North (lv 11)
 
 ## Gideon Ashe – Last of Ashford
 
@@ -180,7 +180,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Sharp, suspicious, jokes when he's afraid.
 - **Greeting:** *Easy. I'm not with them. Not any more.*
 - **In passing:** *They'll hang me if they find me.* · *I only held the horses. Mostly.* · *Don't look at me like that.*
-- **Quests:** Rainy Day (lv 6), Wanted (lv 8), A New Name (lv 9)
+- **Quests:** The Oath Scroll (lv 15), Rainy Day (lv 6), Wanted (lv 8), A New Name (lv 9)
 
 ## Brother Cuthbert – Hermit of the Ruins
 
@@ -192,7 +192,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Jolly, rambling, quotes books nobody has heard of.
 - **Greeting:** *A guest! Mind the floor. And the ceiling. And the walls, frankly.*
 - **In passing:** *As the Third Chronicle says - or was it the fourth?* · *Every stone here had a name.* · *Bread and silence. Mostly silence.*
-- **Quests:** The Broken Chronicle (lv 4), Ring for Supper (lv 6), The Last Page (lv 8)
+- **Quests:** Pages in the Ruins (lv 11), Stones Remember (lv 11), The Broken Chronicle (lv 4), Ring for Supper (lv 6), The Last Page (lv 8)
 
 ## Mother Elm – Spirit of the Elder Oak
 
@@ -228,5 +228,5 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Echoes, repeats the end of his sentences, does not know he is dead.
 - **Greeting:** *Is it morning yet? ...yet?*
 - **In passing:** *Hold the line. ...the line.* · *Who has my banner? ...banner?* · *So cold. ...cold.*
-- **Quests:** Hold the Line (lv 9), Morning (lv 10)
+- **Quests:** Where the Company Camped (lv 14), Hold the Line (lv 9), Morning (lv 10)
 

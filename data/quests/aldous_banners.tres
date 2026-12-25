@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "aldous_banners"
 giver = "aldous"
-display_name = "Colours of the Company"
+display_name = "Two Fields"
 level = 6
 area = "Beacon Tower"
 after = "aldous_oil"
@@ -19,7 +19,7 @@ offer = PackedStringArray("Our colours fell on two fields. The Old Battlefield, 
 questions = PackedStringArray()
 accept = "Bring them home."
 decline = "Rags on sticks."
-waiting = "Two banners. Red, with a tower."
+waiting = "Two banners. Red, with the antlers."
 done = PackedStringArray("...The Grey Company stands.", "Hang one where you sleep. Hang one where you fight.")
 journal = "Aldous wants the two banners of his company back from the two battlefields."
 summary = "Recover the company's banners"

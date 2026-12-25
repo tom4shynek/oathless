@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_herbs"
+giver = "wren"
+display_name = "Wren's Herbs"
+level = 12
+area = "Chapter II"
+after = "story_stag"
+needs = ""
+receiver = "tor"
+objectives = Array[Dictionary]([{"kind": "station", "target": "alchemy_table", "count": 1, "place": "", "model": "", "label": "Make and place the Alchemy Table"}, {"kind": "craft", "target": "health_potion", "count": 2, "place": "", "model": "", "label": ""}])
+xp = 420
+coins = 30
+items = Dictionary[String, int]({"health_potion": 3})
+offer = PackedStringArray("Bloodroot, greenleaf, water. That's all a Health Potion is! People pay silver for it. Silver!", "But you need a proper Alchemy Table, not a cookpot. My brother ruined three cookpots. And one eyebrow.", "Build the table, brew two. And when you have them, go and see Tor. He was asking for you. Well, he said 'hm' in your direction.")
+questions = PackedStringArray()
+accept = "Two potions."
+decline = "I'll just try not to bleed."
+waiting = "Table first, then two potions. Stir to the left. It doesn't matter, but it feels nicer."
+done = PackedStringArray("(Tor) Smells like Wren.", "(Tor) Good. Means you'll live. Then it's worth making you proper steel.")
+journal = "Wren teaches you to make an Alchemy Table and brew Health Potions of bloodroot, greenleaf and water. When you have brewed two, see Tor at the homestead."
+summary = "Build an Alchemy Table, brew two potions"

@@ -7,6 +7,8 @@ extends Resource
 @export var members: Array[EnemyDefinition] = []
 ## A place of WorldPlaces: members stand where the place's layout (LocationLayouts "beings") puts them, the rest near.
 @export var place: String = ""
+## A leader who is there only once: nothing of this group round the place, by its outskirts.
+@export var alone: bool = false
 ## Else: "meadow", "wood" (any), "road", "water", or a kind of WorldPlaces.WOODS ("autumn", "wolfwood", "mire" ...).
 @export var habitats: PackedStringArray = []
 @export var bands: int = 1

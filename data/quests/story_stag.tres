@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+keep_items = true
+id = "story_stag"
+giver = "ingrith"
+display_name = "The White Stag"
+level = 12
+area = "Chapter II"
+after = "story_stones"
+needs = ""
+receiver = "wren"
+objectives = Array[Dictionary]([{"kind": "gather", "target": "enchanting_stone", "count": 1, "place": "green_hollow", "model": "", "label": ""}, {"kind": "station", "target": "enchanting_table", "count": 1, "place": "", "model": "", "label": "Make and place the Enchanting Table"}, {"kind": "enchant", "target": "weapon", "count": 1, "place": "", "model": "", "label": "Lay the stone's light into a weapon"}])
+xp = 600
+coins = 50
+items = Dictionary[String, int]({"bloodroot": 6, "crystal_shard": 2})
+offer = PackedStringArray("The stones answered you. Let's see whether the wood does too.", "There's a white stag. Not a deer. What the wood sends when it wants to be asked a question. He walks in Green Hollow, just north of here.", "Catch him, if he lets you, and he leaves a stone with light in it. Then make an Enchanting Table, here's how, and lay the stone's light into your weapon.", "It's the old way. From before the Company. It only works for someone the wood doesn't hate.")
+questions = PackedStringArray("Won't it hurt him?", "You can't hurt him. He's an idea with legs. He'll be back before you've washed your hands.", "What is the table for, then?", "The stag brings one stone. With the table you can make more yourself, out of crystal, spirit essence and patience.")
+accept = "Green Hollow. The white stag."
+decline = "I don't chase ideas."
+waiting = "Green Hollow. Walk slowly until you see him. Then don't."
+done = PackedStringArray("(Wren) Oh! Your - it glows. Your weapon GLOWS. Did you know it does that?", "(Wren) Ingrith wrote that you'd come. She writes with a lot of exclamation marks. She says you'll need potions where you're going, and that you'll never think of it yourself.", "(Wren) So I've picked you bloodroot. Rubra amara. I made that name up.")
+journal = "Ingrith wants to know whether the forest accepts you. Find the White Stag in Green Hollow by the Old Stones, take the stone he leaves, make and place an Enchanting Table and lay the stone's light into a weapon (drop the stone on it in the backpack). Then go to Wren at the lake cabin, she is expecting you."
+summary = "Follow the White Stag, enchant a weapon"

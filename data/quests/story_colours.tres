@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_colours"
+giver = "bram"
+display_name = "Colours of the Company"
+level = 10
+area = "Chapter II"
+after = "story_waystone"
+needs = ""
+receiver = "aldous"
+objectives = Array[Dictionary]([{"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 300
+coins = 40
+items = Dictionary[String, int]({"minor_health_potion": 3})
+offer = PackedStringArray("Now then. The banner.", "Aldous Grey, at the Beacon Tower. East, past the brook, till you see the fire on the hill. He was captain of the Company that carried it.", "Be gentle with him. He came back from the north with nobody behind him, and he has been counting them ever since.")
+questions = PackedStringArray("What happened to the Company?", "They swore something, at the old stones. Then they broke it. More than that he never told me, and I never asked twice.")
+accept = "I'll bring it to him."
+decline = "It can wait."
+waiting = "East. The tower with the fire on it. You can't miss it, that's what it's for."
+done = PackedStringArray("Halt. State your - ...", "Where did you get that? No. Don't tell me. Give it here.", "Antlers round a blade. Thirty years. I thought it burned with the rest.")
+journal = "The banner from the goblin chief's hut belonged to the Company of Captain Aldous Grey. He still keeps the Beacon Tower, far to the east. Bring him his colours."
+summary = "Bring the banner to Captain Aldous"

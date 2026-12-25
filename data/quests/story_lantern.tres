@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "story_lantern"
+giver = "aldous"
+display_name = "The Lantern at Night"
+level = 14
+area = "Chapter II"
+after = "story_rare"
+needs = ""
+receiver = "lantern_man"
+objectives = Array[Dictionary]([{"kind": "use", "target": "watch_fire", "count": 1, "place": "crows_edge", "model": "camp_fire_01", "label": "Light the watch fire, wait for the dark", "at": [0, 0], "till_night": true, "stays": true, "burns": 0.8}, {"kind": "talk", "target": "lantern_man", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 520
+coins = 0
+items = Dictionary[String, int]({"spirit_essence": 2})
+offer = PackedStringArray("An empty grave, you said. Edwin's.", "In the far west there's a field where the crows never leave. Our last stand. People say a lantern walks there at night. Up and down, like a sentry.", "I have told everyone I don't believe in ghosts. I've told them for thirty years, and I've never once gone to look.", "There is an old watch fire at the edge of the field. Light it, wait for the dark. If someone comes... be kind.")
+questions = PackedStringArray()
+accept = "I'll wait for the lantern."
+decline = "Some things are best left."
+waiting = "The far west. At night. Light the watch fire."
+done = PackedStringArray("Is it morning yet? ...yet?", "You lit the fire. Nobody lights the fire. ...the fire.", "Did Aldous send you? Is he angry? I held the line. ...the line.")
+journal = "A lantern walks the Field of Crows at night, and Edwin Grey's grave is empty. Go to the field in the far west, light the old watch fire at its edge and wait for the dark."
+summary = "Wait for the lantern on the Field of Crows"

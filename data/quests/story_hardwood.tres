@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+keep_items = true
+id = "story_hardwood"
+giver = "tor"
+display_name = "Hardwood from the Far Woods"
+level = 12
+area = "Chapter II"
+after = "story_herbs"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "gather", "target": "hardwood", "count": 8, "place": "crooked_wood", "model": "", "label": ""}])
+xp = 480
+coins = 40
+items = Dictionary[String, int]({"iron_ingot": 4})
+offer = PackedStringArray("Company steel. Learned it from the man who made theirs. Haven't made it since.", "Needs hardwood. For the frames, the hafts. Pine cracks.", "Old ironwoods. Black bark, thick as a cart. Not here. Crooked Wood, far to the west. Some in other far woods. Eight pieces.")
+questions = PackedStringArray("How do I know an ironwood?", "Hit it. If it hits back, that's one.")
+accept = "Eight pieces."
+decline = "Pine will do."
+waiting = "Black bark. Far woods. Take the good axe."
+done = PackedStringArray("Hm. Hear that? Rings like iron.", "Keep it. You'll do the work. I'll do the grumbling.")
+journal = "Tor can teach you the steel of the Company, but it needs hardwood from old ironwoods. They grow only far from home; several stand in the Crooked Wood in the west. Bring eight pieces."
+summary = "Bring eight pieces of hardwood"
