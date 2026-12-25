@@ -20,6 +20,10 @@ extends CharacterBody3D
 
 signal died(enemy: Enemy3D)
 signal attacked(enemy: Enemy3D)
+## It has seen the player: comes for him, or runs.
+signal noticed(enemy: Enemy3D)
+## It does what it does when left alone (howls, grazes).
+signal pastime_began(what: StringName)
 
 const GROUP: StringName = &"enemies_3d"
 const AWAKE: StringName = &"enemies_awake"
@@ -166,6 +170,11 @@ func set_level(lv: int) -> void:
 func experience_for(player_level: int) -> int:
 	var base: float = definition.experience() * (1.0 + 0.12 * maxi(0, level - made_for()))
 	return maxi(1, roundi(base * WorldLevels.experience_scale(level, player_level)))
+
+
+## The attack under way is its second one.
+func is_special() -> bool:
+	return _special
 
 
 func is_dead() -> bool:
@@ -427,6 +436,7 @@ func _rest() -> void:
 		_pastime_left = _anim.get_animation(definition.pastime).length
 		_wait = _pastime_left + 0.3
 		_play(definition.pastime, _pastime_left)
+		pastime_began.emit(definition.pastime)
 
 
 ## Got away: lives on where it stands if that is far from its old home's danger, else walks back.
@@ -692,6 +702,8 @@ func _show_overlay(material: Material) -> void:
 
 
 func _set_state(s: State) -> void:
+	if s in [State.CHASE, State.FLEE] and state in [State.IDLE, State.WANDER, State.RETURN]:
+		noticed.emit(self)
 	state = s
 	_state_time = 0.0
 	_pastime_left = 0.0

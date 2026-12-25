@@ -49,7 +49,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/tests/test_world3d.gd
-# ... a third of them (three such runs side by side take about half the time): add -- --part=1 (2, 3); some tests only: -- --only=cosmetics,quest_world (names of the `_test_` functions)
+# ... a part of them (four such runs side by side are the quickest): add -- --part=1 (2, 3, 4); some tests only: -- --only=cosmetics,quest_world (names of the `_test_` functions)
 # Did a change alter the picture, and how fast is it? 128 pictures at fixed places + fingerprints of everything placed (shots,data), frame costs (cost,walk); then compare two folders
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1600x900 --script res://tools/perf/world_look.gd -- --out=/abs/dir --do=shots,data
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/perf/look_compare.gd -- --a=/abs/before --b=/abs/after
@@ -105,6 +105,11 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds3.py
 # the sounds of the wood (birds, wind, brook, rain, thunder, wings, crows) → assets/audio, then re-import
 $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/audio/ambience.py
+# effects and voices: the list (docs/audio) → ElevenLabs (spends credits only with --go; the key is in .elevenlabs_key, never in git) → times of the spoken lines → menu signs by script → trimmed, levelled, cut into assets/audio/sfx and voices with data/audio/sound_bank.tres; then re-import. Raw takes: tools/audio/raw (not in git)
+python3 tools/audio/sound_plan.py; python3 tools/audio/elevenlabs.py sfx --go; python3 tools/audio/elevenlabs.py voices --go; python3 tools/audio/cut_voices.py --go
+P=$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1); $P tools/audio/signs.py; $P tools/audio/prepare.py
+# a song (wav) → assets/audio/music/home.ogg, then re-import; where and when it plays = CampMusic
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/audio/song.py -- /abs/song.wav home
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
 # the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
@@ -237,7 +242,8 @@ python3 tools/collections/build_collections.py
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool`. Combat goes through
   `HealthComponent` + `HitInfo`; never subtract HP directly.
 - Settings (Esc, or the title): one for all journeys, `user://settings.cfg`. A new one = a row in `GameSettings.PARTS` (the page draws itself from it) + what it does: in `GameSettings._apply` if it belongs to no scene, else in `WorldSettings`, or ask `GameSettings.on(id)` where it matters. Tests use their own file, `--shots=` always the defaults.
-  Keys: `GameSettings.KEYS`; never write a key's letter into the UI, draw it with `UiStyle.draw_action()`. Every sound plays on a bus: `GameSettings.bus(GameSettings.FOREST / WEATHER)`; the first music or sounds of fighting get a bus and a slider of their own.
+  Keys: `GameSettings.KEYS`; never write a key's letter into the UI, draw it with `UiStyle.draw_action()`. Every sound plays on a bus: `GameSettings.bus(GameSettings.FOREST / WEATHER / EFFECTS / SIGNS / VOICES / MUSIC)`.
+- Sounds: `SoundPlayer.at(id, where)` in the world, `SoundPlayer.tell(id)` for menus and signs, `SoundPlayer.speak(npc, words, from)` for recorded lines; safe anywhere (without a player of sounds nothing happens). What a signal can tell is wired in `GameSounds` (added by main), what flies and bursts says it itself. Loudness, reach and who makes which sound: tables in `tools/audio/prepare.py`, not in scripts. A new creature, station or skill needs its sound there (a test says so). The ears are the hero's, not the camera's.
 - New item = `ItemDefinition` in `data/items/` (icon in `assets/icons/`). New harvestable
   = `HarvestableDefinition` in `data/harvestables/` with `families_3d`. Items live only in
   the player's `Inventory`.

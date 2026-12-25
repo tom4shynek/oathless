@@ -15,3 +15,7 @@ __pycache__/
 # Private: kept on this machine only
 docs/Forest_Biome_Content_Bible_*.pdf
 docs/bible_src/
+
+# ElevenLabs: the key and the raw takes stay on this machine
+.elevenlabs_key
+tools/audio/raw/

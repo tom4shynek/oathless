@@ -11,6 +11,8 @@ signal changed()
 signal told(what: String, quest: QuestDefinition)
 ## Something was read: its heading and words (for the banner).
 signal read(heading: String, words: String)
+## A thing of a quest was used; `reads` = there was something to read on it.
+signal used(target: String, reads: bool, at: Vector3)
 ## He wants to see what a merchant sells.
 signal trade_wanted(npc: NpcDefinition)
 
@@ -599,6 +601,7 @@ func _use(offer: Dictionary) -> void:
 		var key: String = offer["thing"]
 		var q: QuestDefinition = QuestDefinition.by_id(key.get_slice("|", 0))
 		var o: Dictionary = q.objectives[key.get_slice("|", 1).to_int()]
+		used.emit(t["target"], q.reads.has(t["target"]), _ground(t["pos"]))
 		if q.reads.has(t["target"]):
 			read.emit(q.reads[t["target"]][0], q.reads[t["target"]][1])
 		if q.visions.has(t["target"]):

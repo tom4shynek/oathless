@@ -81,7 +81,8 @@ func launch(from: Vector3, to: Vector3) -> void:
 		global_position = p, 0.0, 1.0, POP_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func() -> void:
 		_landed = true
-		_age = 0.0)
+		_age = 0.0
+		SoundPlayer.at("drop_land", to, 1.0, -5.0, 0.12))
 
 
 func can_be_collected() -> bool:

@@ -9,6 +9,7 @@ extends Node3D
 ## Where a piece may go is BuildSnap's business; placing and taking down from the hammer is BuildMode's.
 
 signal changed
+signal door_moved(rec: Dictionary)
 
 ## Physics: pieces that block stand in the world's layer (1); every piece is in layer 4 so a ray can pick it.
 const PICK_LAYER: int = 8
@@ -321,6 +322,7 @@ func toggle(rec: Dictionary) -> void:
 	var pivot: Node3D = rec["pivot"]
 	var tw: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(pivot, "rotation:y", DOOR_OPEN if rec["open"] else 0.0, 0.45)
+	door_moved.emit(rec)
 	changed.emit()
 
 

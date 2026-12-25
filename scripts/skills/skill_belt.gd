@@ -6,6 +6,8 @@ extends Node
 
 signal changed
 signal used(id: String)
+## One he carries has rested.
+signal ready_again(id: String)
 ## It can't be done now; `why` is for the player's eyes ("" = it still rests).
 signal refused(slot: int, why: String)
 
@@ -37,6 +39,8 @@ func _physics_process(delta: float) -> void:
 		_rest[id] -= delta
 		if _rest[id] <= 0.0:
 			_rest.erase(id)
+			if slots.has(id):
+				ready_again.emit(id)
 	if player.input_provider == null:
 		return
 	for i: int in SLOTS:

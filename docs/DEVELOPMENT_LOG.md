@@ -1,6 +1,25 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-25 – The main song
+
+- **"Whispers of the Ancient Woods" plays at the homestead** (`CampMusic`, `assets/audio/music/home.ogg`, 3 min): it begins when the loading screen is gone, not on the title. Whole to 20 m from the middle of the clearing, gone at 46 m. Back within two minutes it goes on where it stopped, later it begins anew; after its end 90 s of the wood alone. Quieter under a talk, silent while somebody fights within 26 m.
+- Settings > Sound: a slider for music.
+- Tests: 593 passed (134 + 126 + 94 + 239), 0 failed, with the new models of the people. In the real game without a window: it swells after loading, steps back for a talk with Bram, dies away on the way out and goes on after the return.
+- Open: its loudness (-10 dB) is a first estimate; the wav it was made from is not in the project.
+
+
+## 2026-12-25 – Sounds and voices
+
+- **The game can be heard**: 156 sounds in 328 recordings (fighting, creatures, steps by the ground underfoot, gathering, making, building, doors, chests, skills, the Guardian, the Waystone, visions, windows, quests). Loops: night, the breath of the Corrupted Forest, caves and mines, fires, furnaces. Effects and steps from ElevenLabs, the 16 menu signs by our own script.
+- **18 people speak**: their greeting when a talk begins, and a line in passing to whoever walks up (13 m, at most once a minute each, one at a time). The proposals: Bram and Grimble 3 (chosen by the author), the others the one whose words came out clearest (`docs/audio/voice_takes.json`). Tansy is silent: ElevenLabs refuses a child's voice.
+- **Settings > Sound** has three more sliders: blows, steps and beasts; voices; menus and signs.
+- What is near is now heard from where the hero stands, not from the camera 24 m above him; brook and wings were turned down to match. Birds fall silent at night.
+- Elite relatives share the sounds of their kind, deeper. Not made yet (wave 2 of `docs/audio/SOUND_LIST.md`): low health, crystal and ironwood, magic plants and others; quest lines are not spoken.
+- Tests: 583 passed (134 + 126 + 94 + 229; the third part is now two, so four run side by side), 0 failed. Run in a copy of the project with the committed models of the people, as the new ones were just being made. Checked in the real game without a window (fighting six kinds of creatures, a tree felled, a talk with Bram, the Waystone, night by a fire): the right sounds, no clipping (peak 0.6).
+- Open: not listened to in play; loudness against each other is a first estimate.
+
+
 ## 2026-12-25 – Chapter II, The Broken Oath
 
 - **Fourteen main quests** (levels 10 to 15) after The Waystone Wakes: Bram's banner to Captain Aldous, the four graves, Cuthbert's chronicle and its five pages, Ingrith's oath stones, the White Stag and the first enchanting (Wren), potions, ironwood, armour and a first rare piece (Tor), the Lantern Man at night, the Company's old camp with three visions of the past, Garrick Vane and the stolen Oath, the lit beacon. It ends pointing north to Mother Elm (Chapter III).

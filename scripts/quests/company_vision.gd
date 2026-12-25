@@ -51,6 +51,7 @@ func begin(height_at: Callable) -> void:
 	light.omni_range = 7.0
 	light.position = middle + Vector3(0, 1.8, 0)
 	add_child(light)
+	SoundPlayer.at("vision_begin", light.global_position)
 	create_tween().tween_property(light, "light_energy", 1.4, FADE)
 	_fade(1.0, 0.0)
 
@@ -68,6 +69,7 @@ func _process(delta: float) -> void:
 		people[int(_says[line][0])].say("%s\n%s" % [people[int(_says[line][0])].npc.display_name, _folded(words)], _left - 0.2)
 	else:
 		set_process(false)
+		SoundPlayer.at("vision_end", global_position)
 		_fade(0.0, 1.0)
 		var tw: Tween = create_tween()
 		tw.tween_interval(FADE + 0.1)

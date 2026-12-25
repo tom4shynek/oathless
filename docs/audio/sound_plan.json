@@ -1,0 +1,6443 @@
+{
+ "sounds": [
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "sword_swing",
+   "what": "švih mečem",
+   "prompt": "fast sword swing through air, clean sharp whoosh, no impact, dry",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "dagger_swing",
+   "what": "švih dýkou",
+   "prompt": "very quick light dagger swish through air, no impact, dry",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "heavy_swing",
+   "what": "švih palice, sekery, kladiva",
+   "prompt": "heavy wooden club swung hard, deep slow whoosh, no impact, dry",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "blade_flesh",
+   "what": "čepel zasáhne tělo",
+   "prompt": "sword blade cutting into flesh and leather, short meaty slice, dry, no voice",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "blunt_flesh",
+   "what": "palice zasáhne tělo",
+   "prompt": "heavy blunt weapon thud on a body, short deep punch, dry, no voice",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "blade_wood",
+   "what": "zásah treanta",
+   "prompt": "blade biting into hard living wood, chunky crack with splinters, dry",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "blade_bone",
+   "what": "zásah kostlivce",
+   "prompt": "sword striking dry bones, brittle clatter and crack, short",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "crit_hit",
+   "what": "kritický zásah",
+   "prompt": "powerful finishing sword hit, crunchy impact with a low boom, short cinematic",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "bow_draw",
+   "what": "natažení luku",
+   "prompt": "wooden bow being drawn, string tension creak, close, dry",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "bow_shot",
+   "what": "výstřel z luku",
+   "prompt": "bow string release and arrow whoosh, snappy, dry",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "arrow_hit",
+   "what": "šíp zasáhne tělo",
+   "prompt": "arrow thudding into flesh, short, dry",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "arrow_stuck",
+   "what": "šíp ve dřevě nebo zemi",
+   "prompt": "arrow sticking into wood, thunk with short shaft vibration",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "no_arrows",
+   "what": "luk bez šípů",
+   "prompt": "empty bowstring plucked softly, dull twang",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "wand_shot",
+   "what": "střela z hůlky",
+   "prompt": "small magic lightning bolt cast from a wand, crisp electric zap with airy whoosh",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "staff_shot",
+   "what": "střela z hole",
+   "prompt": "heavy magic lightning bolt cast from a wooden staff, deep electric discharge",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "bolt_hit",
+   "what": "dopad blesku",
+   "prompt": "electric bolt impact, crackling burst with short sizzle",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Boj: zbraně hráče",
+   "source": "E",
+   "id": "shield_block",
+   "what": "rána do štítu",
+   "prompt": "weapon blocked by a wooden shield with iron rim, solid knock",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_effort",
+   "what": "úder",
+   "prompt": "young man short effort grunt while swinging a sword, no words, dry close recording",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_hurt",
+   "what": "zásah do hráče",
+   "prompt": "young man short pained grunt after being hit, no words, dry close recording",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_death",
+   "what": "pád hráče",
+   "prompt": "young man final groan and heavy fall on forest ground, no words",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_roll",
+   "what": "kotoul",
+   "prompt": "cloth and leather body roll on forest ground, quick rustle, no voice",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_low_health",
+   "what": "málo zdraví (smyčka)",
+   "prompt": "muffled slow heartbeat, low and soft, no music",
+   "loop": true,
+   "seconds": 4.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_eat",
+   "what": "jídlo",
+   "prompt": "man taking two bites of bread and swallowing, close, short",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_drink",
+   "what": "lektvar",
+   "prompt": "uncorking a small glass bottle and drinking two gulps",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Hráč (mužské citoslovce, beze slov)",
+   "source": "E",
+   "id": "hero_rise",
+   "what": "návrat do hry, Second Wind",
+   "prompt": "deep breath in with a warm rising magical shimmer, hopeful",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_grass",
+   "what": "tráva",
+   "prompt": "one single footstep on grass, soft leather boot, close, dry",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 8,
+   "wave": 1
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_leaves",
+   "what": "listí a jehličí",
+   "prompt": "one single footstep on dry forest leaves and needles, close, dry",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 8,
+   "wave": 1
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_dirt",
+   "what": "cesta, hlína",
+   "prompt": "one single footstep of a leather boot on packed dirt, close, dry",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 8,
+   "wave": 1
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_stone",
+   "what": "kámen, ruiny, jeskyně",
+   "prompt": "one single footstep of a leather boot on stone, close, dry, no echo",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 6,
+   "wave": 1
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_wood",
+   "what": "podlaha domu",
+   "prompt": "one single footstep of a leather boot on a wooden plank floor, close, dry",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 6,
+   "wave": 1
+  },
+  {
+   "group": "Kroky",
+   "source": "E",
+   "id": "step_mud",
+   "what": "bláto, mokro, nákaza",
+   "prompt": "one single footstep in wet mud, close, dry",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 6,
+   "wave": 2
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_whirlwind",
+   "what": "Whirlwind",
+   "prompt": "sword spinning in full circles, three fast heavy whooshes in a row",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_lunge",
+   "what": "Lunge",
+   "prompt": "sudden forward dash with a sword thrust, fast whoosh and steel ring",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_shield_slam",
+   "what": "Shield Slam",
+   "prompt": "heavy wooden shield slammed into a body, massive thud with iron rattle",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_war_cry",
+   "what": "War Cry",
+   "prompt": "young warrior roaring a battle cry, no words, powerful, outdoors",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_bears_challenge",
+   "what": "Bear's Challenge",
+   "prompt": "deep ghostly bear roar with magical resonance",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_fist",
+   "what": "Fist",
+   "prompt": "giant fist punch striking the ground, deep earth impact with debris",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_fan_of_knives",
+   "what": "Fan of Knives",
+   "prompt": "several throwing knives released at once, rapid metallic swishes",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_shadowstep",
+   "what": "Shadowstep",
+   "prompt": "vanishing into shadow, dark reversed whoosh with soft suction",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_smoke",
+   "what": "Smoke",
+   "prompt": "smoke bomb pop and hissing cloud spreading",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_split_shot",
+   "what": "Split Shot",
+   "prompt": "bow release with several arrows whistling away at once",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_rain_of_arrows",
+   "what": "Rain of Arrows",
+   "prompt": "volley of many arrows falling and thudding into the ground",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_ball_lightning",
+   "what": "Ball Lightning",
+   "prompt": "hovering ball of lightning, buzzing electric hum with crackles",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_chain_lightning",
+   "what": "Chain Lightning",
+   "prompt": "lightning jumping between targets, three quick electric cracks",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_storm_nova",
+   "what": "Storm Nova",
+   "prompt": "circular burst of electricity, strong discharge and thunder tail",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_falling_star",
+   "what": "Falling Star",
+   "prompt": "meteor falling with a fiery whistle, then a heavy explosion with debris",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_stone_wall",
+   "what": "Stone Wall",
+   "prompt": "stone wall rising out of the ground, grinding rock and rumble",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_entangling_roots",
+   "what": "Entangling Roots",
+   "prompt": "thick roots bursting out of soil and creaking tight",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Dovednosti",
+   "source": "E",
+   "id": "skill_healing_spring",
+   "what": "Healing Spring",
+   "prompt": "magical water spring bubbling up with a warm soft shimmer",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "axe_tree",
+   "what": "sekera do stromu",
+   "prompt": "axe chopping into a pine trunk, single solid chop, dry, forest",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 5,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "axe_ironwood",
+   "what": "sekera do ironwoodu",
+   "prompt": "axe striking extremely hard wood, single chop with a metallic ring",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 2
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "tree_fall",
+   "what": "pád stromu",
+   "prompt": "large tree cracking, falling through branches and hitting the ground",
+   "loop": false,
+   "seconds": 3.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "pick_rock",
+   "what": "krumpáč do skály",
+   "prompt": "pickaxe striking rock, single hit with small stone chips, dry",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 5,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "pick_ore",
+   "what": "krumpáč do rudy",
+   "prompt": "pickaxe striking metal ore, single hit with a bright ring",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "rock_break",
+   "what": "skála se rozpadne",
+   "prompt": "boulder breaking apart into rubble",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "pick_crystal",
+   "what": "těžba krystalu",
+   "prompt": "pickaxe striking crystal, glassy chime and small shards",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 2
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "plant_pick",
+   "what": "utržení rostliny",
+   "prompt": "hand plucking a leafy plant from soil, soft snap and rustle",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "plant_magic",
+   "what": "vzácná svítící květina",
+   "prompt": "plucking a magical flower, soft snap with a tiny sparkling chime",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 2,
+   "wave": 2
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "bush_shake",
+   "what": "keř, lesní plody",
+   "prompt": "hand rustling through a berry bush, short",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Těžba a sběr",
+   "source": "E",
+   "id": "well_water",
+   "what": "nabrání vody ze studny",
+   "prompt": "wooden bucket pulled from a stone well, rope creak and water splash",
+   "loop": false,
+   "seconds": 2.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "drop_land",
+   "what": "věc dopadne na zem",
+   "prompt": "small leather pouch dropped on grass, soft thud",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "coins",
+   "what": "mince",
+   "prompt": "small handful of old coins clinking into a pouch",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "chest_wood",
+   "what": "dřevěná truhla",
+   "prompt": "old wooden chest opening, iron latch and creaking lid",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "chest_great",
+   "what": "velká a pradávná truhla",
+   "prompt": "huge ancient chest opening, heavy stone and wood creak with a magical glow swelling",
+   "loop": false,
+   "seconds": 2.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "chest_store",
+   "what": "truhla na ukládání",
+   "prompt": "small wooden storage box opened, short soft creak",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "equip_leather",
+   "what": "oblečení koženého",
+   "prompt": "putting on leather armour, creak and buckle",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "equip_metal",
+   "what": "oblečení kovového",
+   "prompt": "putting on plate and chain armour, short metal clink",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "equip_weapon",
+   "what": "vzetí zbraně",
+   "prompt": "sword drawn from a leather scabbard, short",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Předměty a truhly",
+   "source": "E",
+   "id": "rare_find",
+   "what": "vzácný kousek",
+   "prompt": "magical treasure reveal, short warm shimmering swell, no melody",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_wood",
+   "what": "pracovní stůl",
+   "prompt": "hand saw and two hammer knocks on wood, short workshop sound",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_metal",
+   "what": "zbrojířská a zbrojní stanice",
+   "prompt": "blacksmith hammer striking hot iron on an anvil, two hits",
+   "loop": false,
+   "seconds": 1.3,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_furnace",
+   "what": "tavení",
+   "prompt": "molten metal poured with hiss and fire roar",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_cook",
+   "what": "vaření",
+   "prompt": "stew bubbling in an iron pot with a wooden spoon stir",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_alchemy",
+   "what": "alchymie",
+   "prompt": "glass vials clinking, liquid poured and fizzing",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_leather",
+   "what": "sušák na kůže",
+   "prompt": "leather hide stretched and scraped on a wooden rack",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "craft_arcane",
+   "what": "arkánová stanice",
+   "prompt": "deep arcane machine hum swelling into a magical strike",
+   "loop": false,
+   "seconds": 2.2,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "enchant_ok",
+   "what": "očarování",
+   "prompt": "weapon enchanted, rising crystalline magic ending in a bright strike",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "enchant_high",
+   "what": "očarování +7 a výš",
+   "prompt": "powerful weapon enchantment, deep magical surge with thunderous crystalline finish",
+   "loop": false,
+   "seconds": 2.8,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "fire_loop",
+   "what": "ohniště, pochodně (smyčka)",
+   "prompt": "small campfire crackling, close, calm, no wind",
+   "loop": true,
+   "seconds": 10.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "furnace_loop",
+   "what": "hořící pec (smyčka)",
+   "prompt": "stone furnace burning, low steady fire roar with bellows air",
+   "loop": true,
+   "seconds": 8.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "cauldron_loop",
+   "what": "kotlík (smyčka)",
+   "prompt": "cauldron gently simmering over a fire",
+   "loop": true,
+   "seconds": 6.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Výroba a stanice",
+   "source": "E",
+   "id": "arcane_loop",
+   "what": "arkánová stanice (smyčka)",
+   "prompt": "soft arcane energy hum with faint crystal tones",
+   "loop": true,
+   "seconds": 8.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "build_wood",
+   "what": "položení dřevěného dílu",
+   "prompt": "heavy timber beam set in place with a hammer knock",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "build_stone",
+   "what": "položení kamenného dílu",
+   "prompt": "stone block set onto stone, heavy grind and thud",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "build_small",
+   "what": "nábytek",
+   "prompt": "wooden furniture put down on a plank floor",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "build_remove",
+   "what": "rozebrání",
+   "prompt": "wooden structure taken apart, planks knocked loose",
+   "loop": false,
+   "seconds": 1.1,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "door_open",
+   "what": "dveře otevřít",
+   "prompt": "old wooden cottage door opening, latch and soft creak",
+   "loop": false,
+   "seconds": 1.0,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "door_close",
+   "what": "dveře zavřít",
+   "prompt": "wooden cottage door closing, solid thud and latch",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "gate_open",
+   "what": "brána",
+   "prompt": "large wooden palisade gate opening, heavy creak",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Stavění domu",
+   "source": "E",
+   "id": "whisper_bells",
+   "what": "zvonky ze sbírky",
+   "prompt": "small ghostly wind bells whispering in a breeze",
+   "loop": false,
+   "seconds": 4.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "wolf_growl",
+   "what": "vlk si všimne",
+   "prompt": "wolf growling low and threatening, close",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "wolf_bite",
+   "what": "vlk útočí",
+   "prompt": "wolf snarling and snapping its jaws, short attack",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "wolf_hurt",
+   "what": "vlk zasažen",
+   "prompt": "wolf yelping in pain, short",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "wolf_death",
+   "what": "vlk padne",
+   "prompt": "wolf last whimper and body falling on leaves",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "wolf_howl",
+   "what": "vytí",
+   "prompt": "lone wolf howling in a forest at night, distant echo",
+   "loop": false,
+   "seconds": 4.0,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "bear_notice",
+   "what": "medvěd si všimne",
+   "prompt": "large brown bear huffing and growling, close",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "bear_attack",
+   "what": "medvěd útočí",
+   "prompt": "bear roaring while striking with its paw",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "bear_hurt",
+   "what": "medvěd zasažen",
+   "prompt": "bear grunting in pain, short",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "bear_death",
+   "what": "medvěd padne",
+   "prompt": "huge bear last groan and heavy fall",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "boar_attack",
+   "what": "kanec útočí",
+   "prompt": "wild boar squealing and charging, hooves on dirt",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "boar_hurt",
+   "what": "kanec zasažen",
+   "prompt": "wild boar short pained squeal",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "boar_death",
+   "what": "kanec padne",
+   "prompt": "wild boar final squeal and fall",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "deer_alarm",
+   "what": "jelen se lekne",
+   "prompt": "deer short alarm bark and hooves running away on grass",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "deer_death",
+   "what": "jelen padne",
+   "prompt": "deer soft last breath and body falling on grass",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "rabbit_hurt",
+   "what": "zajíc",
+   "prompt": "small hare squeak, very short",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "spider_notice",
+   "what": "pavouk si všimne",
+   "prompt": "giant spider hissing with clicking legs",
+   "loop": false,
+   "seconds": 1.3,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "spider_attack",
+   "what": "pavouk útočí, plive",
+   "prompt": "giant spider spitting a web, wet hiss and snap",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "spider_death",
+   "what": "pavouk padne",
+   "prompt": "giant spider screech and legs curling, wet crunch",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "stag_appear",
+   "what": "bílý jelen se zjeví",
+   "prompt": "ethereal white stag appearing, soft magical shimmer with a distant noble call",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Zvířata",
+   "source": "E",
+   "id": "stag_vanish",
+   "what": "bílý jelen zmizí",
+   "prompt": "spirit dissolving into light, airy sparkling fade",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "goblin_notice",
+   "what": "goblin si všimne",
+   "prompt": "goblin shrieking an alarm, raspy gibberish, no real words",
+   "loop": false,
+   "seconds": 1.1,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "goblin_attack",
+   "what": "goblin útočí",
+   "prompt": "goblin raspy attack snarl, short, no words",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "goblin_hurt",
+   "what": "goblin zasažen",
+   "prompt": "goblin squealing in pain, short",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 4,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "goblin_death",
+   "what": "goblin padne",
+   "prompt": "goblin dying croak and small body falling",
+   "loop": false,
+   "seconds": 1.1,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "goblin_cast",
+   "what": "šaman a mág čarují",
+   "prompt": "goblin shaman chanting harsh gibberish, then a fire spell igniting",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "chief_roar",
+   "what": "goblin chief",
+   "prompt": "huge goblin chief bellowing a war roar, deep and brutal, no words",
+   "loop": false,
+   "seconds": 2.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "chief_death",
+   "what": "goblin chief padne",
+   "prompt": "huge goblin chief dying roar and massive fall",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "bandit_notice",
+   "what": "bandita si všimne",
+   "prompt": "rough man short aggressive shout, no clear words",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "bandit_attack",
+   "what": "bandita útočí",
+   "prompt": "rough man combat grunt while striking",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "bandit_hurt",
+   "what": "bandita zasažen",
+   "prompt": "rough man pained grunt",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "bandit_death",
+   "what": "bandita padne",
+   "prompt": "rough man dying groan and body falling in armour",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "skeleton_notice",
+   "what": "kostlivec vstane",
+   "prompt": "skeleton rising from the ground, bones rattling with a hollow breath",
+   "loop": false,
+   "seconds": 1.6,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "skeleton_attack",
+   "what": "kostlivec útočí",
+   "prompt": "skeleton lunging, dry bone rattle and hollow hiss",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "skeleton_death",
+   "what": "kostlivec se rozpadne",
+   "prompt": "skeleton collapsing into a pile of bones",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "slime_move",
+   "what": "sliz skáče",
+   "prompt": "wet slime blob hopping, squelch",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "slime_attack",
+   "what": "sliz útočí",
+   "prompt": "slime blob lunging, thick wet splat",
+   "loop": false,
+   "seconds": 0.7,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "slime_death",
+   "what": "sliz pukne",
+   "prompt": "slime blob bursting, big wet splash",
+   "loop": false,
+   "seconds": 1.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "treant_wake",
+   "what": "treant se probudí",
+   "prompt": "ancient tree monster waking, deep wood creaking and a low groan",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "treant_attack",
+   "what": "treant útočí",
+   "prompt": "tree monster swinging a huge branch arm, creak, whoosh and slam",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "treant_hurt",
+   "what": "treant zasažen",
+   "prompt": "tree monster deep wooden groan with cracking bark",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "treant_death",
+   "what": "treant padne",
+   "prompt": "giant tree monster dying, long wooden groan, splitting trunk and crash",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "roots_burst",
+   "what": "kořeny ze země",
+   "prompt": "thick roots breaking out of the ground, soil burst and snap",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "ground_shock",
+   "what": "úder do země",
+   "prompt": "giant fists slamming the ground, deep shockwave with debris",
+   "loop": false,
+   "seconds": 1.4,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "fireball",
+   "what": "letící ohnivá koule",
+   "prompt": "fireball whooshing past",
+   "loop": false,
+   "seconds": 1.0,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Příšery a lidé",
+   "source": "E",
+   "id": "fireball_hit",
+   "what": "výbuch ohnivé koule",
+   "prompt": "fireball exploding, short fiery burst",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_wake",
+   "what": "probuzení",
+   "prompt": "colossal corrupted forest guardian waking, earth trembling, ancient wood and stone groaning into a roar",
+   "loop": false,
+   "seconds": 5.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_roar",
+   "what": "řev při změně fáze",
+   "prompt": "colossal forest guardian roaring in rage and grief, deep, layered with cracking wood",
+   "loop": false,
+   "seconds": 4.0,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_step",
+   "what": "krok",
+   "prompt": "colossal creature footstep, ground shaking thud",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_claw",
+   "what": "úder drápy",
+   "prompt": "colossal wooden claws sweeping through air and tearing the ground",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_hurt",
+   "what": "zásah",
+   "prompt": "colossal forest guardian short deep groan with cracking bark",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Strážce (boss)",
+   "source": "E",
+   "id": "guardian_death",
+   "what": "smrt",
+   "prompt": "colossal forest guardian falling to its knees, long sorrowful groan, crashing down, earth settling to silence",
+   "loop": false,
+   "seconds": 8.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "waystone_gather",
+   "what": "Waystone: nabíjení",
+   "prompt": "ancient standing stone awakening, low hum rising with blue magical energy",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "waystone_arrive",
+   "what": "Waystone: přílet",
+   "prompt": "magical teleport arrival, airy burst and glittering sparks settling",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "oath_stone",
+   "what": "dotyk Kamene přísahy",
+   "prompt": "old rune stone answering a touch, deep stone resonance with whispering breath, no words",
+   "loop": false,
+   "seconds": 3.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "vision_begin",
+   "what": "začne vize minulosti",
+   "prompt": "entering a ghostly memory, reversed airy swell, cold and distant",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "vision_end",
+   "what": "vize zmizí",
+   "prompt": "ghostly memory fading away like breath",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "seal_lit",
+   "what": "rozsvícení pečeti, kapitola III",
+   "prompt": "ancient seal lighting up, dark tension released into warm choir-like glow",
+   "loop": false,
+   "seconds": 4.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "totem_fall",
+   "what": "pád goblinského totemu",
+   "prompt": "wooden skull totem toppling, bones and fire spilling on the ground",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "beacon_lit",
+   "what": "zapálení Beacon Tower",
+   "prompt": "huge signal beacon igniting, great whoosh of flame",
+   "loop": false,
+   "seconds": 2.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "banner_raise",
+   "what": "vztyčení vlajky",
+   "prompt": "large cloth banner raised on a pole, rope and flapping in wind",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "page_read",
+   "what": "stránka, svitek",
+   "prompt": "old parchment page unrolled",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "big_bell",
+   "what": "zvon z jezera a věže",
+   "prompt": "large old bronze bell struck once, long decay",
+   "loop": false,
+   "seconds": 5.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "trap_snap",
+   "what": "past",
+   "prompt": "iron bear trap snapping shut",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "friend_chirp",
+   "what": "duchovní společník",
+   "prompt": "small friendly spirit creature, tiny warm glowing chirp",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 3,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "sheep",
+   "what": "ovce u Maud",
+   "prompt": "single sheep bleating on a farm",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 2,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "dog_bark",
+   "what": "pes Biscuit",
+   "prompt": "small happy dog barking twice",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 2,
+   "wave": 2
+  },
+  {
+   "group": "Kouzlo, příběh, svět",
+   "source": "E",
+   "id": "merchant_bell",
+   "what": "obchodník poblíž",
+   "prompt": "small travelling merchant handbell ringing twice",
+   "loop": false,
+   "seconds": 1.2,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_night",
+   "what": "noc v lese",
+   "prompt": "quiet forest night, crickets, distant owl, soft air, no music",
+   "loop": true,
+   "seconds": 20.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_blight",
+   "what": "nakažený les",
+   "prompt": "sick corrupted forest, low droning wind, creaking dead wood, faint whispers, no music",
+   "loop": true,
+   "seconds": 20.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_cave",
+   "what": "jeskyně a doly",
+   "prompt": "deep cave ambience, slow water drips, low air, no music",
+   "loop": true,
+   "seconds": 15.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_goblin_camp",
+   "what": "goblinský tábor",
+   "prompt": "distant goblin camp, crackling fires, muffled drums and raspy chatter",
+   "loop": true,
+   "seconds": 15.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_lake",
+   "what": "jezera a rybníky",
+   "prompt": "calm lake shore, small gentle waves and reeds",
+   "loop": true,
+   "seconds": 12.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "amb_hollow",
+   "what": "doupě Strážce",
+   "prompt": "vast hollow, slow giant breathing under the earth, dread, no music",
+   "loop": true,
+   "seconds": 15.0,
+   "variants": 1,
+   "wave": 2
+  },
+  {
+   "group": "Prostředí (smyčky)",
+   "source": "E",
+   "id": "owl",
+   "what": "sova",
+   "prompt": "single owl hoot at night, distant",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 2,
+   "wave": 2
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_hover",
+   "what": "najetí myší",
+   "prompt": "soft tick",
+   "loop": false,
+   "seconds": 0.1,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_click",
+   "what": "kliknutí",
+   "prompt": "soft wooden click",
+   "loop": false,
+   "seconds": 0.1,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_open",
+   "what": "otevření okna",
+   "prompt": "leather book opening",
+   "loop": false,
+   "seconds": 0.4,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_close",
+   "what": "zavření okna",
+   "prompt": "leather book closing",
+   "loop": false,
+   "seconds": 0.3,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_move",
+   "what": "přesun předmětu",
+   "prompt": "small pouch tap",
+   "loop": false,
+   "seconds": 0.2,
+   "variants": 2,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "ui_refused",
+   "what": "nejde to",
+   "prompt": "dull double knock",
+   "loop": false,
+   "seconds": 0.3,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "pickup",
+   "what": "sebrání předmětu",
+   "prompt": "short pop",
+   "loop": false,
+   "seconds": 0.2,
+   "variants": 3,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "heal",
+   "what": "uzdravení",
+   "prompt": "two warm tones",
+   "loop": false,
+   "seconds": 0.6,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "skill_ready",
+   "what": "dovednost připravena",
+   "prompt": "tiny chime",
+   "loop": false,
+   "seconds": 0.3,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "level_up",
+   "what": "nová úroveň",
+   "prompt": "rising harp chord",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "talent",
+   "what": "nový talent",
+   "prompt": "short chord",
+   "loop": false,
+   "seconds": 0.9,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "quest_new",
+   "what": "nový úkol",
+   "prompt": "two notes up",
+   "loop": false,
+   "seconds": 1.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "quest_step",
+   "what": "splněný krok",
+   "prompt": "one note",
+   "loop": false,
+   "seconds": 0.5,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "quest_done",
+   "what": "hotový úkol",
+   "prompt": "short fanfare on harp",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "discover",
+   "what": "objevené místo",
+   "prompt": "soft open chord",
+   "loop": false,
+   "seconds": 1.8,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "collection_done",
+   "what": "hotová sbírka",
+   "prompt": "bell arpeggio",
+   "loop": false,
+   "seconds": 2.0,
+   "variants": 1,
+   "wave": 1
+  },
+  {
+   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
+   "source": "S",
+   "id": "recipe_new",
+   "what": "nový recept",
+   "prompt": "quill and one note",
+   "loop": false,
+   "seconds": 0.8,
+   "variants": 1,
+   "wave": 1
+  }
+ ],
+ "music": [
+  {
+   "id": "title",
+   "what": "titulní obrazovka",
+   "prompt": "solo cello and harp over a soft choir, melancholic folk fantasy, slow, hopeful at the end",
+   "seconds": 90
+  },
+  {
+   "id": "day",
+   "what": "putování ve dne",
+   "prompt": "sparse acoustic folk ambient, wooden flute, harp and warm strings, calm forest",
+   "seconds": 120
+  },
+  {
+   "id": "night",
+   "what": "noc",
+   "prompt": "very sparse dark ambient folk, low strings, distant flute, lonely but safe",
+   "seconds": 120
+  },
+  {
+   "id": "battle",
+   "what": "boj",
+   "prompt": "tense folk battle music, frame drums, low strings, fast ostinato, loopable",
+   "seconds": 75
+  },
+  {
+   "id": "blight",
+   "what": "nakažený les",
+   "prompt": "dread ambient, detuned strings, breath and creaking wood, no rhythm",
+   "seconds": 120
+  },
+  {
+   "id": "boss",
+   "what": "Strážce",
+   "prompt": "epic tragic boss music, heavy drums, low choir, grieving cello melody",
+   "seconds": 120
+  },
+  {
+   "id": "ending",
+   "what": "konec příběhu",
+   "prompt": "tender release, solo cello theme returning with full strings and harp",
+   "seconds": 90
+  }
+ ],
+ "voices": {
+  "bram": "man of 75, warm gravelly voice, slow and dry, English West Country accent, kind",
+  "aldous": "man of 65, retired captain, clipped formal British voice, grief held under discipline",
+  "tor": "man of 45, very deep quiet voice, northern English, almost no emotion",
+  "maud": "woman of 45, brisk farmer, northern English, blunt but warm",
+  "grimble": "small male goblin, squeaky, sly, nervous, raspy; not human",
+  "cuthbert": "man of 55, round jolly monk, rambling, educated British",
+  "ingrith": "woman of 50, sharp precise scholar, light Scandinavian accent, impatient",
+  "wren": "woman of 22, fast, curious, bright, light Irish accent",
+  "edric": "man of 50, quiet trapper, low dry Scottish voice",
+  "lantern_man": "man of 35, distant hollow ghost voice, lost and gentle, soft echo; the brother of Aldous",
+  "rook": "man of 25, quick, streetwise, joking out of fear, London accent",
+  "mother_elm": "ancient female tree spirit, very low, slow, vast and tender",
+  "ysolde": "woman of 40, soft slow nun, soothing",
+  "nan": "woman of 80, bog witch, cackling, then suddenly wise",
+  "tansy": "girl of 9, loud and brave (played by an adult voice actor style, stylised)",
+  "fenwick": "man of 60, old fisherman, whispery and dreamy",
+  "gideon": "man of 45, flat, tired, broken by loss",
+  "hobb": "man of 40, cheerful pushy salesman",
+  "silas": "man of 50, warm unhurried showman, smiling",
+  "pell": "boy of 8, sulky and quick (stylised)",
+  "anselm": "man of 50, monk who wrote the chronicle, calm at first, shaken at the end",
+  "narrator": "low neutral storyteller's voice for things that are read",
+  "hale": "man of 40, tired soldier",
+  "brennick": "man of 35, gruff honest soldier",
+  "thomas_wyle": "man of 22, young worried soldier",
+  "garrick_vane": "man of 30, smooth cold soldier, greedy"
+ },
+ "lines": [
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_offer_0",
+   "text": "Ah. You're up. Thought the forest had kept you."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_offer_1",
+   "text": "Found you by the brook three nights back. No pack, no boots worth the name, and a cut on your head like someone meant it."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_offer_2",
+   "text": "You don't remember? No. They never do, the ones the wood spits out."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_offer_3",
+   "text": "Well. First things first. Bring me a bucket from the well. Water, then talk."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_done_0",
+   "text": "Good. Cold as a miser's heart, that well."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_done_1",
+   "text": "Eat these. And take this - my old sword. Carried it a long time ago, for people who didn't deserve it."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wake_up_done_2",
+   "text": "The wolves have been bold this year. Don't go into the trees with empty hands."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wolves_offer_0",
+   "text": "Hear that? Not yet. You will."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wolves_offer_1",
+   "text": "Every night this month they come down to the fence. More each time, and the big grey one behind them."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wolves_offer_2",
+   "text": "Wait for dark. Stand by the yard. Don't let them past the well."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wolves_done_0",
+   "text": "Whole pack, and the old grey leader with them. They won't be back."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_wolves_done_1",
+   "text": "You've a fighter's hands, lad. I wonder whose. Here, these were Wren's. Drink one if the next ones bite."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_iron_offer_0",
+   "text": "That mark on the banner. Antlers round a blade. I carried a blade under it once."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_iron_offer_1",
+   "text": "The Company. Captain Aldous Grey's men. They swore an oath to this wood, and they broke it, and the wood has not forgotten."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_iron_offer_2",
+   "text": "If goblins are carrying their colours now, something's stirring that I don't like. And a stone axe won't answer it."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_iron_offer_3",
+   "text": "Go and see Tor at the smithy, round the back of the yard. Big man. Says one word an hour. Make it count."
+  },
+  {
+   "set": "A",
+   "who": "tor",
+   "id": "story_iron_done_0",
+   "text": "Iron?"
+  },
+  {
+   "set": "A",
+   "who": "tor",
+   "id": "story_iron_done_1",
+   "text": "...Bram sent you. Goblins. Hm."
+  },
+  {
+   "set": "A",
+   "who": "tor",
+   "id": "story_iron_done_2",
+   "text": "You'll need a blade. I'll need ore."
+  },
+  {
+   "set": "A",
+   "who": "maud",
+   "id": "story_burnt_offer_0",
+   "text": "The haystacks. The cart. They've burnt the lower fields."
+  },
+  {
+   "set": "A",
+   "who": "maud",
+   "id": "story_burnt_offer_1",
+   "text": "Goblins. In daylight. They've never come so close."
+  },
+  {
+   "set": "A",
+   "who": "maud",
+   "id": "story_burnt_offer_2",
+   "text": "Go and look. If they're still about - well. You've a sword now."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_scared_rock_done_0",
+   "text": "Grimble is not here. Grimble is a rock."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_scared_rock_done_2",
+   "text": "A rock that knows the back way. A rock that HATES the new totems."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_offer_0",
+   "text": "Three totems. Skulls on poles, fire in the middle. By the watchtowers. Kick them over. Spill the fire. Then the goblins remember they are small."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_offer_1",
+   "text": "But the Chief stays loud. Biggest goblin, by the big fire. He has the old flag, the one with antlers. He says it makes him a king of men."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_offer_2",
+   "text": "The flag is in his long hut, at the back. Take it all in one go. Totems, Chief, flag. Grimble will wait here. Being a rock. A brave rock."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_done_0",
+   "text": "No more fire! No more Chief! And you have it! The antler flag!"
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_done_1",
+   "text": "Take it to the old man. Old men know old flags."
+  },
+  {
+   "set": "A",
+   "who": "grimble",
+   "id": "story_chief_done_2",
+   "text": "And - thank you. From the rock."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_waystone_offer_0",
+   "text": "So it is the Company's. Antlers round a blade. I'd hoped never to see it again."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_waystone_offer_1",
+   "text": "There's one who'd know how it came to goblin hands. Aldous Grey, the old captain. He keeps the Beacon Tower, far to the east, and his own counsel."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_waystone_offer_2",
+   "text": "It's a long road. You'll want a short way back. The old stone by the yard - the Waystone. Put your hand on it with me, and it'll know you."
+  },
+  {
+   "set": "A",
+   "who": "bram",
+   "id": "story_waystone_offer_3",
+   "text": "After that, any time you're lost, look for it on your map. It'll bring you home."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_colours_done_0",
+   "text": "Halt. State your - ..."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_colours_done_1",
+   "text": "Where did you get that? No. Don't tell me. Give it here."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_colours_done_2",
+   "text": "Antlers round a blade. Thirty years. I thought it burned with the rest."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_offer_0",
+   "text": "Forty-one of us went north. I have thirty-seven names on the wall. Four are missing."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_offer_1",
+   "text": "They lie on the Old Battlefield, up the valley. I have not been back. I... the stairs, you understand. My knees."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_offer_2",
+   "text": "Read me their names. And if the dead there still walk, see that they lie down. That's an order. ...That's a request."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_done_0",
+   "text": "Hale. Brennick. Thomas Wyle."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_done_1",
+   "text": "...Grey. Edwin Grey. My brother."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_done_2",
+   "text": "An empty grave? Then he... no. No. Take this helm, it was made for a man with a future."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_roll_call_done_3",
+   "text": "Forty-one. The roll call is done. Forty-one, and not one of them knows why. I do."
+  },
+  {
+   "set": "A",
+   "who": "cuthbert",
+   "id": "story_pages_done_0",
+   "text": "Oh. Oh dear. I had always supposed the ending was missing because it was dull."
+  },
+  {
+   "set": "A",
+   "who": "cuthbert",
+   "id": "story_pages_done_1",
+   "text": "They swore an Oath with the forest. And then they burned it. The forest, I mean. And so also the Oath."
+  },
+  {
+   "set": "A",
+   "who": "cuthbert",
+   "id": "story_pages_done_2",
+   "text": "That is what is wrong in the north! It isn't a sickness. It's grief. The Guardian is grieving."
+  },
+  {
+   "set": "A",
+   "who": "cuthbert",
+   "id": "story_pages_done_3",
+   "text": "Take these, they were in the cover. There is one who knows the oath stones better than I. Ingrith. She'll be rude. It means she's interested."
+  },
+  {
+   "set": "A",
+   "who": "ingrith",
+   "id": "story_stones_done_0",
+   "text": "You touched them. All three. With your hand. On the SIGN?"
+  },
+  {
+   "set": "A",
+   "who": "ingrith",
+   "id": "story_stones_done_1",
+   "text": "And they spoke. They haven't spoken to me in nine years, and they speak to the first person who walks in with mud on their boots."
+  },
+  {
+   "set": "A",
+   "who": "ingrith",
+   "id": "story_stones_done_2",
+   "text": "...Of course. They can't speak to anyone who is bound to something. Bound to a lord, a house, a book. You swore nothing to nobody. You're oathless."
+  },
+  {
+   "set": "A",
+   "who": "ingrith",
+   "id": "story_stones_done_3",
+   "text": "Do you understand what that means? No. Nor do I. Yet."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_lantern_offer_0",
+   "text": "An empty grave, you said. Edwin's."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_lantern_offer_1",
+   "text": "In the far west there's a field where the crows never leave. Our last stand. People say a lantern walks there at night. Up and down, like a sentry."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_lantern_offer_2",
+   "text": "I have told everyone I don't believe in ghosts. I've told them for thirty years, and I've never once gone to look."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_lantern_offer_3",
+   "text": "There is an old watch fire at the edge of the field. Light it, wait for the dark. If someone comes... be kind."
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "story_lantern_done_0",
+   "text": "Is it morning yet? ...yet?"
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "story_lantern_done_1",
+   "text": "You lit the fire. Nobody lights the fire. ...the fire."
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "story_lantern_done_2",
+   "text": "Did Aldous send you? Is he angry? I held the line. ...the line."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_scroll_done_0",
+   "text": "...That is my signature. That one, there. The ink ran, because it rained, and we all laughed."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_scroll_done_1",
+   "text": "'We will take what we need, and no more.' I could recite it in my sleep. I do."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_scroll_done_2",
+   "text": "And Vane? ...I see. Forty-one, then. All of them."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_offer_0",
+   "text": "The page is torn, isn't it? In the monk's book. Where it says who gave the order."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_offer_1",
+   "text": "I tore it out. It was me. I stood in front of forty men and told them to burn what they had sworn to keep."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_offer_2",
+   "text": "Edwin said no. He took his lantern and went to stand between the fire and the trees. I called it desertion. I have been waiting thirty years for someone to come and say it to my face."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_offer_3",
+   "text": "No? Then do one thing for me. Raise the colours, out there where everyone can see them. And light the beacon. Not for the war. For them."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_done_0",
+   "text": "There. Edwin always said it looked like a small sun."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_done_1",
+   "text": "Listen. The Guardian of the wood isn't dead. It's mad with grief, up there in the north, and the blight is its weeping. The Oath can be sworn again, but not by a soldier."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_done_2",
+   "text": "There's one who was there before all of us. Mother Elm, at the Elder Oak. If the wood can still forgive, she'll know how to ask."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "story_shame_done_3",
+   "text": "Go when you're strong enough. And, wanderer. Thank you for not saying anything kind."
+  },
+  {
+   "set": "A",
+   "who": "hale",
+   "id": "vision_fire_0",
+   "text": "Three weeks without rain. One spark and it all goes."
+  },
+  {
+   "set": "A",
+   "who": "thomas_wyle",
+   "id": "vision_fire_1",
+   "text": "That's what the captain said. Only he didn't say it like a warning."
+  },
+  {
+   "set": "A",
+   "who": "brennick",
+   "id": "vision_fire_2",
+   "text": "We took our helmets off to those trees, Tom. I'm not setting fire to them."
+  },
+  {
+   "set": "A",
+   "who": "thomas_wyle",
+   "id": "vision_fire_3",
+   "text": "He'll ask us at dawn. What do we say?"
+  },
+  {
+   "set": "A",
+   "who": "hale",
+   "id": "vision_fire_4",
+   "text": "What we always say. Yes, Captain."
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "vision_tent_0",
+   "text": "You gave your word, Aldous. At the stones. I was standing next to you."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "vision_tent_1",
+   "text": "I gave forty-one men my word first. That I'd bring them home."
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "vision_tent_2",
+   "text": "Then bring them home. Tonight. Leave the wood be."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "vision_tent_3",
+   "text": "It's one wood, Edwin. It will grow back."
+  },
+  {
+   "set": "A",
+   "who": "lantern_man",
+   "id": "vision_tent_4",
+   "text": "Not to us, it won't."
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "vision_table_0",
+   "text": "Put the Oath on the fire, Vane. There's no Oath any more."
+  },
+  {
+   "set": "A",
+   "who": "garrick_vane",
+   "id": "vision_table_1",
+   "text": "Burn it? With the wood's own seal on it?"
+  },
+  {
+   "set": "A",
+   "who": "aldous",
+   "id": "vision_table_2",
+   "text": "That's an order."
+  },
+  {
+   "set": "A",
+   "who": "garrick_vane",
+   "id": "vision_table_3",
+   "text": "...Yes, Captain."
+  },
+  {
+   "set": "A",
+   "who": "garrick_vane",
+   "id": "vision_table_4",
+   "text": "A thing like that will be worth something one day."
+  },
+  {
+   "set": "A",
+   "who": "anselm",
+   "id": "read_chronicle_page_1",
+   "text": "They swore it at three stones: take no more than you need, and the wood will keep your borders."
+  },
+  {
+   "set": "A",
+   "who": "anselm",
+   "id": "read_chronicle_page_2",
+   "text": "The Guardian came to hear it. The men took off their helmets. So did the horses, nearly."
+  },
+  {
+   "set": "A",
+   "who": "anselm",
+   "id": "read_chronicle_page_3",
+   "text": "The enemy hides among the trees. There is talk in the camp that trees burn."
+  },
+  {
+   "set": "A",
+   "who": "anselm",
+   "id": "read_chronicle_page_4",
+   "text": "It burned three days. On the fourth something in the north began to scream, and has not stopped."
+  },
+  {
+   "set": "A",
+   "who": "anselm",
+   "id": "read_chronicle_page_5",
+   "text": "The order was given at dawn, by - and there the page is torn."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_company_grave_1",
+   "text": "He carried the water. He gave most of it away."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_company_grave_2",
+   "text": "He sang on the march. Badly, and always."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_company_grave_3",
+   "text": "The youngest of us. Seventeen."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_company_grave_4",
+   "text": "The stone is there. The grave is empty."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_oath_stone_1",
+   "text": "We will take what we need, and no more."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_oath_stone_2",
+   "text": "And the wood will keep our borders, as if they were its own."
+  },
+  {
+   "set": "C",
+   "who": "narrator",
+   "id": "read_oath_stone_3",
+   "text": "It is split from top to bottom. You hear only wind, and far away, something weeping."
+  },
+  {
+   "set": "B",
+   "who": "aldous",
+   "id": "aldous_greeting",
+   "text": "Halt. State your business. ... Oh, sit down, I'm only practising."
+  },
+  {
+   "set": "B",
+   "who": "aldous",
+   "id": "aldous_idle_1",
+   "text": "The beacon burns. Always."
+  },
+  {
+   "set": "B",
+   "who": "aldous",
+   "id": "aldous_idle_2",
+   "text": "Forty-one of us went north."
+  },
+  {
+   "set": "B",
+   "who": "aldous",
+   "id": "aldous_idle_3",
+   "text": "Stand straight. Habit."
+  },
+  {
+   "set": "B",
+   "who": "bram",
+   "id": "bram_greeting",
+   "text": "Ah. You're up. Kettle's cold, but the fire's not."
+  },
+  {
+   "set": "B",
+   "who": "bram",
+   "id": "bram_idle_1",
+   "text": "Wood won't split itself."
+  },
+  {
+   "set": "B",
+   "who": "bram",
+   "id": "bram_idle_2",
+   "text": "Smells like rain. My knee says so too."
+  },
+  {
+   "set": "B",
+   "who": "bram",
+   "id": "bram_idle_3",
+   "text": "Mind the wolves past the brook."
+  },
+  {
+   "set": "B",
+   "who": "cuthbert",
+   "id": "cuthbert_greeting",
+   "text": "A guest! Mind the floor. And the ceiling. And the walls, frankly."
+  },
+  {
+   "set": "B",
+   "who": "cuthbert",
+   "id": "cuthbert_idle_1",
+   "text": "As the Third Chronicle says - or was it the fourth?"
+  },
+  {
+   "set": "B",
+   "who": "cuthbert",
+   "id": "cuthbert_idle_2",
+   "text": "Every stone here had a name."
+  },
+  {
+   "set": "B",
+   "who": "cuthbert",
+   "id": "cuthbert_idle_3",
+   "text": "Bread and silence. Mostly silence."
+  },
+  {
+   "set": "B",
+   "who": "edric",
+   "id": "edric_greeting",
+   "text": "You walk loud. Wolves hear that."
+  },
+  {
+   "set": "B",
+   "who": "edric",
+   "id": "edric_idle_1",
+   "text": "Snow's early this year."
+  },
+  {
+   "set": "B",
+   "who": "edric",
+   "id": "edric_idle_2",
+   "text": "Hides don't tan themselves."
+  },
+  {
+   "set": "B",
+   "who": "edric",
+   "id": "edric_idle_3",
+   "text": "Something big walks the north ridge."
+  },
+  {
+   "set": "B",
+   "who": "fenwick",
+   "id": "fenwick_greeting",
+   "text": "Shh. They're listening."
+  },
+  {
+   "set": "B",
+   "who": "fenwick",
+   "id": "fenwick_idle_1",
+   "text": "The big one's still down there."
+  },
+  {
+   "set": "B",
+   "who": "fenwick",
+   "id": "fenwick_idle_2",
+   "text": "Never trust a still pond."
+  },
+  {
+   "set": "B",
+   "who": "fenwick",
+   "id": "fenwick_idle_3",
+   "text": "Heron's been at my lines again."
+  },
+  {
+   "set": "B",
+   "who": "gideon",
+   "id": "gideon_greeting",
+   "text": "Nothing left here. Go on."
+  },
+  {
+   "set": "B",
+   "who": "gideon",
+   "id": "gideon_idle_1",
+   "text": "They came at night."
+  },
+  {
+   "set": "B",
+   "who": "gideon",
+   "id": "gideon_idle_2",
+   "text": "Lissa would be twelve now."
+  },
+  {
+   "set": "B",
+   "who": "gideon",
+   "id": "gideon_idle_3",
+   "text": "Ash gets everywhere."
+  },
+  {
+   "set": "B",
+   "who": "grimble",
+   "id": "grimble_greeting",
+   "text": "Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock."
+  },
+  {
+   "set": "B",
+   "who": "grimble",
+   "id": "grimble_idle_1",
+   "text": "Chief threw Grimble out. For eating. One goat. ONE."
+  },
+  {
+   "set": "B",
+   "who": "grimble",
+   "id": "grimble_idle_2",
+   "text": "Shiny? You have shiny?"
+  },
+  {
+   "set": "B",
+   "who": "grimble",
+   "id": "grimble_idle_3",
+   "text": "Grimble knows the back way."
+  },
+  {
+   "set": "B",
+   "who": "hobb",
+   "id": "hobb_greeting",
+   "text": "Friend! You look like someone who needs a ladle."
+  },
+  {
+   "set": "B",
+   "who": "hobb",
+   "id": "hobb_idle_1",
+   "text": "Pots! Rope! Wisdom, cheap!"
+  },
+  {
+   "set": "B",
+   "who": "hobb",
+   "id": "hobb_idle_2",
+   "text": "The road's been unkind this year."
+  },
+  {
+   "set": "B",
+   "who": "hobb",
+   "id": "hobb_idle_3",
+   "text": "Everything has a price. Mine are fair-ish."
+  },
+  {
+   "set": "B",
+   "who": "ingrith",
+   "id": "ingrith_greeting",
+   "text": "Don't touch the stones. Well. Touch them gently. Gently!"
+  },
+  {
+   "set": "B",
+   "who": "ingrith",
+   "id": "ingrith_idle_1",
+   "text": "Eleven stones. There should be twelve."
+  },
+  {
+   "set": "B",
+   "who": "ingrith",
+   "id": "ingrith_idle_2",
+   "text": "The runes aren't words. They're directions."
+  },
+  {
+   "set": "B",
+   "who": "ingrith",
+   "id": "ingrith_idle_3",
+   "text": "Ink, ink, I need more ink."
+  },
+  {
+   "set": "B",
+   "who": "lantern_man",
+   "id": "lantern_man_greeting",
+   "text": "Is it morning yet? ...yet?"
+  },
+  {
+   "set": "B",
+   "who": "lantern_man",
+   "id": "lantern_man_idle_1",
+   "text": "Hold the line. ...the line."
+  },
+  {
+   "set": "B",
+   "who": "lantern_man",
+   "id": "lantern_man_idle_2",
+   "text": "Who has my banner? ...banner?"
+  },
+  {
+   "set": "B",
+   "who": "lantern_man",
+   "id": "lantern_man_idle_3",
+   "text": "So cold. ...cold."
+  },
+  {
+   "set": "B",
+   "who": "maud",
+   "id": "maud_greeting",
+   "text": "If you've come to eat, you've come to work. Both, ideally."
+  },
+  {
+   "set": "B",
+   "who": "maud",
+   "id": "maud_idle_1",
+   "text": "Seven sheep. Were nine."
+  },
+  {
+   "set": "B",
+   "who": "maud",
+   "id": "maud_idle_2",
+   "text": "That fence won't mend itself."
+  },
+  {
+   "set": "B",
+   "who": "maud",
+   "id": "maud_idle_3",
+   "text": "Bread's tomorrow."
+  },
+  {
+   "set": "B",
+   "who": "mother_elm",
+   "id": "mother_elm_greeting",
+   "text": "Little warm one. You smell of smoke and iron."
+  },
+  {
+   "set": "B",
+   "who": "mother_elm",
+   "id": "mother_elm_idle_1",
+   "text": "Roots hear what leaves forget."
+  },
+  {
+   "set": "B",
+   "who": "mother_elm",
+   "id": "mother_elm_idle_2",
+   "text": "The heart of the wood is sick."
+  },
+  {
+   "set": "B",
+   "who": "mother_elm",
+   "id": "mother_elm_idle_3",
+   "text": "Sit. Be still. Longer."
+  },
+  {
+   "set": "B",
+   "who": "nan",
+   "id": "nan_greeting",
+   "text": "Ooh, a visitor who knocks. Rare as a toad's teeth."
+  },
+  {
+   "set": "B",
+   "who": "nan",
+   "id": "nan_idle_1",
+   "text": "Bogs remember everything."
+  },
+  {
+   "set": "B",
+   "who": "nan",
+   "id": "nan_idle_2",
+   "text": "My sisters went sour. I went sideways."
+  },
+  {
+   "set": "B",
+   "who": "nan",
+   "id": "nan_idle_3",
+   "text": "Don't drink the green water. Or do. Ha."
+  },
+  {
+   "set": "B",
+   "who": "rook",
+   "id": "rook_greeting",
+   "text": "Easy. I'm not with them. Not any more."
+  },
+  {
+   "set": "B",
+   "who": "rook",
+   "id": "rook_idle_1",
+   "text": "They'll hang me if they find me."
+  },
+  {
+   "set": "B",
+   "who": "rook",
+   "id": "rook_idle_2",
+   "text": "I only held the horses. Mostly."
+  },
+  {
+   "set": "B",
+   "who": "rook",
+   "id": "rook_idle_3",
+   "text": "Don't look at me like that."
+  },
+  {
+   "set": "B",
+   "who": "silas",
+   "id": "silas_greeting",
+   "text": "Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly."
+  },
+  {
+   "set": "B",
+   "who": "silas",
+   "id": "silas_idle_1",
+   "text": "New wares every morning. Old jokes every evening."
+  },
+  {
+   "set": "B",
+   "who": "silas",
+   "id": "silas_idle_2",
+   "text": "I walk by day, I sell by lantern."
+  },
+  {
+   "set": "B",
+   "who": "silas",
+   "id": "silas_idle_3",
+   "text": "A coin is only metal until you meet me."
+  },
+  {
+   "set": "B",
+   "who": "tansy",
+   "id": "tansy_greeting",
+   "text": "Are you a knight? You look like a knight. A muddy one."
+  },
+  {
+   "set": "B",
+   "who": "tansy",
+   "id": "tansy_idle_1",
+   "text": "Biscuit! BISCUIT!"
+  },
+  {
+   "set": "B",
+   "who": "tansy",
+   "id": "tansy_idle_2",
+   "text": "I'm not scared of goblins. Much."
+  },
+  {
+   "set": "B",
+   "who": "tansy",
+   "id": "tansy_idle_3",
+   "text": "Pell says the stones talk at night."
+  },
+  {
+   "set": "B",
+   "who": "tor",
+   "id": "tor_greeting",
+   "text": "Iron?"
+  },
+  {
+   "set": "B",
+   "who": "tor",
+   "id": "tor_idle_1",
+   "text": "Good iron sings."
+  },
+  {
+   "set": "B",
+   "who": "tor",
+   "id": "tor_idle_2",
+   "text": "Copper's soft. So are most people."
+  },
+  {
+   "set": "B",
+   "who": "tor",
+   "id": "tor_idle_3",
+   "text": "Hm."
+  },
+  {
+   "set": "B",
+   "who": "wren",
+   "id": "wren_greeting",
+   "text": "Don't step on the - oh. Never mind, it'll grow back."
+  },
+  {
+   "set": "B",
+   "who": "wren",
+   "id": "wren_idle_1",
+   "text": "Moonflower only opens for the dark."
+  },
+  {
+   "set": "B",
+   "who": "wren",
+   "id": "wren_idle_2",
+   "text": "My brother says I talk to plants. They're better listeners."
+  },
+  {
+   "set": "B",
+   "who": "wren",
+   "id": "wren_idle_3",
+   "text": "Smell this. No - really."
+  },
+  {
+   "set": "B",
+   "who": "ysolde",
+   "id": "ysolde_greeting",
+   "text": "Peace on your road. The trees noticed you before I did."
+  },
+  {
+   "set": "B",
+   "who": "ysolde",
+   "id": "ysolde_idle_1",
+   "text": "Listen. The wood breathes in."
+  },
+  {
+   "set": "B",
+   "who": "ysolde",
+   "id": "ysolde_idle_2",
+   "text": "Every shrine is a promise someone kept."
+  },
+  {
+   "set": "B",
+   "who": "ysolde",
+   "id": "ysolde_idle_3",
+   "text": "The blight is a fever, not a death."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_offer_0",
+   "text": "The shamans put up war totems. Big ones. Skulls and fire. Since then - so many goblins. All angry. All the time."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_offer_1",
+   "text": "The totems make them brave. Brave goblins are stupid goblins. Stupid goblins burn farms."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_offer_2",
+   "text": "Grimble knows a hole in the palisade. Behind the thorns. Come. Quiet. Quieter than that."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_questions_1",
+   "text": "The Chief threw Grimble out. For one goat. ONE. Grimble remembers."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_waiting_0",
+   "text": "Quiet!"
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_done_0",
+   "text": "Here. Through here. Grimble goes no further."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_done_1",
+   "text": "Take the wand. Grimble stole it. From a shaman. He was mean."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_back_way_done_2",
+   "text": "Grimble will be a rock again now. Out here. Far away."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_offer_0",
+   "text": "Bare hands won't fell a tree. You need tools."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_offer_1",
+   "text": "Put up a workbench. A plank on two stumps, nothing grand. Your own hands will do, same as the fire. Set it wherever you mean to work."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_offer_2",
+   "text": "Then a stone axe and a stone pick. Flint-knapping's in your fingers somewhere, you'll see."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_questions_1",
+   "text": "Branches for the haft, a good stone for the head, fibre to lash it. Same as every tool since the first one."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_waiting_0",
+   "text": "Bench first, then the axe, then the pick."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_done_0",
+   "text": "Now you can take wood from a living tree. Thank it, if you're the kind."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_bench_done_1",
+   "text": "And the pick's for stone and ore. The hills have plenty. Some of it bites back."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_burnt_questions_1",
+   "text": "The sheep ran. The hands ran. I'd have run, if I'd been quicker."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_burnt_waiting_0",
+   "text": "Mind the embers. And the goblins in them."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_burnt_done_0",
+   "text": "Tracks? Small feet, going north."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_burnt_done_1",
+   "text": "...There's a goblin who hides by the old palisade. Grimble. Eats my turnips and thinks I don't know."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_burnt_done_2",
+   "text": "If anyone knows why they've grown so bold, it's him. Go and frighten him. Gently."
+  },
+  {
+   "set": "C",
+   "who": "lantern_man",
+   "id": "story_camp_offer_0",
+   "text": "I remember where we slept. Before. ...before."
+  },
+  {
+   "set": "C",
+   "who": "lantern_man",
+   "id": "story_camp_offer_1",
+   "text": "The fires are cold, but they still talk, if you put your hand in the ashes. ...the ashes."
+  },
+  {
+   "set": "C",
+   "who": "lantern_man",
+   "id": "story_camp_offer_2",
+   "text": "Come. I'll show you the way. I have the lantern. ...the lantern."
+  },
+  {
+   "set": "C",
+   "who": "lantern_man",
+   "id": "story_camp_waiting_0",
+   "text": "Stay by the light. ...the light."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_camp_done_0",
+   "text": "Whoa. Easy. You smell like a graveyard. Where have you BEEN?"
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_camp_done_1",
+   "text": "Vane? Garrick Vane? Keep your voice down!"
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_camp_done_2",
+   "text": "He runs Cutthroat Camp. Has done since before I was born. Wears half a dead captain's armour and a red cloak, and there's a tube on his belt nobody's allowed to touch."
+  },
+  {
+   "set": "C",
+   "who": "grimble",
+   "id": "story_chief_waiting_0",
+   "text": "Grimble smells fire. Grimble hears shouting. Is it done? All of it?"
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_chronicle_offer_0",
+   "text": "You want to know what we did up there. Everyone wants to know, and then they wish they hadn't."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_chronicle_offer_1",
+   "text": "I won't say it. But it was written down. A monk marched with us and wrote everything, the weather too."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_chronicle_offer_2",
+   "text": "His order sat in the Ancient Ruins. One of them is still there, I'm told. Round fellow. Talks. Ask him for the chronicle of the Company."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_chronicle_waiting_0",
+   "text": "The ruins, west of here. Follow the talking."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_chronicle_done_0",
+   "text": "The Company? The Company's chronicle! Nobody has asked me for that in - well, nobody has asked me."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_chronicle_done_1",
+   "text": "I have the cover. A splendid cover. The inside is, how shall I put it, distributed."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_colours_offer_0",
+   "text": "Now then. The banner."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_colours_offer_1",
+   "text": "Aldous Grey, at the Beacon Tower. East, past the brook, till you see the fire on the hill. He was captain of the Company that carried it."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_colours_offer_2",
+   "text": "Be gentle with him. He came back from the north with nobody behind him, and he has been counting them ever since."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_colours_questions_1",
+   "text": "They swore something, at the old stones. Then they broke it. More than that he never told me, and I never asked twice."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_colours_waiting_0",
+   "text": "East. The tower with the fire on it. You can't miss it, that's what it's for."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_offer_0",
+   "text": "My father built his first fire out in the clearing there. Good place. But it's your fire - put it where you like."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_offer_1",
+   "text": "Stones in a ring, branches in a cone, grass in the heart. You need no bench for that, only hands."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_offer_2",
+   "text": "Make it on your Crafting page. Then find it in your pack, say \"Build\", and set it down."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_questions_1",
+   "text": "Fire's warmth, fire's food, fire's company. A man with a fire isn't lost. Just far from home."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_waiting_0",
+   "text": "Stones, branches, dry grass. Then set it down where you'd like to sit."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_done_0",
+   "text": "Now that's a proper fire."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_fire_done_1",
+   "text": "Here - a bit of meat. Hold it over the flames, not in them. People get that wrong."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_offer_0",
+   "text": "Furnace."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_offer_1",
+   "text": "Stone, and coal to wake it. Your workbench will do for the making. Set it where you like. Not by the straw."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_offer_2",
+   "text": "Then ingots. Iron and copper. Watch the colour, not the clock."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_questions_1",
+   "text": "Hot enough that the iron forgets it was a rock."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_waiting_0",
+   "text": "It's not hot yet."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_done_0",
+   "text": "Good ingots. Mostly."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_furnace_done_1",
+   "text": "A blade needs a grip. Grip needs leather. Edric, the trapper. Tell him Tor sent you. He'll ignore that."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_offer_0",
+   "text": "Company steel. Learned it from the man who made theirs. Haven't made it since."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_offer_1",
+   "text": "Needs hardwood. For the frames, the hafts. Pine cracks."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_offer_2",
+   "text": "Old ironwoods. Black bark, thick as a cart. Not here. Crooked Wood, far to the west. Some in other far woods. Eight pieces."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_questions_1",
+   "text": "Hit it. If it hits back, that's one."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_waiting_0",
+   "text": "Black bark. Far woods. Take the good axe."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_done_0",
+   "text": "Hm. Hear that? Rings like iron."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hardwood_done_1",
+   "text": "Keep it. You'll do the work. I'll do the grumbling."
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_herbs_offer_0",
+   "text": "Bloodroot, greenleaf, water. That's all a Health Potion is! People pay silver for it. Silver!"
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_herbs_offer_1",
+   "text": "But you need a proper Alchemy Table, not a cookpot. My brother ruined three cookpots. And one eyebrow."
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_herbs_offer_2",
+   "text": "Build the table, brew two. And when you have them, go and see Tor. He was asking for you. Well, he said 'hm' in your direction."
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_herbs_waiting_0",
+   "text": "Table first, then two potions. Stir to the left. It doesn't matter, but it feels nicer."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_herbs_done_0",
+   "text": "Smells like Wren."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_herbs_done_1",
+   "text": "Good. Means you'll live. Then it's worth making you proper steel."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_offer_0",
+   "text": "Tor sent you? Tor doesn't send. Tor points."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_offer_1",
+   "text": "Leather, then. Hides from what you hunt, stretched on a rack and left to the smoke and the patience."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_offer_2",
+   "text": "I'll show you the knots for a rack. Make it at your bench, put it up at your place - I won't have you dripping on my floor."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_offer_3",
+   "text": "No need to walk back up here after. The leather's for Tor. Bring it to him."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_questions_1",
+   "text": "Deer, boar, wolves. Anything with a coat. Skin it clean or don't bother."
+  },
+  {
+   "set": "C",
+   "who": "edric",
+   "id": "story_hides_waiting_0",
+   "text": "Hides don't tan themselves. Neither do hunters."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hides_done_0",
+   "text": "Leather. Supple. Edric's knots."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hides_done_1",
+   "text": "He sent two more hides down for you. That's Edric being friendly."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_hides_done_2",
+   "text": "Now. A blade."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_iron_questions_1",
+   "text": "Another night, lad. It's a long story and I'm a short-winded man. Iron first."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_iron_questions_3",
+   "text": "Smith. Came here after the war with a hammer and no past. Like you, near enough."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_iron_waiting_0",
+   "text": "The smithy. Follow the sound of nothing much."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_lantern_waiting_0",
+   "text": "The far west. At night. Light the watch fire."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_offer_0",
+   "text": "Ore."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_offer_1",
+   "text": "Copper, green rock. Iron, red rock. Coal, black. Three old mines round here, one for each. They're on your map."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_offer_2",
+   "text": "A lot. Keep it. You'll smelt it yourself."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_questions_1",
+   "text": "Copper mine south, iron west, coal north. Somebody sits in each. Rocks glint when you're close. Bring a pick."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_questions_3",
+   "text": "A sword is mostly mistakes."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_waiting_0",
+   "text": "Hm. More."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_done_0",
+   "text": "Good ore. Heavy."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_ore_done_1",
+   "text": "Keep it. Now you build a fire hot enough to eat it."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_pages_offer_0",
+   "text": "The wind took the pages, you see. And then the skeletons took the wind's side."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_pages_offer_1",
+   "text": "Five of them, somewhere between these walls. They read them, I think. Or they sit on them. It's hard to tell with skeletons."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_pages_offer_2",
+   "text": "Bring me the five and I'll put them in order. Ordering things is most of what a monk does."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_pages_questions_1",
+   "text": "Brother Anselm. He joined the Company for the walking. A great walker. Not, in the end, a great runner."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_pages_waiting_0",
+   "text": "Paper, about so big, writing on it. The writing is the important part."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_offer_0",
+   "text": "There you are. Tor says you've a sword now. Tor says six words a year, so I'm impressed."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_offer_1",
+   "text": "A sword won't feed you. Put up a proper hearth at your place - a pot, a hook, a bit of iron."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_offer_2",
+   "text": "Then make me three stews. Greens, meat, water. The farm hands are eating bark."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_questions_1",
+   "text": "You can burn things at your fire. Cooking's different."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_waiting_0",
+   "text": "Greens, meat, water. And salt if you love me."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_done_0",
+   "text": "Now that's a stew."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_pantry_done_1",
+   "text": "...Smoke. Do you smell it? That's not my chimney. That's the fields."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_rare_offer_0",
+   "text": "Now the real thing. Rare steel. You don't make it new. You take a good piece and make it better."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_rare_offer_1",
+   "text": "Those gloves, say. Iron and hardwood on top, at the Armor Station. Or your blade, at the Weapon Station."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_rare_offer_2",
+   "text": "One piece. Then show it to Aldous. He'll know what he's looking at. Might even talk."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_rare_questions_1",
+   "text": "The gloves are easiest, you have all it takes. But any rare weapon or armour will do. Blue name, not green."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_rare_waiting_0",
+   "text": "Good piece, iron, hardwood. Blue name. Then Aldous."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_rare_done_0",
+   "text": "That's Company work. I'd know that edge in the dark."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_rare_done_1",
+   "text": "Tor made it? You made it? ...Then you've read the chronicle. I can see it on you."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_rare_done_2",
+   "text": "Sit down. There's something I should have asked somebody to do thirty years ago."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_roll_call_questions_1",
+   "text": "Because I know what I would find. Next question."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_roll_call_questions_3",
+   "text": "Antlers for the forest, a blade for us. It used to be a leaf. Somebody thought a blade looked better."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_roll_call_waiting_0",
+   "text": "Four names, soldier. I'll wait. I'm good at it."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_scared_rock_offer_0",
+   "text": "Behind the goblin camp, where the palisade turns its back on the woods."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_scared_rock_offer_1",
+   "text": "There's a rock there that isn't a rock. It has ears. One and a half."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_scared_rock_offer_2",
+   "text": "His name's Grimble. Be kind. He's more frightened of them than we are."
+  },
+  {
+   "set": "C",
+   "who": "maud",
+   "id": "story_scared_rock_waiting_0",
+   "text": "Look for the rock that shivers."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_offer_0",
+   "text": "So that's what he keeps in his chest. An oath. I had a bet on teeth."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_offer_1",
+   "text": "Vane's down there, in the middle of the camp, with everybody who'd like to be Vane one day. He throws three knives at once and he hits like a falling barn."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_offer_2",
+   "text": "Put him down and the rest won't know what to do. The scroll's in the old field chest with the red cloth. The tube on his belt is just for show. I looked. Once."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_questions_1",
+   "text": "I'll come with you in spirit. My spirit's very brave."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_questions_3",
+   "text": "He throws when you're far off. So don't be far off. And drink something first."
+  },
+  {
+   "set": "C",
+   "who": "rook",
+   "id": "story_scroll_waiting_0",
+   "text": "Still breathing? Him, I mean. And you."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_shame_questions_1",
+   "text": "Because you never swore anything. You're the only one I've met who can't be disappointed in me."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_shame_questions_3",
+   "text": "Not by me. An oath can't be mended by the one who broke it. But perhaps by someone who has none."
+  },
+  {
+   "set": "C",
+   "who": "aldous",
+   "id": "story_shame_waiting_0",
+   "text": "The colours. And the fire. Take your time, they've waited longer."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_offer_0",
+   "text": "The stones answered you. Let's see whether the wood does too."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_offer_1",
+   "text": "There's a white stag. Not a deer. What the wood sends when it wants to be asked a question. He walks in Green Hollow, just north of here."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_offer_2",
+   "text": "Catch him, if he lets you, and he leaves a stone with light in it. Then make an Enchanting Table, here's how, and lay the stone's light into your weapon."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_offer_3",
+   "text": "It's the old way. From before the Company. It only works for someone the wood doesn't hate."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_questions_1",
+   "text": "You can't hurt him. He's an idea with legs. He'll be back before you've washed your hands."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_questions_3",
+   "text": "The stag brings one stone. With the table you can make more yourself, out of crystal, spirit essence and patience."
+  },
+  {
+   "set": "C",
+   "who": "ingrith",
+   "id": "story_stag_waiting_0",
+   "text": "Green Hollow. Walk slowly until you see him. Then don't."
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_stag_done_0",
+   "text": "Oh! Your - it glows. Your weapon GLOWS. Did you know it does that?"
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_stag_done_1",
+   "text": "Ingrith wrote that you'd come. She writes with a lot of exclamation marks. She says you'll need potions where you're going, and that you'll never think of it yourself."
+  },
+  {
+   "set": "C",
+   "who": "wren",
+   "id": "story_stag_done_2",
+   "text": "So I've picked you bloodroot. Rubra amara. I made that name up."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_offer_0",
+   "text": "Weapon Station you have. Now the other half."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_offer_1",
+   "text": "Armor Station. Stone, wood, fibre. Then two pieces of armour. Any two. Leather, cloth, iron, I don't judge."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_offer_2",
+   "text": "I do judge. Make them good."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_waiting_0",
+   "text": "Station. Two pieces. Then talk."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_done_0",
+   "text": "Turn round. ...Straps are crooked."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_steel_done_1",
+   "text": "First ones always are. Here. Company gloves. Look how they did it."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_stones_offer_0",
+   "text": "Three stones, it says. The Oath was sworn at three stones, so that no single storm could forget it."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_stones_offer_1",
+   "text": "One is right here! I've been hanging my washing on it. The second is in the ring on the plateau above your village. The third stands with the Old Stones, in the east."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_stones_offer_2",
+   "text": "Put your hand on each, in that order, and listen. Then tell Ingrith, she lives among the last ones. Don't mention the washing."
+  },
+  {
+   "set": "C",
+   "who": "cuthbert",
+   "id": "story_stones_waiting_0",
+   "text": "Here, then the ring on the plateau, then the Old Stones. Hand flat. Listen."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_offer_0",
+   "text": "Berries fill the mouth, not the belly."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_offer_1",
+   "text": "Hares in the meadows - quick, but stupid as turnips. Two of them."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_offer_2",
+   "text": "Then roast the meat at your fire. You'll want food in you before the night."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_questions_1",
+   "text": "Swing it, lad. The hare won't complain. Well. Not for long."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_waiting_0",
+   "text": "The meadows. Look for the ears."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_done_0",
+   "text": "Smells like supper. Smells like living."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_supper_done_1",
+   "text": "Here, a couple of bandages. For the night. You'll see."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_offer_0",
+   "text": "There's an old chest about the yard. Hasn't been opened since before you were born."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_offer_1",
+   "text": "My old leathers are in it. Went with the sword, once."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_offer_2",
+   "text": "Put them on. A sword's no use to a man who bleeds from every bramble."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_questions_1",
+   "text": "I was a lot of things. Most of them I'd rather not be again. Go on, fetch it."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_waiting_0",
+   "text": "Somewhere about the yard. The lid sticks."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_done_0",
+   "text": "Still fits you, near enough. Some things keep."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_sword_done_1",
+   "text": "Now you look like someone the wood should worry about."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_wake_up_questions_1",
+   "text": "The Old Homestead. Mine. Edge of the Wildwood. Nearest neighbour's Maud, up the path, and she'd tell you I'm the nearest nuisance."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_wake_up_questions_3",
+   "text": "Bram. Kept this place forty years. Kept bees, kept goats, kept my mouth shut. The bees are gone. The goats too."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_wake_up_waiting_0",
+   "text": "The well's right there, lad. Rope, bucket, pull."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_waystone_questions_1",
+   "text": "Older than the Company, older than me. It remembers the ones who belong here. Now it'll remember you."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_waystone_waiting_0",
+   "text": "The stone, lad. Hand on it. It won't bite."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_waystone_done_0",
+   "text": "There. Feel that? It knows you now."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_waystone_done_1",
+   "text": "Rest a while. Then take that banner east, to the Beacon Tower. Aldous will want to see it. Or he'll want to burn it. Either way."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_offer_0",
+   "text": "Bench."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_offer_1",
+   "text": "Iron in the vice, timber under it. Make it at your workbench. Put it where there's room to swing."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_offer_2",
+   "text": "A copper sword first. Then fold it. Fold it again. That's the one you keep."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_questions_1",
+   "text": "So it bends and doesn't break. Like people should."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_waiting_0",
+   "text": "I don't hear the hammer."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_done_0",
+   "text": "Hm."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_done_1",
+   "text": "...Good blade."
+  },
+  {
+   "set": "C",
+   "who": "tor",
+   "id": "story_weapons_done_2",
+   "text": "Maud's been asking for you. Something about bread. Go."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_wolves_questions_1",
+   "text": "Old meat. And I've a lamp they don't like. But lamps go out."
+  },
+  {
+   "set": "C",
+   "who": "bram",
+   "id": "story_wolves_waiting_0",
+   "text": "Dark's when they come. Keep the sword in your hand."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_offer_0",
+   "text": "Our colours fell on two fields. The Old Battlefield, and the Field of Crows."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_offer_1",
+   "text": "A company without its colours is just men waiting to die."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_offer_2",
+   "text": "Bring them home, soldier."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_waiting_0",
+   "text": "Two banners. Red, with the antlers."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_done_0",
+   "text": "...The Grey Company stands."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_banners_done_1",
+   "text": "Hang one where you sleep. Hang one where you fight."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_offer_0",
+   "text": "The beacon must burn. That was the order."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_offer_1",
+   "text": "Resin, wood, coal. I'm sixty and the stairs are eighty."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_offer_2",
+   "text": "Bring it up. Feed the fire. Then we'll talk like soldiers."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_questions_1",
+   "text": "My commander. Thirty years ago. He never took it back."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_waiting_0",
+   "text": "The fire's low, soldier."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_done_0",
+   "text": "There. See it? You can see it from three valleys."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "aldous_oil_done_1",
+   "text": "A shield. Mine. I don't need one any more."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_offer_0",
+   "text": "You can't stay by my fire forever. A body needs its own."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_offer_1",
+   "text": "Bare hands, then. Fallen branches, stones off the ground, fibre from the tall grass, a fistful of dry grass for tinder."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_offer_2",
+   "text": "Pick them up with E. The wood gives to anyone who bends down. Keep it all - you'll need every scrap."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_questions_1",
+   "text": "Meadows, sunny side. Pull it, don't cut it. Grows back quicker."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_questions_3",
+   "text": "Because I've one axe and one back, and both are old. You'll make your own soon enough."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_waiting_0",
+   "text": "Branches, stones, fibre, grass. The wood's full of them."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_done_0",
+   "text": "Ha. That's a start of a woodpile."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_firewood_done_1",
+   "text": "Keep hold of it. Now we make you a fire."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_offer_0",
+   "text": "I'd like to see the pond once more. Where Elsa and I used to sit."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_offer_1",
+   "text": "My legs are worse than my memory. Walk with me?"
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_offer_2",
+   "text": "Slowly. Wolves don't usually bother old men. Usually."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_waiting_0",
+   "text": "The pond's not going anywhere. Neither am I. Yet."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_done_0",
+   "text": "Forty years we sat here."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_last_walk_done_1",
+   "text": "This was hers. She'd want it worn, not kept in a box."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_letter_offer_0",
+   "text": "Do an old man a favour."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_letter_offer_1",
+   "text": "Take this to Maud at Hollow Farm. No, you may not read it."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_letter_offer_2",
+   "text": "...It's about turnips. Mostly."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_letter_waiting_0",
+   "text": "Go on, she won't bite. Hard."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "bram_letter_done_0",
+   "text": "Turnips? Ha. The old goat."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "bram_letter_done_1",
+   "text": "...Tell him yes. And tell him he still owes me a dance."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_offer_0",
+   "text": "You can't sleep on my floor forever. My dog wants it back."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_offer_1",
+   "text": "Make yourself a hammer at the workbench. A Builder's Bench too, you know how now. Then wood blocks at that one."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_offer_2",
+   "text": "Two floors, six walls, a roof. Doesn't need to be pretty. Mine wasn't, first time."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_offer_3",
+   "text": "Build it near here. I'll come and laugh at it."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_questions_1",
+   "text": "Hammer in hand, pick a piece, click where the ground's green. R turns it. X takes it down if you mess up."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_questions_3",
+   "text": "Logs cut square. The bench makes ten at a go. Walls eat them like goats eat washing."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_waiting_0",
+   "text": "Hammer, bench, blocks. Walls first, then the roof. Unless you're a bird."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_done_0",
+   "text": "Well now. It leans a bit."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_roof_done_1",
+   "text": "...They all lean a bit. Here, a bed. And thatch, for when the rain finds the holes."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_offer_0",
+   "text": "See that smoke? Up on the plateau, by the old ruins."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_offer_1",
+   "text": "Nobody lives there. Nobody good."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_offer_2",
+   "text": "Have a look. Don't be a hero about it. Well. Be a small hero."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_waiting_0",
+   "text": "Smoke's still there. Mind the goblins: a whole pack of them, by the look of it."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_done_0",
+   "text": "Goblins. On my hill."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_done_1",
+   "text": "And they've a banner with them, you say? Torn, old, with a mark on it..."
+  },
+  {
+   "set": "D",
+   "who": "bram",
+   "id": "bram_smoke_done_2",
+   "text": "...I know that mark. Sit down, lad. There's a story you'd best hear, and a smith you'd best meet."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_offer_0",
+   "text": "There was a bell here once. The tower fell. The bell, remarkably, did not."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_offer_1",
+   "text": "Build me four walls and two pillars to hang it on."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_offer_2",
+   "text": "Every hermit needs a bell. Otherwise who calls him to supper?"
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_waiting_0",
+   "text": "Four walls, two pillars. Stone, if you love me."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_done_0",
+   "text": "Ah. Supper."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_bell_tower_done_1",
+   "text": "Candelabra. It was the abbot's. He won't mind. He's been dead two hundred years."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_offer_0",
+   "text": "The last page is in the Fallen Spires. The sister ruin. I'm sure of it. Fairly sure."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_offer_1",
+   "text": "Ten fragments should do it."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_offer_2",
+   "text": "Then I'll know how it ends. Every story should be allowed to end."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_waiting_0",
+   "text": "West. The spires."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_done_0",
+   "text": "'...and when the Grove sleeps, a wanderer will wake it.'"
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_chronicle_done_1",
+   "text": "...Huh. Well, that's either you or a coincidence. Take the ring either way."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_offer_0",
+   "text": "Fragments! Of tablets! Carved by people far cleverer than I."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_offer_1",
+   "text": "They lie all over the ruins. And the skeletons sit on them, rudely."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_offer_2",
+   "text": "Five, and I'll read you the first page of the world."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_waiting_0",
+   "text": "Fragments are flat, carved, and usually under something heavy."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_done_0",
+   "text": "'In the beginning was the Grove, and the Grove was green.' Ha! I KNEW it."
+  },
+  {
+   "set": "D",
+   "who": "cuthbert",
+   "id": "cuthbert_fragments_done_1",
+   "text": "Have a bookcase. I have nothing to put in it either."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_offer_0",
+   "text": "I killed a she-bear in Grizzly Dell. She had a cub."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_offer_1",
+   "text": "I didn't know. I swear I didn't know."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_offer_2",
+   "text": "Find it. I'll raise it till it can fend. Don't laugh."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_questions_1",
+   "text": "I've had worse housemates. My brother, for one."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_waiting_0",
+   "text": "Small. Brown. Probably hiding. Probably hungry."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_done_0",
+   "text": "Look at him. Angry little thing."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_bear_widow_done_1",
+   "text": "I'll call him Penance. Take the dagger - his mother's claw. Seems right."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_moonfang_offer_0",
+   "text": "East. Moonfang Den. The pack that took my brother's hand."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_moonfang_offer_1",
+   "text": "Three alphas lead it. Old ones."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_moonfang_offer_2",
+   "text": "I'm not asking for revenge. I'm asking for quiet."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_moonfang_waiting_0",
+   "text": "East. Follow the howling."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_moonfang_done_1",
+   "text": "Quiet. Thank you. Hang that on your wall. I can't have it on mine."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_offer_0",
+   "text": "Snow's coming. Hides fetch double in snow."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_offer_1",
+   "text": "Rabbit, deer. Clean kills."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_offer_2",
+   "text": "Six small, three big. I'll split the coin."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_waiting_0",
+   "text": "Snow's not waiting."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_done_0",
+   "text": "Clean. Good. You've done this before."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_pelts_done_1",
+   "text": "Leather. Tanned it myself."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_offer_0",
+   "text": "Someone's been springing my traps. Empty. Every one."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_offer_1",
+   "text": "Check the three by the cabin, the wolf woods, and Frost Mere."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_offer_2",
+   "text": "If it's a man, bring him. If it's a wolf, bring the wolf."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_waiting_0",
+   "text": "Three traps."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_done_0",
+   "text": "An alpha. Clever one. Learned to set them off with a stick."
+  },
+  {
+   "set": "D",
+   "who": "edric",
+   "id": "edric_traps_done_1",
+   "text": "Here. You've earned a proper bow."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_offer_0",
+   "text": "My acorns fall and the deer eat them. Every autumn. Every one."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_offer_1",
+   "text": "Plant two beds. One here, and one at the Withered Circle, where the blight took my sisters."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_offer_2",
+   "text": "In two hundred years you will thank me. Or your children's children will."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_waiting_0",
+   "text": "Slowly is fine. Slowly is how we do it."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_done_0",
+   "text": "Good. They are sleeping now. Sleep is how it starts."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_acorns_done_1",
+   "text": "Hardwood. From a branch I no longer need. Do not thank me, I am a tree."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_heartwood_offer_0",
+   "text": "The Guardian was my child. The first acorn of the Grove."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_heartwood_offer_1",
+   "text": "The blight has him now. There is nothing of him left but anger."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_heartwood_offer_2",
+   "text": "Set him free. Bring me his heart. I will grow him again. I have time."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_heartwood_waiting_0",
+   "text": "He is waiting too. He does not know it."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_heartwood_done_1",
+   "text": "Thank you, little warm one. The Grove will be green again. Take this - you will know what to do with it."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_offer_0",
+   "text": "My roots drink from far away. From the Weeping Pools."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_offer_1",
+   "text": "The water tastes of iron and grief. The blight is drinking first."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_offer_2",
+   "text": "Lay your hand on the old stone there. I will reach you through it."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_waiting_0",
+   "text": "I still taste it."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_done_0",
+   "text": "Sweet. The water is sweet again."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "elm_poison_done_1",
+   "text": "A core of one of the lost. Give it to your smith. It wants to be useful again."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_offer_0",
+   "text": "You ever hear a bell under water?"
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_offer_1",
+   "text": "Silver Lake. At night. There was a chapel there before the water came up."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_offer_2",
+   "text": "Find what rings it. I want to sleep."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_waiting_0",
+   "text": "Night. Listen for it."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_done_0",
+   "text": "Bones? Ringing a bell?"
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_bell_done_1",
+   "text": "...Well. I'll sleep tonight. Or never again. One of those."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_offer_0",
+   "text": "A heron's been stealing my lines. Hooks, floats, the lot."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_offer_1",
+   "text": "It nests on the far bank. I'm too old for wading."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_offer_2",
+   "text": "Bring my lines back. Leave the bird. It's only doing what I'm doing."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_waiting_0",
+   "text": "Far bank. Mind the deep bit."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_done_0",
+   "text": "My lucky float! Thirty years I've had this float."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_heron_done_1",
+   "text": "Fish. Cooked. I'm not a monster."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_offer_0",
+   "text": "The big one. The Old King. A pike as long as you."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_offer_1",
+   "text": "Raw meat for bait, spider silk for a line he can't bite through."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_offer_2",
+   "text": "...And you'll have to deal with whatever else comes for the bait."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_waiting_0",
+   "text": "He's down there. Laughing at me."
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_done_0",
+   "text": "A BEAR took the bait? And you took the bear?"
+  },
+  {
+   "set": "D",
+   "who": "fenwick",
+   "id": "fenwick_old_king_done_1",
+   "text": "...Pike's still down there. Fine. Next year. Have the hide."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_offer_0",
+   "text": "Nobody buried them. Nine people. Ashford had nine people."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_offer_1",
+   "text": "I can't lift the stones. My arm."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_offer_2",
+   "text": "Help me mark the graves. That's all. Just mark them."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_waiting_0",
+   "text": "Nine names. I remember all nine."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_done_0",
+   "text": "There. They have names again."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_bury_done_1",
+   "text": "The statue was in the square. She watched over us. Let her watch over you."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_offer_0",
+   "text": "My house was the one with the blue door. There's no door now."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_offer_1",
+   "text": "Under the hearth. A small box. Whoever lives in Ashford now won't let me near."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_offer_2",
+   "text": "I don't care about the box. I care what's in it."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_waiting_0",
+   "text": "Blue door. Under the hearth."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_done_0",
+   "text": "Her drawings. Lissa's drawings."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_heirloom_done_1",
+   "text": "...Take the pendant. I can't wear it. It was her mother's."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_offer_0",
+   "text": "Her body wasn't among them. I looked. I looked at every one."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_offer_1",
+   "text": "The ones who burned Ashford took people. To sell."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_offer_2",
+   "text": "Someone in the bandit camps knows. Please."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_waiting_0",
+   "text": "Please."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_done_0",
+   "text": "A ribbon. Hers. She tied it - she left it for me."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "gideon_lissa_done_1",
+   "text": "She's alive. She's ALIVE. Rook says they took the children south. I'm going south."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_offer_0",
+   "text": "Goblins cannot be without a chief. When the big one falls, somebody has to be chief."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_offer_1",
+   "text": "Always the biggest one. The meanest one. Why not the cleverest one?"
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_offer_2",
+   "text": "Grimble has a hat ready. A nice hat."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_questions_1",
+   "text": "Grimble will make a rule: no eating goats. And no throwing out. And more shiny."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_waiting_0",
+   "text": "Grimble is practising his speech."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_done_0",
+   "text": "CHIEF GRIMBLE! Grimble is CHIEF!"
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_revenge_done_1",
+   "text": "First rule: the wanderer is a friend. No stabbing the wanderer. Second rule: shiny for everybody."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_offer_0",
+   "text": "You have shiny. Grimble smells shiny."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_offer_1",
+   "text": "Give Grimble shiny and Grimble tells you secrets. Good secrets!"
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_offer_2",
+   "text": "Two copper bars, one crystal, ten coins. ...Please."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_waiting_0",
+   "text": "Shiny. Shiny shiny."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_done_0",
+   "text": "SHINY. Grimble is rich. Richest goblin."
+  },
+  {
+   "set": "D",
+   "who": "grimble",
+   "id": "grimble_shiny_done_1",
+   "text": "Secret: the Chief's tent has a back door. Behind the drying rack. Shh!"
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_offer_0",
+   "text": "Friend, my feet are tired and my pots are many."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_offer_1",
+   "text": "A pot for Maud, a kettle for Wren, a pan for Edric. All paid for. Mostly."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_offer_2",
+   "text": "Deliver them and I'll give you a cut. A small cut. Fair-ish."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_waiting_0",
+   "text": "Pot, kettle, pan. Don't mix them up, Edric hates kettles."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_done_0",
+   "text": "Delivered! You're a natural peddler, friend."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_delivery_done_1",
+   "text": "Here - a cut. And pots. You can never have too many pots."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_offer_0",
+   "text": "They say the goblin chief carries a lucky coin."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_offer_1",
+   "text": "Luck, friend! The one thing I can't sell."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_offer_2",
+   "text": "Bring it and I'll trade you something that glows."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_waiting_0",
+   "text": "The chief. The big one. With the hat."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_done_0",
+   "text": "It's warm. Is it supposed to be warm?"
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_lucky_coin_done_1",
+   "text": "...Take this stone. A white stag left it, they say. Luck for luck."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_offer_0",
+   "text": "There's a lord in the south who pays silly money for silly things."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_offer_1",
+   "text": "Crystal shards, monster essence, spider silk."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_offer_2",
+   "text": "You get them, I sell them, we both get silly money. Well. You get sensible money."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_waiting_0",
+   "text": "Silly things, friend. Silly money."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_done_0",
+   "text": "Beautiful! Look at that shard. Look at it!"
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_rare_goods_done_1",
+   "text": "Ninety coins. That's very nearly fair."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_offer_0",
+   "text": "Friend! Robbed! Me! On the north road, under my own nose - which is large."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_offer_1",
+   "text": "My wagon's in the ditch and four ruffians are sharing my strongbox."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_offer_2",
+   "text": "Bring it back and you'll have a fair price on anything. A FAIR price."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_waiting_0",
+   "text": "North road. Look for the smoke and the swearing."
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_done_0",
+   "text": "My box! My lovely box! Not even opened!"
+  },
+  {
+   "set": "D",
+   "who": "hobb",
+   "id": "hobb_wagon_done_1",
+   "text": "Here - sixty coins and a lantern. Lights up your whole house. Your whole life."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_offer_0",
+   "text": "All the runes point to one place. Wardens' Rest. Past Thorngate."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_offer_1",
+   "text": "Something was sealed there. Something the wardens kept from the blight."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_offer_2",
+   "text": "Open it. Tell me what's inside. I'm too old to be brave."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_waiting_0",
+   "text": "Past Thorngate. Be careful. Be QUICK."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_done_0",
+   "text": "A seed? The wardens kept... a seed? A good one?"
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_old_road_done_1",
+   "text": "Then the Grove can grow again. Oh. Oh, take this, take anything."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_offer_0",
+   "text": "The Serpent Stones are laid out in a coil. A map, maybe."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_offer_1",
+   "text": "Touch the head stone, then the tail. In that order!"
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_offer_2",
+   "text": "And there are spiders. Big ones. I'll wait here."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_waiting_0",
+   "text": "Head first. It matters."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_done_0",
+   "text": "A map of the brooks! The serpent is the water!"
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_serpent_done_1",
+   "text": "Fragments. Pieces of the old map. I'll need more someday."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_offer_0",
+   "text": "Eleven stones in the ring. The runes speak of twelve."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_offer_1",
+   "text": "One was carried off. To the Fallen Spires, if the directions are right."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_offer_2",
+   "text": "Find it. And then we'll need to set it upright - bring the hammer."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_waiting_0",
+   "text": "West. The spires. Look for a stone that doesn't belong."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_done_0",
+   "text": "Twelve. TWELVE."
+  },
+  {
+   "set": "D",
+   "who": "ingrith",
+   "id": "ingrith_twelfth_stone_done_1",
+   "text": "Listen... do you hear that? The ring is humming."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_offer_0",
+   "text": "They're coming again. ...again."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_offer_1",
+   "text": "Hold the line with me. Raise the standard."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_offer_2",
+   "text": "Just till dawn. ...dawn."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_waiting_0",
+   "text": "Hold. ...hold."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_done_0",
+   "text": "They've stopped. Have they stopped? ...stopped."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_banner_done_1",
+   "text": "Is it morning? I can almost see it. ...see it."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_rest_offer_0",
+   "text": "Aldous? Is Aldous here? ...here?"
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_rest_offer_1",
+   "text": "Tell him I held. Tell him the line held. ...held."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_rest_offer_2",
+   "text": "Bring him. I want to see my brother before morning."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_rest_waiting_0",
+   "text": "Before morning. ...morning."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "lantern_rest_done_0",
+   "text": "Edwin. You can stand down."
+  },
+  {
+   "set": "D",
+   "who": "lantern_man",
+   "id": "lantern_rest_done_1",
+   "text": "...Stand down. Yes. It's morning, isn't it. It's finally morning."
+  },
+  {
+   "set": "D",
+   "who": "aldous",
+   "id": "lantern_rest_done_2",
+   "text": "He'd want you to have his shield. Go on. He's gone."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_offer_0",
+   "text": "The fence. Look at it. My husband built it the year we wed."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_offer_1",
+   "text": "Built it badly, rest him."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_offer_2",
+   "text": "Six rails, a gateway and a gate, round the sheepfold here by the farm. You've a hammer, haven't you?"
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_waiting_0",
+   "text": "Sheep can count gaps, you know."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_done_0",
+   "text": "Straight! Straighter than his ever was."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_fence_done_1",
+   "text": "Take the leftover wood. I'll only burn it."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_offer_0",
+   "text": "Don't laugh."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_offer_1",
+   "text": "The scarecrow moves at night. I've seen it. Arms up, walking the rows."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_offer_2",
+   "text": "Sit up with me tonight. Watch the field from the crates."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_questions_1",
+   "text": "Then you'll have a dull night and I'll owe you supper."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_waiting_0",
+   "text": "Night. It only walks at night."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_done_0",
+   "text": "Goblins. In a scarecrow's coat. Stealing my turnips."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_scarecrow_done_1",
+   "text": "...I'm telling Bram it was a ghost. Have the scarecrow. The real one."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_offer_0",
+   "text": "Rain rotted half my seed."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_offer_1",
+   "text": "Bring me berries, greenleaf, and three sunpetals if you can find the yellow beggars."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_offer_2",
+   "text": "I'll plant what's in them. Old trick."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_waiting_0",
+   "text": "Sunpetals like the high meadows. Sunny side."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_done_0",
+   "text": "That'll do. That'll more than do."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_seed_done_1",
+   "text": "Here - two beds. Grow something. Grow anything."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_offer_0",
+   "text": "Nine sheep I had on midsummer. Seven now."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_offer_1",
+   "text": "Wolves. Grey, bold, coming right up to the fence at dusk."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_offer_2",
+   "text": "Five of them, and bring two pelts. I'll make the wolves keep the sheep warm for once."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_questions_1",
+   "text": "The ones that come from the north, over the brook. You'll smell them."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_waiting_0",
+   "text": "Six sheep. Don't make it five."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_done_0",
+   "text": "Good. Good riddance."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_sheep_done_1",
+   "text": "Stew. It's got actual meat in it this time. Don't ask whose."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_offer_0",
+   "text": "I threw my ring in the Black Mire. The day of the funeral."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_offer_1",
+   "text": "Stupid. I want it back now."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_offer_2",
+   "text": "There's a little box on the island where I tossed it. Slimes everywhere."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_waiting_0",
+   "text": "Don't drown. I've enough to bury."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_done_0",
+   "text": "...Thank you."
+  },
+  {
+   "set": "D",
+   "who": "maud",
+   "id": "maud_wedding_ring_done_1",
+   "text": "Not this one - keep it, it's not mine. Someone else lost that in the mire. This one's mine."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_offer_0",
+   "text": "The Adder Stones are whispering. Goblin shamans have been carving them."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_offer_1",
+   "text": "Touch the old stone and unsay what they said."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_offer_2",
+   "text": "It'll bite. Bite back."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_waiting_0",
+   "text": "Whisper, whisper. Make them stop."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_done_0",
+   "text": "Quiet. Lovely quiet."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_hex_stones_done_1",
+   "text": "Shiny things for my favourite visitor. My only visitor."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_offer_0",
+   "text": "My secret stew. It's not a secret, nobody asks."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_offer_1",
+   "text": "Meat, glowcaps, berries. Cook it. Bring me a bowl."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_offer_2",
+   "text": "If it glows, you did it right."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_waiting_0",
+   "text": "Hungry, dearie. Old and hungry."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_done_0",
+   "text": "It glows! Ooh. Ooh, that's a good glow."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_recipe_done_1",
+   "text": "A real elixir. Proper one. Don't tell my sisters."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_offer_0",
+   "text": "My sisters. In Witches' Hollow. We were three, then we were five, then I left."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_offer_1",
+   "text": "They hang dolls in the trees. Each doll is a curse on a farm."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_offer_2",
+   "text": "Burn three. Don't look at the faces."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_questions_1",
+   "text": "Maud's. Bram's. Little Tansy's. Don't look."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_waiting_0",
+   "text": "Three dolls, dearie. Fire cleans."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_done_0",
+   "text": "I felt them break. So did my sisters. They'll be cross. Hee."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_sour_sisters_done_1",
+   "text": "Take the wand. It was mine when I was sour too."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_offer_0",
+   "text": "Everyone wants eye of newt. Nobody asks the newt."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_offer_1",
+   "text": "I use slime. Five gels, three nightshade, two mooncaps."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_offer_2",
+   "text": "Don't eat the mooncaps. Or do and tell me what you see. Hee."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_waiting_0",
+   "text": "Slime's in the bog. Nightshade's in the shade. Clue's in the name, dearie."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_done_0",
+   "text": "Ooh, lovely and squishy."
+  },
+  {
+   "set": "D",
+   "who": "nan",
+   "id": "nan_toads_done_1",
+   "text": "Three potions. And glue. Glue fixes everything but a broken heart. Tried."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_choice_offer_0",
+   "text": "There's a soldier at the Beacon. He hangs bandits."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_choice_offer_1",
+   "text": "Ask him if there's a price on me. Please. I need to know."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_choice_offer_2",
+   "text": "...I was at Ashford. I held the horses. I didn't - I held the horses."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_choice_waiting_0",
+   "text": "Well? What did he say?"
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_new_name_offer_0",
+   "text": "If I'm going to help him, I need to look him in the eye."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_new_name_offer_1",
+   "text": "Walk with me to Ashford. If he swings at me, let him."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_new_name_offer_2",
+   "text": "...If he swings twice, maybe stop him."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_new_name_waiting_0",
+   "text": "I'm going. I'm going. Give me a moment."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "rook_new_name_done_0",
+   "text": "You held the horses."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_new_name_done_1",
+   "text": "I held the horses."
+  },
+  {
+   "set": "D",
+   "who": "gideon",
+   "id": "rook_new_name_done_2",
+   "text": "...Then you'll hold them again. We ride south at dawn. Both of us."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_offer_0",
+   "text": "I buried a stash. In the camp. Under the cookpot."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_offer_1",
+   "text": "I can't go back - they'd skin me."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_offer_2",
+   "text": "Fetch it and we split it. You get the coin, I get to leave this forest."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_waiting_0",
+   "text": "Under the cookpot. Don't let them see."
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_done_0",
+   "text": "All there. You didn't even take a coin. Who ARE you?"
+  },
+  {
+   "set": "D",
+   "who": "rook",
+   "id": "rook_stash_done_1",
+   "text": "Here. The dagger was my first. I hope it's your last, if you know what I mean."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_offer_0",
+   "text": "Biscuit's gone! He's my dog. He's brown. And small. And stupid."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_offer_1",
+   "text": "He chased a squirrel all the way to Grizzly Dell YESTERDAY. Where the BEARS are."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_offer_2",
+   "text": "Please? I'll give you all my coins. I have three."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_waiting_0",
+   "text": "He likes cheese. Say cheese. Loudly."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_done_0",
+   "text": "BISCUIT! You STUPID DOG! I love you!"
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_biscuit_done_1",
+   "text": "Here's my three coins. And my berries. Not the good ones. Okay, the good ones."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_hide_seek_offer_0",
+   "text": "Pell's hiding. He's my brother. He's rubbish at hiding."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_hide_seek_offer_1",
+   "text": "Find him three times and you win."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_hide_seek_offer_2",
+   "text": "He hides in boxes. Always boxes. Don't tell him I told you."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_hide_seek_waiting_0",
+   "text": "He's in a box. Or a barrel. Or the hay. Boxes, mostly."
+  },
+  {
+   "set": "D",
+   "who": "pell",
+   "id": "tansy_hide_seek_done_0",
+   "text": "Not FAIR. Tansy told you."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_hide_seek_done_1",
+   "text": "Did NOT. Here, Pell says you can have his shield. He says it's lucky."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_offer_0",
+   "text": "Goblins. In the barley. At night. I SAW them."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_offer_1",
+   "text": "Mam says it's foxes. Foxes don't carry spears."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_offer_2",
+   "text": "Make me a real sword and I'll help! ...Or you can do it and I'll watch. Mam said."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_waiting_0",
+   "text": "I'm guarding the gate. With my eyes."
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_done_0",
+   "text": "You did it! You're a REAL knight!"
+  },
+  {
+   "set": "D",
+   "who": "tansy",
+   "id": "tansy_knight_done_1",
+   "text": "I made you a banner. It's a goblin with a sword through it. That's you, the sword."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_offer_0",
+   "text": "Bellows split."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_offer_1",
+   "text": "Leather, resin, planks. Four, three, four."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_offer_2",
+   "text": "Forge breathes, I work. Forge coughs, I don't."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_waiting_0",
+   "text": "Still coughing."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_done_0",
+   "text": "Breathes like a bull."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_bellows_done_1",
+   "text": "Ingots. From the first heat."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_masterwork_offer_0",
+   "text": "One more."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_masterwork_offer_1",
+   "text": "The best thing I'll ever make. Needs a treant's heart and old hardwood."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_masterwork_offer_2",
+   "text": "You bring. I teach you. You forge."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_masterwork_waiting_0",
+   "text": "Hardwood grows far. Cores grow in the blight."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_masterwork_done_1",
+   "text": "That's a masterwork. Yours. And two stones for it. Make it sing."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_offer_0",
+   "text": "My father's sword. Broke at the old battle."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_offer_1",
+   "text": "It's still up there. With him."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_offer_2",
+   "text": "Bring me the blade. I'll make it whole."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_questions_1",
+   "text": "No one's buried there. That's the trouble."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_waiting_0",
+   "text": "Up north-east. Where the crows are."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_old_blade_done_1",
+   "text": "Hm. Good steel. Here. Not his - yours. His stays on my wall."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_offer_0",
+   "text": "Ore."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_offer_1",
+   "text": "Copper, iron, coal. The hills have it. I have a hammer and no ore."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_offer_2",
+   "text": "Bring it. I'll make you something sharp."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_waiting_0",
+   "text": "Hm. Not enough."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_done_0",
+   "text": "Good ore."
+  },
+  {
+   "set": "D",
+   "who": "tor",
+   "id": "tor_ore_done_1",
+   "text": "Copper sword. Hold it like you mean it."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_offer_0",
+   "text": "Bloodroot grows wild in Heron Fen. The boars dig it up first."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_offer_1",
+   "text": "Six roots before the pigs eat them."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_offer_2",
+   "text": "And maybe three fewer pigs."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_waiting_0",
+   "text": "They root at dawn. Like me."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_done_0",
+   "text": "Six! And they're not even chewed!"
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_bloodroot_done_1",
+   "text": "Bandages. I soak them in bloodroot."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_offer_0",
+   "text": "It's Pip. My brother. He's burning up."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_offer_1",
+   "text": "I know what to make, I just - I can't leave him."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_offer_2",
+   "text": "Bloodroot and two spider venom sacs. And brew it at the alchemy table. Please."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_questions_1",
+   "text": "A drop of poison teaches the blood to fight. A cup teaches it to stop. I'll measure."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_waiting_0",
+   "text": "He's asleep. That's good. I think that's good."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_done_0",
+   "text": "He's cool. He's COOL. He asked for porridge!"
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_brother_fever_done_1",
+   "text": "Take this. Our mother's. She'd want - just take it."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_offer_0",
+   "text": "Glowcaps grow in the Forest Cave. They make a lamp oil that doesn't smoke."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_offer_1",
+   "text": "Spiders guard them. Well, not guard. Eat things near them."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_offer_2",
+   "text": "Six caps please!"
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_waiting_0",
+   "text": "They glow blue. Like a cold candle."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_done_0",
+   "text": "Look at that light! You could read by them!"
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_glowcaps_done_1",
+   "text": "Soup. Mushroom. Different mushroom. Don't worry."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_offer_0",
+   "text": "I'm writing a book. All the plants of the Wildwood. With drawings!"
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_offer_1",
+   "text": "I'm missing the rare ones. Frost fern, spirit bloom, mooncap, nightshade - and forest bloom, from the old grove."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_offer_2",
+   "text": "One of each. For science. And for my book."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_waiting_0",
+   "text": "Page forty-one is still blank. It's sad."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_done_0",
+   "text": "It's done. It's DONE."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_herbarium_done_1",
+   "text": "I'm calling the next one after you. A small yellow one. Very hardy."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_offer_0",
+   "text": "Moonflower! Have you seen it? You haven't. Nobody has, it's always night when it's out."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_offer_1",
+   "text": "Five. Only after dark, the petals go silver."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_offer_2",
+   "text": "Mind the wolves. They like the dark too."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_waiting_0",
+   "text": "Silver petals. Night. You can't miss it. You can, actually, everyone does."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_done_0",
+   "text": "Oh they're perfect. Look at them - no, LOOK at them."
+  },
+  {
+   "set": "D",
+   "who": "wren",
+   "id": "wren_moonflower_done_1",
+   "text": "Two potions. I made them with the last ones I had."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_blight_seed_offer_0",
+   "text": "The blight has a seed. A black seed, in the place called Thornheart."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_blight_seed_offer_1",
+   "text": "I cannot touch it. You can. Do not hold it long."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_blight_seed_offer_2",
+   "text": "Take it to Mother Elm at the old oak. She will know."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_blight_seed_waiting_0",
+   "text": "Thornheart. North-west, where the thorns grow into a fist."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "ysolde_blight_seed_done_0",
+   "text": "A seed. Of course it is a seed. Everything is."
+  },
+  {
+   "set": "D",
+   "who": "mother_elm",
+   "id": "ysolde_blight_seed_done_1",
+   "text": "I will bury it in the oldest root. It will grow into something else. Slowly."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_offer_0",
+   "text": "The candles at this shrine went out the night the blight came."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_offer_1",
+   "text": "Resin and fibre. I'll show you how to roll a wick."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_offer_2",
+   "text": "Light them. It is a small thing. Small things are what is left."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_waiting_0",
+   "text": "A little resin. A little patience."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_done_0",
+   "text": "There. The wood breathes easier. Can you feel it?"
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_candles_done_1",
+   "text": "Take two. For your own house. Every house is a little shrine."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_offer_0",
+   "text": "There are other shrines. Blackroot, the Serpent Stones, the Elder Oak."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_offer_1",
+   "text": "Each was a promise to the wood. Each has gone dark."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_offer_2",
+   "text": "Light them all and the wood will remember us."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_waiting_0",
+   "text": "Three lights."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_done_0",
+   "text": "I felt each one. Like a heartbeat coming back."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_shrines_done_1",
+   "text": "The staff was my teacher's. It listens better than I do."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_offer_0",
+   "text": "Tonight the blighted ones come to the shrine. They always do, the night after a new moon."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_offer_1",
+   "text": "Keep vigil with me. Kneel at the stone. Stand when they come."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_offer_2",
+   "text": "We will not let it go dark again."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_waiting_0",
+   "text": "Nightfall. I will be at the stone."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_done_0",
+   "text": "Dawn. We are still here. So is the shrine."
+  },
+  {
+   "set": "D",
+   "who": "ysolde",
+   "id": "ysolde_vigil_done_1",
+   "text": "That is the whole of faith, really. Still being here."
+  }
+ ]
+}

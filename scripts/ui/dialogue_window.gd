@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 		_say.visible_characters = int(_shown)
 		if _say.visible_characters >= _say.get_total_character_count():
 			_say.visible_characters = -1
-	_stage.play("talk" if _typing() else "idle")
+	_stage.play("talk" if _typing() or SoundPlayer.is_speaking() else "idle")
 	_answers.modulate.a = 0.35 if _typing() else 1.0
 
 
@@ -107,6 +107,7 @@ func _typing() -> bool:
 
 ## Greeting: who they are, and what they have for the player. quests: [[QuestDefinition, state]] – state "", active, ready.
 func greet(who: NpcDefinition, quests: Array, trades: bool = false) -> void:
+	var begins: bool = not is_open
 	_open(who)
 	options = []
 	for pair: Array in quests:
@@ -118,6 +119,8 @@ func greet(who: NpcDefinition, quests: Array, trades: bool = false) -> void:
 	options.append(["Farewell.", "bye", "bye"])
 	_show_card(null)
 	_speak(PackedStringArray([who.greeting]))
+	if begins:  # not again each time the talk comes back to it
+		SoundPlayer.speak(who.id, who.greeting)
 
 
 ## A quest offered: its lines one after another, then the answers; the card beside shows it.
@@ -178,6 +181,7 @@ func set_open(open: bool) -> void:
 
 
 func close() -> void:
+	SoundPlayer.hush()
 	is_open = false
 	visible = false
 	_speaker = null
@@ -230,6 +234,7 @@ func _speak(lines: PackedStringArray) -> void:
 
 
 func _next_line() -> void:
+	SoundPlayer.hush()
 	_line += 1
 	var said: Array = _read(_lines[_line] if _line < _lines.size() else "")
 	_name = said[0]

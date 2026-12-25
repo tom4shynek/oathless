@@ -191,6 +191,7 @@ func _burst(at: Vector3, enemy: Node3D) -> void:
 	_light.visible = false
 	LightningHit3D.strike(get_parent(), at, enemy, world, (1.35 if hit.critical else 1.0) * (1.25 if splash > 0.0 else 1.0))
 	struck.emit(at, enemy)
+	SoundPlayer.at("bolt_hit", at)
 
 
 func _target_ok() -> bool:

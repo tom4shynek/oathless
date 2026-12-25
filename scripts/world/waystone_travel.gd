@@ -138,6 +138,7 @@ func _end_fx() -> void:
 
 
 func _arrive_fx(at: Vector3) -> void:
+	SoundPlayer.at("waystone_arrive", at)
 	SkillFx.wave(world, at, 3.2, BLUE, 0.9)
 	SkillFx.sparks(world, at + Vector3.UP * 1.0, Color(0.7, 0.9, 1.0), 40, 5.0)
 	var glow: OmniLight3D = OmniLight3D.new()

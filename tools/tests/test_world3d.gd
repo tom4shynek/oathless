@@ -1,7 +1,7 @@
 extends SceneTree
 ## Isolated tests of the 3D world and the walking player (no main scene):
 ##   godot --headless --path . --script res://tools/tests/test_world3d.gd
-## Exit code 0 = all passed. `-- --part=1` (2, 3) runs a third of it, so the three can run side by side; `-- --only=cosmetics,quest_world` = single tests that take the world.
+## Exit code 0 = all passed. `-- --part=1` (2, 3, 4) runs a part of it, so the four can run side by side; `-- --only=cosmetics,quest_world` = single tests that take the world.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player_3d.tscn")
 
@@ -78,8 +78,11 @@ func _run() -> void:
 		await _test_loading_screen()
 		await _test_title()
 		await _test_saves(world)
+	if part in [0, 4]:
 		_test_pause()
 		_test_settings()
+		await _test_sounds(world)
+		await _test_camp_music(world)
 		await _test_explored(world)
 		await _test_carried_things(world)
 		await _test_collections(world)
@@ -3377,6 +3380,163 @@ func _test_pause() -> void:
 	_check("pause: Main Menu is chosen, only once", got == ([&"title"] as Array[StringName]))
 	paused = false
 	menu.free()
+
+
+## The song plays at the homestead only, waits for the world to be shown, and gives way to talks and fights.
+func _test_camp_music(_world: ForestWorld) -> void:
+	var c: Vector2 = ForestTerrain.CLEARING_C
+	_check("music: whole at the homestead, fainter on the way out, none in the wood", CampMusic.share_at(c + Vector2(12, 0)) == 1.0
+		and CampMusic.share_at(c + Vector2(33, 0)) > 0.2 and CampMusic.share_at(c + Vector2(33, 0)) < 0.8 and CampMusic.share_at(c + Vector2(50, 0)) == 0.0)
+	var hero: Node3D = Node3D.new()
+	root.add_child(hero)
+	hero.global_position = Vector3(c.x, 0, c.y)
+	var m: CampMusic = CampMusic.new()
+	root.add_child(m)
+	m.setup(hero)
+	m.set_process(false)
+	var talk: Array = [false]
+	m.talking = func() -> bool: return talk[0]
+	var on: Callable = func(seconds: float) -> void:
+		for i: int in int(seconds * 10.0):
+			m._process(0.1)
+	on.call(3.0)
+	_check("music: silent until the world is shown", not m._song.playing and m.share == 0.0)
+	m.begin()
+	on.call(1.0)
+	var soft: float = m.share
+	on.call(5.0)
+	_check("music: then it swells", m._song.playing and soft > 0.05 and soft < 0.5 and m.share == 1.0 and CampMusic.is_heard())
+	talk[0] = true
+	on.call(5.0)
+	_check("music: it steps back for a talk", m._song.playing and is_equal_approx(m.share, CampMusic.UNDER_TALK))
+	talk[0] = false
+	m._song.play(60.0)
+	hero.global_position.x = c.x + 60.0
+	on.call(6.0)
+	_check("music: out in the wood it holds its place", m.share == 0.0 and m._song.stream_paused)
+	hero.global_position.x = c.x
+	on.call(6.0)
+	_check("music: ... and goes on when he soon returns", m.share == 1.0 and m._song.playing and m._song.get_playback_position() >= 59.0, "%.0f s" % m._song.get_playback_position())
+	m._calm = 0.0
+	on.call(2.0)
+	_check("music: a fight silences it at once", m.share == 0.0)
+	on.call(10.0)
+	_check("music: ... and it comes back after", m.share == 1.0 and not m._song.stream_paused)
+	m._song.stop()
+	m._song.finished.emit()
+	on.call(CampMusic.PAUSE - 5.0)
+	var still: bool = not m._song.playing
+	on.call(6.0)
+	_check("music: when it is over the wood is heard alone for a while", still and m._song.playing)
+	m._song.stop()
+	m._song.finished.emit()
+	hero.global_position.x = c.x + 60.0
+	on.call(CampMusic.FORGET + 1.0)
+	hero.global_position.x = c.x
+	on.call(1.0)
+	_check("music: after a long way it greets him from the beginning", m._song.playing and m._song.get_playback_position() < 30.0)
+	for n: Node in [m, hero]:
+		n.queue_free()
+	await process_frame
+
+
+## Every sound the scripts ask for is there, everybody has theirs, and the player of sounds keeps its rules.
+func _test_sounds(world: ForestWorld) -> void:
+	var bank: SoundBank = load(SoundBank.PATH) as SoundBank
+	var missing: PackedStringArray = []
+	for id: String in bank.sounds:
+		for n: int in int(bank.sounds[id]["count"]):
+			if not ResourceLoader.exists(SoundBank.file(id, n + 1)):
+				missing.append("%s_%d" % [id, n + 1])
+	_check("sounds: every recording of the bank is there", missing.is_empty() and bank.sounds.size() > 150, "%d sounds %s" % [bank.sounds.size(), missing])
+	var asked: PackedStringArray = []
+	var said: RegEx = RegEx.create_from_string("SoundPlayer\\.(?:at|tell)\\(([^\n]*)")
+	var word: RegEx = RegEx.create_from_string("\"([a-z]+_[a-z_]+|coins|pickup|heal|talent|discover|fireball)\"(?! *[+])")
+	for dir: String in ["audio", "combat", "enemies", "items", "quests", "skills", "world"]:
+		for f: String in DirAccess.get_files_at("res://scripts/" + dir):
+			if f.ends_with(".gd"):
+				for line: RegExMatch in said.search_all(FileAccess.get_file_as_string("res://scripts/%s/%s" % [dir, f])):
+					for w: RegExMatch in word.search_all(line.get_string(1)):
+						if not w.get_string(1).ends_with("_") and not bank.sounds.has(w.get_string(1)):
+							asked.append("%s in %s" % [w.get_string(1), f])
+	_check("sounds: no script asks for one that is not there", asked.is_empty(), str(asked))
+	var mute: PackedStringArray = []
+	for f: String in DirAccess.get_files_at("res://data/enemies"):
+		var def: EnemyDefinition = load("res://data/enemies/" + f) as EnemyDefinition if f.ends_with(".tres") else null
+		if def != null and not bank.creatures.has(def.id):
+			mute.append(def.id)
+	for id: String in StationDefinition.load_all():
+		if not bank.stations.has(id):
+			mute.append(id)
+	for f: String in DirAccess.get_files_at("res://data/skills"):
+		var skill: SkillDefinition = load("res://data/skills/" + f) as SkillDefinition if f.ends_with(".tres") else null
+		if skill != null and not bank.sounds.has("skill_" + skill.id):
+			mute.append(skill.id)
+	_check("sounds: every creature, station and skill has its own", mute.is_empty(), str(mute))
+	var dumb: PackedStringArray = []
+	for id: String in NpcDefinition.load_all():
+		var who: NpcDefinition = NpcDefinition.by_id(id)
+		for words: String in [who.greeting] + Array(who.idle_lines):
+			if bank.spoken(id, words) == null:
+				dumb.append(id)
+				break
+	_check("voices: everybody greets and speaks in passing in a voice of their own, only little Tansy has none yet", dumb == PackedStringArray(["tansy"]), str(dumb))
+	SoundPlayer.at("axe_tree", Vector3.ZERO)
+	SoundPlayer.speak("bram", NpcDefinition.by_id("bram").greeting)
+	_check("sounds: nothing happens where nobody plays them", SoundPlayer.now == null and not SoundPlayer.is_speaking())
+	var hero: Node3D = Node3D.new()
+	root.add_child(hero)
+	hero.global_position = world.spawn_point()
+	var p: SoundPlayer = SoundPlayer.new()
+	root.add_child(p)
+	p.setup(hero)
+	var made: PackedStringArray = []
+	p.made.connect(func(id: String) -> void: made.append(id))
+	SoundPlayer.at("axe_tree", hero.global_position)
+	SoundPlayer.at("axe_tree", hero.global_position)
+	SoundPlayer.at("tree_fall", hero.global_position + Vector3(500, 0, 0))
+	SoundPlayer.at("no_such_thing", hero.global_position)
+	SoundPlayer.tell("level_up")
+	_check("sounds: the same twice at once is one, too far is none", made == PackedStringArray(["axe_tree", "level_up"]), str(made))
+	var twice: bool = false
+	var last: AudioStream = null
+	for i: int in 40:
+		var s: AudioStream = p._pick("axe_tree")
+		twice = twice or s == last
+		last = s
+	_check("sounds: never the same recording twice running", not twice)
+	paused = true
+	p._clock += 10.0
+	SoundPlayer.at("equip_metal", hero.global_position)
+	_check("sounds: what is done in a window is heard though the world stands", p._signs.any(func(v: AudioStreamPlayer) -> bool: return v.playing and v.bus == GameSettings.EFFECTS))
+	paused = false
+	var bram: NpcDefinition = NpcDefinition.by_id("bram")
+	SoundPlayer.speak("bram", bram.idle_lines[0], hero)
+	var first: AudioStream = p._passer.stream
+	SoundPlayer.speak("maud", NpcDefinition.by_id("maud").idle_lines[0], hero)
+	_check("voices: in passing one speaks at a time", p._passer.playing and p._passer.stream == first)
+	SoundPlayer.speak("bram", bram.greeting)
+	_check("voices: a talk silences who speaks in passing", p._talker.playing and not p._passer.playing)
+	SoundPlayer.hush()
+	_check("voices: ... and stops with the talk", not SoundPlayer.is_speaking())
+	var clock: WorldClock = WorldClock.new()
+	root.add_child(clock)
+	clock.running = false
+	clock.time = 0.85
+	var air: WorldAmbience = WorldAmbience.new()
+	air._sounds = p
+	air.world = world
+	air.clock = clock
+	var home: Dictionary[String, float] = air.shares(Vector2(world.spawn_point().x, world.spawn_point().z))
+	var mine: Dictionary[String, float] = air.shares(WorldPlaces.centre("forest_cave"))
+	var deep: Dictionary[String, float] = air.shares(WorldPlaces.centre("thornheart"))
+	_check("sounds: the night at home, the hollow cave, the breath of the blight", home["amb_night"] > 0.9 and home["amb_blight"] < 0.1 and home["amb_cave"] == 0.0
+		and mine["amb_cave"] > 0.9 and deep["amb_blight"] > 0.8 and deep["amb_night"] < 0.2, "%s %s %s" % [home, mine, deep])
+	air.free()
+	for n: Node in [clock, p, hero]:
+		n.queue_free()
+	await process_frame
+	_check("sounds: the player of sounds leaves with the game", SoundPlayer.now == null)
 
 
 func _test_settings(_world: ForestWorld = null) -> void:

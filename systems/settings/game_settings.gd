@@ -11,8 +11,12 @@ signal changed(id: StringName)
 const PARTS: Dictionary = {
 	"Sound": [
 		{"id": &"volume", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Overall volume", "line": "Everything you hear"},
+		{"id": &"volume_music", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Music", "line": "The song of the homestead"},
 		{"id": &"volume_forest", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "The forest", "line": "Birdsong, brooks, wings and crows"},
 		{"id": &"volume_weather", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Weather", "line": "Wind, rain and thunder"},
+		{"id": &"volume_effects", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Blows, steps and beasts", "line": "Everything you and the others do"},
+		{"id": &"volume_voices", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Voices", "line": "What the people of the wood say"},
+		{"id": &"volume_signs", "kind": "slide", "from": 0.0, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Menus and signs", "line": "Windows, finds, quests and new levels"},
 		{"id": &"quiet_away", "kind": "switch", "default": false, "name": "Quiet in the background", "line": "No sound while another window is in front"}],
 	"Picture": [
 		{"id": &"quality", "kind": "pick", "words": ["Light", "Balanced", "Beautiful"], "default": 1, "name": "Quality", "line": "Sets the five below at once; Light runs smoothest"},
@@ -54,6 +58,10 @@ const TAKEN: Array[int] = [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6,
 
 const FOREST: StringName = &"Forest"
 const WEATHER: StringName = &"Weather"
+const EFFECTS: StringName = &"Effects"
+const SIGNS: StringName = &"Signs"
+const VOICES: StringName = &"Voices"
+const MUSIC: StringName = &"Music"
 
 ## "" = nothing is read or written (screenshots: always the defaults).
 static var path: String = "user://settings.cfg"
@@ -192,7 +200,7 @@ static func save_file() -> void:
 
 static func _apply(id: StringName) -> void:
 	match id:
-		&"volume", &"volume_forest", &"volume_weather", &"quiet_away":
+		&"volume", &"volume_forest", &"volume_weather", &"volume_effects", &"volume_signs", &"volume_voices", &"volume_music", &"quiet_away":
 			_apply_sound()
 		&"fullscreen":
 			_apply_window()
@@ -213,7 +221,7 @@ static func bus(name: StringName) -> StringName:
 
 
 static func _apply_sound() -> void:
-	for pair: Array in [[&"Master", &"volume"], [FOREST, &"volume_forest"], [WEATHER, &"volume_weather"]]:
+	for pair: Array in [[&"Master", &"volume"], [FOREST, &"volume_forest"], [WEATHER, &"volume_weather"], [EFFECTS, &"volume_effects"], [SIGNS, &"volume_signs"], [VOICES, &"volume_voices"], [MUSIC, &"volume_music"]]:
 		var i: int = AudioServer.get_bus_index(pair[0])
 		if i < 0:
 			continue

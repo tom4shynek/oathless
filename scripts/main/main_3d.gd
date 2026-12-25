@@ -70,6 +70,7 @@ var companion: Companion3D
 var waystone: WaystoneTravel
 var story: Story
 var storage_window: StorageWindow
+var sounds: GameSounds
 
 
 func _ready() -> void:
@@ -147,6 +148,10 @@ func _ready() -> void:
 	wishes.name = "WorldSettings"
 	add_child(wishes)
 	wishes.setup(self)
+	sounds = GameSounds.new()
+	sounds.name = "GameSounds"
+	add_child(sounds)
+	sounds.setup(self)
 	enemies.settle()  # where the journey goes on
 	wild.settle()
 	hollow.fight_began.connect(func() -> void:
@@ -159,6 +164,7 @@ func _ready() -> void:
 	hint.visible = true
 	WorldAhead.release()
 	_loading.fade_out()
+	sounds.music.begin()
 	if args.has("--all-cosmetics"):
 		_give_all_cosmetics()
 	for a: String in args:

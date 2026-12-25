@@ -8,6 +8,9 @@ signal talk_requested(npc: NpcDefinition)
 
 const NEAR: float = 9.0
 const TALK: float = 3.2
+## Whoever comes this near (m) hears a word in passing, but not again before PASS_REST seconds.
+const PASS: float = 13.0
+const PASS_REST: float = 60.0
 
 var npc: NpcDefinition
 var marker: QuestMarker3D
@@ -17,6 +20,8 @@ var _name: Label3D
 var _say: Label3D
 var _say_left: float = 0.0
 var _waved: bool = false
+var _pass_rest: float = 0.0
+var _was_far: bool = false
 var _player: Node3D
 ## In a talk: no name, mark or words over the head (the DialogueWindow says it all).
 var talking: bool = false:
@@ -104,6 +109,7 @@ func _process(delta: float) -> void:
 	var to: Vector3 = _player.global_position - global_position
 	to.y = 0.0
 	var d: float = to.length()
+	_word_in_passing(d, delta)
 	_name.visible = d < NEAR and not _say.visible
 	marker.position.y = (2.8 if _name.visible or _say.visible else 2.35) * npc.scale
 	if d < NEAR and d > 0.3:  # turn toward them
@@ -115,8 +121,23 @@ func _process(delta: float) -> void:
 			_anim.animation_finished.connect(func(_c: StringName) -> void: play("idle"), CONNECT_ONE_SHOT)
 	elif d > NEAR * 2.0:
 		_waved = false
-		if randf() < delta * 0.02 and not npc.idle_lines.is_empty() and d < 25.0:
-			say(npc.idle_lines[randi() % npc.idle_lines.size()])
+
+
+## Now and then a line to himself, and one to whoever walks up.
+func _word_in_passing(d: float, delta: float) -> void:
+	_pass_rest -= delta
+	var comes: bool = d < PASS and _was_far and _pass_rest <= 0.0
+	if d > PASS * 1.4:
+		_was_far = true
+	if comes:
+		_was_far = false  # (while somebody else speaks he lets it be, or they would all have their say one after another)
+	if npc.idle_lines.is_empty() or not is_visible_in_tree() or SoundPlayer.is_speaking():
+		return
+	if comes or (d > NEAR * 2.0 and d < 25.0 and randf() < delta * 0.02):
+		_pass_rest = PASS_REST
+		var words: String = npc.idle_lines[randi() % npc.idle_lines.size()]
+		say(words)
+		SoundPlayer.speak(npc.id, words, self)
 
 
 func can_talk() -> bool:

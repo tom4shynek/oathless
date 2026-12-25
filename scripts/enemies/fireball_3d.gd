@@ -103,6 +103,10 @@ func _ready() -> void:
 func launch(from: Vector3, at: Vector3, speed: float) -> void:
 	global_position = from
 	_velocity = (at - from).normalized() * speed
+	if FLAMES.has(style):
+		SoundPlayer.at("fireball", from)
+	elif style == "knife":
+		SoundPlayer.at("dagger_swing", from)
 	rotation.y = atan2(_velocity.x, _velocity.z)
 	reset_physics_interpolation()
 	if _flame != null:
@@ -160,6 +164,8 @@ func _explode(at: Vector3, hit_player: bool) -> void:
 	tw.tween_property(_light, "light_energy", 0.0, 0.45)
 	tw.tween_interval(0.6)
 	tw.tween_callback(queue_free)
+	if FLAMES.has(style):
+		SoundPlayer.at("fireball_hit", at)
 	exploded.emit(at, hit_player)
 
 

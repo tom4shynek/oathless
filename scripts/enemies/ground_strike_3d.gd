@@ -64,6 +64,7 @@ func _strike() -> void:
 		if Vector2(d.x, d.z).length() <= radius + 0.2 and absf(d.y) < 2.0:
 			got = target.receive_hit(hit)
 	struck.emit(got)
+	SoundPlayer.at("roots_burst" if style == "roots" else "ground_shock", global_position)
 	add_child(_dust())
 	var tw: Tween = create_tween()
 	tw.tween_property(_ring_mat, "albedo_color:a", 0.0, 0.25)

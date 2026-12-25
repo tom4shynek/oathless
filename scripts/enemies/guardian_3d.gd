@@ -82,6 +82,10 @@ func _process(delta: float) -> void:
 
 
 ## Seconds to go on fighting faster.
+func move_now() -> StringName:
+	return _move_now
+
+
 func pace() -> float:
 	return PACE[phase]
 

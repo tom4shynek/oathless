@@ -97,6 +97,8 @@ func _strike(e: Enemy3D, from: Vector3) -> void:
 ## It stays where it stuck for a while; a good fletcher finds some again.
 func _end(at: Vector3, stuck: bool) -> void:
 	_velocity = Vector3.ZERO
+	if stuck:
+		SoundPlayer.at("arrow_stuck", global_position)
 	if _player.world != null and randf() < _player.stats.total(Stats.FLETCHER):
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.randomize()

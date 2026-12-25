@@ -76,6 +76,11 @@ func toggle() -> void:
 		open_at(load(StationDefinition.HAND) as StationDefinition)
 
 
+## The station it is open at ("" = none yet).
+func station_id() -> String:
+	return station.id if station != null else ""
+
+
 func open_at(def: StationDefinition) -> void:
 	station = def
 	_group = ""

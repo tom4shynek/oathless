@@ -24,6 +24,8 @@ var world: ForestWorld
 var player: Node3D
 ## 0 .. 1: how much a storm is on (WorldEvents): the rain, fewer birds, more wind.
 var storm: float = 0.0
+## 0 .. 1: how much it is night (WorldAmbience): the birds sleep.
+var night: float = 0.0
 var flocks: Array[Dictionary] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _next_flock: float = 6.0
@@ -64,12 +66,15 @@ func setup(p_world: ForestWorld) -> void:
 	_brook.stream = _looping(load(SOUNDS + "brook.wav"))
 	_brook.unit_size = 4.0
 	_brook.max_distance = 34.0
-	_brook.volume_db = -6.0
+	_brook.volume_db = -16.0  # heard from where the hero stands (SoundPlayer)
+	_brook.max_db = -12.0
 	add_child(_brook)
 	_brook.play()
 	_wings = AudioStreamPlayer3D.new()
 	_wings.stream = load(SOUNDS + "wings.wav")
 	_wings.unit_size = 6.0
+	_wings.volume_db = -10.0
+	_wings.max_db = -8.0
 	add_child(_wings)
 	_crow_call = AudioStreamPlayer3D.new()
 	_crow_call.stream = load(SOUNDS + "crows.wav")
@@ -122,7 +127,7 @@ func _process(delta: float) -> void:
 
 func _sound(delta: float, at: Vector2, region: String, tainted: bool) -> void:
 	var k: float = 1.0 - exp(-delta * 0.8)
-	var birds: float = 0.0 if tainted else (1.0 - storm * 0.85) * (0.65 if region in ["pinewood", "plateau", "darkspruce"] else 1.0)
+	var birds: float = 0.0 if tainted else (1.0 - storm * 0.85) * (1.0 - night * 0.95) * (0.65 if region in ["pinewood", "plateau", "darkspruce"] else 1.0)
 	var windy: float = clampf((0.55 if region in ["pinewood", "plateau", "hill", "wolfwood"] else 0.18) + storm * 0.8, 0.0, 1.0)
 	_songs.volume_db = lerpf(_songs.volume_db, linear_to_db(maxf(birds, 0.001)) - 9.0, k)
 	_wind.volume_db = lerpf(_wind.volume_db, linear_to_db(maxf(windy, 0.001)) - 8.0, k)

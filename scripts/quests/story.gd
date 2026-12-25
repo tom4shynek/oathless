@@ -12,6 +12,8 @@ extends Node
 
 signal station_built(id: String)
 signal changed
+## He may make this station from now on.
+signal taught(id: String)
 
 ## Stations made without a workbench, known from the start.
 const BY_HAND: PackedStringArray = ["campfire", "workbench"]
@@ -89,6 +91,7 @@ func teach(ids: Array[String]) -> void:
 			var def: StationDefinition = StationDefinition.load_all()[id]
 			tell.call("New recipe: " + def.display_name, "Make it on the Crafting page (C), then put it up where you like" if BY_HAND.has(id) \
 				else "Make it at the Workbench, then put it up where you like")
+			taught.emit(id)
 		changed.emit()
 
 

@@ -3,7 +3,9 @@ extends GameWindow
 ## The Settings in the journal's style, opened from the pause menu and from the title. All they hold is GameSettings'; the
 ## page (SettingsPage) shows it. Volumes can be heard while they are set, though the world stands still behind.
 
-const SOUNDS: Dictionary[StringName, Array] = {&"volume": ["forest_day", &"Forest", -9.0], &"volume_forest": ["forest_day", &"Forest", -9.0], &"volume_weather": ["rain", &"Weather", -5.0]}
+## setting -> file, bus, loudness (dB), from which second
+const SOUNDS: Dictionary[StringName, Array] = {&"volume": ["forest_day", &"Forest", -9.0, 3.0], &"volume_forest": ["forest_day", &"Forest", -9.0, 3.0],
+	&"volume_weather": ["rain", &"Weather", -5.0, 3.0], &"volume_effects": ["sfx/axe_tree_1", &"Effects", -8.0, 0.0], &"volume_music": ["music/home.ogg", &"Music", -10.0, 12.0], &"volume_voices": ["voices/bram_greeting", &"Voices", -3.0, 0.0], &"volume_signs": ["sfx/quest_new_1", &"Signs", -14.0, 0.0]}
 const HEARD_FOR: float = 1.6
 
 var page: SettingsPage
@@ -47,17 +49,17 @@ func set_open(open: bool) -> void:
 
 
 func _hear(id: StringName) -> void:
-	if not SOUNDS.has(id):
+	if not SOUNDS.has(id) or (id == &"volume_music" and CampMusic.is_heard()):  # it plays already
 		return
 	var s: Array = SOUNDS[id]
-	var path: String = "res://assets/audio/%s.wav" % s[0]
+	var path: String = "res://assets/audio/" + (s[0] if (s[0] as String).ends_with(".ogg") else s[0] + ".wav")
 	if _sample.stream == null or _sample.stream.resource_path != path:
 		_sample.stream = load(path)
 	_sample.bus = GameSettings.bus(s[1])
 	_sample.volume_db = s[2]
 	_left = HEARD_FOR
 	if not _sample.playing:
-		_sample.play(3.0)
+		_sample.play(s[3])
 
 
 func _process(delta: float) -> void:
