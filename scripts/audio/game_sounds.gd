@@ -48,7 +48,7 @@ func setup(p_main: Node) -> void:
 	music.name = "CampMusic"
 	add_child(music)
 	music.talking = func() -> bool: return main.quests.talk != null and main.quests.talk.is_open
-	music.setup(main.player)
+	music.setup(main.player, main.clock)
 	_hear_player(main.player)
 	_hear_gathering(main.player, main.world.harvest)
 	for band: EnemyBands3D in [main.enemies, main.wild, main.hollow, main.stag]:

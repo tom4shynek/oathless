@@ -18,6 +18,15 @@
 - In the world itself (eight places, `world_look.gd --do=cost`) the frame costs the same as before, within 1 ms. Tests: 593 passed, 0 failed.
 - Open: a thin lit strip can show under a hat's brim in strong light. Tansy's body is still a grown-up's, made smaller. The single pictures `docs/quests/npc_<id>.jpg` still show the old faces (the sheet is new).
 
+## 2026-12-25 – A song for the night
+
+- **The homestead has a second song, for the night** (`assets/audio/music/home_night.ogg`, 2:28, made at ElevenLabs, third proposal; the brief is in `tools/audio/sound_plan.py`, MUSIC "night"). At dusk the day's song dies away over most of a minute, then the night's rises while the birds fall silent and the crickets begin; at dawn the other way round. All of it follows one thing, `WorldClock.darkness()`.
+- Otherwise it behaves as the day's: only at the homestead, softer under a talk, silent in a fight, 90 s of the wood alone after its end.
+- `tools/audio/elevenlabs.py music` makes songs (about 750 credits a minute).
+- Tests: 602 passed (134 + 126 + 94 + 248), 0 failed. Dusk and dawn run through in the real game, about five times as fast: no jump, the two songs never sound together.
+- Open: its loudness (-12 dB) in play.
+
+
 ## 2026-12-25 – The night has voices
 
 - **`NightVoices`**: owls, a little owl, a fox, a stag, a twig in the brush, an old tree, and the wolves, each from a place of its own in the dark. One speaks at a time, a few calls, then 10 to 27 s of crickets alone; two owls may answer each other; fox and little owl belong to dusk, the stag to dusk and dawn. The wolves howl two or three times a night from where the nearest wolfwood lies, sometimes another pack answers, and all hush after. Nobody calls by day, in a storm, underground or in the Corrupted Forest.

@@ -108,7 +108,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 # effects and voices: the list (docs/audio) → ElevenLabs (spends credits only with --go; the key is in .elevenlabs_key, never in git) → times of the spoken lines → menu signs by script → trimmed, levelled, cut into assets/audio/sfx and voices with data/audio/sound_bank.tres; then re-import. Raw takes: tools/audio/raw (not in git)
 python3 tools/audio/sound_plan.py; python3 tools/audio/elevenlabs.py sfx --go; python3 tools/audio/elevenlabs.py voices --go; python3 tools/audio/cut_voices.py --go
 P=$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1); $P tools/audio/signs.py; $P tools/audio/prepare.py
-# a song (wav) → assets/audio/music/home.ogg, then re-import; where and when it plays = CampMusic
+# a song (wav, mp3) → assets/audio/music/home.ogg (home_night = the night's), then re-import; where and when it plays = CampMusic
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/audio/song.py -- /abs/song.wav home
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py

@@ -6,6 +6,8 @@
   python3 tools/audio/elevenlabs.py pick bram 2 --go           keeps proposal 2 as Bram's voice (takes a voice slot)
   python3 tools/audio/elevenlabs.py lines [--only bram] [--go] greetings and words in passing (set B) in the kept voices
 
+  python3 tools/audio/elevenlabs.py music --only night [--go]  a song of the plan (about 750 credits a minute)
+
 What exists is never made again (--again makes one more take). Raw files: tools/audio/raw/ (not in git).
 The key is the only line of .elevenlabs_key in the project folder (not in git)."""
 import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request
@@ -16,7 +18,7 @@ API = "https://api.elevenlabs.io"
 KEY = os.path.join(ROOT, ".elevenlabs_key")
 RAW = os.path.join(ROOT, "tools/audio/raw")
 KEPT = os.path.join(ROOT, "docs/audio/voices.json")  # npc -> voice id
-SFX_MODEL, DESIGN_MODEL, SPEECH_MODEL = "eleven_text_to_sound_v3", "eleven_ttv_v4", "eleven_v4"
+SFX_MODEL, DESIGN_MODEL, SPEECH_MODEL, MUSIC_MODEL = "eleven_text_to_sound_v3", "eleven_ttv_v4", "eleven_v4", "music_v2_5"
 RESERVE = 500  # credits never touched
 AT_ONCE = 4  # requests side by side
 
@@ -32,7 +34,7 @@ def call(path, body=None, tries=5):
     req = urllib.request.Request(API + path, json.dumps(body).encode() if body is not None else None,
                                  {"xi-api-key": key(), "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=180) as r:
+        with urllib.request.urlopen(req, timeout=580) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         if e.code == 429 and tries > 1:  # too many at once: a little later
@@ -89,7 +91,7 @@ def run(jobs, go):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["check", "sfx", "voices", "pick", "lines"])
+    p.add_argument("what", choices=["check", "sfx", "voices", "pick", "lines", "music"])
     p.add_argument("rest", nargs="*")
     p.add_argument("--only", default="")
     p.add_argument("--wave", type=int, default=1)
@@ -104,7 +106,7 @@ def main():
     for v in plan["lines"]:
         if v["set"] == a.set:
             said.setdefault(v["who"], []).append(v)
-    unknown = set(only) - {s["id"] for s in plan["sounds"]} - set(plan["voices"])
+    unknown = set(only) - {s["id"] for s in plan["sounds"]} - set(plan["voices"]) - {m["id"] for m in plan["music"]}
     if unknown:
         sys.exit("Not in the plan: " + ", ".join(sorted(unknown)))
     jobs = []
@@ -125,6 +127,15 @@ def main():
             for n in range(1, s["variants"] + 1):
                 for f in takes("sfx/%s_%d" % (s["id"], n), a.again):
                     jobs.append((f, secs * 40, lambda f=f, body=body: save(f, call("/v1/sound-generation?output_format=mp3_44100_128", body))))
+
+    if a.what == "music":
+        if not only:
+            sys.exit("Say which with --only: " + ", ".join(m["id"] for m in plan["music"]))
+        for m in plan["music"]:
+            if m["id"] in only:
+                body = {"prompt": m["prompt"], "music_length_ms": m["seconds"] * 1000, "model_id": MUSIC_MODEL, "force_instrumental": True}
+                for f in takes("music/" + m["id"], a.again):
+                    jobs.append((f, m["seconds"] * 750 // 60, lambda f=f, body=body: save(f, call("/v1/music?output_format=mp3_48000_192", body))))
 
     if a.what == "voices":
         for who, lines in said.items():

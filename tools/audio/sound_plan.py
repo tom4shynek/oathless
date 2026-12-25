@@ -237,7 +237,16 @@ HAVE = [("forest_day", "ptáci přes den"), ("wind_high", "vítr v korunách"), 
 MUSIC = [
 ("title", "titulní obrazovka", "solo cello and harp over a soft choir, melancholic folk fantasy, slow, hopeful at the end", 90),
 ("day", "putování ve dne", "sparse acoustic folk ambient, wooden flute, harp and warm strings, calm forest", 120),
-("night", "noc", "very sparse dark ambient folk, low strings, distant flute, lonely but safe", 120),
+("night", "tábor v noci", "Instrumental night music for a lonely campfire deep in an ancient cursed forest, fantasy game. Very mysterious, faintly ominous, "
+ "deeply nocturnal: something old is watching from between the trees, but it does not come closer. Dark ambient folk, very slow, about 58 BPM, D minor "
+ "with phrygian colour. The heart of the piece is a wordless female voice, distant, soft and ghostly, humming and singing open vowels, with a second lower voice in close "
+ "dark harmony. The voices enter within the first ten seconds and stay through almost the whole piece. They carry a clear, haunting, memorable melody; a "
+ "breathy low wooden flute and a solo cello answer them and weave counter-melodies around them. The harp plays slow, slightly detuned broken chords from the very "
+ "beginning, a glassy bowed psaltery shimmers above. Rich, layered arrangement with several lines moving at once, yet quiet and intimate. The harmony keeps "
+ "moving, a new dark chord every two bars. After one minute the voices divide into a strange, more secret second theme, then the first theme returns with all the "
+ "instruments, fuller than before. Low cello and double bass stay soft underneath. Dark, warm analog recording, long natural reverb. The music flows without "
+ "stopping, no long silent gaps, no static drone, no single repeated note, no beat, no drums, no synth pads, no epic build, no jump scares, no birds, no nature "
+ "sounds, no words. Only the last fifteen seconds die away slowly.", 150),
 ("battle", "boj", "tense folk battle music, frame drums, low strings, fast ostinato, loopable", 75),
 ("blight", "nakažený les", "dread ambient, detuned strings, breath and creaking wood, no rhythm", 120),
 ("boss", "Strážce", "epic tragic boss music, heavy drums, low choir, grieving cello melody", 120),

@@ -3468,41 +3468,65 @@ func _test_camp_music(_world: ForestWorld) -> void:
 		for i: int in int(seconds * 10.0):
 			m._process(0.1)
 	on.call(3.0)
-	_check("music: silent until the world is shown", not m._song.playing and m.share == 0.0)
+	_check("music: silent until the world is shown", not m._day.player.playing and m.share == 0.0)
 	m.begin()
 	on.call(1.0)
 	var soft: float = m.share
 	on.call(5.0)
-	_check("music: then it swells", m._song.playing and soft > 0.05 and soft < 0.5 and m.share == 1.0 and CampMusic.is_heard())
+	_check("music: then it swells", m._day.player.playing and soft > 0.05 and soft < 0.5 and m.share == 1.0 and CampMusic.is_heard())
 	talk[0] = true
 	on.call(5.0)
-	_check("music: it steps back for a talk", m._song.playing and is_equal_approx(m.share, CampMusic.UNDER_TALK))
+	_check("music: it steps back for a talk", m._day.player.playing and is_equal_approx(m.share, CampMusic.UNDER_TALK))
 	talk[0] = false
-	m._song.play(60.0)
+	m._day.player.play(60.0)
 	hero.global_position.x = c.x + 60.0
 	on.call(6.0)
-	_check("music: out in the wood it holds its place", m.share == 0.0 and m._song.stream_paused)
+	_check("music: out in the wood it holds its place", m.share == 0.0 and m._day.player.stream_paused)
 	hero.global_position.x = c.x
 	on.call(6.0)
-	_check("music: ... and goes on when he soon returns", m.share == 1.0 and m._song.playing and m._song.get_playback_position() >= 59.0, "%.0f s" % m._song.get_playback_position())
+	_check("music: ... and goes on when he soon returns", m.share == 1.0 and m._day.player.playing and m._day.player.get_playback_position() >= 59.0, "%.0f s" % m._day.player.get_playback_position())
 	m._calm = 0.0
 	on.call(2.0)
 	_check("music: a fight silences it at once", m.share == 0.0)
 	on.call(10.0)
-	_check("music: ... and it comes back after", m.share == 1.0 and not m._song.stream_paused)
-	m._song.stop()
-	m._song.finished.emit()
+	_check("music: ... and it comes back after", m.share == 1.0 and not m._day.player.stream_paused)
+	m._day.player.stop()
+	m._day.player.finished.emit()
 	on.call(CampMusic.PAUSE - 5.0)
-	var still: bool = not m._song.playing
+	var still: bool = not m._day.player.playing
 	on.call(6.0)
-	_check("music: when it is over the wood is heard alone for a while", still and m._song.playing)
-	m._song.stop()
-	m._song.finished.emit()
+	_check("music: when it is over the wood is heard alone for a while", still and m._day.player.playing)
+	m._day.player.stop()
+	m._day.player.finished.emit()
 	hero.global_position.x = c.x + 60.0
 	on.call(CampMusic.FORGET + 1.0)
 	hero.global_position.x = c.x
 	on.call(1.0)
-	_check("music: after a long way it greets him from the beginning", m._song.playing and m._song.get_playback_position() < 30.0)
+	_check("music: after a long way it greets him from the beginning", m._day.player.playing and m._day.player.get_playback_position() < 30.0)
+	var clock: WorldClock = WorldClock.new()
+	clock.running = false
+	m.clock = clock
+	var both: float = 0.0
+	var steepest: float = 0.0
+	var before: Vector2 = Vector2(m._day.part, m._night.part)
+	clock.time = WorldClock.DUSK - 0.01
+	while clock.time < WorldClock.DEEP + 0.01:
+		clock.time += 0.1 / (WorldClock.DAY_MINUTES * 60.0)
+		m._process(0.1)
+		both = maxf(both, minf(m._day.part, m._night.part))
+		steepest = maxf(steepest, maxf(absf(m._day.part - before.x), absf(m._night.part - before.y)))
+		before = Vector2(m._day.part, m._night.part)
+	_check("music: at dusk the day's song dies away slowly, then the night's rises", not m._day.player.playing and m._night.player.playing
+		and m._night.part == 1.0 and both < 0.05 and steepest < 0.01, "together %.2f, step %.3f" % [both, steepest])
+	hero.global_position.x = c.x + 60.0
+	on.call(6.0)
+	_check("music: the night's song stays at the homestead too", m._night.player.stream_paused and m.share == 0.0)
+	hero.global_position.x = c.x
+	on.call(6.0)
+	clock.time = 0.99
+	on.call(10.0)
+	_check("music: in the morning the day's song is back alone", m._day.player.playing and m._day.part == 1.0 and not m._night.player.playing and m._night.part == 0.0)
+	clock.free()
 	for n: Node in [m, hero]:
 		n.queue_free()
 	await process_frame
