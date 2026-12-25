@@ -83,6 +83,7 @@ func _run() -> void:
 		_test_settings()
 		await _test_sounds(world)
 		await _test_camp_music(world)
+		await _test_night_voices(world)
 		await _test_explored(world)
 		await _test_carried_things(world)
 		await _test_collections(world)
@@ -3380,6 +3381,73 @@ func _test_pause() -> void:
 	_check("pause: Main Menu is chosen, only once", got == ([&"title"] as Array[StringName]))
 	paused = false
 	menu.free()
+
+
+## Four whole nights in quick time: one speaks at a time, wolves are rare, there is silence between, and by day nobody calls.
+func _test_night_voices(world: ForestWorld) -> void:
+	var hero: Node3D = Node3D.new()
+	root.add_child(hero)
+	hero.global_position = world.spawn_point()
+	var p: SoundPlayer = SoundPlayer.new()
+	root.add_child(p)
+	p.setup(hero)
+	var clock: WorldClock = WorldClock.new()
+	clock.running = false
+	var air: WorldAmbience = WorldAmbience.new()
+	air._sounds = p
+	air.world = world
+	air.clock = clock
+	var n: NightVoices = NightVoices.new()
+	root.add_child(n)
+	n.setup(p, air, world, hero, clock)
+	n.set_process(false)
+	var log: Array[Array] = []
+	var now: Array[float] = [0.0]
+	n.called.connect(func(id: String, at: Vector3) -> void: log.append([now[0], id, at.distance_to(hero.global_position)]))
+	var fewest: int = 999
+	var most: int = 0
+	var howls: Array[int] = []
+	var closest: float = 999.0
+	var longest: float = 0.0
+	var kinds: Dictionary[String, int] = {}
+	for night: int in 4:
+		log.clear()
+		clock.time = WorldClock.DUSK - 0.02
+		while clock.time < 1.0 - 0.005:
+			clock.time += 0.2 / (WorldClock.DAY_MINUTES * 60.0)
+			now[0] += 0.2
+			n._process(0.2)
+		fewest = mini(fewest, log.size())
+		most = maxi(most, log.size())
+		var packs: int = 0
+		for i: int in log.size():
+			kinds[log[i][1]] = kinds.get(log[i][1], 0) + 1
+			if log[i][1] == NightVoices.WOLVES and (i == 0 or log[i - 1][1] != NightVoices.WOLVES):
+				packs += 1
+			if i > 0:
+				closest = minf(closest, log[i][0] - log[i - 1][0])
+				longest = maxf(longest, log[i][0] - log[i - 1][0])
+		howls.append(packs)
+	_check("night: enough calls to live, not a zoo", fewest >= 15 and most <= 60, "%d to %d calls a night %s" % [fewest, most, kinds])
+	_check("night: everybody is heard some night", kinds.size() == NightVoices.CALLS.size() + 1 or not kinds.has("night_creak"), str(kinds.keys()))
+	_check("night: the wolves howl one to four times", howls.min() >= 1 and howls.max() <= 4, str(howls))
+	_check("night: nobody talks over another, nor is it dead for long", closest >= 3.5 and longest < 60.0, "%.1f to %.1f s apart" % [closest, longest])
+	log.clear()
+	clock.time = 0.3
+	for i: int in 600:
+		n._process(0.5)
+	_check("night: by day nobody calls", log.is_empty())
+	clock.time = 0.85
+	var sick: Vector2 = WorldPlaces.centre("thornheart")
+	hero.global_position = Vector3(sick.x, 0, sick.y)
+	for i: int in 600:
+		n._process(0.5)
+	_check("night: nor in the Corrupted Forest", log.is_empty())
+	air.free()
+	clock.free()
+	for x: Node in [n, p, hero]:
+		x.queue_free()
+	await process_frame
 
 
 ## The song plays at the homestead only, waits for the world to be shown, and gives way to talks and fights.

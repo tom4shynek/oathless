@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://makdq3ij1edn"
-path="res://.godot/imported/crows.wav-6906b12da3fb6458972258513c6c5832.sample"
+uid="uid://dfv7ihtwsuwrl"
+path="res://.godot/imported/pickup_5.wav-cc27617d5957605bdef3c1108a6a14d9.sample"
 
 [deps]
 
-source_file="res://assets/audio/crows.wav"
-dest_files=["res://.godot/imported/crows.wav-6906b12da3fb6458972258513c6c5832.sample"]
+source_file="res://assets/audio/sfx/pickup_5.wav"
+dest_files=["res://.godot/imported/pickup_5.wav-cc27617d5957605bdef3c1108a6a14d9.sample"]
 
 [params]
 

@@ -14,17 +14,22 @@ OUT = os.path.join(ROOT, "assets/audio/sfx")
 RATE = 32000
 LOUD = -17.0   # dB: the loudest tenth of a second of every sound
 SPEECH = -16.0  # dB: the loudest tenth of a second of a spoken line
+# Of sounds made to choose from: the variants the author kept (the rest stays in raw/).
+CHOSEN = {"crow_call": [2], "wing_burst": [4], "thunder_roll": [1], "night_wolves": [1, 3], "night_owl": [1, 2], "night_owl_call": [2],
+          "night_fox": [2], "night_stag": [2], "night_creak": [2]}
 TAKES = {"bram": 3, "grimble": 3}  # proposals the author of the game chose himself
 SEAM = 0.25    # s: the end of a loop melts into its beginning
 
 # Loudness in the game (dB) and how far it carries (m; 0 = not from a place): by group of the plan, then by id.
 GROUPS = {"Boj": (-7, 40), "Hráč": (-10, 30), "Kroky": (-21, 16), "Dovednosti": (-5, 60), "Těžba": (-8, 45), "Předměty": (-10, 25),
           "Výroba": (-10, 25), "Stavění": (-9, 30), "Zvířata": (-7, 45), "Příšery": (-7, 45), "Strážce": (-2, 90),
-          "Kouzlo": (-6, 60), "Prostředí": (-20, 0), "Menu": (-14, 0)}
+          "Kouzlo": (-6, 60), "Prostředí": (-20, 0), "Les": (-18, 90), "Menu": (-14, 0)}
 OWN = {"wolf_howl": (-5, 120), "tree_fall": (-4, 80), "chief_roar": (-3, 80), "treant_wake": (-4, 70), "fire_loop": (-13, 15),
        "furnace_loop": (-14, 13), "hero_effort": (-14, 25), "bow_draw": (-15, 20), "equip_weapon": (-16, 20), "coins": (-13, 20),
-       "ui_click": (-20, 0), "ui_move": (-18, 0), "ui_open": (-18, 0), "ui_close": (-20, 0), "pickup": (-19, 0), "skill_ready": (-21, 0),
-       "heal": (-17, 0), "amb_night": (-23, 0), "amb_blight": (-19, 0), "amb_cave": (-19, 0), "beacon_lit": (-3, 90), "stag_appear": (-6, 90)}
+       "ui_open": (-18, 0), "ui_close": (-20, 0), "pickup": (-25, 0), "skill_ready": (-21, 0),
+       "heal": (-17, 0), "amb_night": (-29, 0), "amb_blight": (-19, 0), "amb_cave": (-19, 0), "crow_call": (-6, 160), "wing_burst": (-8, 40), "thunder_roll": (0, 0),
+       "night_wolves": (-13, 120), "night_owl": (-16, 70), "night_owl_call": (-19, 50), "night_fox": (-19, 80), "night_stag": (-16, 110),
+       "night_twig": (-19, 16), "night_creak": (-20, 28), "beacon_lit": (-3, 90), "stag_appear": (-6, 90)}
 
 W = {"notice": "wolf_growl", "attack": "wolf_bite", "hurt": "wolf_hurt", "death": "wolf_death", "howl": "wolf_howl"}
 B = {"notice": "bear_notice", "attack": "bear_attack", "hurt": "bear_hurt", "death": "bear_death"}
@@ -62,7 +67,13 @@ def last_takes():
         k = (m.group(1), int(m.group(2)))
         if k not in best or best[k][0] < int(m.group(3)):
             best[k] = (int(m.group(3)), f)
-    return {k: v[1] for k, v in best.items()}
+    kept = {}
+    for (name, n), (_, f) in best.items():
+        if name not in CHOSEN:
+            kept[name, n] = f
+        elif n in CHOSEN[name]:
+            kept[name, CHOSEN[name].index(n) + 1] = f
+    return kept
 
 
 def read(path):
@@ -94,6 +105,28 @@ def trimmed(s, one_step):
     s[:i] *= np.linspace(0, 1, i)
     s[-o:] *= np.linspace(1, 0, o) ** 1.5
     return s
+
+
+def without_calls(s):
+    """The night loop without the owl that hooted in it every few seconds (NightVoices has a better one): below 1600 Hz the calls
+    are laid over with the quiet air from between them, the crickets above stay as they are."""
+    f = np.fft.rfftfreq(len(s), 1 / RATE)
+    low = np.fft.irfft(np.fft.rfft(s) / (1 + (f / 1600) ** 8), len(s))
+    n = RATE // 20
+    env = np.array([np.sqrt((low[i:i + n] ** 2).mean()) for i in range(0, len(s), n)])
+    loud = env > np.percentile(env, 30) * 1.6
+    loud = np.convolve(loud, np.ones(13), "same") > 0  # 0.3 s round each
+    best, start = (0, 0), 0
+    for i, x in enumerate(list(loud) + [True]):  # the longest quiet stretch
+        if x:
+            best, start = max(best, (i - start, start)), i + 1
+    air, fill, k = low[best[1] * n:(best[1] + best[0]) * n], np.zeros(len(s) + len(low)), RATE // 2
+    ramp = np.sqrt(np.clip(np.minimum(np.arange(len(air)), np.arange(len(air))[::-1]) / k, 0, 1))
+    for at in range(0, len(s), len(air) - k):
+        fill[at:at + len(air)] += (air * ramp)[:len(fill) - at]
+    w = np.convolve(np.repeat(loud, n)[:len(s)].astype(float), np.hanning(RATE // 5) / np.hanning(RATE // 5).sum(), "same").clip(0, 1)
+    print("night loop: %.1f s of calls laid over with %.1f s of quiet air" % (loud.sum() / 20, len(air) / RATE))
+    return s - low + low * np.sqrt(1 - w) + fill[:len(s)] * np.sqrt(w)
 
 
 def seamless(s):
@@ -158,6 +191,8 @@ def main():
     def make(job):
         (name, n), path = job
         s = read(path)
+        if name == "amb_night":
+            s = without_calls(s)
         s = seamless(s) if plan[name]["loop"] else trimmed(s, name.startswith("step_"))
         s = write(os.path.join(OUT, "%s_%d.wav" % (name, n)), s, LOUD)
         return name, n, len(s) / RATE, level(s)

@@ -195,22 +195,30 @@ dog_bark | pes Biscuit | small happy dog barking twice | 0.8 | 2 | 2
 merchant_bell | obchodník poblíž | small travelling merchant handbell ringing twice | 1.2 | 1 | 2
 """),
 ("Prostředí (smyčky)", "E", """
-amb_night | noc v lese | loop quiet forest night, crickets, distant owl, soft air, no music | 20 | 1 | 1
+amb_night | noc v lese | loop quiet forest night, crickets, soft air, no birds, no owl, no music | 20 | 1 | 1
 amb_blight | nakažený les | loop sick corrupted forest, low droning wind, creaking dead wood, faint whispers, no music | 20 | 1 | 1
 amb_cave | jeskyně a doly | loop deep cave ambience, slow water drips, low air, no music | 15 | 1 | 1
 amb_goblin_camp | goblinský tábor | loop distant goblin camp, crackling fires, muffled drums and raspy chatter | 15 | 1 | 2
 amb_lake | jezera a rybníky | loop calm lake shore, small gentle waves and reeds | 12 | 1 | 2
 amb_hollow | doupě Strážce | loop vast hollow, slow giant breathing under the earth, dread, no music | 15 | 1 | 2
-owl | sova | single owl hoot at night, distant | 2 | 2 | 2
+"""),
+("Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)", "E", """
+crow_call | vrány krouží | two real crows cawing outdoors high above a forest, natural field recording, slightly distant, no music | 3 | 4 | 3
+wing_burst | vyplašení ptáci | small flock of real birds suddenly taking off from the grass, fast fluttering feathered wings flying away, natural field recording, no bird calls | 1.5 | 4 | 3
+thunder_roll | hrom | real thunder, one clap a few kilometres away followed by a long low rolling rumble fading out, natural field recording, no rain, no music | 5 | 3 | 3
+night_wolves | vzdálená smečka | pack of wolves howling together far away in a forest at night, long echo, natural field recording, no music | 6 | 3 | 3
+night_owl | puštík | tawny owl hooting in a dark forest at night, soft long hollow hoots, slightly distant, natural field recording | 3 | 3 | 3
+night_owl_call | sýček | little owl single short plaintive call at night, distant, natural field recording | 2 | 2 | 3
+night_fox | liška | red fox barking hoarsely three times far away in the forest at night, natural field recording | 2 | 2 | 3
+night_stag | jelen | red deer stag bellowing deep and long far away in a misty forest at night, natural field recording | 3.5 | 2 | 3
+night_twig | něco v křoví | small animal rustling through dry leaves at night and a twig snapping, close, quiet, no voice | 1.5 | 2 | 3
+night_creak | starý strom | old tree trunk creaking slowly in the night wind, deep wooden groan, no music | 3 | 2 | 3
 """),
 ("Menu a hlášky na obrazovce (náš skript, zdarma)", "S", """
-ui_hover | najetí myší | soft tick | 0.1 | 1 | 1
-ui_click | kliknutí | soft wooden click | 0.1 | 2 | 1
 ui_open | otevření okna | leather book opening | 0.4 | 1 | 1
 ui_close | zavření okna | leather book closing | 0.3 | 1 | 1
-ui_move | přesun předmětu | small pouch tap | 0.2 | 2 | 1
 ui_refused | nejde to | dull double knock | 0.3 | 1 | 1
-pickup | sebrání předmětu | short pop | 0.2 | 3 | 1
+pickup | sebrání předmětu | soft rustle of a cloth bag, no note | 0.2 | 5 | 1
 heal | uzdravení | two warm tones | 0.6 | 1 | 1
 skill_ready | dovednost připravena | tiny chime | 0.3 | 1 | 1
 level_up | nová úroveň | rising harp chord | 2 | 1 | 1
@@ -224,8 +232,7 @@ recipe_new | nový recept | quill and one note | 0.8 | 1 | 1
 """),
 ]
 
-HAVE = [("forest_day", "ptáci přes den"), ("wind_high", "vítr v korunách"), ("brook", "potok"), ("rain", "déšť"),
-        ("thunder", "hrom"), ("wings", "křídla vyplašených ptáků"), ("crows", "vrány")]
+HAVE = [("forest_day", "ptáci přes den"), ("wind_high", "vítr v korunách"), ("brook", "potok"), ("rain", "déšť")]
 
 MUSIC = [
 ("title", "titulní obrazovka", "solo cello and harp over a soft choir, melancholic folk fantasy, slow, hopeful at the end", 90),

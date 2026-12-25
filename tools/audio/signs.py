@@ -43,6 +43,13 @@ def knock(freq, secs=0.12):
     return np.sin(2 * np.pi * freq * x * (1 - 0.6 * x)) * np.exp(-x * 45) + 0.25 * breath(secs, 900, 4000, 0.02) * np.exp(-x * 60)
 
 
+def rustle(k):
+    """A small thing slipped into a cloth bag: two or three soft brushes, no note in it."""
+    own = np.random.default_rng(100 + k)
+    return mix(*[(i * own.uniform(0.045, 0.08), breath(own.uniform(0.1, 0.16), own.uniform(450, 700), own.uniform(2600, 3800), own.uniform(0.25, 0.45)),
+                  own.uniform(0.55, 1.0) * 0.8 ** i) for i in range(2 + k % 2)])
+
+
 def mix(*parts):
     """[(start, sound, loudness)] over each other."""
     n = max(int(at * RATE) + len(s) for at, s, _ in parts)
@@ -58,12 +65,10 @@ def harp(notes, gap, secs, bright=0.5):
 
 
 SIGNS = {
-    "ui_click": [knock(520), knock(560)],
     "ui_open": [mix((0, breath(0.34, 700, 5000), 1), (0.05, knock(180), 0.5))],
     "ui_close": [mix((0, breath(0.22, 600, 3500, 0.2), 0.8), (0.12, knock(150), 0.8))],
-    "ui_move": [mix((0, knock(240), 1), (0.01, breath(0.12, 800, 3000), 0.4)), mix((0, knock(265), 1), (0.01, breath(0.12, 800, 3000), 0.4))],
     "ui_refused": [mix((0, knock(170), 1), (0.11, knock(140), 1))],
-    "pickup": [mix((0, breath(0.1, 700, 2600, 0.15), 0.5), (0.02, pluck(f, 0.25, 0.25), 0.7)) for f in (A, C, G)],
+    "pickup": [rustle(k) for k in range(5)],
     "heal": [mix((0, pluck(A, 0.9, 0.25), 1), (0.12, pluck(D * 2, 0.9, 0.25), 1))],
     "skill_ready": [bell(D * 4, 0.45)],
     "level_up": [mix((0, harp([D, F, A, D * 2, F * 2, A * 2], 0.09, 1.9), 1), (0.5, bell(D * 2, 1.9), 0.4))],

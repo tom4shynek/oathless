@@ -1,5 +1,5 @@
 """The sounds of Wildwood, made from noise and sine waves (no recordings): birdsong over
-a soft wind, the wind in high pines, a brook, rain, thunder, a burst of wings, crows.
+a soft wind, the wind in high pines, a brook, rain.
 Loops are filtered in the frequency domain, so they join seamlessly.
 
 Run with Blender's Python (it has numpy):
@@ -173,47 +173,6 @@ def rain(seconds=24.0):
     return buf
 
 
-def thunder(seconds=7.0):
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    rumble = band_noise(seconds, 25, 260, -1.0, 1)[0]
-    crack = band_noise(seconds, 300, 4000, 0.0, 1)[0]
-    env = np.minimum(1.0, t / 0.05) * np.exp(-t * 0.55) * (0.75 + 0.25 * np.sin(2 * np.pi * 1.3 * t) ** 2)
-    out = rumble * env + crack * np.exp(-t * 7.0) * 0.45
-    out /= np.abs(out).max()
-    out[-int(RATE * 0.5):] *= np.linspace(1, 0, int(RATE * 0.5))
-    return out[None, :] * 0.9
-
-
-def wings(seconds=1.4):
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    flap = band_noise(seconds, 200, 2500, -0.3, 1)[0]
-    beat = 0.5 + 0.5 * np.sin(2 * np.pi * (16 - 6 * t) * t) ** 2
-    env = np.minimum(1.0, t / 0.02) * np.exp(-t * 2.4)
-    out = flap * beat * env
-    return (out / np.abs(out).max())[None, :] * 0.7
-
-
-def crows(seconds=9.0):
-    """Two or three crows calling, far apart."""
-    buf = np.zeros((1, int(seconds * RATE)))
-    for start in (0.3, 0.95, 3.4, 4.0, 4.65, 7.1):
-        d = rng.uniform(0.28, 0.4)
-        t = np.arange(int(d * RATE)) / RATE
-        f = rng.uniform(520, 640) * (1.0 - 0.18 * t / d)
-        ph = 2 * np.pi * np.cumsum(f) / RATE
-        saw = sum(np.sin(k * ph) / k for k in range(1, 12))
-        rough = 1.0 + 0.5 * band_noise(d, 40, 160, 0.0, 1)[0]
-        env = np.sin(np.pi * t / d) ** 0.6
-        caw = saw * rough * env
-        spec = np.fft.rfft(caw)
-        fr = np.fft.rfftfreq(len(caw), 1.0 / RATE)
-        caw = np.fft.irfft(spec * (np.exp(-((fr - 1300) / 500) ** 2) + 0.5 * np.exp(-((fr - 2600) / 700) ** 2)), len(caw))
-        add_at(buf, (caw / np.abs(caw).max() * rng.uniform(0.35, 0.6))[None, :], int(start * RATE))
-    return buf
-
-
 def write(name, data):
     os.makedirs(OUT, exist_ok=True)
     data = np.clip(data / max(1.0, np.abs(data).max()), -1.0, 1.0)
@@ -226,8 +185,7 @@ def write(name, data):
     print("wrote", name, "%.1f s" % (data.shape[1] / RATE), data.shape[0], "ch")
 
 
-SOUNDS = {"forest_day": forest_day, "wind_high": wind_high, "brook": brook, "rain": rain,
-          "thunder": thunder, "wings": wings, "crows": crows}
+SOUNDS = {"forest_day": forest_day, "wind_high": wind_high, "brook": brook, "rain": rain}
 
 if __name__ == "__main__":
     only = []

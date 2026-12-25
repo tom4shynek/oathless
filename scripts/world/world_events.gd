@@ -14,7 +14,6 @@ const FIRST: Vector2 = Vector2(150.0, 260.0)
 const BETWEEN: Vector2 = Vector2(240.0, 480.0)
 const STORM_FIRST: Vector2 = Vector2(420.0, 900.0)
 const STORM_BETWEEN: Vector2 = Vector2(900.0, 1500.0)
-const SOUNDS: String = "res://assets/audio/"
 
 var world: ForestWorld
 var player: Player3D
@@ -52,8 +51,8 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_wild: WildSpawns3D, p_che
 	_next = 30.0 if _fast else _rng.randf_range(FIRST.x, FIRST.y)
 	_next_storm = 45.0 if _fast else _rng.randf_range(STORM_FIRST.x, STORM_FIRST.y)
 	_thunder = AudioStreamPlayer.new()
-	_thunder.stream = load(SOUNDS + "thunder.wav")
-	_thunder.volume_db = -4.0
+	_thunder.stream = load(SoundBank.file("thunder_roll", 1))
+	_thunder.volume_db = 0.0
 	_thunder.bus = GameSettings.bus(GameSettings.WEATHER)
 	add_child(_thunder)
 	_bolt = DirectionalLight3D.new()  # the flash: cold white from high up, for a blink or two

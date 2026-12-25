@@ -20,6 +20,7 @@ const STONY: PackedStringArray = ["ruin", "cave", "mine", "shrine", "serpent"]
 var main: Node
 var sounds: SoundPlayer
 var ambience: WorldAmbience
+var night: NightVoices
 var music: CampMusic
 var _hand: String = ""
 var _worn: Dictionary[String, String] = {}
@@ -39,6 +40,10 @@ func setup(p_main: Node) -> void:
 	ambience.name = "Ambience"
 	add_child(ambience)
 	ambience.setup(sounds, main.world, main.player, main.clock, main.life)
+	night = NightVoices.new()
+	night.name = "NightVoices"
+	add_child(night)
+	night.setup(sounds, ambience, main.world, main.player, main.clock)
 	music = CampMusic.new()
 	music.name = "CampMusic"
 	add_child(music)
@@ -295,15 +300,3 @@ func _hear_windows() -> void:
 		w.connect("toggled", func(open: bool) -> void: SoundPlayer.tell("ui_open" if open else "ui_close"))
 	main.storage_window.toggled.connect(func(open: bool) -> void: SoundPlayer.tell("chest_store" if open else "ui_close"))
 	main.stall.sold.connect(func(_c: CosmeticDefinition) -> void: SoundPlayer.tell("coins"))
-
-
-## A click on anything that can be clicked.
-func _input(event: InputEvent) -> void:
-	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
-		return
-	var on: Control = get_viewport().gui_get_hovered_control()
-	if on is ItemSlot:
-		SoundPlayer.tell("ui_move")
-	elif on != null and ((on is BaseButton and not (on as BaseButton).disabled) or on is RecipeRow or on.get_cursor_shape(on.get_local_mouse_position()) == Control.CURSOR_POINTING_HAND):
-		SoundPlayer.tell("ui_click")

@@ -1732,7 +1732,7 @@
    "source": "E",
    "id": "amb_night",
    "what": "noc v lese",
-   "prompt": "quiet forest night, crickets, distant owl, soft air, no music",
+   "prompt": "quiet forest night, crickets, soft air, no birds, no owl, no music",
    "loop": true,
    "seconds": 20.0,
    "variants": 1,
@@ -1794,37 +1794,114 @@
    "wave": 2
   },
   {
-   "group": "Prostředí (smyčky)",
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
    "source": "E",
-   "id": "owl",
-   "what": "sova",
-   "prompt": "single owl hoot at night, distant",
+   "id": "crow_call",
+   "what": "vrány krouží",
+   "prompt": "two real crows cawing outdoors high above a forest, natural field recording, slightly distant, no music",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 4,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "wing_burst",
+   "what": "vyplašení ptáci",
+   "prompt": "small flock of real birds suddenly taking off from the grass, fast fluttering feathered wings flying away, natural field recording, no bird calls",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 4,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "thunder_roll",
+   "what": "hrom",
+   "prompt": "real thunder, one clap a few kilometres away followed by a long low rolling rumble fading out, natural field recording, no rain, no music",
+   "loop": false,
+   "seconds": 5.0,
+   "variants": 3,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_wolves",
+   "what": "vzdálená smečka",
+   "prompt": "pack of wolves howling together far away in a forest at night, long echo, natural field recording, no music",
+   "loop": false,
+   "seconds": 6.0,
+   "variants": 3,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_owl",
+   "what": "puštík",
+   "prompt": "tawny owl hooting in a dark forest at night, soft long hollow hoots, slightly distant, natural field recording",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 3,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_owl_call",
+   "what": "sýček",
+   "prompt": "little owl single short plaintive call at night, distant, natural field recording",
    "loop": false,
    "seconds": 2.0,
    "variants": 2,
-   "wave": 2
+   "wave": 3
   },
   {
-   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
-   "source": "S",
-   "id": "ui_hover",
-   "what": "najetí myší",
-   "prompt": "soft tick",
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_fox",
+   "what": "liška",
+   "prompt": "red fox barking hoarsely three times far away in the forest at night, natural field recording",
    "loop": false,
-   "seconds": 0.1,
-   "variants": 1,
-   "wave": 1
-  },
-  {
-   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
-   "source": "S",
-   "id": "ui_click",
-   "what": "kliknutí",
-   "prompt": "soft wooden click",
-   "loop": false,
-   "seconds": 0.1,
+   "seconds": 2.0,
    "variants": 2,
-   "wave": 1
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_stag",
+   "what": "jelen",
+   "prompt": "red deer stag bellowing deep and long far away in a misty forest at night, natural field recording",
+   "loop": false,
+   "seconds": 3.5,
+   "variants": 2,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_twig",
+   "what": "něco v křoví",
+   "prompt": "small animal rustling through dry leaves at night and a twig snapping, close, quiet, no voice",
+   "loop": false,
+   "seconds": 1.5,
+   "variants": 2,
+   "wave": 3
+  },
+  {
+   "group": "Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)",
+   "source": "E",
+   "id": "night_creak",
+   "what": "starý strom",
+   "prompt": "old tree trunk creaking slowly in the night wind, deep wooden groan, no music",
+   "loop": false,
+   "seconds": 3.0,
+   "variants": 2,
+   "wave": 3
   },
   {
    "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
@@ -1851,17 +1928,6 @@
   {
    "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
    "source": "S",
-   "id": "ui_move",
-   "what": "přesun předmětu",
-   "prompt": "small pouch tap",
-   "loop": false,
-   "seconds": 0.2,
-   "variants": 2,
-   "wave": 1
-  },
-  {
-   "group": "Menu a hlášky na obrazovce (náš skript, zdarma)",
-   "source": "S",
    "id": "ui_refused",
    "what": "nejde to",
    "prompt": "dull double knock",
@@ -1875,10 +1941,10 @@
    "source": "S",
    "id": "pickup",
    "what": "sebrání předmětu",
-   "prompt": "short pop",
+   "prompt": "soft rustle of a cloth bag, no note",
    "loop": false,
    "seconds": 0.2,
-   "variants": 3,
+   "variants": 5,
    "wave": 1
   },
   {

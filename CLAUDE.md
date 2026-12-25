@@ -103,7 +103,7 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/waystone.py
 # the third set for the bigger world (lost_: tower, stone knight, aqueduct, burnt cottage, lookout, lean-to, cistern, tomb, shrine, walls)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/forest_finds3.py
-# the sounds of the wood (birds, wind, brook, rain, thunder, wings, crows) → assets/audio, then re-import
+# the sounds of the wood (birds, wind, brook, rain) → assets/audio, then re-import
 $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/audio/ambience.py
 # effects and voices: the list (docs/audio) → ElevenLabs (spends credits only with --go; the key is in .elevenlabs_key, never in git) → times of the spoken lines → menu signs by script → trimmed, levelled, cut into assets/audio/sfx and voices with data/audio/sound_bank.tres; then re-import. Raw takes: tools/audio/raw (not in git)
 python3 tools/audio/sound_plan.py; python3 tools/audio/elevenlabs.py sfx --go; python3 tools/audio/elevenlabs.py voices --go; python3 tools/audio/cut_voices.py --go
@@ -245,7 +245,7 @@ python3 tools/collections/build_collections.py
   `HealthComponent` + `HitInfo`; never subtract HP directly.
 - Settings (Esc, or the title): one for all journeys, `user://settings.cfg`. A new one = a row in `GameSettings.PARTS` (the page draws itself from it) + what it does: in `GameSettings._apply` if it belongs to no scene, else in `WorldSettings`, or ask `GameSettings.on(id)` where it matters. Tests use their own file, `--shots=` always the defaults.
   Keys: `GameSettings.KEYS`; never write a key's letter into the UI, draw it with `UiStyle.draw_action()`. Every sound plays on a bus: `GameSettings.bus(GameSettings.FOREST / WEATHER / EFFECTS / SIGNS / VOICES / MUSIC)`.
-- Sounds: `SoundPlayer.at(id, where)` in the world, `SoundPlayer.tell(id)` for menus and signs, `SoundPlayer.speak(npc, words, from)` for recorded lines; safe anywhere (without a player of sounds nothing happens). What a signal can tell is wired in `GameSounds` (added by main), what flies and bursts says it itself. Loudness, reach and who makes which sound: tables in `tools/audio/prepare.py`, not in scripts. A new creature, station or skill needs its sound there (a test says so). The ears are the hero's, not the camera's.
+- Sounds: `SoundPlayer.at(id, where)` in the world, `SoundPlayer.tell(id)` for menus and signs, `SoundPlayer.speak(npc, words, from)` for recorded lines; safe anywhere (without a player of sounds nothing happens). What a signal can tell is wired in `GameSounds` (added by main), what flies and bursts says it itself. Loudness, reach and who makes which sound: tables in `tools/audio/prepare.py`, not in scripts. Who calls at night, how often and from how far: `NightVoices.CALLS`. A new creature, station or skill needs its sound there (a test says so). The ears are the hero's, not the camera's.
 - New item = `ItemDefinition` in `data/items/` (icon in `assets/icons/`). New harvestable
   = `HarvestableDefinition` in `data/harvestables/` with `families_3d`. Items live only in
   the player's `Inventory`.

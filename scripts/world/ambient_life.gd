@@ -71,15 +71,17 @@ func setup(p_world: ForestWorld) -> void:
 	add_child(_brook)
 	_brook.play()
 	_wings = AudioStreamPlayer3D.new()
-	_wings.stream = load(SOUNDS + "wings.wav")
+	_wings.stream = load(SoundBank.file("wing_burst", 1))
 	_wings.unit_size = 6.0
-	_wings.volume_db = -10.0
+	_wings.volume_db = -8.0
 	_wings.max_db = -8.0
 	add_child(_wings)
 	_crow_call = AudioStreamPlayer3D.new()
-	_crow_call.stream = load(SOUNDS + "crows.wav")
+	_crow_call.stream = load(SoundBank.file("crow_call", 1))
 	_crow_call.unit_size = 30.0
 	_crow_call.max_distance = 220.0
+	_crow_call.volume_db = -6.0
+	_crow_call.max_db = -6.0
 	add_child(_crow_call)
 	for near: AudioStreamPlayer3D in [_brook, _wings, _crow_call]:
 		near.bus = GameSettings.bus(GameSettings.FOREST)
@@ -127,7 +129,7 @@ func _process(delta: float) -> void:
 
 func _sound(delta: float, at: Vector2, region: String, tainted: bool) -> void:
 	var k: float = 1.0 - exp(-delta * 0.8)
-	var birds: float = 0.0 if tainted else (1.0 - storm * 0.85) * (1.0 - night * 0.95) * (0.65 if region in ["pinewood", "plateau", "darkspruce"] else 1.0)
+	var birds: float = 0.0 if tainted else (1.0 - storm * 0.85) * (1.0 - night) * (0.65 if region in ["pinewood", "plateau", "darkspruce"] else 1.0)
 	var windy: float = clampf((0.55 if region in ["pinewood", "plateau", "hill", "wolfwood"] else 0.18) + storm * 0.8, 0.0, 1.0)
 	_songs.volume_db = lerpf(_songs.volume_db, linear_to_db(maxf(birds, 0.001)) - 9.0, k)
 	_wind.volume_db = lerpf(_wind.volume_db, linear_to_db(maxf(windy, 0.001)) - 8.0, k)
@@ -171,9 +173,10 @@ func _flocks(delta: float, eye: Vector3, at: Vector2, fair: bool) -> void:
 			(f["node"] as Node3D).visible = seen
 			if not seen:
 				continue
-			if _next_caw <= 0.0 and Vector2(c.x, c.z).distance_to(Vector2(eye.x, eye.z)) < 120.0:
+			if _next_caw <= 0.0 and night < 0.5 and Vector2(c.x, c.z).distance_to(Vector2(eye.x, eye.z)) < 120.0:
 				_next_caw = _rng.randf_range(9.0, 22.0)
 				_crow_call.global_position = c
+				_crow_call.pitch_scale = _rng.randf_range(0.9, 1.08)
 				_crow_call.play()
 			for k: int in n:
 				var o: Vector4 = f["slots"][k]  # radius, speed, height, phase
@@ -241,6 +244,7 @@ func _startle(at: Vector3, facing: Vector3) -> void:
 		slots.append(Vector3(_rng.randf_range(-1.2, 1.2), _rng.randf_range(-0.8, 0.8), _rng.randf_range(-1.2, 1.2)))
 	_flock("startle", from, from + Vector3(away.x * 6.0, 9.0, away.y * 6.0), to, slots, 4.5, 0.8, _bird_mat)
 	_wings.global_position = from
+	_wings.pitch_scale = _rng.randf_range(0.92, 1.1)
 	_wings.play()
 
 

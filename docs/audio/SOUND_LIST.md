@@ -9,18 +9,18 @@ Odhad: efekt stojí 40 kreditů za sekundu a počítám 1,5 pokusu na každý po
 | Část | Počet | Kredity (odhad) |
 |---|---|---|
 | Zvukové efekty, 1. vlna | 140 zvuků, 308 souborů | 23 988 |
-| Zvukové efekty, 2. vlna | 24 zvuků, 38 souborů | 6 168 |
+| Zvukové efekty, 2. vlna | 23 zvuků, 36 souborů | 5 928 |
 | Hlasy A: klíčové scény příběhu a vize | 90 vět, 6 956 znaků | 13 912 |
 | Hlasy B: pozdravy a hlášky v okolí | 76 vět, 2 623 znaků | 5 246 |
 | Hlasy C: zbytek hlavního příběhu | 181 vět, 12 740 znaků | 25 480 |
 | Hlasy D: vedlejší úkoly | 382 vět, 19 123 znaků | 38 246 |
-| Menu a hlášky (náš skript) | 17 zvuků, 21 souborů | 0 |
+| Menu a hlášky (náš skript) | 14 zvuků, 18 souborů | 0 |
 
-**První vlna efektů + hlasy A = asi 37 900 kreditů. Celý seznam = asi 113 040 kreditů.**
+**První vlna efektů + hlasy A = asi 37 900 kreditů. Celý seznam = asi 112 800 kreditů.**
 
 ## Co už ve hře je
 
-ptáci přes den (`forest_day`), vítr v korunách (`wind_high`), potok (`brook`), déšť (`rain`), hrom (`thunder`), křídla vyplašených ptáků (`wings`), vrány (`crows`).
+ptáci přes den (`forest_day`), vítr v korunách (`wind_high`), potok (`brook`), déšť (`rain`).
 
 ## Zvuky
 
@@ -247,25 +247,36 @@ Vlna 1 = bez toho hra působí němě, vlna 2 = později.
 
 | Soubor | K čemu | Zadání | Délka | Variant | Vlna |
 |---|---|---|---|---|---|
-| `amb_night` | noc v lese | quiet forest night, crickets, distant owl, soft air, no music *(smyčka)* | 20 s | 1 | 1 |
+| `amb_night` | noc v lese | quiet forest night, crickets, soft air, no birds, no owl, no music *(smyčka)* | 20 s | 1 | 1 |
 | `amb_blight` | nakažený les | sick corrupted forest, low droning wind, creaking dead wood, faint whispers, no music *(smyčka)* | 20 s | 1 | 1 |
 | `amb_cave` | jeskyně a doly | deep cave ambience, slow water drips, low air, no music *(smyčka)* | 15 s | 1 | 1 |
 | `amb_goblin_camp` | goblinský tábor | distant goblin camp, crackling fires, muffled drums and raspy chatter *(smyčka)* | 15 s | 1 | 2 |
 | `amb_lake` | jezera a rybníky | calm lake shore, small gentle waves and reeds *(smyčka)* | 12 s | 1 | 2 |
 | `amb_hollow` | doupě Strážce | vast hollow, slow giant breathing under the earth, dread, no music *(smyčka)* | 15 s | 1 | 2 |
-| `owl` | sova | single owl hoot at night, distant | 2 s | 2 | 2 |
+
+### Les: vrány, hrom a noc (vlna 3; ve hře jsou jen varianty vybrané v CHOSEN v prepare.py)
+
+| Soubor | K čemu | Zadání | Délka | Variant | Vlna |
+|---|---|---|---|---|---|
+| `crow_call` | vrány krouží | two real crows cawing outdoors high above a forest, natural field recording, slightly distant, no music | 3 s | 4 | 3 |
+| `wing_burst` | vyplašení ptáci | small flock of real birds suddenly taking off from the grass, fast fluttering feathered wings flying away, natural field recording, no bird calls | 1,5 s | 4 | 3 |
+| `thunder_roll` | hrom | real thunder, one clap a few kilometres away followed by a long low rolling rumble fading out, natural field recording, no rain, no music | 5 s | 3 | 3 |
+| `night_wolves` | vzdálená smečka | pack of wolves howling together far away in a forest at night, long echo, natural field recording, no music | 6 s | 3 | 3 |
+| `night_owl` | puštík | tawny owl hooting in a dark forest at night, soft long hollow hoots, slightly distant, natural field recording | 3 s | 3 | 3 |
+| `night_owl_call` | sýček | little owl single short plaintive call at night, distant, natural field recording | 2 s | 2 | 3 |
+| `night_fox` | liška | red fox barking hoarsely three times far away in the forest at night, natural field recording | 2 s | 2 | 3 |
+| `night_stag` | jelen | red deer stag bellowing deep and long far away in a misty forest at night, natural field recording | 3,5 s | 2 | 3 |
+| `night_twig` | něco v křoví | small animal rustling through dry leaves at night and a twig snapping, close, quiet, no voice | 1,5 s | 2 | 3 |
+| `night_creak` | starý strom | old tree trunk creaking slowly in the night wind, deep wooden groan, no music | 3 s | 2 | 3 |
 
 ### Menu a hlášky na obrazovce (náš skript, zdarma)
 
 | Soubor | K čemu | Zadání | Délka | Variant | Vlna |
 |---|---|---|---|---|---|
-| `ui_hover` | najetí myší | soft tick | 0,1 s | 1 | 1 |
-| `ui_click` | kliknutí | soft wooden click | 0,1 s | 2 | 1 |
 | `ui_open` | otevření okna | leather book opening | 0,4 s | 1 | 1 |
 | `ui_close` | zavření okna | leather book closing | 0,3 s | 1 | 1 |
-| `ui_move` | přesun předmětu | small pouch tap | 0,2 s | 2 | 1 |
 | `ui_refused` | nejde to | dull double knock | 0,3 s | 1 | 1 |
-| `pickup` | sebrání předmětu | short pop | 0,2 s | 3 | 1 |
+| `pickup` | sebrání předmětu | soft rustle of a cloth bag, no note | 0,2 s | 5 | 1 |
 | `heal` | uzdravení | two warm tones | 0,6 s | 1 | 1 |
 | `skill_ready` | dovednost připravena | tiny chime | 0,3 s | 1 | 1 |
 | `level_up` | nová úroveň | rising harp chord | 2 s | 1 | 1 |

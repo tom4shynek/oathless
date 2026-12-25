@@ -18,6 +18,20 @@
 - In the world itself (eight places, `world_look.gd --do=cost`) the frame costs the same as before, within 1 ms. Tests: 593 passed, 0 failed.
 - Open: a thin lit strip can show under a hat's brim in strong light. Tansy's body is still a grown-up's, made smaller. The single pictures `docs/quests/npc_<id>.jpg` still show the old faces (the sheet is new).
 
+## 2026-12-25 – The night has voices
+
+- **`NightVoices`**: owls, a little owl, a fox, a stag, a twig in the brush, an old tree, and the wolves, each from a place of its own in the dark. One speaks at a time, a few calls, then 10 to 27 s of crickets alone; two owls may answer each other; fox and little owl belong to dusk, the stag to dusk and dawn. The wolves howl two or three times a night from where the nearest wolfwood lies, sometimes another pack answers, and all hush after. Nobody calls by day, in a storm, underground or in the Corrupted Forest.
+- Crows, wings and thunder are recordings now, chosen by the author (`CHOSEN` in `tools/audio/prepare.py`); the made-up ones are gone. The day's birds are silent at night, and so are the crows.
+- The night loop had an owl of its own every few seconds: it was taken out, only the crickets stayed.
+- Tests: 599 passed (134 + 126 + 94 + 245), 0 failed; four whole nights in quick time among them. 73 s of a night recorded from the real game.
+- Open: loudness of the new sounds in play.
+
+
+## 2026-12-25 – No beeps
+
+- After the author's first listen: clicks in the menus and in the backpack are silent now (`ui_click`, `ui_move` are gone); picking a common thing up is a soft rustle (five variants, no note in it) instead of a pluck. Coins and rare finds keep their sounds.
+
+
 ## 2026-12-25 – The main song
 
 - **"Whispers of the Ancient Woods" plays at the homestead** (`CampMusic`, `assets/audio/music/home.ogg`, 3 min): it begins when the loading screen is gone, not on the title. Whole to 20 m from the middle of the clearing, gone at 46 m. Back within two minutes it goes on where it stopped, later it begins anew; after its end 90 s of the wood alone. Quieter under a talk, silent while somebody fights within 26 m.
