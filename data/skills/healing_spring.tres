@@ -18,6 +18,7 @@ model_3d = ""
 script = ExtResource("1")
 id = "healing_spring"
 rest = 30.0
+mana = 40.0
 needs = "none"
 anim = &"pick"
 time = 0.6

@@ -70,6 +70,8 @@ func lacks(skill: SkillDefinition) -> String:
 		return "Needs a bow in hand"
 	if skill.arrows > player.gatherer.arrow_count():
 		return "Needs %d arrows" % skill.arrows
+	if not player.mana.has(skill.mana):
+		return "Not enough mana"
 	return ""
 
 

@@ -359,6 +359,8 @@ func _refresh_stats() -> void:
 	var pace: float = player.prowess.pace(w) / w.swing_time_3d if w != null else 0.0
 	for row: Array in [
 			["Health", "%d / %d" % [player.health.current, player.health.max_health], s.total(Stats.HEALTH) > 0.0],
+			["Mana", "%d" % roundi(player.mana.most), s.total(Stats.MANA) > 0.0],
+			["Stamina", "%d" % roundi(player.stamina.most), s.total(Stats.STAMINA) > 0.0],
 			["Damage", "%.1f" % power, power > (w.damage_3d if w != null else 0) + 0.01],
 			["Defense", "%d  (-%d%%)" % [roundi(s.total(Stats.DEFENSE) * s.scale(Stats.ARMOR_POWER)), roundi(s.damage_reduction() * 100.0)], s.total(Stats.DEFENSE) > 0.0],
 			["Blows per second", "%.1f" % pace, w != null and pace > 1.0 / w.swing_time_3d + 0.01],

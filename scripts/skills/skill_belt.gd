@@ -30,7 +30,7 @@ func setup(p_player: Player3D) -> void:
 	caster.name = "Caster"
 	add_child(caster)
 	caster.setup(player)
-	caster.broken.connect(func(id: String) -> void: _rest.erase(id))
+	caster.broken.connect(_on_broken)
 	player.talents.changed.connect(_on_talents_changed)
 
 
@@ -74,11 +74,20 @@ func use(slot: int) -> bool:
 		return false
 	var why: String = caster.cast(skill)
 	if why != "":
+		if not player.mana.has(skill.mana):
+			player.mana.short.emit()
 		refused.emit(slot, why)
 		return false
+	player.mana.spend(skill.mana)
 	_rest[skill.id] = skill.rest
 	used.emit(skill.id)
 	return true
+
+
+## Nothing came of it: neither its rest nor its mana is lost.
+func _on_broken(id: String) -> void:
+	if _rest.erase(id):
+		player.mana.give(SkillDefinition.of(id).mana)
 
 
 ## Seconds until it can be used again, 0 = ready.

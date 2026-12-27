@@ -18,6 +18,7 @@ const EXECUTE_SHARE: float = 0.35
 const PER_POINT: Dictionary = {
 	Stats.KNOCKBACK: [Stats.STRENGTH, 0.01], Stats.CRIT: [Stats.DEXTERITY, 0.005],
 	Stats.RANGED_SPEED: [Stats.INTELLIGENCE, 0.01], Stats.HEALTH: [Stats.VITALITY, 2.0],
+	Stats.MANA: [Stats.INTELLIGENCE, 3.0], Stats.STAMINA: [Stats.VITALITY, 3.0],
 }
 const DAMAGE_PER_POINT: float = 0.02
 

@@ -85,10 +85,12 @@ func _process(delta: float) -> void:
 		var skill: SkillDefinition = SkillDefinition.of(slot.talent.id)
 		var left: float = player.skills.rest_left(slot.talent.id)
 		var can: bool = player.skills.caster.lacks(skill) == ""
-		var moving: bool = left > 0.0 or slot.flash > 0.0 or slot.refusal > 0.0 or can != slot.usable
+		var moving: bool = left > 0.0 or slot.flash > 0.0 or slot.refusal > 0.0 or can != slot.usable or slot.cost != roundi(skill.mana)
 		slot.seconds = left
 		slot.rest = left / skill.rest
 		slot.usable = can
+		slot.poor = not player.mana.has(skill.mana)
+		slot.cost = roundi(skill.mana)
 		slot.flash = maxf(0.0, slot.flash - delta * 2.2)
 		slot.refusal = maxf(0.0, slot.refusal - delta * 2.5)
 		if left > 0.0:

@@ -18,6 +18,7 @@ model_3d = ""
 script = ExtResource("1")
 id = "entangling_roots"
 rest = 14.0
+mana = 30.0
 needs = "none"
 anim = &"zap"
 time = 0.55

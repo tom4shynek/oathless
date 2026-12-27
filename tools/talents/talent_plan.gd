@@ -13,7 +13,7 @@ const CALLINGS: Dictionary = {
 const BRIDGES: Dictionary = {"reaver": ["warrior", "hunter"], "spellbow": ["hunter", "mage"], "runeguard": ["mage", "warrior"]}
 const ATTRIBUTES: Dictionary = {
 	"STR": ["Strength", "warrior", "+2 % damage with swords and other heavy weapons, +1 % knockback"], "DEX": ["Dexterity", "hunter", "+2 % damage with daggers and bows, +0.5 % critical chance"],
-	"INT": ["Intelligence", "mage", "+2 % magic damage, +1 % casting speed"], "VIT": ["Vitality", "core", "+2 health"],
+	"INT": ["Intelligence", "mage", "+2 % magic damage, +1 % casting speed, +3 mana"], "VIT": ["Vitality", "core", "+2 health, +3 stamina"],
 }
 ## path -> "kind|name|ranks|what it does|effect of the picture|model,size,turn,x,y,mirrored;...|stat=amount per rank,..."  (p passive, s skill, k great talent)
 ## "skill" instead of the stats: an active skill, its numbers are in data/skills/<id>.tres.

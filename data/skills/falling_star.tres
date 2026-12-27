@@ -18,6 +18,7 @@ model_3d = ""
 script = ExtResource("1")
 id = "falling_star"
 rest = 18.0
+mana = 45.0
 needs = "none"
 anim = &"zap"
 time = 0.65
