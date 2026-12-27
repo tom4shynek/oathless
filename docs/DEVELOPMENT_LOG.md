@@ -1,6 +1,13 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – The maps tell a person from a place, the story from side quests
+
+- A tracked quest that leads to one person (talk, hand in, whom to take the next one from) has a single pin with the quest's number on them; the big zone stays for what is done somewhere round a place. One person has one mark, not the pin and a "?" over each other.
+- A finished quest shows whom to return to, also from afar; before, its mark vanished from the minimap's rim.
+- The minimap's pointers are bigger, clear blue for the main story and gold for side quests; two the same way stand side by side.
+- Showcase part `map_people`; `--lazy` for showcase runs (creatures only near the player, as in the game).
+
 ## 2026-12-25 – A new head for the hero
 
 - **The hero has the Wanderer's head** (`FACE` in `hero_sculpt.py`, recipe in `hero_faces.py`): the face, eyes, hair and beard of the first detailed version with the old hero's nose. His body, clothes, skeleton and all 13 clips are the same as before; only the mesh `Head` is new (39 700 triangles, before 10 100).

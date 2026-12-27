@@ -4432,6 +4432,25 @@ func _test_story(world: ForestWorld) -> void:
 	log.quests.erase("story_furnace")
 	_check("a main quest's sign is blue", bram.marker.main and qw.mark_of(bram.npc) == "ready")
 	var pins: Array = qw.pins()
+	var kinds: Array = []
+	var was_tracked: Array[String] = log.tracked.duplicate()
+	var were: Dictionary = log.quests.duplicate(true)
+	log.tracked.clear()
+	for id: String in ["bram_letter", "aldous_banners", "hobb_delivery", "story_colours"]:
+		var steps: Array = []
+		steps.resize(QuestDefinition.by_id(id).objectives.size())
+		steps.fill(0)
+		log.quests[id] = {"state": "active", "steps": steps, "choice": ""}
+		log.tracked.append(id)
+		kinds.append(qw.pins().filter(func(p: Array) -> bool: return p[4] == log.tracked.size()).map(func(p: Array) -> String: return "%s %s" % [p[1], p[5]]))
+	log.quests["aldous_banners"]["state"] = "ready"
+	kinds.append(qw.pins().filter(func(p: Array) -> bool: return p[4] == 2).map(func(p: Array) -> String: return p[1]))
+	var maud_at: Vector2 = Vector2(qw.actors["maud"].global_position.x, qw.actors["maud"].global_position.z)
+	var on_maud: Array = qw.pins().filter(func(p: Array) -> bool: return p[0] == maud_at and p[1] not in ["person", "offer"])
+	_check("a quest that leads to a person marks the person, one that leads to a place its land, a finished one whom to return to",
+		kinds[0] == ["person false"] and kinds[1] == ["goal false"] and kinds[2].size() > 0 and kinds[2].all(func(w: String) -> bool: return w == "person false") and kinds[3] == ["person true"] and kinds[4] == ["person"] and on_maud.is_empty(), "%s %s" % [kinds, on_maud])
+	log.quests = were
+	log.tracked = was_tracked
 	_check("its signs on the map are blue", pins.any(func(p: Array) -> bool: return p.size() > 5 and p[5]))
 	var data: Dictionary = JSON.parse_string(JSON.stringify(story.save_state()))
 	var story2: Story = Story.new()
@@ -4490,7 +4509,7 @@ func _test_story(world: ForestWorld) -> void:
 	var led: String = ""
 	for n: int in story_ids.size():  # through the whole story: always exactly one next quest, its giver on the map
 		var next: Array[QuestDefinition] = log.leads()
-		if next.size() != 1 or qw.pins().filter(func(p: Array) -> bool: return p[1] == "goal" and p[4] == -1 and p[0] == qw.where(next[0])).size() != 1:
+		if next.size() != 1 or qw.pins().filter(func(p: Array) -> bool: return p[1] == "person" and p[4] == -1 and p[0] == qw.where(next[0])).size() != 1:
 			leads_on = false
 			led += " stops after %d" % n
 			break
@@ -4738,7 +4757,7 @@ func _test_one_trip(log: QuestLog, qw: QuestWorld3D) -> void:
 	log.has_station = stands
 	log.take(chief)
 	log.take(hat)
-	var zone: Array = qw.pins().filter(func(p: Array) -> bool: return p[2] == chief.display_name and p[1] in ["goal", "step"])
+	var zone: Array = qw.pins().filter(func(p: Array) -> bool: return p[2] == chief.display_name and p[1] in ["goal", "step", "person"])
 	log.touched("company_banner")
 	log.killed("goblin_chief", ForestTerrain.ENCAMP_C)
 	log.touched("war_totem_3")

@@ -59,7 +59,7 @@ var tip_at: Vector2 = Vector2(-1, -1)
 ## What can be hovered this frame: [local point, radius, title, what it is, more (state), world point].
 var _hits: Array = []
 ## Quest marks (optional): func() -> Array of [world Vector2, kind, title, line] – kind offer (gold !), ready (gold ?), goal (a gold ring
-## where a step is to be done), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
+## where a step is to be done), person (the quest's number on a pin: go to this one), waiting (pale ?). Drawn above the places, with a pointer on the minimap's rim for a goal outside it.
 var quest_pins: Callable
 ## The main story's blue (the sign over a head is QuestMarker3D.BLUE_*).
 const STORY_BLUE: Color = Color(0.4, 0.68, 1.0)
@@ -289,11 +289,13 @@ func _draw_marks() -> void:
 					_label(world_to_local(Vector2(o.x, o.y)), "Meadow", 14, Color(0.38, 0.33, 0.14, 0.85))
 	if quest_pins.is_valid():
 		_coins.clear()
+		_rims.clear()
 		var all_pins: Array = quest_pins.call()
-		var layers: Array = [[], [], []]  # the goals' zones under everything, the main story's over the others, small marks on top
+		var layers: Array = [[], [], [], [], []]  # the goals' zones under everything, small marks, people on top; the main story's over the others
 		for pin: Array in all_pins:
-			layers[2 if pin[1] != "goal" else (1 if pin.size() > 5 and pin[5] else 0)].append(pin)
-		for pin: Array in layers[0] + layers[1] + layers[2]:
+			var blue: int = 1 if pin.size() > 5 and pin[5] else 0
+			layers[blue if pin[1] == "goal" else (3 + blue if pin[1] == "person" else 2)].append(pin)
+		for pin: Array in layers[0] + layers[1] + layers[2] + layers[3] + layers[4]:
 			var qp: Vector2 = world_to_local(pin[0])
 			var title: String = pin[2] if pin.size() > 2 else ""
 			var words: String = pin[3] if pin.size() > 3 else ""
@@ -301,15 +303,17 @@ func _draw_marks() -> void:
 			if pin[1] == "goal" and not circle:
 				_goal(qp, pin[4] if pin.size() > 4 else 0, k, story)
 				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
+			elif pin[1] == "person" and (not circle or _in_view(qp, 10.0)):
+				_person(qp, pin[4], k, story)
+				_hit(qp - Vector2(0, 14.0 * k), 14.0 * k, title, "Main story" if story else "Quest", words, pin[0])
 			elif _visible(qp, 10.0) or (pin[1] in ["goal", "step", "trade"] and _in_view(qp, 10.0)):
 				var qk: float = k
 				if look.get("tidy", false):
 					qk *= 0.62 if not _minor_shows() else 0.78
 				quest_icon(_marks, qp, pin[1], qk, story)
 				_hit(qp, 11.0 * k, title, ("Main story – " if story else "") + ("Quest goal" if pin[1] in ["goal", "step"] else ("To hunt" if pin[1] == "hunt" else "Merchant" if pin[1] == "trade" else "Quest")), words, pin[0])
-			elif circle and pin[1] == "goal":
-				var qd: Vector2 = (qp - size * 0.5).normalized()
-				_pointer(size * 0.5 + qd * (minf(size.x, size.y) * 0.5 - 13.0), qd, STORY_BLUE if story else Color(0.95, 0.72, 0.25))
+			elif circle and pin[1] in ["goal", "person"]:
+				_rim_pointer((qp - size * 0.5).angle(), story)
 	var white: Enemy3D = stag.stag() if stag != null else null
 	if white != null and player != null and is_instance_valid(player) and white.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) < STAG_SENSED:
 		var sp: Vector2 = world_to_local(white.ground())
@@ -348,12 +352,8 @@ var _coins: Array[Vector2] = []
 ## A tracked quest's goal: a soft gold wash over where it is to be done, a fine bright rim under a glow and in its
 ## middle the quest's number (as in the QuestTracker); off the map, a pointer on its edge with the number.
 func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
-	var gold: Color = STORY_BLUE if story else Color(1.0, 0.8, 0.34)
 	if not _in_view(p, 10.0):
-		var dir: Vector2 = (p - size * 0.5).normalized()
-		var edge: Vector2 = size * 0.5 + dir * minf(absf(size.x * 0.5 / maxf(absf(dir.x), 0.001)), absf(size.y * 0.5 / maxf(absf(dir.y), 0.001))) - dir * 22.0
-		_pointer(edge, dir, gold)
-		quest_badge(_marks, edge - dir * 20.0, number, 10.0, story)
+		_edge_pointer(p, number, story)
 		return
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 2.2)
 	var r: float = maxf(GOAL_ZONE * minf(size.x, size.y) / view_size, 22.0 * k)
@@ -362,11 +362,63 @@ func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
 	_marks.draw_arc(p, r + 1.5, 0, TAU, 64, Color(wash, 0.25), 6.0, true)
 	_marks.draw_arc(p, r, 0, TAU, 64, Color(0.75, 0.88, 1.0) if story else Color(1.0, 0.9, 0.6), 1.2, true)
 	var coin: float = 12.0 * maxf(k, 1.0)
+	quest_badge(_marks, _free_spot(p, coin), number, coin, story)
+
+
+## A tracked quest that leads to one person: no zone, only its number on a coin whose tip stands where they are.
+func _person(p: Vector2, number: int, k: float, story: bool) -> void:
+	if not _in_view(p, 10.0):
+		_edge_pointer(p, number, story)
+		return
+	var coin: float = 12.0 * (k if circle else maxf(k, 1.0))
+	var up: Vector2 = Vector2(0, -coin * 1.75)
+	var at: Vector2 = _free_spot(p + up, coin)
+	if at == p + up:
+		person_tip(_marks, p, at, coin, story)
+	quest_badge(_marks, at, number, coin, story)
+
+
+## The tip under a person's coin at `at`, down to `p` where they stand.
+static func person_tip(ci: CanvasItem, p: Vector2, at: Vector2, coin: float, story: bool) -> void:
+	var gold: Color = Color(0.36, 0.64, 1.0) if story else Color(1.0, 0.8, 0.3)
+	var dark: Color = Color(0.03, 0.08, 0.2) if story else Color(0.13, 0.08, 0.03)
+	var tip: PackedVector2Array = [at + Vector2(-coin * 0.8, coin * 0.6), p, at + Vector2(coin * 0.8, coin * 0.6)]
+	ci.draw_circle(p, coin * 0.28, Color(0, 0, 0, 0.35))
+	ci.draw_colored_polygon(tip, gold)
+	ci.draw_polyline(tip, dark, 1.6, true)
+
+
+## Marks in one place stand side by side.
+func _free_spot(p: Vector2, coin: float) -> Vector2:
 	var at: Vector2 = p
-	while _coins.any(func(c: Vector2) -> bool: return c.distance_to(at) < coin * 1.9):  # goals in one place: their numbers side by side
+	while _coins.any(func(c: Vector2) -> bool: return c.distance_to(at) < coin * 1.9):
 		at.x += coin * 2.1
 	_coins.append(at)
-	quest_badge(_marks, at, number, coin, story)
+	return at
+
+
+## Off the full map: a pointer on its edge with the quest's number.
+func _edge_pointer(p: Vector2, number: int, story: bool) -> void:
+	var dir: Vector2 = (p - size * 0.5).normalized()
+	var edge: Vector2 = size * 0.5 + dir * minf(absf(size.x * 0.5 / maxf(absf(dir.x), 0.001)), absf(size.y * 0.5 / maxf(absf(dir.y), 0.001))) - dir * 22.0
+	_pointer(edge, dir, STORY_BLUE if story else Color(1.0, 0.8, 0.34))
+	quest_badge(_marks, edge - dir * 20.0, number, 10.0, story)
+
+
+## Angles of the quests' pointers on the minimap's rim in this drawing.
+var _rims: Array[float] = []
+
+
+## A quest's pointer on the minimap's rim, blue for the main story, gold for a side quest; two the same way stand side by side.
+func _rim_pointer(angle: float, story: bool) -> void:
+	var at: float = angle
+	var turn: int = 0
+	while turn < 12 and _rims.any(func(a: float) -> bool: return absf(angle_difference(a, at)) < 0.19):
+		turn += 1
+		at = angle + 0.2 * ceilf(turn * 0.5) * (1.0 if turn % 2 == 1 else -1.0)
+	_rims.append(at)
+	var dir: Vector2 = Vector2.from_angle(at)
+	_pointer(size * 0.5 + dir * (minf(size.x, size.y) * 0.5 - 13.0), dir, Color(0.24, 0.56, 1.0) if story else Color(1.0, 0.76, 0.2), 1.35)
 
 
 ## The quest's number (below 0: a "!", still to be taken) on a gold coin (a blue one for the main story), the same on the map and in the QuestTracker.
@@ -537,8 +589,9 @@ func _draw_name(p: Vector2, text: String, font_size: int, color: Color) -> void:
 	_marks.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
-func _pointer(p: Vector2, dir: Vector2, color: Color) -> void:
-	var side: Vector2 = dir.orthogonal()
+func _pointer(p: Vector2, dir: Vector2, color: Color, k: float = 1.0) -> void:
+	var side: Vector2 = dir.orthogonal() * k
+	dir *= k
 	var pts: PackedVector2Array = [p + dir * 8.0, p - dir * 5.0 + side * 6.0, p - dir * 2.0, p - dir * 5.0 - side * 6.0]
 	_marks.draw_colored_polygon(pts, color)
 	pts.append(pts[0])
@@ -830,6 +883,10 @@ static func quest_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0,
 		ci.draw_circle(p, 7.2 * k, gold, true, -1.0, true)
 		ci.draw_arc(p, 5.2 * k, 0, TAU, 24, Color(dark, 0.55), 1.1 * k, true)
 		UiStyle.draw_diamond(ci, p, 3.0 * k, dark, dark)
+		return
+	if kind == "person":  # in the legend
+		person_tip(ci, p + Vector2(0, 9.0 * k), p + Vector2(0, -2.5 * k), 7.0 * k, story)
+		quest_badge(ci, p + Vector2(0, -2.5 * k), 1, 7.0 * k, story)
 		return
 	if kind == "goal":
 		ci.draw_arc(p, 9.0 * k, 0, TAU, 28, dark, 5.0 * k, true)
