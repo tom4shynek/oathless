@@ -1,7 +1,7 @@
 class_name ShowcaseFoeLooks
 extends RefCounted
 ## The foes in play as they stand out from the forest (StandOut3D: the red edge and the bar of who has seen the hero, the
-## name of the target), before they notice him and after, by day and at night, and what it costs: the same places with and without it. Part `foe_looks` of the Showcase.
+## gold outline of the target), before they notice him and after, by day and at night, and what it costs: the same places with and without it. Part `foe_looks` of the Showcase.
 
 
 static func run(s: Showcase) -> void:

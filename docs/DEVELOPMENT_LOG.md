@@ -3,7 +3,7 @@
 
 ## 2026-12-27 – The foes stand out from the forest
 
-- A fine red edge round a foe and its health bar with the level, from the moment it knows of the hero until it gives up (`StandOut3D.edge`, one shared material). Unaware foes look as they always did. Its name shows while it is the target, which keeps its gold outline. Spirits and the bosses have no edge.
+- A fine red edge round a foe and its health bar with the level, from the moment it knows of the hero until it gives up (`StandOut3D.edge`, one shared material). Unaware foes look as they always did. The target keeps its gold outline; only elites have a name over them. Spirits and the bosses have no edge.
 - `StandOut3D` also holds a soft lamp that shines only on the hero, weaker at night.
 - Tried and dropped: a lamp of their own for the foes. They read well but looked artificial.
 - Showcase part `foe_looks`.

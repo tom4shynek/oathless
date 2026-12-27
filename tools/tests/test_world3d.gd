@@ -822,9 +822,9 @@ func _test_combat(world: ForestWorld) -> void:
 	foe._set_state(Enemy3D.State.CHASE)
 	await physics_frame
 	await physics_frame
-	var bar_only: bool = foe.marks.bar.visible and not foe.marks.name_label.visible
+	var bar_now: bool = foe.marks.bar.visible
 	foe.set_targeted(true)
-	_check("the bar comes when it has seen the hero, the name when it is the target", no_bar and bar_only and foe.marks.name_label.visible, "%s %s, state %s" % [no_bar, bar_only, foe.state])
+	_check("the bar comes when it has seen the hero; no name over a common foe, target or not", no_bar and bar_now and not foe.marks.bar.has_node("Name"), "%s %s, state %s" % [no_bar, bar_now, foe.state])
 	foe.queue_free()
 	far_w.queue_free()
 	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
@@ -2887,6 +2887,8 @@ func _test_guardian(world: ForestWorld) -> void:
 		await physics_frame
 	_check("it wakes with a roar, strikes, stamps and calls roots", seen.size() == 4 and least < player.health.max_health, "%s, hp %d" % [seen.keys(), least])
 	_check("nothing scares or staggers it", boss.is_hostile() and boss.phase == 0)
+	# The blows have pushed him outwards all the time; past the leash (23 m) it would give up and be whole again.
+	player.global_position = Vector3(c.x, world.height_at(c.x, c.y + 12.0), c.y + 12.0)
 	boss.receive_hit(_blow(110))
 	for i: int in 400:
 		player.health.reset()
