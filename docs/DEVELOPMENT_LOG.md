@@ -1,6 +1,13 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – The foes stand out from the forest
+
+- A fine red edge round a foe and its health bar with the level, from the moment it knows of the hero until it gives up (`StandOut3D.edge`, one shared material). Unaware foes look as they always did. Its name shows while it is the target, which keeps its gold outline. Spirits and the bosses have no edge.
+- `StandOut3D` also holds a soft lamp that shines only on the hero, weaker at night.
+- Tried and dropped: a lamp of their own for the foes. They read well but looked artificial.
+- Showcase part `foe_looks`.
+
 ## 2026-12-27 – The maps tell a person from a place, the story from side quests
 
 - A tracked quest that leads to one person (talk, hand in, whom to take the next one from) has a single pin with the quest's number on them; the big zone stays for what is done somewhere round a place. One person has one mark, not the pin and a "?" over each other.

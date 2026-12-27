@@ -1,13 +1,14 @@
 class_name EnemyMarks3D
 extends Node3D
-## What floats round an enemy: its health bar (elites: a wide one with their
-## name), its level by the bar (coloured by how it stands to the player's level, a skull when far above:
+## What floats round an enemy: its health bar while it fights, was hurt or is the target (elites: a wide one with
+## their name; the others' name only while they are the target), its level by the bar (coloured by how it stands to the player's level, a skull when far above:
 ## WorldLevels.tier) and the ring at its feet while it is the player's auto-target.
 
 const SHOW_TIME: float = 4.0
 static var _skull_tex: ImageTexture
 
 var bar: Node3D
+var name_label: Label3D
 var ring: MeshInstance3D
 var _health: HealthComponent
 var _fill: MeshInstance3D
@@ -30,29 +31,38 @@ func setup(def: EnemyDefinition, health: HealthComponent, enemy: Enemy3D = null)
 	_width = 1.5 if def.elite else 0.7
 	bar = Node3D.new()
 	bar.name = "HealthBar"
-	bar.position.y = def.height_3d + 0.2
+	bar.position.y = def.height_3d + 0.2 + maxf(0.0, def.body_radius_3d - 0.4) * 0.5  # the camera looks from above: over the back of a wide one
 	bar.visible = false
 	add_child(bar)
 	_quad(Color(0.62, 0.48, 0.22) if def.elite else Color(0.06, 0.05, 0.04), Vector2(_width + 0.05, 0.12), 0)
 	if def.elite:
 		_quad(Color(0.06, 0.05, 0.04), Vector2(_width + 0.01, 0.09), 1)
-		var label: Label3D = Label3D.new()
-		label.text = def.display_name
-		label.font = MapView.map_font()
-		label.font_size = 44
-		label.pixel_size = 0.005
-		label.outline_size = 12
-		label.modulate = Color(0.96, 0.84, 0.58)
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.render_priority = 6
-		label.outline_render_priority = 5
-		label.position.y = 0.26
-		bar.add_child(label)
+		_name(def.display_name, 0.005, Color(0.96, 0.84, 0.58), 0.26)
+	else:
+		name_label = _name(def.display_name, 0.006, Color(0.95, 0.86, 0.72), 0.33)
+		name_label.visible = false
 	_fill = _quad(Color(0.84, 0.2, 0.17), Vector2(_width, 0.07), 2)
 	if enemy != null:
 		_build_level()
 	_build_ring(def.body_radius_3d)
+
+
+func _name(words: String, px: float, color: Color, up: float) -> Label3D:
+	var label: Label3D = Label3D.new()
+	label.name = "Name"
+	label.text = words
+	label.font = MapView.map_font()
+	label.font_size = 44
+	label.pixel_size = px
+	label.outline_size = 12
+	label.modulate = color
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 6
+	label.outline_render_priority = 5
+	label.position.y = up
+	bar.add_child(label)
+	return label
 
 
 func _build_level() -> void:
@@ -172,6 +182,14 @@ func show_bar() -> void:
 	refresh_level()
 
 
+## It fights: the bar stays as long as this is called, and SHOW_TIME after.
+func keep_bar() -> void:
+	if bar.visible:
+		_time = SHOW_TIME
+	else:
+		show_bar()
+
+
 func hide_bar() -> void:
 	bar.visible = false
 
@@ -180,6 +198,8 @@ func hide_bar() -> void:
 func set_targeted(on: bool) -> void:
 	_held = on
 	ring.visible = on
+	if name_label != null:
+		name_label.visible = on
 	if on:
 		show_bar()
 	elif _time <= 0.0:

@@ -63,6 +63,11 @@ func _ready() -> void:
 		add_child(own)
 
 
+## It has lights of its own and its name at the top of the screen.
+func stands_out() -> bool:
+	return false
+
+
 func _process(delta: float) -> void:
 	if is_dead():
 		return

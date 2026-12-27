@@ -777,6 +777,29 @@ func _test_combat(world: ForestWorld) -> void:
 	for i: int in 3:
 		await physics_frame
 	_check("back to the sword: the mark goes", player.targeting.target == null and not far_w.is_targeted())
+	# Who stands out from the forest: whoever comes for the hero, and only as long as it does.
+	var seen: Array = []
+	for id: String in ["wolf", "deer", "wild_boar"]:
+		var e: Enemy3D = _spawn_enemy(world, load("res://data/enemies/%s.tres" % id), player, sp + Vector3(0.0, 0.0, 40.0))
+		e.set_physics_process(false)
+		var mesh: MeshInstance3D = e.get_node("Visual").find_children("*", "MeshInstance3D", true, false)[0]
+		var worn: Callable = func() -> bool: return mesh.material_overlay == StandOut3D.edge()
+		var calm: bool = worn.call()
+		e._set_state(Enemy3D.State.CHASE)
+		var angry: bool = worn.call()
+		e._set_state(Enemy3D.State.RETURN)
+		seen.append([calm, angry, worn.call()])
+		e.queue_free()
+	_check("a red edge round a foe that comes for the hero, none before and after", seen.all(func(x: Array) -> bool: return x == [false, true, false]), str(seen))
+	var foe: Enemy3D = _spawn_enemy(world, warrior_def, player, player.global_position + Vector3(0.0, 0.0, 9.0))  # near: farther away it would give up at once
+	var no_bar: bool = not foe.marks.bar.visible
+	foe._set_state(Enemy3D.State.CHASE)
+	await physics_frame
+	await physics_frame
+	var bar_only: bool = foe.marks.bar.visible and not foe.marks.name_label.visible
+	foe.set_targeted(true)
+	_check("the bar comes when it has seen the hero, the name when it is the target", no_bar and bar_only and foe.marks.name_label.visible, "%s %s, state %s" % [no_bar, bar_only, foe.state])
+	foe.queue_free()
 	far_w.queue_free()
 	for d: Node in get_nodes_in_group(ResourceDrop3D.GROUP):
 		d.queue_free()

@@ -24,6 +24,7 @@ const BOSS_VIEW: float = 9.0
 var world: ForestWorld
 var hollow: GuardianHollow3D
 var stag: SpiritStag3D
+var stand_out: StandOut3D
 var life: AmbientLife
 var events: WorldEvents
 var chests: WorldChests3D
@@ -113,6 +114,10 @@ func _ready() -> void:
 	hollow.name = "Hollow"
 	add_child(hollow)
 	hollow.setup(world, player)
+	stand_out = StandOut3D.new()
+	stand_out.name = "StandOut"
+	add_child(stand_out)
+	stand_out.setup(world, player)
 	stag = SpiritStag3D.new()
 	stag.name = "WhiteStag"
 	add_child(stag)
