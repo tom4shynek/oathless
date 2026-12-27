@@ -13,6 +13,9 @@ var seconds: float = 0.0
 var flash: float = 0.0
 var refusal: float = 0.0
 var usable: bool = true
+## Mana it takes, and is there too little of it now?
+var cost: int = 0
+var poor: bool = false
 var lifted: bool = false  # being dragged somewhere else
 var lit: bool = false  # something would be dropped here
 static var _light: GradientTexture2D
@@ -49,7 +52,7 @@ func _draw() -> void:
 		var uv: PackedVector2Array = []
 		for p: Vector2 in edge:
 			uv.append(Vector2(0.5, 0.5) + (p - c) / r * 0.40)
-		draw_colored_polygon(edge, Color(1, 1, 1).lerp(Color(1.5, 1.4, 1.2), flash) if ready else Color(0.62, 0.6, 0.58), uv, talent.icon)
+		draw_colored_polygon(edge, Color(1, 1, 1).lerp(Color(1.5, 1.4, 1.2), flash) if ready else Color(0.3, 0.38, 0.55) if poor else Color(0.62, 0.6, 0.58), uv, talent.icon)
 	if full and rest > 0.0:
 		var pie: PackedVector2Array = _pie(c, r - 1.0, rest)
 		draw_colored_polygon(pie, Color(0.02, 0.015, 0.01, 0.55))
@@ -70,6 +73,12 @@ func _draw() -> void:
 		var at: Vector2 = c + Vector2(-font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, px * 0.36)
 		draw_string_outline(font, at, number, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, Color(0, 0, 0, 0.85))
 		draw_string(font, at, number, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiStyle.TEXT)
+	if full and cost > 0:
+		var small: Font = MapView.map_font()
+		var price: String = str(cost)
+		var there: Vector2 = Vector2(size.x - 6.0 - small.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, size.y - 7.0)
+		draw_string_outline(small, there, price, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.02, 0.03, 0.06, 0.9))
+		draw_string(small, there, price, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.BAD if poor else Color(0.62, 0.82, 1.0))
 	UiStyle.draw_action(self, Vector2(13, 12), InputProvider.skill_action(index), 10.0)
 
 

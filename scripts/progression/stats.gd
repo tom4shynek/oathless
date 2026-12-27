@@ -5,6 +5,8 @@ extends RefCounted
 ## (shares as 0.08 = 8 %). PlayerStats adds them up.
 
 const HEALTH: StringName = &"health"
+const MANA: StringName = &"mana"
+const STAMINA: StringName = &"stamina"
 const DEFENSE: StringName = &"defense"
 const MELEE: StringName = &"melee_damage"
 const RANGED: StringName = &"ranged_damage"
@@ -104,7 +106,7 @@ const CHARGED_ARROWS: StringName = &"charged_arrows"
 
 ## stat -> [name, unit]: "%" = a share, "" = points, anything else is written after the number; "!" = there or not, told in words only.
 const LINES: Dictionary = {
-	HEALTH: ["Health", ""], DEFENSE: ["Defense", ""], MELEE: ["Melee damage", "%"], RANGED: ["Magic damage", "%"],
+	HEALTH: ["Health", ""], MANA: ["Mana", ""], STAMINA: ["Stamina", ""], DEFENSE: ["Defense", ""], MELEE: ["Melee damage", "%"], RANGED: ["Magic damage", "%"],
 	CRIT: ["Critical chance", "%"], CRIT_POWER: ["Critical damage", "%"], MELEE_SPEED: ["Attack speed", "%"],
 	RANGED_SPEED: ["Casting speed", "%"], ARC: ["Swing width", "°"], RANGE: ["Range of magic", " m"], KNOCKBACK: ["Knockback", "%"],
 	MOVE: ["Movement speed", "%"], DODGE: ["Chance to slip a blow", "%"], LIFE_ON_KILL: ["Health per kill", ""],

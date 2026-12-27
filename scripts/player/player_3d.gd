@@ -34,6 +34,8 @@ extends CharacterBody3D
 @export var roll_time: float = 0.62
 @export var roll_distance: float = 4.3
 @export var roll_rest: float = 0.45
+## Stamina one roll takes.
+@export var roll_cost: float = 25.0
 ## Nothing hits him between these moments of it (s).
 @export var roll_safe_from: float = 0.03
 @export var roll_safe_to: float = 0.46
@@ -61,6 +63,8 @@ signal rolled(direction: Vector2)
 signal evaded
 
 ## A dodge pressed a little too early still counts (s).
+const BASE_MANA: float = 100.0
+const BASE_STAMINA: float = 100.0
 const ROLL_PATIENCE: float = 0.22
 ## He keeps facing what he fought for this long after the last swing (s).
 const AIM_HOLD: float = 0.45
@@ -116,6 +120,9 @@ var _regen_time: float = 0.0
 @onready var equipment: Equipment = $Equipment
 ## His looks, apart from the backpack (there from the start: the gatherer asks it before he is ready).
 var wardrobe: Wardrobe = Wardrobe.new()
+## Spells take mana, dodge rolls stamina; both come back by themselves.
+var mana: Reserve = Reserve.new(BASE_MANA, 25.0, 0.0)
+var stamina: Reserve = Reserve.new(BASE_STAMINA, 3.4, 0.6)
 var _base_health: int = 20
 var _wind_rest: float = 0.0
 var _unbroken_rest: float = 0.0
@@ -159,6 +166,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick_health(delta)
+	if not _dead:
+		mana.tick(delta)
+		if not is_rolling():
+			stamina.tick(delta)
 	_hunt_left = maxf(0.0, _hunt_left - delta)
 	var move: Vector2 = input_provider.get_move_vector() if input_provider and not _dead else Vector2.ZERO
 	move = move.rotated(-deg_to_rad(view_yaw))
@@ -207,8 +218,9 @@ func stop_action() -> void:
 
 ## Throws himself where he is going (standing: where he looks). False = not now.
 func roll(direction: Vector2 = Vector2.ZERO) -> bool:
-	if _dead or is_rolling() or is_dashing() or _roll_rest > 0.0:
+	if _dead or is_rolling() or is_dashing() or _roll_rest > 0.0 or not stamina.has(roll_cost):
 		return false
+	stamina.spend(roll_cost)
 	gatherer.cancel()
 	skills.caster.cancel()
 	(get_node("Forager") as Forager3D).cancel()
@@ -271,6 +283,8 @@ func _tick_roll(move: Vector2, delta: float) -> void:
 	_roll_wish = maxf(0.0, _roll_wish - delta)
 	if input_provider and input_provider.consume_action(InputProvider.DODGE):
 		_roll_wish = ROLL_PATIENCE
+		if not _dead and not stamina.has(roll_cost):
+			stamina.short.emit()
 	if is_rolling():
 		_roll_time += delta
 		if move.length() > 0.1:  # he can bend it a little
@@ -396,6 +410,8 @@ func on_kill(_enemy: Enemy3D) -> void:
 
 func _on_stats_changed() -> void:
 	health.set_maximum(_base_health + roundi(stats.total(Stats.HEALTH)))
+	mana.set_most(BASE_MANA + roundf(stats.total(Stats.MANA)))
+	stamina.set_most(BASE_STAMINA + roundf(stats.total(Stats.STAMINA)))
 	status.poison_resistance = stats.total(Stats.POISON_RESIST)
 
 
@@ -412,6 +428,8 @@ func revive(at: Vector3) -> void:
 	status.clear()
 	prowess.forget()
 	skills.forget_rest()
+	mana.refill()
+	stamina.refill()
 	global_position = at
 	_planar = Vector2.ZERO
 	_push = Vector2.ZERO

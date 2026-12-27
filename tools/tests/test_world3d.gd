@@ -52,6 +52,7 @@ func _run() -> void:
 		await _test_progress(world)
 		await _test_bow(world)
 		await _test_skills(world)
+		await _test_reserves(world)
 		await _test_windows(world)
 		await _test_crafting(world)
 		await _test_waystone(world)
@@ -679,6 +680,71 @@ func _blow(damage: int) -> HitInfo:
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = damage
 	return hit
+
+
+## Mana for spells, stamina for rolls: spent, refused, given back, grown and refilled.
+func _test_reserves(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var keys: ScriptedInputProvider = player.input_provider
+	await _ticks(2)
+	_check("he starts full of mana and stamina", player.mana.share() == 1.0 and player.stamina.share() == 1.0)
+	var short: Array[int] = [0, 0]
+	player.mana.short.connect(func() -> void: short[0] += 1)
+	player.stamina.short.connect(func() -> void: short[1] += 1)
+	var rolls: Array[int] = [0]
+	player.rolled.connect(func(_d: Vector2) -> void: rolls[0] += 1)
+	for i: int in 330:  # as fast as he can
+		if i % 4 == 0:
+			keys.press(InputProvider.DODGE)
+		await physics_frame
+	_check("four rolls one after another, then he is out of breath", rolls[0] in [4, 5] and short[1] > 0 and not player.stamina.has(player.roll_cost * 2.0), "%d rolls, %.0f left" % [rolls[0], player.stamina.current])
+	await _ticks(290)
+	_check("in under five seconds his breath is back", player.stamina.share() == 1.0, "%.0f" % player.stamina.current)
+	player.stamina.current = 10.0
+	player.gatherer.swing()
+	_check("a roll he has no breath for breaks nothing off", not player.roll() and player.gatherer.is_swinging() and is_equal_approx(player.stamina.current, 10.0))
+	await _ticks(60)
+	# spells
+	player.progression.refund(400)
+	for pass_: int in 24:
+		for t: TalentDefinition in player.talents.talents:
+			while player.talents.learn(t.id):
+				pass
+	var most: float = Player3D.BASE_MANA + roundf(player.stats.total(Stats.INTELLIGENCE) * 3.0)
+	_check("intelligence brings mana, vitality stamina", most > Player3D.BASE_MANA and is_equal_approx(player.mana.most, most)
+		and is_equal_approx(player.stamina.most, Player3D.BASE_STAMINA + roundf(player.stats.total(Stats.VITALITY) * 3.0)), "%.0f mana, %.0f stamina" % [player.mana.most, player.stamina.most])
+	var wrong: PackedStringArray = []
+	for t: TalentDefinition in player.talents.talents:
+		var one: SkillDefinition = SkillDefinition.of(t.id) if t.kind == TalentDefinition.Kind.SKILL else null
+		if one != null and (one.mana > 0.0) != (t.calling == "mage"):
+			wrong.append(t.id)
+	_check("the mage's spells take mana, the arts of the others none", wrong.is_empty(), ", ".join(wrong))
+	var belt: SkillBelt = player.skills
+	belt.put(0, "storm_nova")
+	belt.put(1, "war_cry")
+	player.mana.refill()
+	_check("a spell takes its mana", belt.use(0) and is_equal_approx(player.mana.current, most - 35.0), "%.1f" % player.mana.current)
+	player.roll()
+	_check("broken off, it gives it back", belt.rest_left("storm_nova") == 0.0 and is_equal_approx(player.mana.current, most), "%.1f" % player.mana.current)
+	await _ticks(60)
+	player.mana.current = 5.0
+	short[0] = 0
+	_check("without mana no spell and no rest, but a war cry", not belt.use(0) and short[0] == 1 and belt.rest_left("storm_nova") == 0.0 and belt.use(1))
+	var before: float = player.mana.current
+	await _ticks(60)
+	_check("mana comes back slowly", absf(player.mana.current - before - most / 25.0) < 0.5, "%.1f in a second" % (player.mana.current - before))
+	var frame: PlayerFrame = PlayerFrame.new()
+	root.add_child(frame)
+	frame.setup(player)
+	await process_frame
+	_check("the frame tells all three", frame.text() == "%d / %d" % [player.health.current, player.health.max_health]
+		and frame.text(1).ends_with("/ %d" % roundi(most)) and frame.text(2).ends_with("/ %d" % roundi(player.stamina.most)), "%s, %s, %s" % [frame.text(), frame.text(1), frame.text(2)])
+	frame.queue_free()
+	player.health.apply_hit(_blow(9999))
+	player.revive(world.spawn_point())
+	_check("whoever gets up again is rested", player.mana.share() == 1.0 and player.stamina.share() == 1.0)
+	player.queue_free()
+	await physics_frame
 
 
 func _ticks(count: int) -> void:
@@ -1582,6 +1648,7 @@ func _test_skills(world: ForestWorld) -> void:
 			e._visual.rotation.y = -PI * 0.5  # towards him, so that their backs are farther away
 		player.face(Vector2.RIGHT)
 		belt.forget_rest()
+		player.mana.refill()
 		belt.put(1, t.id)
 		var before: Vector3 = player.global_position
 		keys.press(&"skill_2")

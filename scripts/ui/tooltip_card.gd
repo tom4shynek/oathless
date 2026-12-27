@@ -164,7 +164,7 @@ func show_talent(t: TalentDefinition, tree: TalentTree, beside: Rect2) -> void:
 				add_line(("Next: " if now > 0 else "") + Stats.line(stat, one * (now + 1)), UiStyle.GOOD, 16)
 	var skill: SkillDefinition = SkillDefinition.of(t.id)
 	if skill != null:
-		add_line("Rests %d s%s" % [roundi(skill.rest), "" if skill.needs == "none" else ", " + SkillDefinition.NEEDS[skill.needs]], UiStyle.CAPTION, 16)
+		add_line("%sRests %d s%s" % ["" if skill.mana <= 0.0 else "%d mana  ·  " % roundi(skill.mana), roundi(skill.rest), "" if skill.needs == "none" else ", " + SkillDefinition.NEEDS[skill.needs]], UiStyle.CAPTION, 16)
 	add_rule()
 	if t.sleeps:
 		add_line("Still asleep. It can't be learned yet, but the way leads on through it.", UiStyle.TEXT_DIM, 15)

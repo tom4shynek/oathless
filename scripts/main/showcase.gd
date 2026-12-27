@@ -1500,6 +1500,7 @@ func _bow() -> void:
 			scripted.press(InputProvider.ATTACK)
 		else:
 			player.skills.forget_rest()
+			player.mana.refill()
 			player.skills.put(1, act[2])
 			scripted.press(InputProvider.skill_action(1))
 		var frame: int = 0
@@ -1552,6 +1553,7 @@ func _skills() -> void:
 		scripted.press(InputProvider.hotbar_action(0 if id not in ["chain_lightning", "ball_lightning", "storm_nova"] else 1))
 		await _physics(46 if id != "lunge" else 8)
 		belt.forget_rest()
+		player.mana.refill()
 		belt.put(0, "war_cry" if id != "war_cry" else "lunge")
 		belt.put(2, "storm_nova" if id != "storm_nova" else "ball_lightning")
 		belt.put(1, id)
@@ -2219,6 +2221,46 @@ func _journal_variants() -> void:
 func _ui_variants() -> void:
 	if OS.get_cmdline_user_args().has("--only=ui_variants"):
 		await load("res://tools/render/ui_variants.gd").new().run(self)
+
+
+## Mana and stamina by the portrait: full, spent in a fight, too little of both; the card of a spell and his numbers.
+func _reserves() -> void:
+	main.announcer.visible = false
+	player.health.invulnerable = true
+	player.progression.refund(400)
+	for pass_: int in 24:
+		for t: TalentDefinition in player.talents.talents:
+			while player.talents.learn(t.id):
+				pass
+	var belt: SkillBelt = player.skills
+	for i: int in 3:
+		belt.put(i, ["chain_lightning", "falling_star", "whirlwind"][i])
+	await _go(ForestTerrain.ENCAMP_C + Vector2(0, 6), 18.0)
+	player.health.heal(1000)
+	player.mana.refill()
+	await _frames(30)
+	await _save("full")
+	player.health.invulnerable = false
+	player.health.apply_hit(HitInfo.new(player.health.max_health / 3, player_ground(), 0.0))
+	player.health.invulnerable = true
+	belt.use(1)
+	await _physics(60)
+	player.roll(Vector2.DOWN)
+	await _physics(16)
+	await _save("fight")
+	await _physics(30)
+	belt.forget_rest()
+	player.mana.current = 12.0
+	player.stamina.current = 9.0
+	scripted.press(InputProvider.DODGE)
+	belt.use(0)
+	await _physics(3)
+	await _save("too_little")
+	await _go(player_ground() + Vector2(0, 30), 18.0)
+	main.character_window.set_open(true)
+	await _frames(20)
+	await _save("character")
+	main.character_window.set_open(false)
 
 
 ## The talk, the storage chest and the build menu.

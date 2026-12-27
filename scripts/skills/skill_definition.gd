@@ -10,6 +10,8 @@ const NEEDS: Dictionary[String, String] = {"none": "", "blade": "needs a blade i
 @export var id: String = ""
 ## Seconds before it can be used again.
 @export var rest: float = 10.0
+## Mana it takes: spells only, the arts of blade and bow need none.
+@export var mana: float = 0.0
 ## What he must have: "blade" = something to strike with in hand, "shield" = one worn, "bow" = in hand.
 @export_enum("none", "blade", "shield", "bow") var needs: String = "none"
 ## Arrows it takes.

@@ -1,6 +1,14 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – Mana and stamina
+
+- `Reserve` (RefCounted): something the hero spends and that comes back. `player.mana` (100, full again in 25 s) and `player.stamina` (100, 0.6 s of rest, then full in 3.4 s). Both are full after loading and after a fall.
+- A dodge roll takes 25 stamina (`Player3D.roll_cost`). A spell takes mana (`SkillDefinition.mana`, 20 to 45); the skills of warrior and hunter and the plain bolts of wand and staff take none. A spell broken off gives its mana back.
+- A point of Intelligence adds 3 mana, a point of Vitality 3 stamina (`PlayerStats.PER_POINT`).
+- The hero's frame holds three bars in the action bar's quiet style (`PlayerFrame`); one that is short flashes. Forged gold was tried and dropped: too loud beside the action bar. Spells show their price on the skill bar and turn blue-dark without mana. Nine proposals in `docs/proposals/ui/mana_round_*.jpg`.
+- Showcase part `reserves`.
+
 ## 2026-12-27 – The foes stand out from the forest
 
 - A fine red edge round a foe and its health bar with the level, from the moment it knows of the hero until it gives up (`StandOut3D.edge`, one shared material). Unaware foes look as they always did. The target keeps its gold outline; only elites have a name over them. Spirits and the bosses have no edge.
