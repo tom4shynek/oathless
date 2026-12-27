@@ -106,7 +106,7 @@ func _ready() -> void:
 	chests.name = "Chests"
 	add_child(chests)
 	chests.setup(world, player)
-	var tour_ahead: bool = Array(args).any(func(a: String) -> bool: return a.begins_with("--shots="))  # it moves everybody about
+	var tour_ahead: bool = Array(args).any(func(a: String) -> bool: return a.begins_with("--shots=")) and not args.has("--lazy")  # it moves everybody about
 	enemies.lazy = not tour_ahead
 	wild.lazy = not tour_ahead
 	enemies.setup(world, player)

@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
 
 var main: Node3D
 var dir: String = ""
@@ -808,6 +808,39 @@ func _one_trip() -> void:
 	main.story.enabled = false
 	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
 	main.wild.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## The marks of people and of places, the story's blue and the side quests' gold, on the minimap and the map.
+func _map_people() -> void:
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
+	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
+	await _go(home, 24.0)
+	main.explored.reveal_all()
+	var log: QuestLog = main.quests.log
+	log.tracked.clear()
+	for id: String in ["story_colours", "bram_letter", "hobb_delivery", "aldous_banners", "story_furnace"]:  # story: a talk; side: two talks, a place; story: to hand in
+		var steps: Array = []
+		steps.resize(QuestDefinition.by_id(id).objectives.size())
+		steps.fill(0)
+		log.quests[id] = {"state": "ready" if id == "story_furnace" else "active", "steps": steps, "choice": ""}
+		log.tracked.append(id)
+	log.tracking_changed.emit()
+	main.quests._refresh_all()
+	await _physics(10)
+	await _save("people_minimap")
+	var maud: NpcActor3D = main.quests.actors["maud"]
+	await _go(Vector2(maud.global_position.x, maud.global_position.z) + Vector2(9, 7), 16.0)
+	await _save("people_minimap_maud")
+	var map: WorldMap = main.world_map
+	map.set_open(true)
+	await _frames(20)
+	await _save("people_map_whole")
+	map.view.view_size = 520.0
+	map.view.view_center = map._clamp_center(home + Vector2(30, -20))
+	await _frames(6)
+	await _save("people_map_near")
+	map.set_open(false)
 
 
 func _map_quests() -> void:

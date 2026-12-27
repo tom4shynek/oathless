@@ -1,6 +1,13 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – The maps tell a person from a place, the story from side quests
+
+- A tracked quest that leads to one person (talk, hand in, whom to take the next one from) has a single pin with the quest's number on them; the big zone stays for what is done somewhere round a place. One person has one mark, not the pin and a "?" over each other.
+- A finished quest shows whom to return to, also from afar; before, its mark vanished from the minimap's rim.
+- The minimap's pointers are bigger, clear blue for the main story and gold for side quests; two the same way stand side by side.
+- Showcase part `map_people`; `--lazy` for showcase runs (creatures only near the player, as in the game).
+
 ## 2026-12-27 – The Gloamfields stand in the world, east of the forest
 
 - **As big as the forest**: 1056 × 1152 m, joined to its eastern side (x 528 to 1584; the world is now 2112 m wide). Levels rise eastwards from 16 to 28 at the boss.

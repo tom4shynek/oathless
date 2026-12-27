@@ -452,44 +452,68 @@ func _follow(delta: float) -> void:
 
 # ---------------------------------------------------------------- the maps
 
-## Marks for the minimap and the map: [[x/z, kind]] – the givers' marks, the tracked steps' goals.
+## Marks for the minimap and the map: [x/z, kind, title, line, number, main story?] – the givers' signs, the tracked
+## steps' goals ("goal" = somewhere round there, "person" = go to this one person).
 func pins() -> Array:
 	var out: Array = []
-	for id: String in actors:
-		var a: NpcActor3D = actors[id]
-		if a.visible and a.marker.kind != "":
-			var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet", "trade": "Sells looks for coins"}.get(a.marker.kind, "")
-			out.append([Vector2(a.global_position.x, a.global_position.z), a.marker.kind, a.npc.display_name if a.npc != null else "", said, 0, a.marker.main])
 	for q: QuestDefinition in log.leads():  # whom the story leads to next, known place or not
-		out.append([where(q), "goal", q.display_name, "%s, %s" % [q.lead_line(), q.giver_place()], -1, true])
+		out.append(_goal_pin(q, log.current_step(q), "%s, %s" % [q.lead_line(), q.giver_place()], -1))
 	for qid: String in log.tracked:
 		var q: QuestDefinition = QuestDefinition.by_id(qid)
-		if q != null and log.state(qid) == "active":
-			if q.any_order:
-				out.append_array(_together(q))
-				continue
-			var i: int = log.current_step(q)
-			out.append([where(q), "goal", q.display_name, QuestDefinition.line(q.objectives[i]) if i < q.objectives.size() else "Return to the giver", log.tracked.find(qid) + 1, q.main])
-			var span: Vector2i = log.step_span(q)
-			for k: int in range(span.x, span.y):  # the rest of a list of things, each where it is to be had (ore: its mine)
-				var o: Dictionary = q.objectives[k]
-				if k != i and o.get("place", "") != "" and log.have(q, k) < int(o.get("count", 1)):
-					out.append([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), log.tracked.find(qid) + 1, q.main])
-			if i < q.objectives.size() and q.objectives[i]["kind"] == "kill":
-				out.append_array(_hunted(q, q.objectives[i]))
+		if q == null or log.state(qid) not in ["active", "ready"]:
+			continue
+		var i: int = log.current_step(q)
+		var number: int = log.tracked.find(qid) + 1
+		if log.state(qid) == "ready" or i >= q.objectives.size():
+			out.append(_goal_pin(q, i, "Return to " + e_npc(q.handed_to()), number))
+			continue
+		if q.any_order:
+			out.append_array(_together(q))
+			continue
+		out.append(_goal_pin(q, i, QuestDefinition.line(q.objectives[i]), number))
+		var span: Vector2i = log.step_span(q)
+		for k: int in range(span.x, span.y):  # the rest of a list of things, each where it is to be had (ore: its mine)
+			var o: Dictionary = q.objectives[k]
+			if k != i and o.get("place", "") != "" and log.have(q, k) < int(o.get("count", 1)):
+				out.append([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), number, q.main])
+		if q.objectives[i]["kind"] == "kill":
+			out.append_array(_hunted(q, q.objectives[i]))
+	var led_to: Array = out.filter(func(p: Array) -> bool: return p[1] == "person")
+	for id: String in actors:
+		var a: NpcActor3D = actors[id]
+		if not a.visible or a.marker.kind == "":
+			continue
+		var at: Vector2 = Vector2(a.global_position.x, a.global_position.z)
+		if led_to.any(func(p: Array) -> bool: return p[0] == at and (a.marker.kind != "offer" or p[4] == -1)):
+			continue  # one mark for one person: the quest that leads there has its own
+		var said: String = {"offer": "Has a quest for you", "ready": "Waiting for you – hand in the quest", "waiting": "Quest taken, not done yet", "trade": "Sells looks for coins"}.get(a.marker.kind, "")
+		out.append([at, a.marker.kind, a.npc.display_name if a.npc != null else "", said, 0, a.marker.main])
 	return out
 
 
-## A quest whose steps are done in any order: one goal zone over where they lie, a small mark at each that is left.
+## The mark of step `i`: of a person, or of the land where it is to be done.
+func _goal_pin(q: QuestDefinition, i: int, words: String, number: int) -> Array:
+	var aim: Array = _aim(q, i)
+	return [aim[0], "person" if aim[1] else "goal", q.display_name, words, number, q.main]
+
+
+## A quest whose steps are done in any order: one goal zone over where they lie, a small mark at each that is left;
+## the people among them have each their own mark and no zone.
 func _together(q: QuestDefinition) -> Array:
 	var out: Array = []
+	var number: int = log.tracked.find(q.id) + 1
 	var middle: Vector2 = Vector2.ZERO
-	var left: Array[int] = log.open_steps(q)
-	for i: int in left:
-		var at: Vector2 = where_step(q, i)
-		middle += at / left.size()
-		out.append([at, "step", q.display_name, QuestDefinition.line(q.objectives[i]), 0, q.main])
-	out.push_front([middle, "goal", q.display_name, q.summary, log.tracked.find(q.id) + 1, q.main])
+	var lie: int = 0
+	for i: int in log.open_steps(q):
+		var pin: Array = _goal_pin(q, i, QuestDefinition.line(q.objectives[i]), number)
+		if pin[1] == "goal":
+			pin[1] = "step"
+			pin[4] = 0
+			middle += pin[0]
+			lie += 1
+		out.append(pin)
+	if lie > 0:
+		out.push_front([middle / lie, "goal", q.display_name, q.summary, number, q.main])
 	return out
 
 
@@ -533,6 +557,11 @@ func nearest_foe(enemy_id: String) -> Vector2:
 	return best
 
 
+static func e_npc(id: String) -> String:
+	var n: NpcDefinition = NpcDefinition.by_id(id)
+	return n.display_name if n != null else "the giver"
+
+
 static func e_name(id: String) -> String:
 	var path: String = "res://data/enemies/%s.tres" % id
 	return (load(path) as EnemyDefinition).display_name if ResourceLoader.exists(path) else id.capitalize()
@@ -546,24 +575,30 @@ func where(q: QuestDefinition) -> Vector2:
 
 ## Where step `i` of a quest is to be done.
 func where_step(q: QuestDefinition, i: int) -> Vector2:
+	return _aim(q, i)[0]
+
+
+## [where step `i` is to be done, does it lead to one person?]
+func _aim(q: QuestDefinition, i: int) -> Array:
 	var giver: NpcActor3D = actors.get(q.handed_to() if log.quests.has(q.id) else q.giver)
 	var home: Vector2 = Vector2(giver.global_position.x, giver.global_position.z) if giver != null else QuestDefinition.spot(world, "homestead")
+	var to_giver: Array = [home, giver != null]
 	if log.state(q.id) != "active" or i >= q.objectives.size():
-		return home
+		return to_giver
 	var o: Dictionary = q.objectives[i]
 	var key: String = "%s|%d" % [q.id, i]
 	if things.has(key):
-		return things[key]["pos"]
+		return [things[key]["pos"], false]
 	if o["kind"] == "talk" and actors.has(o["target"]):
 		var t: NpcActor3D = actors[o["target"]]
-		return Vector2(t.global_position.x, t.global_position.z)
+		return [Vector2(t.global_position.x, t.global_position.z), true]
 	var place: String = o.get("place", "")
 	if place == "" and o["kind"] == "kill":
 		var foe: Vector2 = nearest_foe(o["target"])
-		return foe if foe != Vector2.INF else home
+		return [foe, false] if foe != Vector2.INF else to_giver
 	if place == "" and o["kind"] == "go":
 		place = o["target"]
-	return QuestDefinition.spot(world, place) if place != "" else home
+	return [QuestDefinition.spot(world, place), false] if place != "" else to_giver
 
 
 # ---------------------------------------------------------------- E
