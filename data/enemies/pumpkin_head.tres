@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="i_pumpkin"]
+[ext_resource type="Resource" path="res://data/items/straw_heart.tres" id="i_straw_heart"]
+[ext_resource type="Resource" path="res://data/items/hardwood.tres" id="i_hardwood"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="i_spirit_essence"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_pumpkin")
+min_amount = 1
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_straw_heart")
+min_amount = 1
+max_amount = 1
+chance = 0.2
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_hardwood")
+min_amount = 1
+max_amount = 2
+chance = 0.4
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_spirit_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.15
+
+[resource]
+script = ExtResource("1_def")
+id = "pumpkin_head"
+display_name = "Pumpkin Head"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/pumpkin_head.gltf"
+max_health_3d = 52
+body_radius_3d = 0.5
+height_3d = 2.5
+body_length_3d = 0.0
+poise_3d = 0.5
+aggro_radius_3d = 12.0
+wander_speed_3d = 1.0
+chase_speed_3d = 3.6
+walk_anim_speed_3d = 0.8
+run_anim_speed_3d = 3.14
+attack_range_3d = 2.2
+attack_damage_3d = 6
+attack_time_3d = 1.25
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.4
+leash_radius_3d = 28.0
+special = "bolt"
+special_anim = &"attack"
+special_min = 3.5
+special_max = 10.0
+special_damage = 5
+special_time = 1.25
+special_cooldown = 5.0
+special_style = "fire"
+special_count = 1
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])

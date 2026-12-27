@@ -20,6 +20,9 @@ const CELL: float = 6.0
 const UNSEEN: float = 45.0
 ## A creature that waits is made nearer than this, one a tick; nearer than WAKE_DISTANCE at once.
 const MAKE_DISTANCE: float = 114.0
+## In the Gloamfields, where many more live, who is left this far behind is only written down again, a few at a time.
+const LEFT_BEHIND: float = 150.0
+const PUT_BACK: int = 8
 const BANDS: StringName = &"enemy_bands"
 
 
@@ -243,10 +246,35 @@ func _physics_process(delta: float) -> void:
 	_since_check = 0.0
 	if not _waiting.is_empty():
 		_call_near()
+	var back: int = PUT_BACK
 	for n: Node in get_children():
 		var e: Enemy3D = n as Enemy3D
 		if e != null:
 			e.set_awake(_near(e, SLEEP_MARGIN if e.is_in_group(Enemy3D.AWAKE) else 0.0))
+			if lazy and back > 0 and e.home.x > ForestTerrain.WIDE and e.visible == false and _may_go(e):
+				back -= 1
+				_put_back(e)
+
+
+## Asleep, whole, and of a band that stays where it is.
+func _may_go(e: Enemy3D) -> bool:
+	return e.camp >= 0 and not e.is_dead() and not e.is_targeted() and e.health.current >= e.scaled_health() \
+		and e.ground().distance_to(Vector2(player.global_position.x, player.global_position.z)) > LEFT_BEHIND
+
+
+func _put_back(e: Enemy3D) -> void:
+	var w: Waiting = Waiting.new()
+	w.definition = e.definition
+	w.member = e.member
+	w.level = e.level
+	w.home = e.home
+	w.yaw = e.get_node("Visual").rotation.y
+	if not _waiting.has(e.camp):
+		_waiting[e.camp] = [] as Array[Waiting]
+	_waiting[e.camp].append(w)
+	_far_out[e.camp] = maxf(_far_out.get(e.camp, 0.0), w.ground().distance_to(camps[e.camp]))
+	remove_child(e)
+	e.queue_free()
 
 
 func _near(e: Enemy3D, margin: float) -> bool:
@@ -292,20 +320,11 @@ func _open_ground(p: Vector2, clearance: float) -> bool:
 
 ## Only the bands that have lost somebody: where -> [seconds until it comes back (-1 = some live), who lives].
 func save_state() -> Dictionary:
-	# Only bands with somebody missing are written; counted first, so the (many) whole bands cost one pass.
-	var count: PackedInt32Array = []
-	count.resize(camps.size())
-	for n: Node in get_children():
-		var e: Enemy3D = n as Enemy3D
-		if e != null and e.camp >= 0 and not e.is_dead():
-			count[e.camp] += 1
-	for band: int in _waiting:
-		for w: Waiting in _waiting[band]:
-			count[band] += 0 if w.made else 1
+	# Only bands with somebody missing are written; how many live is known, so the (many) whole bands cost next to nothing.
 	var out: Dictionary = {}
 	var short: Dictionary[int, Array] = {}
 	for i: int in camps.size():
-		if count[i] < (_members[i] as Array).size():
+		if int(_alive.get(i, 0)) < (_members[i] as Array).size():
 			short[i] = []
 	if short.is_empty():
 		return out

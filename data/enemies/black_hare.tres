@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="i_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/small_hide.tres" id="i_small_hide"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_raw_meat")
+min_amount = 1
+max_amount = 1
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_small_hide")
+min_amount = 1
+max_amount = 1
+chance = 0.8
+
+[resource]
+script = ExtResource("1_def")
+id = "black_hare"
+display_name = "Black Hare"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/black_hare.gltf"
+max_health_3d = 6
+body_radius_3d = 0.16
+height_3d = 0.6
+body_length_3d = 0.25
+poise_3d = 0.0
+aggro_radius_3d = 5.0
+wander_speed_3d = 0.66
+chase_speed_3d = 6.6
+walk_anim_speed_3d = 0.53
+run_anim_speed_3d = 3.7
+leash_radius_3d = 40.0
+temper = "timid"
+pastime = &"graze"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1")])

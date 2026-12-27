@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/bramble_bull.tres" id="bramble_bull"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_bulls"
+members = Array[ExtResource("2_def")]([ExtResource("bramble_bull")])
+habitats = PackedStringArray("pasture", "gloam_thorn")
+bands = 30
+spread = 2.0
+apart = 50.0
+roam = 0.0
+respawn_time = 220.0
+own_stream = true
+max_from_spawn = 9999.0

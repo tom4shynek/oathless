@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/slate.tres" id="i_slate"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "ore_slate"
+kind = "rock"
+max_health = 11
+drop_item = ExtResource("i_slate")
+drop_min = 2
+drop_max = 4
+families_3d = PackedStringArray("ore_slate")
+destroy_effect = "crumble"
+chip_color = Color(0.36, 0.4, 0.44, 1)
+patches_per_hectare = 0.55
+patch_min = 1
+patch_max = 3
+solid_radius = 0.85
+patch_radius = 3.5
+places = {"slatecut_quarry": 6}

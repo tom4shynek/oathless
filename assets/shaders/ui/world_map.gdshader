@@ -13,11 +13,17 @@ uniform sampler2D canopy_tex : filter_linear, repeat_disable; // r crowns, g bui
 // The north-western corner of the world and how far it goes from there.
 uniform vec2 world_from = vec2(-336.0, -576.0);
 uniform vec2 world_span = vec2(672.0, 912.0);
+// The Gloamfields lie as wide again to the east, painted from their own textures (GloamTerrain).
+uniform bool has_east = false;
+uniform sampler2D height_east : filter_linear, repeat_disable;
+uniform sampler2D splat_a_east : filter_linear, repeat_disable;   // litter, track, moss, yard
+uniform sampler2D splat_b_east : filter_linear, repeat_disable;   // ploughed, mud, graves, bog
+uniform sampler2D canopy_east : filter_linear, repeat_disable;
 // How far the blight has got (ForestTerrain.taint_texture()).
 uniform sampler2D blight_tex : filter_linear, repeat_disable, hint_default_black;
 // Ponds (WorldPlaces.PONDS): centre, half axes; their water levels.
-uniform vec4 ponds[12];
-uniform float pond_levels[12];
+uniform vec4 ponds[26];
+uniform float pond_levels[26];
 uniform int pond_count = 1;
 // The encampment's palisade ring, open at the gate.
 uniform vec2 encamp_c = vec2(100.7, 41.0);
@@ -93,8 +99,20 @@ vec2 to_tex(vec2 w) {
 	return (w - world_from) / world_span;
 }
 
+bool is_east(vec2 w) {
+	return has_east && w.x > world_from.x + world_span.x;
+}
+
+vec2 to_east(vec2 w) {
+	return to_tex(w) - vec2(1.0, 0.0);
+}
+
 float height_at(vec2 w) {
-	return texture(height_tex, to_tex(w)).r;
+	return is_east(w) ? textureLod(height_east, to_east(w), 0.0).r : textureLod(height_tex, to_tex(w), 0.0).r;
+}
+
+vec4 canopy_at(vec2 w) {
+	return is_east(w) ? textureLod(canopy_east, to_east(w), 0.0) : textureLod(canopy_tex, to_tex(w), 0.0);
 }
 
 // Thin anti-aliased line where v crosses whole numbers.
@@ -115,10 +133,10 @@ float sd_tri(vec2 p, vec2 q) {
 
 // How wooded the land is round w, softened over r metres (woods as masses).
 float woods(vec2 w, float r) {
-	float v = texture(canopy_tex, to_tex(w)).r * 0.28;
+	float v = canopy_at(w).r * 0.28;
 	for (int i = 0; i < 6; i++) {
 		float a = float(i) * 1.0472;
-		v += texture(canopy_tex, to_tex(w + vec2(cos(a), sin(a)) * r)).r * 0.12;
+		v += canopy_at(w + vec2(cos(a), sin(a)) * r).r * 0.12;
 	}
 	return v;
 }
@@ -134,7 +152,7 @@ vec3 tree_sign(vec2 w, float m_per_px) {
 		vec2 id = floor(g);
 		vec2 f = fract(g) - 0.5;
 		vec2 centre = (id + 0.5 - off) * cs;
-		float dens = texture(canopy_tex, to_tex(centre)).r * 0.5 + woods(centre, cs * 0.35) * 0.5;
+		float dens = canopy_at(centre).r * 0.5 + woods(centre, cs * 0.35) * 0.5;
 		float pick = hash(id + float(j) * 17.0);
 		if (dens < 0.4 || pick > (dens - 0.25) * 1.6 * sign_density) {
 			continue;
@@ -173,12 +191,20 @@ void fragment() {
 	float grain = fbm(w * 0.35) * 0.6 + vnoise(UV * rect_size * 0.5) * 0.4;
 
 	vec3 col;
-	bool inside = all(greaterThanEqual(tuv, vec2(0.0))) && all(lessThanEqual(tuv, vec2(1.0)));
+	float across = has_east ? 2.0 : 1.0;
+	bool inside = all(greaterThanEqual(tuv, vec2(0.0))) && all(lessThanEqual(tuv, vec2(across, 1.0)));
 	if (!inside) {
 		col = paper * (0.9 + 0.08 * grain);
 	} else {
-		vec4 sa = texture(splat_a, tuv);
-		vec4 sb = texture(splat_b, tuv);
+		vec4 sa = textureLod(splat_a, tuv, 0.0);
+		vec4 sb = textureLod(splat_b, tuv, 0.0);
+		if (is_east(w)) {
+			// its soils in the forest's colours: fields and yards as trodden ground, bog and graves as mud
+			vec4 ea = textureLod(splat_a_east, to_east(w), 0.0);
+			vec4 eb = textureLod(splat_b_east, to_east(w), 0.0);
+			sa = vec4(ea.r, max(ea.g, ea.a), ea.b, 0.0);
+			sb = vec4(eb.r * 0.8, max(eb.g, max(eb.a, eb.b * 0.6)), 0.0, 0.0);
+		}
 		float h = height_at(w);
 		float e = max(0.6, m_per_px);
 		vec2 dh = vec2(height_at(w + vec2(e, 0.0)) - height_at(w - vec2(e, 0.0)),
@@ -212,7 +238,7 @@ void fragment() {
 		col = mix(col, ink, clamp(cl * (1.0 - cliff * 0.5) * contour_amt, 0.0, 1.0));
 		// The ponds: at most one is near.
 		int near = 0;
-		for (int i = 1; i < 12; i++) {
+		for (int i = 1; i < 26; i++) {
 			if (i < pond_count && length((w - ponds[i].xy) / ponds[i].zw) < length((w - ponds[near].xy) / ponds[near].zw)) {
 				near = i;
 			}
@@ -229,16 +255,18 @@ void fragment() {
 		float shore = 1.0 - smoothstep(0.0, 0.25 + m_per_px * 0.2, abs(h - water_y));
 		col = mix(col, mix(c_deep, ink, 0.5), shore * step(length(pd), 1.4) * 0.7);
 		// The blight: a dark wash over the land, veins of green in it.
-		float ill = texture(blight_tex, tuv).r;
+		// (beyond the forest's edge it gives way to the mist)
+		float past = has_east ? smoothstep(-46.0, 6.0, w.x - world_from.x - world_span.x + (fbm(w * 0.05) - 0.5) * 60.0) : 0.0;
+		float ill = textureLod(blight_tex, min(tuv, vec2(0.999)), 0.0).r * (1.0 - past);
 		col = mix(col, col * vec3(0.5, 0.58, 0.5), ill);
 		col = mix(col, vec3(0.38, 0.66, 0.22), ill * (1.0 - smoothstep(0.0, 0.035, abs(fbm(w * 0.045 + 7.0) - 0.5))) * veins);
 		// Trees.
-		float c0 = texture(canopy_tex, tuv).r;
+		float c0 = canopy_at(w).r;
 		vec3 leaf = mix(c_leaf, c_leaf2, fbm(w * 0.25));
 		leaf = mix(leaf, leaf * vec3(0.62, 0.6, 0.66), ill);
 		if (tree_mode == 0) {
 			// painted blobs with a lit north-west rim and a dark outline
-			float c1 = texture(canopy_tex, to_tex(w + vec2(1.1, 1.1))).r;
+			float c1 = canopy_at(w + vec2(1.1, 1.1)).r;
 			float wob = (fbm(w * 0.6) - 0.5) * 0.35;
 			float crown = smoothstep(0.42, 0.58, c0 + wob);
 			float lit = clamp((c0 - c1) * 1.6, 0.0, 1.0);
@@ -275,7 +303,7 @@ void fragment() {
 			}
 		}
 		// Built things: ink-outlined roofs.
-		float b = texture(canopy_tex, tuv).g;
+		float b = canopy_at(w).g;
 		float roof = smoothstep(0.45, 0.6, b);
 		col = mix(col, c_roof, roof * 0.9);
 		col = mix(col, ink, roof * (1.0 - smoothstep(0.6, 0.8, b)) * 0.8);
@@ -297,7 +325,7 @@ void fragment() {
 		float gl = max(iso_line(w.x / grid, 0.6), iso_line(w.y / grid, 0.6));
 		col = mix(col, ink, gl * grid_amt);
 		// Map edge.
-		float edge = min(min(tuv.x, 1.0 - tuv.x) * world_span.x, min(tuv.y, 1.0 - tuv.y) * world_span.y);
+		float edge = min(min(tuv.x, across - tuv.x) * world_span.x, min(tuv.y, 1.0 - tuv.y) * world_span.y);
 		col = mix(col, ink, (1.0 - smoothstep(0.0, 2.0 * m_per_px, edge)) * 0.6);
 	}
 	// Paper: saturation, a sepia cast, grain, darker towards the edges.

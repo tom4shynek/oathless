@@ -29,8 +29,10 @@ const ONLY_IT: int = 1 << 9
 const SLAM_AHEAD: float = 2.6
 
 var phase: int = 0
+## The colour of its light and of what it calls out of the ground.
+var tint: Color = Color(0.55, 1.0, 0.3)
 var _move_now: StringName = &"claws"
-var _rest_left: Dictionary[StringName, float] = {&"slam": 4.0, &"roots": 2.5}
+var _rest_left: Dictionary[StringName, float] = {}
 var _roar_next: bool = false
 var _fought: bool = false
 var _light: OmniLight3D
@@ -39,11 +41,12 @@ var _see_through: float = 0.0
 
 func _ready() -> void:
 	super()
+	_rest_left = _first_rests()
 	_visual.rotation.y = 0.0
 	for n: Node in marks.bar.get_children():
 		(n as Node3D).visible = false  # the bar at the top of the screen is enough
 	_light = OmniLight3D.new()
-	_light.light_color = Color(0.5, 1.0, 0.3)
+	_light.light_color = tint if tint != Color(0.55, 1.0, 0.3) else Color(0.5, 1.0, 0.3)
 	_light.light_energy = 1.2
 	_light.omni_range = 9.0
 	_light.position = Vector3(0.0, 3.4, 1.8)
@@ -81,7 +84,15 @@ func _process(delta: float) -> void:
 			(mi as MeshInstance3D).transparency = _see_through
 
 
-## Seconds to go on fighting faster.
+## What it can do (another boss brings its own).
+func moves() -> Dictionary[StringName, Dictionary]:
+	return MOVES
+
+
+func _first_rests() -> Dictionary[StringName, float]:
+	return {&"slam": 4.0, &"roots": 2.5}
+
+
 func move_now() -> StringName:
 	return _move_now
 
@@ -121,7 +132,7 @@ func _set_state(s: State) -> void:
 	if s in [State.RETURN, State.IDLE] and _fought:
 		_fought = false
 		phase = 0
-		_rest_left = {&"slam": 4.0, &"roots": 2.5}
+		_rest_left = _first_rests()
 		_recover()
 		calmed.emit()
 	super(s)
@@ -145,7 +156,7 @@ func _chase(me: Vector2) -> Array:
 	if _cooldown <= 0.0:
 		var open: Array[StringName] = []
 		for m: StringName in _rest_left:
-			if _rest_left[m] <= 0.0 and d <= float(MOVES[m]["reach"]) and (m != &"roots" or d > 4.0 or phase > 0):
+			if _rest_left[m] <= 0.0 and d <= float(moves()[m]["reach"]) and (m != &"roots" or d > 4.0 or phase > 0):
 				open.append(m)
 		if not open.is_empty():
 			_begin_move(open[_rng.randi() % open.size()])
@@ -162,21 +173,21 @@ func _begin_move(m: StringName) -> void:
 	_move_now = m
 	_set_state(State.ATTACK)
 	_attack_done = false
-	_play(MOVES[m]["anim"], _length())
+	_play(moves()[m]["anim"], _length())
 	attacked.emit(self)
 	if m == &"slam":  # the ring on the ground shows where not to stand
 		var f: Vector2 = facing() if not _target_ok() else (target_ground() - ground()).normalized()
 		_visual.rotation.y = atan2(f.x, f.y)
 		var at: Vector2 = ground() + f * SLAM_AHEAD
-		_ground_blow("shock", at, _length() * float(MOVES[m]["hit"]), 0.35, 1.2)
+		_ground_blow("shock", at, _length() * float(moves()[m]["hit"]), 0.35, 1.2)
 
 
 func _length() -> float:
-	return (definition.attack_time_3d if _move_now == &"claws" else float(MOVES[_move_now]["time"])) / pace()
+	return (definition.attack_time_3d if _move_now == &"claws" else float(moves()[_move_now]["time"])) / pace()
 
 
 func _attack(me: Vector2, delta: float) -> void:
-	var lands: float = definition.attack_hit_at_3d if _move_now == &"claws" else float(MOVES[_move_now]["hit"])
+	var lands: float = definition.attack_hit_at_3d if _move_now == &"claws" else float(moves()[_move_now]["hit"])
 	var t: float = _state_time / _length()
 	if _target_ok() and t < lands * 0.8 and _move_now != &"slam":
 		_face(target_ground() - me, delta, 5.0 * pace())
@@ -186,7 +197,7 @@ func _attack(me: Vector2, delta: float) -> void:
 	if t >= 1.0:
 		_cooldown = definition.attack_cooldown_3d / pace() * _rng.randf_range(0.8, 1.15)
 		if _rest_left.has(_move_now):
-			_rest_left[_move_now] = float(MOVES[_move_now]["rest"]) / pace() * _rng.randf_range(0.85, 1.2)
+			_rest_left[_move_now] = float(moves()[_move_now]["rest"]) / pace() * _rng.randf_range(0.85, 1.2)
 		_set_state(State.CHASE)
 
 
@@ -219,13 +230,13 @@ func _roots() -> void:
 
 
 func _ground_blow(style: String, at: Vector2, delay: float, slow: float, slow_time: float) -> void:
-	var m: Dictionary = MOVES[&"slam" if style == "shock" else &"roots"]
+	var m: Dictionary = moves()[&"slam" if style == "shock" else &"roots"]
 	var blow: GroundStrike3D = GroundStrike3D.new()
 	blow.style = style
 	blow.radius = m["radius"]
 	blow.delay = delay
 	blow.target = target
-	blow.tint = Color(0.55, 1.0, 0.3)
+	blow.tint = tint
 	blow.hit = HitInfo.new(m["damage"], at, 7.0 if style == "shock" else 0.0, self)
 	blow.hit.slow_time = slow_time
 	blow.hit.slow_scale = slow

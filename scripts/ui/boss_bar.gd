@@ -46,7 +46,8 @@ func _find() -> Enemy3D:
 	return enemy if _ok(enemy) and enemy.state != Enemy3D.State.RETURN and enemy.state != Enemy3D.State.IDLE and enemy.state != Enemy3D.State.WANDER else null
 
 
-func _ok(e: Enemy3D) -> bool:
+## (Untyped: he may have been freed, left far behind.)
+func _ok(e: Variant) -> bool:
 	return e != null and is_instance_valid(e) and not e.is_dead()
 
 

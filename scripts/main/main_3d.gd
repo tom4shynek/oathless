@@ -23,6 +23,8 @@ const BOSS_VIEW: float = 9.0
 
 var world: ForestWorld
 var hollow: GuardianHollow3D
+## The boss of the Gloamfields and his mill.
+var threshing: ReeveFloor3D
 var stag: SpiritStag3D
 var life: AmbientLife
 var events: WorldEvents
@@ -113,6 +115,10 @@ func _ready() -> void:
 	hollow.name = "Hollow"
 	add_child(hollow)
 	hollow.setup(world, player)
+	threshing = ReeveFloor3D.new()
+	threshing.name = "Threshing"
+	add_child(threshing)
+	threshing.setup(world, player)
 	stag = SpiritStag3D.new()
 	stag.name = "WhiteStag"
 	add_child(stag)
@@ -154,10 +160,11 @@ func _ready() -> void:
 	sounds.setup(self)
 	enemies.settle()  # where the journey goes on
 	wild.settle()
-	hollow.fight_began.connect(func() -> void:
-		camera.extra = BOSS_VIEW
-		camera.also = hollow.guardian)
-	hollow.fight_ended.connect(_on_boss_over)
+	for den: GuardianHollow3D in [hollow, threshing]:
+		den.fight_began.connect(func() -> void:
+			camera.extra = BOSS_VIEW
+			camera.also = den.guardian)
+		den.fight_ended.connect(_on_boss_over.bind(den))
 	# Let the first frames compile shaders behind the loading screen, then fade it out.
 	for i: int in 3:
 		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
@@ -235,7 +242,7 @@ func _add_maps() -> void:
 
 ## Experience for what happens in the world; kills and talents that reach into it.
 func _add_progress() -> void:
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	rewards = ExperienceRewards.new()
 	rewards.name = "Rewards"
 	add_child(rewards)
@@ -292,13 +299,13 @@ func _add_quests() -> void:
 	add_child(quests)
 	quests.setup(world, player, clock, null)
 	quests.stag = stag
-	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
+	for b: EnemyBands3D in [enemies, wild, hollow, threshing, stag]:
 		b.enemy_died.connect(quests.on_enemy_died)
 	crafting.crafted.connect(quests.on_crafted)
 	collections = Collections.new()
 	collections.name = "Collections"
 	add_child(collections)
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	collections.setup(player, world, rewards, bands)
 	collections.rewarded.connect(quests._give)
 	journal = QuestJournal.new()
@@ -381,7 +388,7 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base,
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "threshing": threshing, "stag": stag, "explored": explored, "building": base,
 		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "player": player,  # (what a set gives for good comes before the player's health)
 		"quests": quests, "clock": clock, "story": story, "map": world_map}
 	saver.setup(world, player, parts)
@@ -413,7 +420,7 @@ func _add_saver() -> void:
 	player.wardrobe.changed.connect(saver.want)
 	stall.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
-	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
+	for b: EnemyBands3D in [enemies, wild, hollow, threshing, stag]:
 		b.enemy_died.connect(want)
 
 
@@ -444,7 +451,7 @@ func _add_building() -> void:
 func _recall() -> void:
 	var start: Vector3 = world.spawn_point()
 	explored.see(Vector2(start.x, start.z))
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		if rewards.seen.has(pond["name"]):
 			explored.see(pond["at"])
 	for site: Dictionary in world.scatter.wild_sites:
@@ -462,7 +469,7 @@ func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
 	$HUD.move_child(numbers, 0)
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	numbers.setup(player, bands)
 	var bar: HBoxContainer = HBoxContainer.new()  # no panel: the skills, the slots and the experience over them
 	bar.name = "Bar"
@@ -596,11 +603,14 @@ func _on_pause_chosen(id: StringName) -> void:
 	get_tree().change_scene_to_file(TitleScreen.SCENE)
 
 
-func _on_boss_over(won: bool) -> void:
+func _on_boss_over(won: bool, den: GuardianHollow3D) -> void:
 	camera.extra = 0.0
 	camera.also = null
 	if won:
-		announcer.announce("The Guardian has fallen", "The Ancient Grove lies open")
+		if den == threshing:
+			announcer.announce("The Hollow Reeve has fallen", "The Gloamfields may rest")
+		else:
+			announcer.announce("The Guardian has fallen", "The Ancient Grove lies open")
 
 
 func _on_player_fell() -> void:

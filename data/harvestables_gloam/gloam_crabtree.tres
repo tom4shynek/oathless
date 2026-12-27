@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/apple_wood.tres" id="i_apple_wood"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/crab_apple.tres" id="i_crab_apple"]
+
+[sub_resource type="Resource" id="extra_drops_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_crab_apple")
+min_amount = 1
+max_amount = 3
+chance = 0.8
+
+[resource]
+script = ExtResource("1_def")
+id = "gloam_crabtree"
+kind = "tree"
+max_health = 9
+drop_item = ExtResource("i_apple_wood")
+drop_min = 1
+drop_max = 3
+extra_drops = Array[ExtResource("2_loot")]([SubResource("extra_drops_0")])
+families_3d = PackedStringArray("crabtree")
+destroy_effect = "fall"
+chip_color = Color(0.5, 0.38, 0.26, 1)
+leaves_family_3d = "stump"

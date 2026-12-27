@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/black_goat.tres" id="black_goat"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_goats"
+members = Array[ExtResource("2_def")]([ExtResource("black_goat"), ExtResource("black_goat"), ExtResource("black_goat")])
+habitats = PackedStringArray("pasture", "gloam_thorn")
+bands = 12
+spread = 6.0
+apart = 80.0
+roam = 0.2
+respawn_time = 200.0
+own_stream = true
+max_from_spawn = 9999.0

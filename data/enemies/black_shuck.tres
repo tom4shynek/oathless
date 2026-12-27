@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/hound_pelt.tres" id="i_hound_pelt"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="i_spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/jet.tres" id="i_jet"]
+[ext_resource type="Resource" path="res://data/items/primal_essence.tres" id="i_primal_essence"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_hound_pelt")
+min_amount = 2
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_spirit_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_jet")
+min_amount = 1
+max_amount = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_primal_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.25
+
+[resource]
+script = ExtResource("1_def")
+id = "black_shuck"
+display_name = "Black Shuck"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/black_shuck.gltf"
+max_health_3d = 97
+body_radius_3d = 0.55
+height_3d = 1.85
+body_length_3d = 0.8
+poise_3d = 0.6
+aggro_radius_3d = 15.0
+wander_speed_3d = 1.16
+chase_speed_3d = 5.7
+walk_anim_speed_3d = 0.93
+run_anim_speed_3d = 5.9
+attack_range_3d = 2.1
+attack_damage_3d = 9
+attack_time_3d = 0.85
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.1
+leash_radius_3d = 28.0
+elite = true
+pastime = &"howl"
+special = "howl"
+special_anim = &"howl"
+special_min = 0.0
+special_max = 14.0
+special_time = 2.0
+special_cooldown = 18.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])

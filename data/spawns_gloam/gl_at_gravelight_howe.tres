@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/shroud_walker.tres" id="shroud_walker"]
+[ext_resource type="Resource" path="res://data/enemies/witch_matron.tres" id="witch_matron"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_at_gravelight_howe"
+members = Array[ExtResource("2_def")]([ExtResource("shroud_walker"), ExtResource("shroud_walker"), ExtResource("shroud_walker"), ExtResource("shroud_walker"), ExtResource("shroud_walker"), ExtResource("witch_matron")])
+place = "gravelight_howe"
+spread = 11.0
+respawn_time = 300.0

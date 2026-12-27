@@ -1,6 +1,45 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – The Gloamfields stand in the world, east of the forest
+
+- **As big as the forest**: 1056 × 1152 m, joined to its eastern side (x 528 to 1584; the world is now 2112 m wide). Levels rise eastwards from 16 to 28 at the boss.
+- **The border** is ragged: the Boundary Rocks wind along it, the mist and the other ground creep over it unevenly. Only three ways lead through (z about −135, 45 and 325; a test walks the whole line).
+- **27 great places** (farms, villages, pumpkin fields, camps of the Hexed, mills, kirks, witches, scarecrow fields, pits, lairs, the boss), at least twice as big as the forest's, 40 and more foes in each but the boss's, with scenes round them; roads, fields with crops and hedges, 13 ponds, brooks, woods of several kinds.
+- **774 small finds, 1569 bands with 5600 creatures of 21 kinds, 441 chests** (the forest: 754, 936 with 2651, 299). 32 new things to gather, the forest's ores there too; 44 new items with icons.
+- **The boss**: the Hollow Reeve on the Threshing Floor (cuts, slam, roots, whirl, calls his people).
+- Both maps show the new land; an old journey keeps what it has explored. Raiders, hunts and the robbed wagon stay in the forest.
+- **The forest is the same**: the new land is built after it, from random streams of its own. Compared thing by thing with the last commit: of 1.35 million only about 1330 differ, all on the three paths trodden to the passages; creatures and chests are the same; 120 pictures differ by at most 0.08 % of pixels.
+- **Speed and memory**: textures of the new kit are compressed for the graphics card; creatures ask only those close by when they push each other aside; in the Gloamfields those left more than 150 m behind become records again; saving asks how many of a band live instead of counting everybody. Measured on the 8 GB M1: 4.3 to 4.9 GB (the forest alone 3.4 to 3.7), mostly 30 to 45 fps in the new land, less right after a jump.
+- `world_look.gd` made every creature at once for its fingerprints and took over 10 GB; it now reads the records.
+- The new creatures borrow the forest's sounds at another pitch.
+- Tests: 615 passed, 0 failed.
+- Known: no recipes, quests, collections or gear from the new materials yet; a new world takes about 80 s to make (once, then it is kept); the name is a working one.
+
+## 2026-12-27 – Gloamfields: all models and textures of the new second biome
+
+- **Only the assets**; no world, no enemy data, no icons, no sounds, no footprints yet. The forest's and the lakes' kits were not touched. The name is a working one.
+- **The look**: a dark fairy tale in fog: abandoned farms and fields, small woods, pumpkin farms, scarecrows, possessed peasants and witches, in the forest's greens; no autumn colours. It comes between the forest and the lakes, so it is only a little stranger than the forest, and its raw materials are plain (lead, bog iron, salt, clay, peat, flax, hemp, barley ...).
+- **779 models** in 317 families in their own kit `assets/source_models/gloam`: 123 woods and rocks, 143 crops and wild plants, 104 farmyard and crofts, 70 village, kirk and graves, 69 pumpkin farm, scarecrows and the camp of the Hexed, 61 witches, 69 to gather, 83 lairs and the boss arena, 57 quarry, peat, clay and cellar. 12 ground textures.
+- **22 creatures** with skeletons and clips: 10 beasts, 6 folk (three Hexed, two witches, the shroud walker), 5 monsters and the boss, the Hollow Reeve (14 clips). 5 chests, 42 raw materials.
+- Generators `tools/blender/gloam*.py`, pictures in `docs/gloam`.
+- Checked on a temporary copy of the project: imports without errors, all new models load with materials and clips, tests 602 passed, 0 failed.
+- For whoever wires the creatures: move them at the speeds their clips were made for (m/s, walk / run): hexed_farmer 0.39 / 2.24, hexed_reaper 0.43 / 2.12, hexed_miller 0.41 / 1.72, hedge_witch 0.46 / 2.22, witch_matron 0.38 / 1.99, shroud_walker 0.49 / 2.45, field_scarecrow 0.57 / 2.81, harvest_effigy 0.73 / 2.29, pumpkin_head 0.80 / 3.14, gourd_crawler 0.73 / 2.67, mandrake 0.29 / 1.21, hollow_reeve 1.19 / 3.30.
+  `field_scarecrow` hangs in `lurk` until `wake`. The Reeve's blows land at: attack 1.00 s, backhand 0.95, whirl 1.17, slam 1.18, roots 1.10, summon 1.62, phase 2.27; roots, dust and summoned foes are the game's effects.
+- Known: seen straight from the front the depth of the pumpkin head's eyes stays dark (it glows from the game camera; a small light at the head would help); the reaper's eyes are faint from 12 m; the chests have 7 to 12 materials; `croft_house_02` has 9 300 triangles; the glowing materials (`glow_*`) must be told to the game's material list; big models need `bake_footprints`; open graves are painted, not dug.
+
+## 2026-12-27 – Windy Plains: all models and textures of a later biome
+
+- **Only the assets**; there is no plains world, no enemy data, no icons, no sounds and no footprints yet. The forest and its kit were not touched.
+- **The look**: lakes, streams, flowers and quiet magic, green to slightly blue, close to our forest (style C of the variants in `docs/plains/variants`). No yellow grass. The first version, a dry steppe, was rejected and lies in `archive/windy_plains_v1`.
+- **792 models** in their own kit `assets/source_models/plains` (the forest kit has 819, of which its world uses 597): 334 of nature, 63 ores, herbs and fibres, the Lakefolk's stilt village, the Moon People's ruins and wonders, the Croakers' camp and the reed witch, the Moon Court and a battlefield, drowned barrows, a mine and a crystal grotto, the Starfall, the boss arena, lairs and the bones of titans.
+- **22 creatures** with skeletons and clips (the forest has 21): 8 animals, 7 humanoids, 6 monsters and the boss, the Mere Wyrm. 5 chests and 46 raw materials.
+- Generators `tools/blender/plains*.py`, run through `blend.sh`; pictures in `docs/plains` (sheets, and scenes from `plains_vista.gd`).
+- Known: mine adits and rock faces have plain backs (put them into slopes); the skirts of the drowned mounds must be sunk; big lairs and titans need `bake_footprints`; the camp fire's flames are simple (use the game's effect); `croaker_seer` has 31 000 triangles, the lady's gown keeps its bell shape when she lies dead.
+- For whoever wires the creatures: move them at the speeds their clips were made for (Mere Wyrm walk 0.86, run 3.78 m/s; its feet do not slide then). The wyrm's `dive` ends and `rise` begins about 13 m below ground. `sky_heron` is raised and lowered by the game in `take_off` / `land`. `water_wisp.gltf.import` gives the wisp its water material: keep it.
+- Checked on a temporary copy of the project: everything imports without errors, all 955 models of the four folders load, tests 602 passed, 0 failed.
+- The lakes will come later in the game: another biome is to be placed between the forest and them (decided 2026-12-27; names still open).
+
 ## 2026-12-25 – A new head for the hero
 
 - **The hero has the Wanderer's head** (`FACE` in `hero_sculpt.py`, recipe in `hero_faces.py`): the face, eyes, hair and beard of the first detailed version with the old hero's nose. His body, clothes, skeleton and all 13 clips are the same as before; only the mesh `Head` is new (39 700 triangles, before 10 100).

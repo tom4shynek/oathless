@@ -15,7 +15,9 @@ const HOLD: float = 1.6
 const BLEND: float = 3.0
 ## Elites are this much above what lives round them.
 const ELITE: int = 2
-const TOP: int = 25
+const TOP: int = 30
+## In the Gloamfields it rises eastwards, whatever the distance from home: [x, level].
+const EAST: Array[Vector2] = [Vector2(600, 15), Vector2(760, 17), Vector2(1056, 20), Vector2(1584, 25)]
 
 var _home: Vector2 = Vector2.ZERO
 var _sites: Dictionary = {}
@@ -32,6 +34,13 @@ func _init(world: ForestWorld) -> void:
 
 ## The level of the band at `p`, without the places: what the map's rings show.
 func band_at(p: Vector2) -> float:
+	if p.x > EAST[0].x:
+		var far: float = EAST[-1].y
+		for i: int in range(1, EAST.size()):
+			if p.x <= EAST[i].x:
+				far = remap(p.x, EAST[i - 1].x, EAST[i].x, EAST[i - 1].y, EAST[i].y)
+				break
+		return far - (0.7 if _terrain != null and _terrain.path_dist(p) < 4.0 else 0.0)
 	var d: float = p.distance_to(_home)
 	var lv: float = RINGS[-1].y
 	for i: int in range(1, RINGS.size()):

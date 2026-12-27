@@ -10,6 +10,7 @@ iOS later.
   seven glades of treants, at its end the Guardian's Hollow with the boss and the Ancient Grove with its one great chest; further places: wolves, ruins, cave, shrine, bears, bandits, battlefield, witches, robbers' hamlet, serpent stones – each twice, the second mirrored under its own name, with outskirts round it), walking, gathering (axe / pickaxe, plants by
   hand with E), combat (sword, lightning wand with auto-target), 20 kinds of animals and enemies (and the rare White Stag that leaves the Enchanting Stone: dropped on a weapon in the backpack it enchants it, +1 to +9) with
   their own tempers, attacks and loot, about 750 small finds in the woods (camps, ruined cottages, rune stones, towers...), about 300 treasure chests, minimap and the full map on M (zoom with the wheel or + / −, small things show only when zoomed in), character and backpack on I, talents on K, the quest journal by its button, three active skills on Q / right mouse / R, the pause menu on Esc, eleven crafting stations (E) the player makes, carries in the backpack and puts up anywhere (quests of the main story teach them one by one – `Story`; without the story they stand by the homestead), the Crafting page on C (campfire and workbench by hand), storage chests, the Waystone by them (click its sign on the full map to travel home), building with the hammer (key 6): walls, floors and roofs of building materials made at the Builder's Bench, furniture made piece by piece.
+  East of it, through three passages in the Boundary Rocks, lie the equally big **Gloamfields** (working name): foggy abandoned farmland, levels 16–28, 27 great places, the boss Hollow Reeve.
 - This is the only version. The old 2D game and the Brightwood kit were removed;
   Brightwood is kept, unused, in `archive/brightwood/` (ignored by Godot).
 - Godot binary on this machine: `/Applications/Godot.app/Contents/MacOS/Godot`
@@ -131,6 +132,31 @@ $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/world/bake_footprints.gd
 # elite enemies, built from the parts of the common ones → the same folder (look=/dir = check pictures only)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/elites.py
+# THE SECOND BIOME, Gloamfields (working name; foggy abandoned farmland, a dark fairy tale in the forest's greens, no autumn colours; in the same world, east of the forest; list and rules in docs/gloam/GLOAM_PLAN.md). Its kit is separate: assets/source_models/gloam (materials GL_*), ground → assets/textures/ground_gloam.
+# All through blend.sh (see Windy Plains below), each takes only=family,family; textures: gloam_tex.py
+tools/blender/blend.sh tools/blender/gloam_wood.py
+# ... the others the same way: gloam_fields (crops, wild plants), _yard, _crofts, _village (with the kirk and graves), _harvest (pumpkin farm, scarecrows, camp of the Hexed), _witches, _gather (ores, herbs, fibres, food), _items (chests, raw materials), _lairs, _threshing (boss arena), _pits (quarry, peat, clay, cellar)
+# ... creatures with skeletons and clips → assets/source_models/creatures: gloam_beasts, _folk, _monsters, _boss (only=black_goat; after a change of movement only: `gloam_boss.py rig`, `gloam_monsters.py rig only=<id>`, `gloam_folk.py check` measures sliding feet)
+tools/blender/blend.sh tools/blender/gloam_folk.py only=hedge_witch
+# ... contact sheets → docs/gloam, scenes with the kit together (field, croft, village, kirk, pumpkins, hexed, arena, cellar, quarry, witch; --view=game = the game camera), creatures' clips in frames (gloam_beasts_sheet, _folk_sheet, _monsters_sheet, _boss_sheet; --clip=walk --n=8)
+tools/blender/blend.sh tools/render/gloam_sheet.gd --only=witch_ --out=$PWD/docs/gloam --name=witches --cols=8
+tools/blender/blend.sh tools/render/gloam_vista.gd --shot=witch,hexed --out=$PWD/docs/gloam
+# ... its items, creatures' data, who lives where, what is gathered, chests → data/ (never edit those by hand); then icons, re-import
+python3 tools/gloam/build_gloam.py
+# ... photographs: the land alone (great places, gate_0 to gate_2), and the real game with its creatures and the map (--at=x,z,name --dist=26)
+tools/blender/blend.sh tools/render/gloam_world.gd --out=/abs/dir --only=tithe_hold,gate_1
+tools/blender/blend.sh tools/render/gloam_live.gd --out=/abs/dir --only=tithe_hold,map
+# ... outlines its big objects block by
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/world/bake_footprints.gd -- --kit=gloam
+# A LATER BIOME, Windy Plains (a land of lakes, green to slightly blue, close to the forest; models and textures only, not in any world yet; list and rules in docs/plains/PLAINS_PLAN.md). Its kit is separate: assets/source_models/plains (materials PL_*), ground → assets/textures/ground_plains. The first, dry version lies in archive/windy_plains_v1.
+# blend.sh queues Blender/Godot runs so that at most three Blenders and one Godot work at once. Each script takes only=family,family; `plains.py textures only=reed_thatch` repaints a texture
+tools/blender/blend.sh tools/blender/plains_nature.py
+# ... the others the same way: plains_gather (ores, herbs, fibres), _lakefolk (stilt village), _moon (ruins, wonders), _croakers (camp, reed witch), _court (Moon Court, battlefield), _drowned (sunken barrows), _mine (with the grotto), _starfall (with the boss arena), _lairs (with the titans), _items (chests, raw materials)
+# ... animals, humanoids, monsters and the boss, with skeletons and clips → assets/source_models/creatures (only=croaker_raider; look=/dir = check pictures)
+tools/blender/blend.sh tools/blender/plains_beasts.py; tools/blender/blend.sh tools/blender/plains_folk.py; tools/blender/blend.sh tools/blender/plains_monsters.py; tools/blender/blend.sh tools/blender/plains_boss.py
+# ... contact sheets → docs/plains, and scenes with the kit together (lake, village, camp, court, ruins, star; --view=game = the game camera); both read the source files, no import needed
+tools/blender/blend.sh tools/render/plains_sheet.gd --only=croak_ --out=$PWD/docs/plains --name=croakers_camp --cols=7
+tools/blender/blend.sh tools/render/plains_vista.gd --shot=village,camp --out=$PWD/docs/plains
 # the boss: detailed original in guardian.py, light baked game version (~10 min, then creatures_rig.py -- only=corrupted_guardian; movements in guardian_rig.py)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/guardian_game.py
 # ... his arena into the wildwood kit (then bake_footprints.gd); old trees, mooncap, forest bloom → kit, what he leaves → items (only=elder,forest_heart)
@@ -233,6 +259,9 @@ python3 tools/collections/build_collections.py
   Since the world doubled (2026-12-18) the forest is not kept tree for tree: what is added later should still get its own random stream (`ForestBlight`, `SpawnGroup.own_stream`, `PlaceOutskirts` per place) so that the rest does not move without a reason.
   A great place = `WorldPlaces` + `LocationLayouts` (its heart) + `PlaceOutskirts` (the ring round it); a copy names its original in `"copy"` and is mirrored with `"flip"`.
   In the Corrupted Forest (`terrain.taint(p) > 0`) live only treants (and the White Stag passing through, `SpiritStag3D`); nothing lives or grows to be gathered in the Ancient Grove.
+- The Gloamfields are the eastern half (x from `ForestTerrain.WIDE` to `EAST`): `GloamTerrain` (`terrain.east`, own arrays), `GloamPlaces` (places, ponds, woods, gates), `GloamLayouts` (hearts), `GloamSiteLayouts` (small finds), `GloamLand` (planting and building), `BlightAir` (the mist).
+  They are made after the forest from random streams of their own; nothing of theirs may draw from the forest's. `SIZE` and `WIDE` still mean the forest alone. Their data lie apart (`data/spawns_gloam`, `data/harvestables_gloam` = `HarvestableDefinition.GLOAM`), written by `tools/gloam/build_gloam.py`.
+  Their kit's models come while the player is on the way there (`GloamLoader`). New textures must be compressed for the graphics card (import mode 2, mipmaps), and never make all creatures at once in a windowed run (`enemies()`): 8 GB machines run out of memory.
 - Physics layers (3D): 1 `world`, 2 `player`, 3 `enemies`, 4 `built` (what the hammer picks).
 - Saving: whoever holds something a journey must keep has `save_state() -> Dictionary` and `load_state(Dictionary)` (plain JSON values, items by id, things in the
   world by `SaveGames.spot()`, never by index) and is listed in `main_3d.gd` `_add_saver()`; something that matters calls `saver.want()`. Never let a missing or unknown entry break loading.

@@ -20,6 +20,9 @@ const BOTTOM: float = HALF + SOUTH
 ## Width and depth of the world.
 const SIZE: float = WIDE * 2.0
 const DEEP: float = TOP + BOTTOM
+## East of all that lies as much land again, the Gloamfields (`east`, GloamTerrain): the world ends at EAST, SPAN m from its western edge.
+const EAST: float = WIDE + SIZE
+const SPAN: float = EAST + WIDE
 const STEP: float = 0.5
 const RES: int = 2113  # vertices from west to east (SIZE / STEP + 1)
 const ROWS: int = 2305  # ... and from north to south (DEEP / STEP + 1)
@@ -73,6 +76,8 @@ const CH_GRAVEL: int = 3
 const CH_DRY: int = 4
 const CH_MUD: int = 5
 
+## The land beyond the eastern edge; null until the forest is laid out (ForestScatter.run), so that nothing in it moves for it.
+var east: GloamTerrain
 var n_base: FastNoiseLite
 var n_detail: FastNoiseLite
 var n_rim: FastNoiseLite
@@ -159,6 +164,8 @@ static func any_spot(r: RandomNumberGenerator, margin: float) -> Vector2:
 ## Distance from a point to the nearest path (exact up to PATH_FIELD_MAX m,
 ## that value further out): read from a grid baked once.
 func path_dist(p: Vector2) -> float:
+	if p.x > WIDE and east != null:
+		return east.path_dist(p)
 	return _field(_path_field, p)
 
 
@@ -287,6 +294,11 @@ static func encamp_gate() -> Vector2:
 	return ENCAMP_C + dir * encamp_r(dir.angle())
 
 
+## Opens the land in the east: its ground is worked out (GloamLand clears the ways into it).
+func open_east(seed_value: int) -> void:
+	east = GloamTerrain.new(self, seed_value)
+
+
 ## The fixed meadows plus GLADES small glades in the woods, away from the
 ## built places and each other.
 func _pick_openings(seed_value: int) -> void:
@@ -333,6 +345,8 @@ static func on_hill(p: Vector2, share: float) -> bool:
 
 ## 1 inside a meadow or glade, 0 in the woods (soft, ragged edge).
 func opening_mask(p: Vector2) -> float:
+	if p.x > WIDE and east != null:
+		return 0.0
 	return _field(_open_field, p)
 
 
@@ -347,6 +361,9 @@ func encamp_mask(p: Vector2) -> float:
 
 ## Keeps trees, rocks and thickets off a small site (raises the place mask there).
 func keep_clear(c: Vector2, radius: float) -> void:
+	if c.x > WIDE and east != null:
+		east.keep_clear(c, radius)
+		return
 	for z: int in range(_row(c.y - radius - 3.0), _row(c.y + radius + 3.0) + 1):
 		for x: int in range(_cell(c.x - radius - 3.0), _cell(c.x + radius + 3.0) + 1):
 			var d: float = Vector2(-WIDE + x * STEP - c.x, -TOP + z * STEP - c.y).length()
@@ -355,6 +372,8 @@ func keep_clear(c: Vector2, radius: float) -> void:
 
 ## 1 inside the encampment or the clearing of a place of WorldPlaces, fading out over its margin: no forest there.
 func place_mask(p: Vector2) -> float:
+	if p.x > WIDE and east != null:
+		return east.place_mask(p)
 	return maxf(encamp_mask(p), _field(_place_field, p))
 
 
@@ -403,7 +422,7 @@ var _taint: PackedFloat32Array = []
 ## How far the blight has got here: 0 in the living forest, 1 deep in the Corrupted Forest (and in its hollow).
 ## The Ancient Grove is free of it.
 func taint(p: Vector2) -> float:
-	if p.y > BLIGHT_FROM:
+	if p.y > BLIGHT_FROM or p.x > WIDE and east != null:
 		return 0.0
 	var fx: float = clampf((p.x + WIDE) / TAINT_STEP, 0.0, TAINT_RES - 1.001)
 	var fz: float = clampf((p.y + TOP) / TAINT_STEP, 0.0, TAINT_ROWS - 1.001)
@@ -457,10 +476,14 @@ func taint_texture() -> ImageTexture:
 ## Distance to the nearest pond in its own half axes: below 1 = in the water (POND_FAR = far away).
 ## Metres to the middle of the nearest brook (exact within the bed's reach, else that or more).
 func brook_dist(p: Vector2) -> float:
+	if p.x > WIDE and east != null:
+		return east.brook_dist(p)
 	return _field(_brook_field, p)
 
 
 func pond_dist(p: Vector2) -> float:
+	if p.x > WIDE and east != null:
+		return east.pond_dist(p)
 	return _field(_pond_field, p)
 
 
@@ -576,6 +599,8 @@ func _pond_level(i: int) -> float:
 ## Levels the ground round a point (a building site): full inside radius,
 ## blended out over edge metres. Call before the mesh is built.
 func flatten(c: Vector2, radius: float, edge: float = 3.0) -> float:
+	if c.x > WIDE and east != null:
+		return east.flatten(c, radius, edge)
 	var target: float = height(c.x, c.y)
 	var reach: float = radius + edge
 	var x0: int = maxi(0, int((c.x - reach + WIDE) / STEP))
@@ -593,6 +618,13 @@ func flatten(c: Vector2, radius: float, edge: float = 3.0) -> float:
 
 ## Bilinear height at a world point.
 func height(x: float, z: float) -> float:
+	if x > WIDE and east != null:
+		return east.height(x, z)
+	return height_here(x, z)
+
+
+## ... of the forest's own ground.
+func height_here(x: float, z: float) -> float:
 	var fx: float = clampf((x + WIDE) / STEP, 0.0, RES - 1.001)
 	var fz: float = clampf((z + TOP) / STEP, 0.0, ROWS - 1.001)
 	var ix: int = int(fx)
@@ -683,6 +715,9 @@ func _tile_arrays(tile: int) -> void:
 
 ## Raises a channel inside a soft disc (max blend).
 func paint(c: Vector2, radius: float, ch: int, value: float, hard: float = 0.4) -> void:
+	if c.x > WIDE and east != null:
+		east.paint(c, radius, ch, value, hard)
+		return
 	var arr: PackedFloat32Array = splat[ch]
 	var px: float = SPLAT_RES / SIZE
 	var cx: float = (c.x + WIDE) * px
@@ -747,15 +782,24 @@ func splat_textures() -> Array[ImageTexture]:
 	return out
 
 
+## The water level of every pond, the forest's first (GloamPlaces.all_ponds()).
+func all_pond_levels() -> PackedFloat32Array:
+	return pond_levels + east.pond_levels if east != null else pond_levels
+
+
+## The forest's two pictures of painted ground, then the Gloamfields' two.
 func splat_images() -> Array[Image]:
 	var out: Array[Image] = []
 	for group: Array in [[CH_FLOOR, CH_DIRT, CH_MOSS, CH_GRAVEL], [CH_DRY, CH_MUD, -1, -1]]:
+		_bytes = PackedByteArray()  # its own: the last one is the image's now, and many threads write
 		_bytes.resize(SPLAT_ROWS * SPLAT_RES * 4)
 		parallel(_bytes_row.bind(group), SPLAT_ROWS)
 		var img: Image = Image.create_from_data(SPLAT_RES, SPLAT_ROWS, false, Image.FORMAT_RGBA8, _bytes)
 		img.resize(SPLAT_RES * 2, SPLAT_ROWS * 2, Image.INTERPOLATE_CUBIC)
 		out.append(img)
 	_bytes.clear()
+	if east != null:
+		out.append_array(east.splat_images())
 	return out
 
 

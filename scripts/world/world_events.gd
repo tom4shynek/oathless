@@ -85,6 +85,8 @@ func _process(delta: float) -> void:
 ## Begins an event of `kind` now (storm, raiders, hunt, wagon); false = no room for it here.
 func start(kind: String, plan: float = -1.0) -> bool:
 	var ok: bool = false
+	if kind != "storm" and _here().x > ForestTerrain.WIDE:  # raiders, hunters and wagons are the forest's; storms go everywhere
+		return false
 	match kind:
 		"storm":
 			var hold: float = plan if plan > 0.0 else _rng.randf_range(90.0, 160.0)

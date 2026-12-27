@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/bramble_bull.tres" id="bramble_bull"]
+[ext_resource type="Resource" path="res://data/enemies/field_hog.tres" id="field_hog"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_at_harrowhorn_pasture"
+members = Array[ExtResource("2_def")]([ExtResource("bramble_bull"), ExtResource("bramble_bull"), ExtResource("field_hog"), ExtResource("field_hog")])
+place = "harrowhorn_pasture"
+spread = 11.0
+respawn_time = 300.0

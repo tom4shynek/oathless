@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/comfrey.tres" id="i_comfrey"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "herb_comfrey"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_comfrey")
+drop_min = 1
+drop_max = 2
+families_3d = PackedStringArray("herb_comfrey")
+destroy_effect = "pick"
+chip_color = Color(0.35, 0.5, 0.25, 1)
+patches_per_hectare = 0.7
+patch_min = 2
+patch_max = 4
+near_water = true

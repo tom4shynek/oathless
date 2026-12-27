@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/burlap.tres" id="i_burlap"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="i_wood"]
+[ext_resource type="Resource" path="res://data/items/straw_heart.tres" id="i_straw_heart"]
+[ext_resource type="Resource" path="res://data/items/raven_feather.tres" id="i_raven_feather"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_burlap")
+min_amount = 1
+max_amount = 3
+chance = 0.9
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_wood")
+min_amount = 1
+max_amount = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_straw_heart")
+min_amount = 1
+max_amount = 1
+chance = 0.3
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_raven_feather")
+min_amount = 1
+max_amount = 2
+chance = 0.3
+
+[resource]
+script = ExtResource("1_def")
+id = "field_scarecrow"
+display_name = "Field Scarecrow"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/field_scarecrow.gltf"
+max_health_3d = 52
+body_radius_3d = 0.45
+height_3d = 2.4
+body_length_3d = 0.0
+poise_3d = 0.35
+aggro_radius_3d = 8.0
+wander_speed_3d = 0.71
+chase_speed_3d = 3.7
+walk_anim_speed_3d = 0.57
+run_anim_speed_3d = 2.81
+attack_range_3d = 2.1
+attack_damage_3d = 7
+attack_time_3d = 1.15
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.3
+leash_radius_3d = 28.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])

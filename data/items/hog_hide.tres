@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/hog_hide.png" id="icon"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "hog_hide"
+display_name = "Hog Hide"
+description = "Thick, bristly, hard to ruin."
+icon = ExtResource("icon")
+max_stack = 50
+category = "material"
+model_3d = "res://assets/source_models/items/hog_hide.gltf"
+model_scale = 1.0

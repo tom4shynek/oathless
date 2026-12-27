@@ -6,18 +6,25 @@ extends SceneTree
 ## -> assets/source_models/wildwood/footprints.json (read by ForestLocations)
 
 const KIT: String = "res://assets/source_models/wildwood/"
+## -- --kit=gloam: the Gloamfields' kit, every built thing and rock of it → gloam/footprints.json
+const GLOAM: String = "res://assets/source_models/gloam/"
 const CELL: float = 0.5
 const LOW: float = 0.45
 const HIGH: float = 1.7
 ## Stepped over or walked on.
 const FLAT: PackedStringArray = ["anc_floor", "cave_rails", "cave_eggs", "shrine_dais", "wolf_bones", "wolf_kill", "wolf_lair",
-	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush", "rune_dial", "camp_bedroll", "old_walk", "cave_web", "reeds", "hex_ring", "dell_ring", "war_spears", "boss_floor", "boss_pool", "boss_relic", "boss_pods", "blight_caps"]
+	"wolf_trap", "shrine_offering", "gob_bones", "berry_bush", "rune_dial", "camp_bedroll", "old_walk", "cave_web", "reeds", "hex_ring", "dell_ring", "war_spears", "boss_floor", "boss_pool", "boss_relic", "boss_pods", "blight_caps",
+	"quarry_rails", "howe_offering", "hexed_bones", "hound_bones", "hound_chain", "hog_wallow", "hog_rooting", "witch_circle", "mandrake_bed", "reeve_floor", "patch_heap", "pumpkin", "pumpkinrot", "pumpkinvine", "pumpkinrow", "cabbagerow",
+	"turniprow", "beetrow", "furrow", "barley", "cabbagehead", "fieldpebbles", "lorn_doll", "lorn_boots", "bull_wallow", "sheep_wool", "hareform", "fox_earth", "howe_mound"]
 
 ## These stand sunk in the ground this deep.
 const SUNK: Dictionary[String, float] = {"boss_gate_01": GuardianLayouts.SUNK}
 
 
 func _initialize() -> void:
+	if OS.get_cmdline_user_args().has("--kit=gloam"):
+		_bake_gloam()
+		return
 	var out: Dictionary = {}
 	var models: PackedStringArray = []
 	for id: String in LocationLayouts.LAYOUTS:
@@ -44,8 +51,21 @@ func _initialize() -> void:
 	quit()
 
 
-func _circles(model: String) -> Array:
-	var root_node: Node = (load(KIT + model + ".gltf") as PackedScene).instantiate()
+func _bake_gloam() -> void:
+	var out: Dictionary = {}
+	var kinds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GLOAM + "catalog.json"))
+	for model: String in kinds:
+		if not kinds[model] in ["tree", "plant", "bush"] and not FLAT.has(model.substr(0, model.rfind("_"))):
+			out[model] = _circles(model, GLOAM)
+	var f: FileAccess = FileAccess.open(GLOAM + "footprints.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "", true))
+	f.close()
+	print("Footprints: %d models" % out.size())
+	quit()
+
+
+func _circles(model: String, kit: String = KIT) -> Array:
+	var root_node: Node = (load(kit + model + ".gltf") as PackedScene).instantiate()
 	var cells: Dictionary = {}
 	var down: Vector3 = Vector3.UP * SUNK.get(model, 0.0)
 	for mi: MeshInstance3D in root_node.find_children("*", "MeshInstance3D", true, false):

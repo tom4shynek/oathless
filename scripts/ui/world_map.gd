@@ -12,13 +12,16 @@ signal travel_home
 
 const ACTION: StringName = &"toggle_map"
 const MIN_VIEW: float = 50.0
+## The whole world on it: the forest and the Gloamfields side by side (m across; its height is the shorter side).
+const WIDTH: float = ForestTerrain.EAST + ForestTerrain.WIDE
+const MOST: float = ForestTerrain.DEEP
 ## One step of the + / − keys and buttons.
 const STEP: float = 0.72
 
 var view: MapView
 var is_open: bool = false
 ## How much of the world the player last chose to see (m; zoom_by): the map opens so again, round where he stands.
-var kept_size: float = ForestTerrain.SIZE
+var kept_size: float = MOST
 var _world: ForestWorld
 var _player: Player3D
 var _dim: ColorRect
@@ -124,7 +127,7 @@ func set_open(open: bool) -> void:
 	if open:
 		_layout()
 		view.view_size = kept_size
-		if kept_size < ForestTerrain.SIZE:
+		if kept_size < MOST:
 			_centre_on_player()
 		else:
 			view.view_center = _clamp_center(Vector2.ZERO)
@@ -146,7 +149,7 @@ func set_open(open: bool) -> void:
 ## Opens the map close round `at` (the journal's "Show on map").
 func show_at(at: Vector2) -> void:
 	set_open(true)
-	view.view_size = ForestTerrain.SIZE * 0.35
+	view.view_size = MOST * 0.35
 	view.view_center = _clamp_center(at)
 
 
@@ -155,7 +158,7 @@ func zoom_by(f: float, at: Vector2 = Vector2(-1, -1)) -> void:
 	if at.x < 0.0:
 		at = view.size * 0.5
 	var before: Vector2 = view.local_to_world(at)
-	view.view_size = clampf(view.view_size * f, MIN_VIEW, ForestTerrain.SIZE)
+	view.view_size = clampf(view.view_size * f, MIN_VIEW, MOST)
 	kept_size = view.view_size
 	view.view_center += before - view.local_to_world(at)
 	view.view_center = _clamp_center(view.view_center)
@@ -166,7 +169,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
-	kept_size = clampf(float(state.get("size", ForestTerrain.SIZE)), MIN_VIEW, ForestTerrain.SIZE)
+	kept_size = clampf(float(state.get("size", MOST)), MIN_VIEW, MOST)
 
 
 ## Puts a MapLook on this map and rebuilds the legend for it.
@@ -216,8 +219,8 @@ func _draw_scale() -> void:
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var side: float = floorf(minf(vp.y * 0.84, vp.x - 420.0))
-	view.custom_minimum_size = Vector2(floorf(side * ForestTerrain.SIZE / ForestTerrain.DEEP), side)
+	var side: float = floorf(minf(vp.y * 0.84, (vp.x - 420.0) * ForestTerrain.DEEP / WIDTH))
+	view.custom_minimum_size = Vector2(floorf(side * WIDTH / ForestTerrain.DEEP), side)
 	view.size = view.custom_minimum_size
 	_zoom.position = Vector2(view.size.x - 58.0, 14.0)
 	_sheet.reset_size()
@@ -230,8 +233,8 @@ func _centre_on_player() -> void:
 
 func _clamp_center(c: Vector2) -> Vector2:
 	var seen: Vector2 = view.size / minf(view.size.x, view.size.y) * view.view_size
-	var lim: Vector2 = ((Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP) - seen) * 0.5).max(Vector2.ZERO)
-	var middle: Vector2 = Vector2(0.0, ForestTerrain.BOTTOM - ForestTerrain.DEEP * 0.5)
+	var lim: Vector2 = ((Vector2(WIDTH, ForestTerrain.DEEP) - seen) * 0.5).max(Vector2.ZERO)
+	var middle: Vector2 = Vector2(WIDTH * 0.5 - ForestTerrain.WIDE, ForestTerrain.BOTTOM - ForestTerrain.DEEP * 0.5)
 	return c.clamp(middle - lim, middle + lim)
 
 

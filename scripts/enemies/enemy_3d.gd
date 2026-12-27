@@ -621,8 +621,7 @@ func _move(desired: Vector2, speed: float, delta: float) -> void:
 	var want: Vector2 = desired * speed
 	# Keep off mates and the player.
 	var me: Vector2 = ground()
-	for n: Node in get_tree().get_nodes_in_group(AWAKE):
-		var e: Enemy3D = n as Enemy3D
+	for e: Enemy3D in _close_by(me):
 		if e != self:
 			want += _elbow(me - e.ground(), 0.28 + definition.body_radius_3d + e.definition.body_radius_3d, 4.0)
 	if _target_ok():
@@ -647,6 +646,33 @@ func _move(desired: Vector2, speed: float, delta: float) -> void:
 		_face(target_ground() - me, delta, 8.0)
 	elif _planar.length() > 0.3:
 		_face(_planar, delta, 8.0)
+
+
+## Who is awake, by squares of CROWD metres; written down anew once a physics frame for all (nobody elbows farther than a square).
+const CROWD: float = 4.0
+static var _crowd: Dictionary[Vector2i, Array] = {}
+static var _crowd_at: int = -1
+
+
+func _close_by(me: Vector2) -> Array[Enemy3D]:
+	var now: int = Engine.get_physics_frames()
+	if _crowd_at != now:
+		_crowd_at = now
+		_crowd.clear()
+		for n: Node in get_tree().get_nodes_in_group(AWAKE):
+			var e: Enemy3D = n as Enemy3D
+			var c: Vector2i = Vector2i((e.ground() / CROWD).floor())
+			if not _crowd.has(c):
+				_crowd[c] = []
+			_crowd[c].append(e)
+	var out: Array[Enemy3D] = []
+	var mine: Vector2i = Vector2i((me / CROWD).floor())
+	for x: int in range(mine.x - 1, mine.x + 2):
+		for z: int in range(mine.y - 1, mine.y + 2):
+			for e: Variant in _crowd.get(Vector2i(x, z), []):
+				if is_instance_valid(e):
+					out.append(e)
+	return out
 
 
 func _elbow(away: Vector2, room: float, force: float) -> Vector2:

@@ -93,6 +93,9 @@ func _run() -> void:
 		await _test_quest_world(world)
 		await _test_story(world)
 		_test_levels(world)
+		_test_gloamfields(world)
+		await _test_gloam_life(world)
+		await _test_reeve(world)
 	print("WORLD 3D TEST: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -103,7 +106,7 @@ func _test_world(world: ForestWorld) -> void:
 	_check("spawn sits on the ground", is_equal_approx(sp.y, world.height_at(sp.x, sp.z)))
 	var pond: Vector2 = ForestTerrain.POND_C
 	_check("pond centre is not walkable", not world.is_walkable(pond.x, pond.y))
-	_check("map edge is not walkable", not world.is_walkable(ForestTerrain.WIDE - 0.5, 0.0) and not world.is_walkable(0.0, ForestTerrain.BOTTOM - 0.5))
+	_check("map edge is not walkable", not world.is_walkable(ForestTerrain.EAST - 0.5, 0.0) and not world.is_walkable(0.5 - ForestTerrain.WIDE, 0.0) and not world.is_walkable(0.0, ForestTerrain.BOTTOM - 0.5))
 	var steep: int = 0
 	for x: int in range(-70, 70, 2):
 		for z: int in range(-70, 70, 2):
@@ -164,10 +167,12 @@ func _test_kept_world(world: ForestWorld) -> void:
 					TYPE_PACKED_VECTOR3_ARRAY, TYPE_PACKED_VECTOR4_ARRAY] and v.get(name) != other.get(name) and not name.begins_with("_cover"):
 				differs.append("?" + name)
 	for name: String in world.scatter.meshes:
+		if again.scatter.is_gloam(name) and not again.scatter.meshes.has(name):  # brought by GloamLoader on the way there
+			continue
 		if not again.scatter.meshes.has(name) or _looks(world.scatter.meshes[name]) != _looks(again.scatter.meshes[name]):
 			differs.append("look of " + name)
 	_check("kept world: every hill, plant and look as it was made", differs.is_empty(), ", ".join(differs.slice(0, 12)))
-	_check("kept world: the painted ground is the same", again.splat_textures.size() == 2 and again.splat_textures[0].get_image().get_data() == world.splat_textures[0].get_image().get_data()
+	_check("kept world: the painted ground is the same", again.splat_textures.size() == 4 and again.splat_textures[2].get_image().get_data() == world.splat_textures[2].get_image().get_data() and again.splat_textures[0].get_image().get_data() == world.splat_textures[0].get_image().get_data()
 		and again.splat_textures[1].get_image().get_data() == world.splat_textures[1].get_image().get_data())
 
 	# only what the camera can see
@@ -353,10 +358,30 @@ func _test_waiting_enemies(world: ForestWorld) -> void:
 
 
 ## The finds in the woods: all kinds stand, none on another, on a road, in water or among the trees.
+## Circles (x, z, radius) by squares of 32 m, and those of the nine squares round `p`.
+func _by_squares(all: Array) -> Dictionary[Vector2i, Array]:
+	var out: Dictionary[Vector2i, Array] = {}
+	for o: Vector3 in all:
+		var c: Vector2i = Vector2i(floori(o.x / 32.0), floori(o.y / 32.0))
+		if not out.has(c):
+			out[c] = []
+		out[c].append(o)
+	return out
+
+
+func _round(squares: Dictionary[Vector2i, Array], p: Vector2) -> Array:
+	var out: Array = []
+	for k: int in 9:
+		out.append_array(squares.get(Vector2i(floori(p.x / 32.0) + k % 3 - 1, floori(p.y / 32.0) + k / 3 - 1), []))
+	return out
+
+
 func _test_wild_sites(world: ForestWorld) -> void:
 	var sites: Array[Dictionary] = world.scatter.wild_sites
 	var count: Dictionary = {}
 	var wrong: PackedStringArray = []
+	var trees: Dictionary[Vector2i, Array] = _by_squares(world.scatter.trees)
+	var stones: Dictionary[Vector2i, Array] = _by_squares(world.scatter.obstacles)
 	for i: int in sites.size():
 		var site: Dictionary = sites[i]
 		var p: Vector2 = site["at"]
@@ -365,15 +390,16 @@ func _test_wild_sites(world: ForestWorld) -> void:
 		for k: int in i:
 			if (sites[k]["at"] as Vector2).distance_to(p) < r + float(sites[k]["radius"]) + 4.0:
 				wrong.append("%s on %s" % [site["id"], sites[k]["id"]])
-		if world.terrain.path_dist(p) < r + 1.0 or world.terrain.pond_dist(p) < 1.0 or WorldPlaces.at(p, r) != "":
+		var by_road: bool = GloamSiteLayouts.SITES.has(site["id"]) and "verge" in GloamSiteLayouts.SITES[site["id"]]["where"]  # meant to stand on the verge
+		if world.terrain.path_dist(p) < (2.0 if by_road else r + 1.0) or world.terrain.pond_dist(p) < 1.0 or WorldPlaces.at(p, r) != "":
 			wrong.append("%s in the way" % site["id"])
-		for tr: Vector3 in world.scatter.trees:
-			if Vector2(tr.x, tr.y).distance_to(p) < r * 0.75:
+		for tr: Vector3 in _round(trees, p):
+			if Vector2(tr.x, tr.y).distance_to(p) < r * 0.75 and p.x < ForestTerrain.WIDE:  # (finds of the Gloamfields have trees of their own)
 				wrong.append("a tree in %s" % site["id"])
 		var way: bool = false  # somebody can walk up to it
 		for a: int in 16:
 			var q: Vector2 = p + Vector2.from_angle(TAU * a / 16.0) * (r + 1.5)
-			way = way or (world.is_walkable(q.x, q.y) and not world.scatter.obstacles.any(func(o: Vector3) -> bool: return Vector2(o.x, o.y).distance_to(q) < o.z + 0.4))
+			way = way or (world.is_walkable(q.x, q.y) and not _round(stones, q).any(func(o: Vector3) -> bool: return Vector2(o.x, o.y).distance_to(q) < o.z + 0.4))
 		if not way:
 			wrong.append("%s can't be reached" % site["id"])
 	for id: String in WildSiteLayouts.SITES:
@@ -931,7 +957,7 @@ func _test_maps(world: ForestWorld) -> void:
 	root.add_child(wm)
 	wm.setup(world, player, null)
 	wm.set_open(true)
-	var whole: bool = wm.view.view_size == ForestTerrain.SIZE
+	var whole: bool = wm.view.view_size == WorldMap.MOST
 	wm.zoom_by(0.4)
 	var chosen: float = wm.view.view_size
 	wm.set_open(false)
@@ -946,7 +972,7 @@ func _test_maps(world: ForestWorld) -> void:
 	wm2.load_state(JSON.parse_string(JSON.stringify(wm.save_state())))
 	_check("the map opens as near as he last had it, also after loading", whole and again and is_equal_approx(wm2.kept_size, chosen), "%.0f m" % chosen)
 	wm2.queue_free()
-	wm.kept_size = ForestTerrain.SIZE
+	wm.kept_size = WorldMap.MOST
 	_check("M is bound to the map", InputMap.has_action(WorldMap.ACTION))
 	var key: InputEventKey = InputEventKey.new()
 	key.physical_keycode = KEY_M
@@ -954,7 +980,7 @@ func _test_maps(world: ForestWorld) -> void:
 	_check("the M key toggles the map", key.is_action_pressed(WorldMap.ACTION))
 	wm.toggle()
 	await process_frame
-	_check("map open: game paused, whole world shown", wm.is_open and paused and is_equal_approx(wm.view.view_size, ForestTerrain.SIZE))
+	_check("map open: game paused, whole world shown", wm.is_open and paused and is_equal_approx(wm.view.view_size, WorldMap.MOST))
 	wm.toggle()
 	await process_frame
 	_check("map closed: game runs again", not wm.is_open and not paused)
@@ -1057,6 +1083,8 @@ func _test_foraging(world: ForestWorld) -> void:
 	var ores: int = 0
 	var plants: int = 0
 	for id: String in kinds:
+		if not ResourceLoader.exists("res://data/harvestables/%s.tres" % id):  # the Gloamfields' own (_test_gloamfields)
+			continue
 		var def: HarvestableDefinition = load("res://data/harvestables/%s.tres" % id)
 		ores += 1 if id.begins_with("ore_") else 0
 		plants += 1 if def.kind == "plant" else 0
@@ -1312,14 +1340,30 @@ func _test_treasure(world: ForestWorld) -> void:
 		for t: Dictionary in world.harvest.targets:
 			if t["alive"] and (t["pos"] as Vector2).distance_to(c.ground()) < c.definition.half_size.x + float(t["radius"]) * 0.8:
 				bad.append("%s stands in a %s" % [c.name, t["name"]])
-	var at_sites: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["chest"] != "").size()
+	var at_sites: int = world.scatter.wild_sites.filter(func(s: Dictionary) -> bool: return s["chest"] != "" and s["at"].x < ForestTerrain.WIDE).size()
+	var in_forest: int = chests.chests.filter(func(c: TreasureChest3D) -> bool: return c.ground().x < ForestTerrain.WIDE).size()
+	var in_gloam: int = chests.chests.size() - in_forest
+	_check("the Gloamfields have as many chests as the forest and more, the Reeve's only once", in_gloam > in_forest and count.get("reeve_chest", 0) == 1
+		and ["farm_chest", "hexed_chest", "witch_chest", "kirk_chest"].all(func(id: String) -> bool: return count.get(id, 0) >= 20), "%d and %d" % [in_gloam, in_forest])
 	var round_places: int = 0
 	for id: String in world.scatter.outskirts:
+		if GloamPlaces.is_ours(id):
+			continue
 		round_places += ceili((world.scatter.outskirts[id] as Array).size() / 2.0)
-	_check("250+ chests of 4 kinds in the world", chests.chests.size() == WorldChests3D.all_spots().size() + WorldChests3D.IN_THE_WOODS + at_sites + round_places and at_sites >= 80
-		and chests.chests.size() >= 250
+	_check("250+ chests of 4 kinds in the forest", in_forest == WorldChests3D.all_spots().size() + WorldChests3D.IN_THE_WOODS + at_sites + round_places and at_sites >= 80
+		and in_forest >= 250
 		and count.get("boss_chest", 0) == 1 and count.get("ancient_chest", 0) >= 3 and count.get("bandit_chest", 0) >= 5, "%s, %d at finds" % [count, at_sites])
 	_check("all stand free and can be reached", bad.is_empty(), ", ".join(bad))
+	bad.clear()
+	for c: TreasureChest3D in chests.chests:
+		var square: Vector2i = Vector2i(floori(c.ground().x / ForestScatter.CHUNK), floori(c.ground().y / ForestScatter.CHUNK))
+		for name: String in world.scatter.plants:
+			if name.begins_with("grass") or name.begins_with("foggrass"):
+				for i: int in world.scatter.count_in(name, square):
+					var tuft: Transform3D = world.scatter.instance(name, square, i)
+					if Vector2(tuft.origin.x, tuft.origin.z).distance_to(c.ground()) < 0.6 and tuft.basis.get_scale().x > 0.01:
+						bad.append("%s in %s" % [name, c.name])
+	_check("no grass grows through a chest", bad.is_empty(), "%d, %s" % [bad.size(), ", ".join(bad.slice(0, 4))])
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
 	bad.clear()
@@ -1338,7 +1382,7 @@ func _test_treasure(world: ForestWorld) -> void:
 				break
 		if seen.size() != def.loot.size() + def.treasures.size():
 			bad.append("%s gave only %d kinds" % [id, seen.size()])
-	_check("every chest gives what its table says", kinds.size() == 5 and bad.is_empty(), ", ".join(bad))
+	_check("every chest gives what its table says", kinds.size() == 10 and bad.is_empty(), ", ".join(bad))
 	var epics: int = 0
 	for k: int in 60:
 		var found: Dictionary[ItemDefinition, int] = kinds["wardens_chest"].roll(rng)
@@ -2246,8 +2290,7 @@ func _test_crafting(world: ForestWorld) -> void:
 	var epics: Array[RecipeDefinition] = crafting.at_station("arcane_station")
 	_check("the altar makes epic gear and only that", epics.size() > 15 and epics.all(func(r: RecipeDefinition) -> bool: return r.result.rarity == 3))
 	var sources: Dictionary[String, bool] = {"water": true}
-	for file: String in DirAccess.get_files_at("res://data/harvestables"):
-		var def: HarvestableDefinition = load("res://data/harvestables/" + file) as HarvestableDefinition
+	for def: HarvestableDefinition in HarvestableDefinition.load_all() + HarvestableDefinition.load_all(HarvestableDefinition.GLOAM):
 		sources[def.drop_item.id] = true
 		for entry: LootEntry in def.extra_drops:
 			sources[entry.item.id] = true
@@ -2442,7 +2485,7 @@ func _test_enemy_kit() -> void:
 		if def.id + ".tres" != f or def.loot.is_empty() or def.loot.any(func(l: LootEntry) -> bool: return l.item == null):
 			bad.append("%s: id or loot" % f)
 		model.free()
-	_check("22 enemies with animated models and loot", n == 22 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
+	_check("44 enemies with animated models and loot, 22 of them of the Gloamfields", n == 44 and bad.is_empty(), "%d; %s" % [n, ", ".join(bad)])
 
 
 func _test_tempers(world: ForestWorld) -> void:
@@ -2650,16 +2693,24 @@ func _test_wildlife(world: ForestWorld) -> void:
 	root.add_child(player)
 	player.global_position = world.spawn_point()
 	var wild: WildSpawns3D = WildSpawns3D.new()
+	wild.lazy = true
 	root.add_child(wild)
 	wild.setup(world, player)
+	for band: int in wild._waiting.keys():  # the forest's only: thousands more would take minutes to make (_test_gloam_life)
+		if wild.camps[band].x > ForestTerrain.WIDE:
+			wild._waiting.erase(band)
+	wild.enemies()
 	var wanted: int = 0
 	var elites: Dictionary = {}
 	var kinds: Dictionary = {}
 	for g: SpawnGroup in wild.groups:
 		wanted += 1 + (0 if g.alone else (world.scatter.outskirts.get(g.place, []) as Array).size()) if g.place != "" else g.bands
 	for site: Dictionary in world.scatter.wild_sites:
+		if site["at"].x > ForestTerrain.WIDE:
+			continue
 		wanted += 1 if not (site["band"] as Array).is_empty() and site["band"] != WildSiteLayouts.GOBLINS else 0
-	_check("every band found its place", wild.camps.size() == wanted, "%d of %d" % [wild.camps.size(), wanted])
+	var in_forest: int = wild.camps.filter(func(c: Vector2) -> bool: return c.x < ForestTerrain.WIDE).size()
+	_check("every band of the forest found its place", in_forest == wanted, "%d of %d" % [in_forest, wanted])
 	var small: PackedStringArray = []
 	for g: SpawnGroup in wild.groups:
 		if g.members.any(func(d: EnemyDefinition) -> bool: return d.id in ["forest_bandit", "forest_goblin"]) and g.members.size() < 4:
@@ -2675,6 +2726,8 @@ func _test_wildlife(world: ForestWorld) -> void:
 	var sp: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
 	var awake: int = 0
 	for e: Enemy3D in wild.enemies():
+		if e.home.x > ForestTerrain.WIDE:  # _test_gloam_life
+			continue
 		kinds[e.definition.id] = true
 		if e.definition.elite:
 			elites[e.definition.id] = elites.get(e.definition.id, []) + [WorldPlaces.at(e.ground(), 2.0, true)]
@@ -3214,6 +3267,7 @@ func _saver_for(world: ForestWorld, chests: WorldChests3D = null) -> Array:
 		chests.setup(world, player)
 	chests._player = player
 	var wild: WildSpawns3D = WildSpawns3D.new()
+	wild.lazy = true  # as in the game
 	root.add_child(wild)
 	wild.setup(world, player)
 	var rewards: ExperienceRewards = ExperienceRewards.new()
@@ -3258,10 +3312,16 @@ func _test_saves(world: ForestWorld) -> void:
 	for i: int in wild.camps.size():
 		if (wild._members[i] as Array).size() == 2 and whole < 0:
 			whole = i
-	for e: Enemy3D in wild.enemies():
+	var big: int = range(wild.camps.size()).filter(func(i: int) -> bool: return wild._waiting.has(i) and (wild._members[i] as Array).size() > 2 and i != whole)[0]
+	for band: int in [whole, big]:  # the hero has come to these two
+		for w: EnemyBands3D.Waiting in wild._waiting.get(band, []):
+			if not w.made:
+				wild._make(band, w)
+		wild._waiting.erase(band)
+	for e: Enemy3D in wild.present():
 		if e.camp == whole:
 			e.health.apply_hit(HitInfo.new(9999))
-	var other: Enemy3D = wild.enemies().filter(func(e: Enemy3D) -> bool: return (wild._members[e.camp] as Array).size() > 2)[0]
+	var other: Enemy3D = wild.present().filter(func(e: Enemy3D) -> bool: return e.camp == big)[0]
 	other.health.apply_hit(HitInfo.new(9999))
 	(a[4] as ExperienceRewards).seen["Somewhere"] = true
 	world.scatter.wild_sites[3]["found"] = true
@@ -4857,3 +4917,176 @@ class WaveStory extends Story:
 		var out: Array = []
 		out.resize(count)
 		return out
+
+
+# ---------------------------------------------------------------- the Gloamfields, east of the forest
+
+func _test_gloamfields(world: ForestWorld) -> void:
+	var east: GloamTerrain = world.terrain.east
+	var ids: PackedStringArray = GloamPlaces.ids()
+	var lost: PackedStringArray = []
+	var levels: PackedInt32Array = []
+	for id: String in ids:
+		var c: Vector2 = WorldPlaces.centre(id)
+		if world.place_name(c.x, c.y) != WorldPlaces.PLACES[id]["name"] or c.x < GloamPlaces.MIST_ALL or world.terrain.pond_dist(c) < 1.2:
+			lost.append(id)
+		if (world.scatter.outskirts.get(id, []) as Array).size() < 7 and id != "threshing_floor":
+			lost.append("%s: %d scenes" % [id, (world.scatter.outskirts.get(id, []) as Array).size()])
+		levels.append(world.levels.level_at(c))
+	_check("gloam: 27 great places, each with its scenes round it", ids.size() == 27 and lost.is_empty(), ", ".join(lost))
+	_check("gloam: levels rise eastwards from 16 to the Reeve's 28", levels[0] >= 15 and world.levels.level_at(WorldPlaces.centre("threshing_floor")) == 28
+		and world.levels.level_at(Vector2(700, 100)) < world.levels.level_at(Vector2(1500, 100)), str(levels))
+	var sites: int = world.scatter.wild_sites.filter(func(q: Dictionary) -> bool: return q["at"].x > ForestTerrain.WIDE).size()
+	_check("gloam: as many small finds as in the forest", sites >= world.scatter.wild_sites.size() - sites, "%d of %d" % [sites, world.scatter.wild_sites.size()])
+	var count: Dictionary[String, int] = {}
+	for t: Dictionary in world.harvest.targets:
+		if (t["pos"] as Vector2).x > ForestTerrain.WIDE:
+			var id: String = (t["def"] as HarvestableDefinition).id
+			count[id] = count.get(id, 0) + 1
+	var rare: PackedStringArray = []
+	for def: HarvestableDefinition in HarvestableDefinition.load_all(HarvestableDefinition.GLOAM):
+		if count.get(def.id, 0) < 20:
+			rare.append("%s %d" % [def.id, count.get(def.id, 0)])
+	_check("gloam: every ore, herb, crop and tree of its own grows there", rare.is_empty(), ", ".join(rare))
+	# The rocks of the border let through at three places only.
+	var gates: Array[Vector2i] = _ways_through(world, east)
+	var right: bool = gates.size() == 3
+	for i: int in mini(3, gates.size()):
+		right = right and absf((gates[i].x + gates[i].y) * 0.5 - GloamPlaces.GATES[i]) < 12.0
+	_check("gloam: exactly three ways through the Boundary Rocks", right, str(gates))
+
+
+## Walked from the forest on squares of a metre: where (z from, to) the line of the ridge can be stood on.
+func _ways_through(world: ForestWorld, east: GloamTerrain) -> Array[Vector2i]:
+	const X: int = 500
+	const W: int = 170
+	var h: int = int(ForestTerrain.DEEP) - 2
+	var top: float = 0.5 - ForestTerrain.TOP
+	var free: PackedByteArray = []
+	free.resize(W * h)
+	for z: int in h:
+		for x: int in W:
+			free[z * W + x] = 1 if world.is_walkable(X + 0.5 + x, top + z) else 0
+	for o: Vector3 in world.scatter.obstacles:
+		if o.z <= 0.0 or o.x < X - 5 or o.x > X + W + 5:
+			continue
+		var r: float = o.z + 0.4
+		for z: int in range(int(o.y - r - top), int(o.y + r - top) + 2):
+			for x: int in range(int(o.x - r - X), int(o.x + r - X) + 2):
+				if x >= 0 and x < W and z >= 0 and z < h and Vector2(X + 0.5 + x, top + z).distance_to(Vector2(o.x, o.y)) < r:
+					free[z * W + x] = 0
+	var open: Array[int] = []
+	for z: int in h:
+		if free[z * W] == 1:
+			open.append(z * W)
+			free[z * W] = 2
+	while not open.is_empty():
+		var i: int = open.pop_back()
+		var x: int = i % W
+		for d: int in [1, -1, W, -W]:
+			var j: int = i + d
+			if j < 0 or j >= W * h or (d == 1 and x == W - 1) or (d == -1 and x == 0) or free[j] != 1:
+				continue
+			free[j] = 2
+			open.append(j)
+	var out: Array[Vector2i] = []
+	for z: int in h:
+		var x: int = int(east.ridge_x(top + z) - X)
+		if free[z * W + x] == 2:
+			if out.is_empty() or z - int(ForestTerrain.TOP) - out[-1].y > 2:
+				out.append(Vector2i(z - int(ForestTerrain.TOP), z - int(ForestTerrain.TOP)))
+			else:
+				out[-1].y = z - int(ForestTerrain.TOP)
+	return out
+
+
+func _test_gloam_life(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var wild: WildSpawns3D = WildSpawns3D.new()
+	wild.lazy = true
+	root.add_child(wild)
+	wild.setup(world, player)
+	var bands: Array[int] = [0, 0]
+	var kinds: Dictionary[String, bool] = {}
+	var strays: PackedStringArray = []
+	for i: int in wild.camps.size():
+		var there: bool = wild.camps[i].x > ForestTerrain.WIDE
+		bands[1 if there else 0] += 1
+		for d: EnemyDefinition in wild._members[i]:
+			if there:
+				kinds[d.id] = true
+			if there != _is_gloam(d.id):
+				strays.append("%s at %s" % [d.id, wild.camps[i]])
+	_check("gloam: its bands are more than the forest's, and nobody lives on the wrong side", bands[1] > bands[0] and strays.is_empty() and kinds.size() == 21, "%s, %d kinds; %s" % [bands, kinds.size(), ", ".join(strays.slice(0, 5))])
+	var few: PackedStringArray = []
+	for id: String in GloamPlaces.ids():
+		var c: Vector2 = WorldPlaces.centre(id)
+		var n: int = 0
+		for i: int in wild.camps.size():
+			if wild.camps[i].distance_to(c) < float(WorldPlaces.PLACES[id]["radius"]) + 4.0:
+				n += (wild._members[i] as Array).size()
+		if n < 40 and id != "threshing_floor":
+			few.append("%s %d" % [id, n])
+	_check("gloam: great camps are full of them (40 and more)", few.is_empty(), ", ".join(few))
+	# He walks into one, and far away again: those left behind are written down, not lost.
+	var c: Vector2 = WorldPlaces.centre("sackcloth_camp")
+	var before: int = wild.total()
+	player.health.invulnerable = true
+	player.global_position = Vector3(c.x, world.height_at(c.x, c.y), c.y)
+	wild.settle()
+	for i: int in 60:
+		await physics_frame
+	var near: int = wild.present().size()
+	var hostile: int = wild.present().filter(func(e: Enemy3D) -> bool: return e.is_hostile()).size()
+	var sp: Vector3 = world.spawn_point()
+	player.global_position = sp
+	for i: int in 900:
+		await physics_frame
+	var stayed: int = wild.present().filter(func(e: Enemy3D) -> bool: return e.home.x > ForestTerrain.WIDE).size()
+	_check("gloam: they come at him, and once left far behind they are only written down", near > 60 and hostile > 5 and stayed <= 2 and wild.total() == before, "%d near, %d hostile, %d stayed, %d of %d" % [near, hostile, stayed, wild.total(), before])
+	wild.queue_free()
+	player.queue_free()
+	await physics_frame
+
+
+func _is_gloam(id: String) -> bool:
+	return id in ["hexed_farmer", "hexed_reaper", "hexed_miller", "hedge_witch", "witch_matron", "shroud_walker", "field_scarecrow", "harvest_effigy", "pumpkin_head", "gourd_crawler", "mandrake", "gaunt_hound", "black_shuck",
+		"bramble_bull", "field_hog", "black_goat", "fallow_deer", "stray_sheep", "black_hare", "fog_fox", "gallows_raven"]
+
+
+## The boss of the Gloamfields.
+func _test_reeve(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var floor: ReeveFloor3D = ReeveFloor3D.new()
+	root.add_child(floor)
+	floor.setup(world, player)
+	var boss: Guardian3D = floor.guardian
+	var c: Vector2 = WorldPlaces.centre("threshing_floor")
+	var seen: Dictionary[StringName, bool] = {}
+	player.health.max_health = 400  # one blow of his would fell a beginner
+	player.health.reset()
+	var least: int = 400
+	boss.attacked.connect(func(_e: Enemy3D) -> void: seen[boss._move_now] = true)
+	player.global_position = Vector3(c.x, world.height_at(c.x, c.y), c.y)
+	for i: int in 1900:
+		if i % 600 == 300:
+			player.global_position = Vector3(c.x, world.height_at(c.x, c.y + 6.0), c.y + 6.0)
+		least = mini(least, player.health.current)
+		player.health.reset()
+		await physics_frame
+	_check("the Hollow Reeve wakes, cuts, whirls, stamps and calls roots", boss is HollowReeve3D and seen.size() >= 4 and least < player.health.max_health, "%s, hp %d" % [seen.keys(), least])
+	boss.receive_hit(_blow(int(boss.health.max_health * 0.4)))
+	for i: int in 400:
+		player.health.reset()
+		await physics_frame
+	_check("he calls his people", boss.phase == 1 and floor.enemies().size() == 4, "phase %d, %d alive" % [boss.phase, floor.enemies().size()])
+	boss.receive_hit(_blow(5000))
+	await physics_frame
+	var loot: PackedStringArray = []
+	for n: Node in floor.get_children():
+		if n is ResourceDrop3D:
+			loot.append((n as ResourceDrop3D).item.id)
+	_check("he leaves the Last Sheaf and stays fallen", loot.has("last_sheaf") and floor.fallen and floor.save_state() == {"fallen": true}, ", ".join(loot))
+	floor.queue_free()
+	player.queue_free()
+	await physics_frame

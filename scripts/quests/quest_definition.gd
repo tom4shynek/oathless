@@ -176,7 +176,7 @@ static func spot(world: ForestWorld, place: String) -> Vector2:
 	for mark: Dictionary in WorldPlaces.LANDMARKS:
 		if mark["name"] == named:
 			return mark["at"]
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		if (pond["name"] as String).to_snake_case() == place:
 			return pond["at"]
 	if world.scatter.sites.has("homestead"):
