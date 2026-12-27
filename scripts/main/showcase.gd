@@ -2222,6 +2222,11 @@ func _ui_variants() -> void:
 
 
 ## The talk, the storage chest and the build menu.
+## How the foes stand out from the forest in play, and what it costs (only when asked for).
+func _foe_looks() -> void:
+	await ShowcaseFoeLooks.run(self)
+
+
 func _cards() -> void:
 	await ShowcaseCards.run(self)
 

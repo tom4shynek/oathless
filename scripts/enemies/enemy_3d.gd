@@ -81,6 +81,7 @@ var _anim: AnimationPlayer
 var _model: Node3D
 var _flash: StandardMaterial3D
 var _outline: ShaderMaterial
+var _standing_out: bool = false
 var _targeted: bool = false
 
 @onready var health: HealthComponent = $Health
@@ -201,7 +202,7 @@ func set_awake(on: bool) -> void:
 ## its health bar (TargetSelector3D).
 func set_targeted(on: bool) -> void:
 	_targeted = on and not is_dead()
-	_show_overlay(_outline if _targeted else null)
+	_show_overlay(_look())
 	marks.set_targeted(_targeted)
 
 
@@ -354,6 +355,8 @@ func _physics_process(delta: float) -> void:
 		desired = _steer(me, _round_obstacles(desired, speed, delta))
 	_move(desired, speed, delta)
 	_update_anim(delta)
+	if is_hostile():
+		marks.keep_bar()
 	marks.tick(delta)
 
 
@@ -496,7 +499,7 @@ func _on_damaged(hit: HitInfo) -> void:
 	_show_overlay(_outline if _targeted else _flash)
 	var tw: Tween = create_tween()
 	tw.tween_property(_flash, "albedo_color:a", 0.0, 0.18)
-	tw.tween_callback(func() -> void: _show_overlay(_outline if _targeted else null))
+	tw.tween_callback(func() -> void: _show_overlay(_look()))
 	var away: Vector2 = ground() - hit.source_position
 	if away.length() < 0.01:
 		away = -facing()
@@ -721,7 +724,25 @@ func _face(dir: Vector2, delta: float, rate: float) -> void:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-rate * delta))
 
 
-## The flash of a hit or the target's outline, drawn over the model; null most of the time (it costs a second drawing).
+## It knows of the player and comes for him: a fine red edge round it (StandOut3D).
+func stands_out() -> bool:
+	return is_hostile() and not definition.spirit
+
+
+## What is drawn over the model when nothing happens to it: the target's outline, the red edge while it fights, or nothing.
+func _look() -> Material:
+	return _outline if _targeted else StandOut3D.edge() if _standing_out and not is_dead() else null
+
+
+## Puts the edge on or off when it has noticed the player or given up.
+func _refresh_look() -> void:
+	if is_dead() or stands_out() == _standing_out:
+		return
+	_standing_out = not _standing_out
+	_show_overlay(_look())
+
+
+## The flash of a hit, the target's outline or the red edge, drawn over the model (each costs a second drawing).
 func _show_overlay(material: Material) -> void:
 	for mi: Node in _visual.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_overlay = material
@@ -733,6 +754,7 @@ func _set_state(s: State) -> void:
 	state = s
 	_state_time = 0.0
 	_pastime_left = 0.0
+	_refresh_look()
 
 
 func _target_ok() -> bool:

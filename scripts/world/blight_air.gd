@@ -58,6 +58,11 @@ func _process(delta: float) -> void:
 	_apply(_now)
 
 
+## 0 by day, 1 at full night, as the picture shows it now.
+func dark() -> float:
+	return maxf(_night_now, 0.0)
+
+
 func thickness(p: Vector2) -> float:
 	var hollow: float = p.distance_to(WorldPlaces.centre("guardian_hollow"))
 	return world.terrain.taint(p) * lerpf(0.6, 1.0, smoothstep(14.0, 30.0, hollow))

@@ -26,6 +26,7 @@ var hollow: GuardianHollow3D
 ## The boss of the Gloamfields and his mill.
 var threshing: ReeveFloor3D
 var stag: SpiritStag3D
+var stand_out: StandOut3D
 var life: AmbientLife
 var events: WorldEvents
 var chests: WorldChests3D
@@ -119,6 +120,10 @@ func _ready() -> void:
 	threshing.name = "Threshing"
 	add_child(threshing)
 	threshing.setup(world, player)
+	stand_out = StandOut3D.new()
+	stand_out.name = "StandOut"
+	add_child(stand_out)
+	stand_out.setup(world, player)
 	stag = SpiritStag3D.new()
 	stag.name = "WhiteStag"
 	add_child(stag)
