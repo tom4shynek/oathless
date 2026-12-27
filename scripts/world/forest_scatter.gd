@@ -35,6 +35,16 @@ var _home_seed: int = 4711
 ## Built places by name (homestead, farm, ruins, stone ring), for cameras and tests.
 var sites: Dictionary = {}
 const SURFACE_SHADER: Shader = preload("res://assets/shaders/world/surface.gdshader")
+const HOUSE_SHADER: Shader = preload("res://assets/shaders/world/surface_house.gdshader")
+const HOUSE_FOLIAGE_SHADER: Shader = preload("res://assets/shaders/world/foliage_house.gdshader")
+
+## Houses: whole while the hero is outside, one sees in only once he is in (HouseView). Ruins, gates, towers and tents
+## fade round him as trees do.
+const HOUSES: PackedStringArray = ["hut", "hex_hut", "gob_longhut", "croft_house", "croft_barn", "croft_byre", "croft_granary", "croft_henhouse",
+	"croft_oast", "croft_shed", "thorpe_house", "thorpe_inn", "thorpe_shop", "thorpe_smithy", "witch_cottage", "witch_tower", "kirk_church",
+	"postmill", "mill_house", "patch_house", "patch_shed", "peat_hut", "clay_shed", "quarry_shed", "grave_crypt"]
+## ... and what the player builds them of.
+const HOUSE_PIECES: PackedStringArray = ["build_wall", "build_half", "build_gable", "build_peak", "build_roof", "build_ridge", "build_pillar", "build_door"]
 
 ## Families too small to cast a useful shadow; drawn only near the camera.
 const SMALL: Array[String] = ["grass", "grass_tall", "grass_dry", "clover", "ivy", "flowers", "dock", "reeds", "lilypads",
@@ -692,9 +702,10 @@ func _deadwood() -> void:
 			continue
 		var is_log: bool = rng.randf() < 0.6
 		var name: String = _pick("log") if is_log else _pick(["stump", "stump_broken"][rng.randi() % 2])
-		place(name, x, z, rng.randf_range(0.9, 1.1), 1.0 if is_log else 0.3, 0.08)
+		var ref: Array = place(name, x, z, rng.randf_range(0.9, 1.1), 1.0 if is_log else 0.3, 0.08)
 		_reserve(x, z, 2.0 if is_log else 0.8)
 		obstacles.append(Vector3(x, z, 0.7 if is_log else 0.55))
+		_harvestable(ref, x, z, obstacles.size() - 1)
 		terrain.paint(Vector2(x, z), 3.2 if is_log else 2.0, terrain.CH_MOSS, 0.7, 0.4)
 		if rng.randf() < 0.5:
 			var mx: float = x + rng.randf_range(-1.5, 1.5)
@@ -743,18 +754,20 @@ func _windfall() -> void:
 			var yaw: float = fposmod(fell + r.randf_range(-0.5, 0.5), TAU)
 			if roll < 0.55:
 				var sc: float = r.randf_range(1.0, 1.5)
-				place(_pick(["log", "giant_log"][0 if r.randf() < 0.85 else 1]), p.x, p.y, sc, 1.0, 0.1, yaw)
+				var ref: Array = place(_pick(["log", "giant_log"][0 if r.randf() < 0.85 else 1]), p.x, p.y, sc, 1.0, 0.1, yaw)
 				_reserve(p.x, p.y, 2.2 * sc)
 				obstacles.append(Vector3(p.x, p.y, 0.7 * sc))
+				_harvestable(ref, p.x, p.y, obstacles.size() - 1)
 				terrain.paint(p, 3.4, terrain.CH_MOSS, 0.6, 0.4)
 			elif roll < 0.75:
 				place(_pick("roots"), p.x, p.y, r.randf_range(1.1, 1.5), 1.0, 0.0, fposmod(yaw + PI * 0.5, TAU))
 				_reserve(p.x, p.y, 1.4)
 				obstacles.append(Vector3(p.x, p.y, 0.9))
 			else:
-				place(_pick(["stump_broken", "stump"][r.randi() % 2]), p.x, p.y, r.randf_range(1.0, 1.3), 0.3, 0.06, yaw)
+				var ref: Array = place(_pick(["stump_broken", "stump"][r.randi() % 2]), p.x, p.y, r.randf_range(1.0, 1.3), 0.3, 0.06, yaw)
 				_reserve(p.x, p.y, 0.9)
 				obstacles.append(Vector3(p.x, p.y, 0.55))
+				_harvestable(ref, p.x, p.y, obstacles.size() - 1)
 	# Black spruce: moss, glowing caps and fallen needles in the dark.
 	for wood: Dictionary in WorldPlaces.WOODS:
 		if wood["kind"] != "darkspruce":
@@ -1262,8 +1275,8 @@ func _gather_model(fam: String) -> String:
 
 # ---------------------------------------------------------------- drawing
 
-func _material(src: Material, small: bool, still: bool) -> Material:
-	var key: String = (src.resource_name if src else "none") + ("_small" if small else "") + ("_still" if still else "")
+func _material(src: Material, small: bool, still: bool, house: bool = false) -> Material:
+	var key: String = (src.resource_name if src else "none") + ("_small" if small else "") + ("_still" if still else "") + ("_house" if house else "")
 	if materials.has(key):
 		return materials[key]
 	if key.contains("glow") or key.contains("metal") or key.contains("gloss"):
@@ -1271,12 +1284,12 @@ func _material(src: Material, small: bool, still: bool) -> Material:
 	var m: ShaderMaterial = ShaderMaterial.new()
 	var tex: Texture2D = (src as BaseMaterial3D).albedo_texture if src is BaseMaterial3D else null
 	if key.contains("foliage"):
-		m.shader = FOLIAGE_STATIC_SHADER if (still and static_small_plants) else FOLIAGE_SHADER
+		m.shader = HOUSE_FOLIAGE_SHADER if house else FOLIAGE_STATIC_SHADER if (still and static_small_plants) else FOLIAGE_SHADER
 		if small:  # low plants: lit like the ground they grow from, a bit brighter
 			m.set_shader_parameter("up_normal", 0.65)
 			m.set_shader_parameter("brightness", 1.3)
 	else:
-		m.shader = SURFACE_SHADER
+		m.shader = HOUSE_SHADER if house else SURFACE_SHADER
 		m.set_shader_parameter("roughness", 0.85 if key.contains("granite") else 0.92)
 		m.set_shader_parameter("wind_strength", 1.0 if key.contains("bark") else 0.0)
 	m.set_shader_parameter("albedo_tex", tex)
@@ -1295,11 +1308,18 @@ func _mesh(name: String, small: bool, still: bool) -> Mesh:
 	var mi: MeshInstance3D = _find_mesh(root)
 	var mesh: Mesh = mi.mesh
 	for i: int in mesh.get_surface_count():
-		mesh.surface_set_material(i, _material(mesh.surface_get_material(i), small, still))
+		mesh.surface_set_material(i, _material(mesh.surface_get_material(i), small, still, is_house(name)))
 	root.free()
 	meshes[name] = mesh
 	asked.append([name, small, still])
 	return mesh
+
+
+## Of a house (HOUSES), or a piece of the player's own?
+static func is_house(name: String) -> bool:
+	if name.begins_with("build_"):
+		return not name.begins_with("build_halffloor") and Array(HOUSE_PIECES).any(func(start: String) -> bool: return name.begins_with(start))
+	return name.substr(0, name.rfind("_")) in HOUSES
 
 
 ## A model of the kit for things that stand on their own (the Guardian's seal).

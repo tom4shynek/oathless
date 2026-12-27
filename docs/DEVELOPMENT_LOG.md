@@ -1,6 +1,22 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-27 – Houses open only from inside
+
+- What stands between the camera and the hero still fades in a tube round him (trees, rocks, ruins, gates, towers, tents), but houses don't: `ForestScatter.HOUSES` and the player's own walls and roofs (`HOUSE_PIECES`) have their own shaders (`surface_house`, `foliage_house`).
+- `HouseView` finds the house he is in – one he built (`BaseBuilder.house_at`: roofs that touch) or a room of the world's (`HouseView.INSIDE`: goblin longhouse, three barns, byre, open shed, the thorpe house with a passage) – and melts its roof away in 0.28 s; the tube then works for its walls. Only that house opens, no longer every roof within 20 m. A house without a roof yet, and any while the hammer is in hand, is see-through round him as before.
+- Behind a house the hero shows as a pale shape and the foes who know of him (or are the target) as red ones: `behind_house.gdshader` (stencil mark of houses + depth), put on by `StandOut3D` only while a house is near.
+- Showcase part `houses`, test `_test_houses`.
+
+
+## 2026-12-27 – Stumps, regrowing trees, cheaper building
+
+- The stump of a felled tree is a target of its own in `ForestHarvest` (kind "stump", `data/harvestables/tree_stump.tres`): 1–2 wood, then the ground is free to build on. The wood's own stumps and fallen logs (`fallen_log.tres`) can be cleared too. BuildSnap says "Dig out the stump first".
+- A felled tree is back after `REGROW_DAYS` (2 days of the WorldClock) once the player is more than 45 m away, stump or no stump. If anything built stands within `ROOM` (6 m) then, it never comes back. Saved as `felled` (key: day, stump out); trees of older journeys count from the first loading. Rocks, ores and plants still do not grow again.
+- Shapes cost half the blocks (`SHARE` in `tools/build/build_pieces.py`): a wall 6, a floor 4, a roof 5, a fence 2. Good Fences asks for 16 blocks instead of 24.
+- Showcase part `clearing_wood`, test `_test_regrowth`.
+
+
 ## 2026-12-27 – Mana and stamina
 
 - `Reserve` (RefCounted): something the hero spends and that comes back. `player.mana` (100, full again in 25 s) and `player.stamina` (100, 0.6 s of rest, then full in 3.4 s). Both are full after loading and after a fall.

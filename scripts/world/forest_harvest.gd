@@ -9,6 +9,11 @@ extends Node3D
 ## extra_drops) spill out as ResourceDrop3D pieces to pick up. Plants and loose
 ## things are gathered by hand: find_gatherable() + gather().
 ##
+## The stump of a felled tree is a target of its own (kind "stump", a node instead of an instance): worked out with the
+## axe it gives a little wood and leaves the ground free to build on. REGROW_DAYS after it was felled a tree stands there
+## again, stump or no stump, as soon as the player is out of sight; if something is built within ROOM of the place by
+## then, it never does. The rest (rocks, ores, plants) does not grow again.
+##
 ## Trees and rocks are MultiMesh instances: a felled one is hidden in its
 ## place in the scatter's stock (zero scale, ForestScatter.hide_instance) and, for the fall, stood in for by its own
 ## MeshInstance3D. Its collision cylinder is shrunk to the stump or switched off.
@@ -20,6 +25,16 @@ var bonus_yield: Dictionary[String, float] = {}
 signal harvested(target: Dictionary, item: ItemDefinition, amount: int)
 
 const CELL: float = 8.0
+## Days (WorldClock) until a felled tree has grown again.
+const REGROW_DAYS: float = 2.0
+## No tree comes back this near to anything built (m): room for its crown, and for streets and yards.
+const ROOM: float = 6.0
+## Trees come back only farther than this from the player (m).
+const UNSEEN: float = 45.0
+## When a tree in `felled` never comes back.
+const NEVER: float = -1.0
+## Felled in a journey saved before that was written down: counts from now on.
+const UNKNOWN: float = -2.0
 
 var world: ForestWorld
 var scatter: ForestScatter
@@ -27,6 +42,13 @@ var scatter: ForestScatter
 var targets: Array[Dictionary] = []
 ## What is gone, by key_of() (from the moment its wood or stone is out).
 var taken: Dictionary[String, bool] = {}
+## Felled trees by key_of(): {tree (its target), day (when, in days; NEVER = built over), dug (the stump is out too)}.
+var felled: Dictionary[String, Dictionary] = {}
+## The time in days, from the WorldClock (Main); without it nothing grows again.
+var today: Callable
+## Who must not see a tree appear.
+var watcher: Node3D
+var _tick: float = 0.0
 var _grid: Dictionary = {}  # Vector2i -> Array[int] (indices into targets)
 var _defs: Dictionary = {}  # family -> HarvestableDefinition
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -68,6 +90,52 @@ func _load_defs() -> void:
 
 func _cell(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.y / CELL))
+
+
+func _process(delta: float) -> void:
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 1.0
+		regrow()
+
+
+# ---------------------------------------------------------------- growing again
+
+## Brings back the felled trees whose time has come.
+func regrow() -> void:
+	if not today.is_valid():
+		return
+	var now: float = today.call()
+	for key: String in felled.keys():
+		var f: Dictionary = felled[key]
+		if f["day"] == UNKNOWN:
+			f["day"] = now
+		if f["day"] == NEVER or now - float(f["day"]) < REGROW_DAYS:
+			continue
+		var at: Vector2 = f["tree"]["pos"]
+		if world.base != null and world.base.is_near(at, ROOM):
+			f["day"] = NEVER
+		elif watcher == null or Vector2(watcher.global_position.x, watcher.global_position.z).distance_to(at) > UNSEEN:
+			_grow(key)
+
+
+func _grow(key: String) -> void:
+	var t: Dictionary = felled[key]["tree"]
+	_remove_stump(t)
+	_show_roots(t)
+	felled.erase(key)
+	taken.erase(key)
+	t["alive"] = true
+	t["health"] = (t["def"] as HarvestableDefinition).max_health
+	scatter.set_instance(t["name"], t["chunk"], t["index"], t["base"])
+	if int(t["obstacle"]) >= 0:
+		world.colliders.set_radius(t["obstacle"], t["radius"])
+
+
+## Is a stump or a fallen log within `reach` of the point (measured to its edge)?
+func stump_near(at: Vector2, reach: float) -> bool:
+	return targets_near(at, reach + 2.0).any(func(t: Dictionary) -> bool:
+		return t["alive"] and (t["def"] as HarvestableDefinition).kind == "stump" and (t["pos"] as Vector2).distance_to(at) - float(t["radius"]) < reach)
 
 
 # ---------------------------------------------------------------- queries
@@ -138,7 +206,7 @@ func hit(target: Dictionary, weapon: WeaponDefinition, from: Vector2, strength: 
 	if target.is_empty() or not target["alive"]:
 		return 0
 	var def: HarvestableDefinition = target["def"]
-	var raw: int = weapon.damage_against(def.kind) if weapon != null else 1
+	var raw: int = weapon.damage_against(def.tool_kind()) if weapon != null else 1
 	var dmg: int = maxi(1, PlayerStats.whole(roundi(raw * def.damage_multiplier) * strength))
 	target["health"] = int(target["health"]) - dmg
 	hit_landed.emit(target, dmg)
@@ -155,7 +223,13 @@ func _shake(target: Dictionary, away: Vector2) -> void:
 	var name: String = target["name"]
 	var c: Vector2i = target["chunk"]
 	var i: int = target["index"]
-	var base: Transform3D = scatter.instance(name, c, i)
+	var node: MeshInstance3D = target.get("node", null)
+	var base: Transform3D = target["base"] if node != null else scatter.instance(name, c, i)
+	var show: Callable = func(tr: Transform3D) -> void:
+		if node == null:
+			scatter.show_instance(name, c, i, tr)
+		elif is_instance_valid(node):
+			node.global_transform = tr
 	var tree: bool = (target["def"] as HarvestableDefinition).kind == "tree"
 	var axis: Vector3 = Vector3(away.y, 0.0, -away.x).normalized()
 	var amp: float = 0.045 if tree else 0.0
@@ -169,10 +243,10 @@ func _shake(target: Dictionary, away: Vector2) -> void:
 			tr.basis = Basis(axis, wob * amp) * base.basis
 		else:
 			tr.origin += Vector3(away.x, 0.0, away.y) * wob * 0.04
-		scatter.show_instance(name, c, i, tr), 0.0, 1.0, 0.6)
+		show.call(tr), 0.0, 1.0, 0.6)
 	tween.tween_callback(func() -> void:
 		if target["alive"]:
-			scatter.show_instance(name, c, i, base))
+			show.call(base))
 
 
 # ---------------------------------------------------------------- destruction
@@ -180,13 +254,24 @@ func _shake(target: Dictionary, away: Vector2) -> void:
 func _destroy(target: Dictionary, away: Vector2) -> void:
 	target["alive"] = false
 	var def: HarvestableDefinition = target["def"]
-	var base: Transform3D = scatter.instance(target["name"], target["chunk"], target["index"])
-	scatter.hide_instance(target["name"], target["chunk"], target["index"])
-	var stand_in: MeshInstance3D = MeshInstance3D.new()
-	stand_in.mesh = scatter.meshes.get(target["name"], null)
-	add_child(stand_in)
-	stand_in.global_transform = base
+	var base: Transform3D
+	var stand_in: MeshInstance3D = target.get("node", null)
+	if stand_in != null:  # the stump of a felled tree
+		base = target["base"]
+	else:
+		base = scatter.instance(target["name"], target["chunk"], target["index"])
+		scatter.hide_instance(target["name"], target["chunk"], target["index"])
+		stand_in = MeshInstance3D.new()
+		stand_in.mesh = scatter.meshes.get(target["name"], null)
+		add_child(stand_in)
+		stand_in.global_transform = base
 	_collision(target, def)
+	if def.kind == "tree":
+		target["base"] = base
+		felled[key_of(target)] = {"tree": target, "day": float(today.call()) if today.is_valid() else 0.0, "dug": def.leaves_family_3d == ""}
+	elif target.has("tree"):
+		felled[target["tree"]]["dug"] = true
+		_hide_roots(felled[target["tree"]]["tree"])
 	if def.destroy_effect == "fall":
 		_fall(target, def, stand_in, base, away)
 	elif def.destroy_effect == "pick":
@@ -240,9 +325,54 @@ func _stump(target: Dictionary, def: HarvestableDefinition, base: Transform3D) -
 	var stump: MeshInstance3D = MeshInstance3D.new()
 	stump.mesh = scatter._mesh(name, false, false)
 	add_child(stump)
+	stump.global_transform = _stump_place(target, base)
+	var stump_def: HarvestableDefinition = _defs.get(def.leaves_family_3d, null)
+	if stump_def == null:
+		return
+	var t: Dictionary = {"name": name, "family": def.leaves_family_3d, "chunk": target["chunk"], "index": -1, "pos": target["pos"],
+		"obstacle": target["obstacle"], "def": stump_def, "health": stump_def.max_health, "alive": true,
+		"radius": minf(float(target["radius"]), 0.4), "node": stump, "base": stump.global_transform, "tree": key_of(target)}
+	(_grid[_cell(t["pos"])] as Array).append(targets.size())
+	target["stump"] = targets.size()
+	targets.append(t)
+
+
+func _stump_place(target: Dictionary, base: Transform3D) -> Transform3D:
 	var s: float = clampf(float(target["radius"]) / 0.4, 0.5, 1.4)  # kit stumps are ~0.4 m in radius
-	stump.global_transform = Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s),
-		base.origin + Vector3(0.0, 0.05, 0.0))
+	return Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), base.origin + Vector3(0.0, 0.05, 0.0))
+
+
+func _remove_stump(tree: Dictionary) -> void:
+	if not tree.has("stump"):
+		return
+	var i: int = tree["stump"]
+	var t: Dictionary = targets[i]
+	tree.erase("stump")
+	if t["alive"]:
+		(t["node"] as Node).queue_free()
+	t["alive"] = false
+	(_grid[_cell(t["pos"])] as Array).erase(i)
+
+
+## The roots drawn round a trunk go with its stump ...
+func _hide_roots(tree: Dictionary) -> void:
+	var at: Vector2 = tree["pos"]
+	var c: Vector2i = tree["chunk"]
+	var hidden: Array = []
+	for name: String in scatter.families.get("roots", []):
+		for i: int in scatter.count_in(name, c):
+			var t: Transform3D = scatter.instance(name, c, i)
+			if Vector2(t.origin.x, t.origin.z).distance_to(at) < 0.35 and t.basis.get_scale().x > 0.0:
+				hidden.append([name, c, i, t])
+				scatter.hide_instance(name, c, i)
+	tree["roots"] = hidden
+
+
+## ... and come back with the tree.
+func _show_roots(tree: Dictionary) -> void:
+	for r: Array in tree.get("roots", []):
+		scatter.set_instance(r[0], r[1], r[2], r[3])
+	tree.erase("roots")
 
 
 ## Shudders, sinks and shrinks into the ground in a burst of grit.
@@ -275,7 +405,8 @@ func _pluck(target: Dictionary, def: HarvestableDefinition, plant: MeshInstance3
 ## The drop item comes out as single pieces, spread round `at` (along `away`
 ## for `length` metres: a fallen trunk).
 func _spill(target: Dictionary, def: HarvestableDefinition, at: Vector2, away: Vector2, length: float) -> void:
-	taken[key_of(target)] = true
+	if not target.has("tree"):  # (a felled tree's stump is written down with the tree)
+		taken[key_of(target)] = true
 	var found: int = def.roll_drop_amount(_rng)
 	if bonus_yield.get(def.kind, 0.0) > 0.0 and _rng.randf() < bonus_yield[def.kind]:
 		found *= 2
@@ -329,7 +460,7 @@ func _chips(target: Dictionary, away: Vector2, color: Color, n: int) -> void:
 	p.color_ramp = ramp
 	add_child(p)
 	var edge: Vector2 = pos - away * float(target["radius"])
-	p.global_position = Vector3(edge.x, world.height_at(edge.x, edge.y) + (1.0 if tree else 0.5), edge.y)
+	p.global_position = Vector3(edge.x, world.height_at(edge.x, edge.y) + (1.0 if tree else 0.3 if target.has("tree") else 0.5), edge.y)
 	p.emitting = true
 	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
 
@@ -385,18 +516,23 @@ static func key_of(target: Dictionary) -> String:
 
 ## What is gone, and everything that lies on the ground (chests' and enemies' loot too).
 func save_state() -> Dictionary:
-	return {"taken": taken.keys(), "lying": ResourceDrop3D.save_all(get_tree())}
+	var trees: Dictionary = {}
+	for key: String in felled:
+		if taken.has(key):
+			trees[key] = [snappedf(felled[key]["day"], 0.001), felled[key]["dug"]]
+	return {"taken": taken.keys(), "felled": trees, "lying": ResourceDrop3D.save_all(get_tree())}
 
 
 ## Takes away what was felled, broken and picked before, without the show.
 func load_state(state: Dictionary) -> void:
 	ResourceDrop3D.load_all(self, world, state.get("lying", []))
+	var trees: Dictionary = state.get("felled", {})
 	var gone: Dictionary = {}
 	for key: Variant in state.get("taken", []):
 		gone[str(key)] = true
 	if gone.is_empty():
 		return
-	for t: Dictionary in targets:
+	for t: Dictionary in targets.duplicate():  # (stumps are added)
 		var key: String = key_of(t)
 		if not t["alive"] or not gone.has(key):
 			continue
@@ -406,5 +542,14 @@ func load_state(state: Dictionary) -> void:
 		_collision(t, def)
 		var base: Transform3D = scatter.instance(t["name"], t["chunk"], t["index"])
 		scatter.hide_instance(t["name"], t["chunk"], t["index"])
+		if def.kind == "tree":
+			# From an older journey, which did not write down when: as if felled now (the clock is not set yet: see regrow).
+			var was: Array = trees.get(key, [UNKNOWN, def.leaves_family_3d == ""])
+			t["base"] = base
+			felled[key] = {"tree": t, "day": float(was[0]), "dug": bool(was[1])}
+			if felled[key]["dug"]:
+				world.colliders.set_radius(t["obstacle"], 0.0)
+				_hide_roots(t)
+				continue
 		if def.destroy_effect == "fall":
 			_stump(t, def, base)

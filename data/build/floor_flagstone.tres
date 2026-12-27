@@ -13,4 +13,4 @@ tab = "Foundations"
 snap = "floor"
 menu_order = 601
 material = ExtResource("material")
-cost = 8
+cost = 4

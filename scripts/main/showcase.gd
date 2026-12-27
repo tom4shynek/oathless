@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses"]
 
 var main: Node3D
 var dir: String = ""
@@ -2223,6 +2223,50 @@ func _ui_variants() -> void:
 		await load("res://tools/render/ui_variants.gd").new().run(self)
 
 
+## A bit of the wood felled, its stumps, the stumps dug out, and a hut where it stood.
+func _clearing_wood() -> void:
+	main.announcer.visible = false
+	player.health.invulnerable = true
+	var h: ForestHarvest = world.harvest
+	var axe: WeaponDefinition = load("res://data/weapons/stone_axe.tres")
+	var best: Vector2 = Vector2.ZERO
+	var most: int = 0
+	for t: Dictionary in h.targets:  # dense flat wood near home
+		var p: Vector2 = t["pos"]
+		if (t["def"] as HarvestableDefinition).kind != "tree" or p.distance_to(ForestTerrain.CLEARING_C) > 110.0 or p.distance_to(ForestTerrain.CLEARING_C) < 45.0 \
+				or world.terrain.slope(p.x, p.y) > 0.08 or world.terrain.path_dist(p) < 14.0 or world.terrain.place_mask(p) > 0.0 or world.terrain.brook_dist(p) < 14.0:
+			continue
+		var n: int = h.targets_near(p, 9.0).filter(func(u: Dictionary) -> bool: return (u["def"] as HarvestableDefinition).kind == "tree").size()
+		if n > most:
+			most = n
+			best = p
+	await _go(best + Vector2(0, 5), 24.0)
+	await _frames(40)
+	await _save("wood")
+	var near: Callable = func(kind: String) -> Array:
+		return h.targets_near(best, 11.0).filter(func(u: Dictionary) -> bool: return u["alive"] and (u["def"] as HarvestableDefinition).kind == kind)
+	for t: Dictionary in near.call("tree") + near.call("rock"):
+		while t["alive"]:
+			h.hit(t, axe, player_ground())
+	await _physics(330)
+	await _save("stumps")
+	for t: Dictionary in near.call("stump"):
+		while t["alive"]:
+			h.hit(t, axe, player_ground())
+	await _physics(120)
+	await _save("dug_out")
+	var c: Vector2i = BaseBuilder.block_of(best)
+	var mode: BuildMode = main.build_mode
+	for item: String in ["block_wood", "block_thatch"]:
+		player.inventory.add(ItemDefinition.by_id(item), 300)
+	for i: int in 2:
+		for j: int in 2:
+			await _put(mode, "floor_boards", BaseBuilder.block_middle(c + Vector2i(i, j)))
+	await _frames(30)
+	await _save("floors")
+	print("pieces: ", main.base.pieces.size(), " of 4, trees felled: ", h.felled.size())
+
+
 ## Mana and stamina by the portrait: full, spent in a fight, too little of both; the card of a spell and his numbers.
 func _reserves() -> void:
 	main.announcer.visible = false
@@ -2265,6 +2309,10 @@ func _reserves() -> void:
 
 ## The talk, the storage chest and the build menu.
 ## How the foes stand out from the forest in play, and what it costs (only when asked for).
+func _houses() -> void:
+	await ShowcaseHouses.run(self)
+
+
 func _foe_looks() -> void:
 	await ShowcaseFoeLooks.run(self)
 

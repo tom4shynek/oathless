@@ -13,5 +13,5 @@ tab = "Roofs"
 snap = "roof"
 menu_order = 731
 material = ExtResource("material")
-cost = 5
+cost = 3
 size = Vector2(1.50, 3.00)

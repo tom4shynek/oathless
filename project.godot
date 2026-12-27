@@ -508,6 +508,21 @@ player_world={
 "value": Vector3(0, -1000, 0)
 }
 
+house_at={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
+house_turn={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 0)
+}
+
+house_open={
+"type": "float",
+"value": 0.0
+}
+
 [editor]
 
 export/convert_text_resources_to_binary=false

@@ -6,6 +6,7 @@ and the building hammer (item + weapon). Change pieces here, never in the .tres.
 
   python3 tools/build/build_pieces.py     (then re-import in Godot)
 Icons: assets/icons/<id>.png from tools/render/build_icons.gd (run this again afterwards so the items name them)."""
+import math
 import os
 import re
 
@@ -15,6 +16,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 # Foundations, Walls, Roofs and Fences tabs are built of them (each takes so many), furniture is made piece by piece.
 # id, kit model of its icon, name, description, recipe {item: n} for AMOUNT
 AMOUNT = 10
+# The shapes take only this part of the numbers in PIECES (rounded up): building is meant to tempt, not to be saved up for.
+SHARE = 0.5
 MATERIALS = [
     ("block_wood", "build_block_01", "Wood Block", "Logs cut to length. Log walls, plank floors, posts, fences.", {"wood": 4}),
     ("block_stone", "build_block_02", "Stone Block", "Dressed stone. Stone walls, flagstones, cobbles, pillars, steps.", {"stone": 5}),
@@ -326,7 +329,7 @@ def main():
             stale = os.path.join(ROOT, "data", "recipes", id_ + ".tres")
             if os.path.exists(stale):
                 os.remove(stale)
-            piece(id_, model, tab, snap, extra, 600 + k, ingredients[0], ingredients[1])
+            piece(id_, model, tab, snap, extra, 600 + k, ingredients[0], math.ceil(ingredients[1] * SHARE))
         else:
             recipe(id_, 600 + k, ingredients, at=extra.get("at", "builder_bench"))
             piece(id_, model, tab, snap, extra, 600 + k)

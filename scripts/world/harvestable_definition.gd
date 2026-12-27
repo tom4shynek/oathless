@@ -7,6 +7,7 @@ extends Resource
 @export var id: String = ""
 ## What kind of thing it is for tools: "tree", "rock" … WeaponDefinition.harvest_damage
 ## is looked up by this (axe is good against "tree", pickaxe against "rock").
+## "stump" (stumps and fallen logs) is worked like a tree.
 ## "plant" and "loose" are picked by hand (the interact key) or with any blow.
 @export var kind: String = "tree"
 ## Off = the prop ignores hits (e.g. a quest tree).
@@ -76,6 +77,11 @@ static func load_all() -> Array[HarvestableDefinition]:
 			if def != null:
 				out.append(def)
 	return out
+
+
+## The kind a tool's harvest_damage is looked up by.
+func tool_kind() -> String:
+	return "tree" if kind == "stump" else kind
 
 
 ## Picked by hand, no tool needed.

@@ -13,5 +13,5 @@ tab = "Fences"
 snap = "fence"
 menu_order = 746
 material = ExtResource("material")
-cost = 6
+cost = 3
 gateway = true

@@ -716,6 +716,12 @@ func _refresh_look() -> void:
 	_show_overlay(_look())
 
 
+## What shows of it through a house while it is the target (StandOut3D; the red edge has its own).
+func show_behind(material: Material) -> void:
+	if _flash != null and _flash.next_pass != material:
+		_flash.next_pass = material
+
+
 ## The flash of a hit, the target's outline or the red edge, drawn over the model (each costs a second drawing).
 func _show_overlay(material: Material) -> void:
 	for mi: Node in _visual.find_children("*", "MeshInstance3D", true, false):
