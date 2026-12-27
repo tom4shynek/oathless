@@ -13,4 +13,4 @@ tab = "Walls"
 snap = "gable"
 menu_order = 720
 material = ExtResource("material")
-cost = 8
+cost = 4

@@ -14,9 +14,13 @@ uniform float brightness = 1.0;
 #include "res://assets/shaders/world/occlusion_fade.gdshaderinc"
 
 void fragment() {
+#ifdef HOUSE
+	house_fade(world_pos, CAMERA_POSITION_WORLD, FRAGCOORD.xy, IN_SHADOW_PASS);
+#else
 	if (!IN_SHADOW_PASS) {
 		occlusion_fade(world_pos, CAMERA_POSITION_WORLD, FRAGCOORD.xy);
 	}
+#endif
 	vec4 t = texture(albedo_tex, UV);
 	// Godot flips back-face normals; the cards' custom normals point out of the
 	// crown on both sides, so undo that.

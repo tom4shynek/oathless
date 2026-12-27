@@ -5,7 +5,7 @@ extends Node3D
 ## and how high, which pieces stand on each of its edges, one on another (a whole wall stands on two edges, a floor on
 ## four cells). Where a piece lies on the grid comes from where it stands and how it is turned, so old journeys' houses
 ## (built on a grid of 3 m, every line of which is a line of this one) find their places too. The player stands on the floors
-## (ForestWorld.stand_height asks floor_at); roofs hide while he is under them. Saved as a list of pieces.
+## (ForestWorld.stand_height asks floor_at); the roofs of the house he is in hide (HouseView tells when). Saved as a list of pieces.
 ## Where a piece may go is BuildSnap's business; placing and taking down from the hammer is BuildMode's.
 
 signal changed
@@ -14,8 +14,6 @@ signal door_moved(rec: Dictionary)
 ## Physics: pieces that block stand in the world's layer (1); every piece is in layer 4 so a ray can pick it.
 const PICK_LAYER: int = 8
 const DOOR_OPEN: float = deg_to_rad(-100.0)
-## Under a roof the roofs, and walls above his head, hide within this reach (m).
-const HIDE_REACH: float = 20.0
 ## The light of the fires shows within this distance of the player (m).
 const LIGHT_REACH: float = 45.0
 
@@ -36,8 +34,7 @@ var posts: Dictionary[Vector2i, Array] = {}
 var keys: Dictionary[String, Dictionary] = {}
 ## Piece id -> its mesh, where that is not of the kit.
 var _own_meshes: Dictionary[String, Mesh] = {}
-var _hidden_under: bool = false
-var _tick: float = 0.0
+var _hidden: Array[Dictionary] = []
 var _time: float = 0.0
 
 
@@ -221,6 +218,11 @@ func mesh_of(def: BuildPieceDefinition) -> Mesh:
 		_own_meshes[def.id] = mesh
 		model.free()
 	return _own_meshes[def.id]
+
+
+## Is anything built within `reach` of a point (m, to the middle of its piece)?
+func is_near(p: Vector2, reach: float) -> bool:
+	return pieces.any(func(rec: Dictionary) -> bool: return Vector2((rec["pos"] as Vector3).x, (rec["pos"] as Vector3).z).distance_squared_to(p) < reach * reach)
 
 
 ## The storage chest in reach ({} = none), from its edge.
@@ -458,13 +460,9 @@ func _restore_ground(rec: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_tick -= delta
 	if player == null:
 		return
 	var me: Vector3 = player.global_position
-	if _tick <= 0.0:
-		_tick = 0.2
-		_hide_roofs(me)
 	for rec: Dictionary in pieces:
 		if not rec.has("light"):
 			continue
@@ -476,21 +474,56 @@ func _process(delta: float) -> void:
 			light.light_energy = (rec["def"] as BuildPieceDefinition).light_energy * (0.86 + 0.09 * sin(_time * 7.3 + s) + 0.05 * sin(_time * 17.1 + s * 2.0))
 
 
-## Under a roof (inside a house) the roofs and what stands above his head go away, so he sees in.
-func _hide_roofs(me: Vector3) -> void:
-	var under: bool = false
-	for rec: Dictionary in roofs.get(cell_of(Vector2(me.x, me.z)), []):
-		if (rec["pos"] as Vector3).y > me.y + 1.0:
-			under = true
-	if not under and not _hidden_under:
-		return
-	_hidden_under = under
-	for rec: Dictionary in pieces:
-		var pos: Vector3 = rec["pos"]
-		var def: BuildPieceDefinition = rec["def"]
-		var away: bool = under and Vector2(pos.x - me.x, pos.z - me.z).length() < HIDE_REACH \
-				and (def.is_roof() or pos.y > me.y + 2.2)
-		(rec["mesh"] as MeshInstance3D).visible = not away
+## The house of the player's a point is in ({} = none): `cells` under roofs that touch one another, `box` round them in the
+## grid's frame, `roofed`. One without any roof yet (floors only) counts too, so that its walls are no trouble while it grows.
+func house_at(me: Vector3) -> Dictionary:
+	var start: Vector2i = cell_of(Vector2(me.x, me.z))
+	var over: Callable = func(c: Vector2i) -> bool:
+		return (roofs.get(c, []) as Array).any(func(rec: Dictionary) -> bool: return (rec["pos"] as Vector3).y > me.y + 1.0)
+	var roofed: bool = over.call(start)
+	if not roofed and not floors.has(start):
+		return {}
+	var cells: Dictionary[Vector2i, bool] = {start: true}
+	var open: Array[Vector2i] = [start]
+	var box: Rect2 = Rect2(Vector2(start), Vector2.ONE)
+	while not open.is_empty():
+		var c: Vector2i = open.pop_back()
+		box = box.merge(Rect2(Vector2(c), Vector2.ONE))
+		for by: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + by
+			if cells.has(n):
+				continue
+			if roofed and over.call(n) or not roofed and floors.has(n):
+				cells[n] = true
+				open.append(n)
+	if not roofed and cells.keys().any(func(c: Vector2i) -> bool: return over.call(c)):
+		return {}  # a terrace before a house
+	return {"cells": cells, "box": Rect2(box.position * BuildPieceDefinition.STEP, box.size * BuildPieceDefinition.STEP), "roofed": roofed}
+
+
+## Takes away the roofs over these cells and what stands above `height` on them; what was hidden before and is not now
+## comes back.
+func hide_over(cells: Dictionary, height: float) -> void:
+	var now: Array[Dictionary] = []
+	if not cells.is_empty():
+		for rec: Dictionary in pieces:
+			var pos: Vector3 = rec["pos"]
+			if ((rec["def"] as BuildPieceDefinition).is_roof() or pos.y > height) and _stands_on(cells, Vector2(pos.x, pos.z)):
+				now.append(rec)
+	for rec: Dictionary in _hidden:
+		if is_instance_valid(rec["mesh"]):
+			(rec["mesh"] as MeshInstance3D).visible = true
+	for rec: Dictionary in now:
+		(rec["mesh"] as MeshInstance3D).visible = false
+	_hidden = now
+
+
+func _stands_on(cells: Dictionary, p: Vector2) -> bool:
+	var g: Vector2 = to_grid(p)
+	for off: Vector2 in [Vector2(0.4, 0.4), Vector2(-0.4, 0.4), Vector2(0.4, -0.4), Vector2(-0.4, -0.4)]:
+		if cells.has(Vector2i(((g + off) / BuildPieceDefinition.STEP).floor())):
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- saving

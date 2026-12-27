@@ -182,6 +182,10 @@ func _on_harvest(target: Dictionary, _damage: int) -> void:
 			SoundPlayer.at("axe_tree", at)
 			if last:
 				SoundPlayer.at("tree_fall", at)
+		"stump":
+			SoundPlayer.at("axe_tree", at)
+			if last:
+				SoundPlayer.at("blade_wood", at)
 		"rock":
 			var ore: bool = def.id.begins_with("ore_") and def.id != "ore_stone"
 			SoundPlayer.at("pick_ore" if ore else "pick_rock", at)

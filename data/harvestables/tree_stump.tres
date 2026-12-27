@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="i_wood"]
+[ext_resource type="Resource" path="res://data/items/bark.tres" id="i_bark"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_bark")
+min_amount = 1
+max_amount = 1
+chance = 0.3
+
+[resource]
+script = ExtResource("1_def")
+id = "tree_stump"
+kind = "stump"
+max_health = 5
+drop_item = ExtResource("i_wood")
+drop_min = 1
+drop_max = 2
+extra_drops = Array[ExtResource("2_loot")]([SubResource("loot_0")])
+families_3d = PackedStringArray("stump", "stump_broken")
+destroy_effect = "crumble"
+chip_color = Color(0.62, 0.42, 0.24, 1)

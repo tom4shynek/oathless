@@ -90,6 +90,8 @@ func _run() -> void:
 		await _test_collections(world)
 		await _test_cosmetics(world)
 		await _test_building(world)
+		await _test_regrowth(world)
+		await _test_houses(world)
 		_test_quests(world)
 		await _test_quest_world(world)
 		await _test_story(world)
@@ -743,6 +745,193 @@ func _test_reserves(world: ForestWorld) -> void:
 	player.health.apply_hit(_blow(9999))
 	player.revive(world.spawn_point())
 	_check("whoever gets up again is rested", player.mana.share() == 1.0 and player.stamina.share() == 1.0)
+	player.queue_free()
+	await physics_frame
+
+
+## A felled tree's stump can be dug out and built over; the tree is back in two days unless something stands there.
+## Houses (HouseView): whole from outside, open once the player is in, of the world's and of his own; the shapes of those
+## who stand behind them.
+func _test_houses(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
+	var view: HouseView = HouseView.new()
+	root.add_child(view)
+	view.setup(world, player, base, null)
+	view.set_process(false)
+	var stand: Callable = func(p: Vector2) -> void:
+		player.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y)
+		for i: int in 12:
+			view._process(0.1)
+	var shader_of: Callable = func(name: String) -> Array:
+		var mesh: Mesh = world.scatter.kit_mesh(name)
+		return range(mesh.get_surface_count()).map(func(i: int) -> Shader: return (mesh.surface_get_material(i) as ShaderMaterial).shader if mesh.surface_get_material(i) is ShaderMaterial else null)
+	_check("houses: walls, roofs and huts have the shader of houses, trees, fences and ruins have not", ["hut_01", "gob_longhut_01", "build_wall_log_01", "build_roof_thatch_01"].all(
+		func(n: String) -> bool: return ForestScatter.HOUSE_SHADER in shader_of.call(n) and not ForestScatter.SURFACE_SHADER in shader_of.call(n) and not ForestScatter.FOLIAGE_SHADER in shader_of.call(n))
+		and ["ruin_wall_01", "build_fence_01", "old_cottage_01", "log_01"].all(func(n: String) -> bool: return not ForestScatter.HOUSE_SHADER in shader_of.call(n)))
+	# one of the world
+	var c: Vector2i = world.scatter.plants["gob_longhut_01"].keys()[0]
+	var t: Transform3D = world.scatter.instance("gob_longhut_01", c, 0)
+	var hall: Vector2 = Vector2(t.origin.x, t.origin.z)
+	var out: Vector3 = t * Vector3(0.0, 0.0, 9.0)
+	stand.call(Vector2(out.x, out.z))
+	_check("houses: from outside the longhouse is whole, and it is near", view.house.is_empty() and view.open == 0.0 and view.see == 0.0 and view.near)
+	stand.call(hall)
+	_check("houses: inside its roof is away", str(view.house.get("key", "")).begins_with("world") and view.open == 1.0 and view.see == 1.0, str(view.house))
+	stand.call(Vector2(out.x, out.z))
+	_check("houses: outside it closes again", view.open == 0.0 and view.see == 0.0)
+	# two of his own, a few metres apart
+	var at: Vector2i = BaseBuilder.block_of(ForestTerrain.CLEARING_C)
+	var put: Callable = func(id: String, p: Vector2, up: float, yaw: float = 0.0) -> Dictionary:
+		var y: float = world.height_at(ForestTerrain.CLEARING_C.x, ForestTerrain.CLEARING_C.y)
+		return base.add(BuildPieceDefinition.by_id(id), Vector3(p.x, y + up, p.y), BaseBuilder.GRID_YAW + yaw, "%s|%s" % [id, p])
+	var here: Vector2 = BaseBuilder.block_middle(at)
+	var there: Vector2 = BaseBuilder.block_middle(at + Vector2i(3, 0))
+	put.call("floor_boards", here, 0.1)
+	stand.call(here)
+	_check("houses: one without a roof opens its walls only", view.house.get("roofed", true) == false and view.see == 1.0 and view.open == 0.0)
+	var wall: Dictionary = put.call("wall_log", here + BaseBuilder.to_world(Vector2(0, 1.5)), 0.1)
+	var gable: Dictionary = put.call("gable_log", here + BaseBuilder.to_world(Vector2(1.5, 0)), 3.1, PI / 2.0)
+	var mine: Dictionary = put.call("roof_thatch", here, 3.1)
+	var other: Dictionary = put.call("roof_thatch", there, 3.1)
+	var seen: Callable = func(rec: Dictionary) -> bool: return (rec["mesh"] as MeshInstance3D).visible
+	stand.call(here)
+	_check("houses: in his own the roof and gable go, the wall stays, and so does the neighbour's roof", view.open == 1.0 and not seen.call(mine) and not seen.call(gable)
+		and seen.call(wall) and seen.call(other), "%s %s" % [view.open, view.house])
+	stand.call(here + Vector2(0, 14))
+	_check("houses: when he leaves they are back", seen.call(mine) and seen.call(gable) and view.open == 0.0)
+	put.call("floor_boards", BaseBuilder.block_middle(at + Vector2i(0, 1)), 0.1)
+	stand.call(BaseBuilder.block_middle(at + Vector2i(0, 1)))
+	_check("houses: on the terrace before it, it is whole", view.house.is_empty() and seen.call(mine), str(view.house))
+	stand.call(here)
+	base.remove(mine)
+	stand.call(there)
+	_check("houses: a roof taken down while hidden is no trouble", not seen.call(other) and seen.call(gable))
+	# the shapes behind them
+	var out3: StandOut3D = StandOut3D.new()
+	root.add_child(out3)
+	out3.setup(world, player)
+	out3.houses = view
+	out3.set_process(false)
+	var parts: Callable = func() -> int:
+		return player.get_node("Visual").find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return (n as MeshInstance3D).material_overlay == out3.behind_hero).size()
+	view.near = true
+	out3._through()
+	var on: int = parts.call()
+	var red: bool = StandOut3D.edge().next_pass == out3.behind_foe
+	view.near = false
+	out3._through()
+	_check("houses: he and his foes show through them, only while one is near", on > 0 and red and parts.call() == 0 and StandOut3D.edge().next_pass == null, "%d parts" % on)
+	for n: Node in [out3, view, base, player]:
+		n.queue_free()
+	await _ticks(2)
+
+
+func _test_regrowth(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var base: BaseBuilder = BaseBuilder.new()
+	root.add_child(base)
+	base.setup(world, player)
+	var snap: BuildSnap = BuildSnap.new(base)
+	var h: ForestHarvest = world.harvest
+	var axe: WeaponDefinition = load("res://data/weapons/stone_axe.tres")
+	var day: Array[float] = [10.0]
+	h.today = func() -> float: return day[0]
+	h.watcher = player
+	var floor_def: BuildPieceDefinition = BuildPieceDefinition.by_id("floor_boards")
+	var fits: Callable = func(p: Vector2) -> Dictionary:
+		return snap.fit(floor_def, Vector3(p.x, world.height_at(p.x, p.y), p.y), [], {}, 0, Vector3(p.x, 0, p.y))
+	var fell: Callable = func(t: Dictionary) -> void:
+		while t["alive"]:
+			h.hit(t, axe, (t["pos"] as Vector2) + Vector2(2, 0))
+	# Two trees of the wood, apart, each the only thing in the way of a floor.
+	var trees: Array[Dictionary] = []
+	for t: Dictionary in h.targets:
+		var p: Vector2 = t["pos"]
+		if trees.size() == 2:
+			break
+		if not t["alive"] or (t["def"] as HarvestableDefinition).id != "forest_tree" or p.x > ForestTerrain.WIDE - 20.0 or p.distance_to(ForestTerrain.CLEARING_C) < 60.0 \
+				or (not trees.is_empty() and p.distance_to(trees[0]["pos"]) < 60.0):
+			continue
+		var c: Vector2 = BaseBuilder.block_middle(BaseBuilder.block_of(p))
+		player.global_position = Vector3(p.x, world.height_at(p.x, p.y), p.y + 3.0)
+		world.colliders.set_radius(t["obstacle"], 0.0)
+		await _ticks(3)
+		var free: bool = fits.call(c)["ok"]
+		world.colliders.set_radius(t["obstacle"], t["radius"])
+		await _ticks(3)
+		if free and fits.call(c)["why"] == "Something is in the way":
+			trees.append(t)
+	_check("stumps: two trees to try it on", trees.size() == 2)
+	var tree: Dictionary = trees[0]
+	var at: Vector2 = tree["pos"]
+	var cell: Vector2 = BaseBuilder.block_middle(BaseBuilder.block_of(at))
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y + 3.0)
+	fell.call(tree)
+	await _ticks(100)
+	var stump: Dictionary = h.find_target(at + Vector2(1.2, 0), Vector2.LEFT, 1.5, 120.0)
+	_check("stumps: a felled tree leaves one that the axe finds", stump.get("tree", "") == ForestHarvest.key_of(tree) and is_instance_valid(stump["node"]))
+	_check("stumps: nothing can be built over it, and it says why", fits.call(cell)["why"] == "Dig out the stump first", fits.call(cell)["why"])
+	var wood: Array[int] = [0]
+	var count: Callable = func(t: Dictionary, item: ItemDefinition, n: int) -> void: wood[0] += n if t.has("tree") and item.id == "wood" else 0
+	h.harvested.connect(count)
+	fell.call(stump)
+	h.harvested.disconnect(count)
+	await _ticks(40)
+	_check("stumps: worked out it gives wood and is gone", wood[0] in [1, 2] and not is_instance_valid(stump["node"]) and not h.taken.has(ForestHarvest.key_of(stump)), str(wood[0]))
+	_check("stumps: then the ground is free to build on", fits.call(cell)["ok"], fits.call(cell)["why"])
+	var other: Dictionary = trees[1]
+	fell.call(other)
+	await _ticks(100)
+	# the same after loading
+	var state: Dictionary = JSON.parse_string(JSON.stringify(h.save_state()))
+	var loaded: Dictionary = state["felled"]
+	_check("stumps: the save knows when each fell and which stump is out", loaded[ForestHarvest.key_of(tree)][1] == true and loaded[ForestHarvest.key_of(other)][1] == false
+		and is_equal_approx(loaded[ForestHarvest.key_of(other)][0], 10.0))
+	for t: Dictionary in trees:
+		h._grow(ForestHarvest.key_of(t))
+	await _ticks(3)
+	_check("regrowth: trunk, crown and health are back", tree["alive"] and other["alive"] and int(tree["health"]) == (tree["def"] as HarvestableDefinition).max_health
+		and world.colliders.radii[tree["obstacle"]] == float(tree["radius"]) and fits.call(cell)["why"] == "Something is in the way"
+		and world.scatter.instance(tree["name"], tree["chunk"], tree["index"]).basis.get_scale().x > 0.5)
+	state["lying"] = []
+	h.load_state(state)
+	await _ticks(3)
+	_check("stumps: loading brings back one stump and leaves the other place free", not tree["alive"] and not tree.has("stump") and other.has("stump")
+		and world.colliders.radii[tree["obstacle"]] == 0.0 and world.colliders.radii[other["obstacle"]] > 0.0 and fits.call(cell)["ok"])
+	# two days
+	var far: Vector3 = Vector3(at.x + 200.0, 0, at.y)
+	player.global_position = far
+	day[0] = 11.9
+	h.regrow()
+	_check("regrowth: not before two days are over", not tree["alive"] and not other["alive"])
+	var second: Vector2 = other["pos"]
+	var hut: Dictionary = base.add(floor_def, Vector3(second.x + 3.0, world.height_at(second.x, second.y), second.y), BaseBuilder.GRID_YAW, "test")
+	day[0] = 12.1
+	player.global_position = Vector3(at.x + 10.0, 0, at.y)
+	h.regrow()
+	_check("regrowth: not before his eyes", not tree["alive"])
+	player.global_position = far
+	h.regrow()
+	_check("regrowth: out of sight the tree is back", tree["alive"] and not h.taken.has(ForestHarvest.key_of(tree)))
+	base.remove(hut)
+	day[0] = 30.0
+	h.regrow()
+	_check("regrowth: where something was built, never", not other["alive"] and h.felled[ForestHarvest.key_of(other)]["day"] == ForestHarvest.NEVER)
+	# a journey from before this was written down
+	h._grow(ForestHarvest.key_of(other))
+	h.load_state({"taken": [ForestHarvest.key_of(other)], "lying": []})
+	h.regrow()
+	_check("regrowth: an older journey's trees count from now", not other["alive"] and h.felled[ForestHarvest.key_of(other)]["day"] == 30.0 and other.has("stump"))
+	h._grow(ForestHarvest.key_of(other))
+	var logs: int = h.targets.filter(func(t: Dictionary) -> bool: return t["alive"] and not t.has("tree") and (t["def"] as HarvestableDefinition).kind == "stump").size()
+	_check("old stumps and fallen logs of the wood can be cleared too", logs > 50, str(logs))
+	h.today = Callable()
+	h.watcher = null
+	world.base = null
+	base.queue_free()
 	player.queue_free()
 	await physics_frame
 
@@ -4735,7 +4924,7 @@ func _test_story(world: ForestWorld) -> void:
 	var gate: BuildPieceDefinition = load("res://data/build/gate_rail.tres")
 	var fence_q: QuestDefinition = QuestDefinition.by_id("maud_fence")
 	_check("Good Fences: fence, gateway and gate all of wooden blocks, as many as it asks for", gate.material != null and gate.material.id == "block_wood"
-		and fence_q.objectives[0]["count"] == 6 * 3 + 3 + 3 and (fence_q.objectives[1]["label"] as String).ends_with("by Maud"))
+		and fence_q.objectives[0]["count"] == 7 * (load("res://data/build/fence_rail.tres") as BuildPieceDefinition).cost + gate.cost and (fence_q.objectives[1]["label"] as String).ends_with("by Maud"))
 	var way: WaystoneTravel = WaystoneTravel.new()
 	var refused: Array[bool] = [false]
 	way.allowed = func() -> bool: return false

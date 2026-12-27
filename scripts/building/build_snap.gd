@@ -48,7 +48,7 @@ func fit(def: BuildPieceDefinition, ground: Vector3, ray: Array, hit: Dictionary
 	if why == "" and Vector2(p.x - me.x, p.z - me.z).length() > REACH:
 		why = "Too far away"
 	if why == "" and def.solid and _blocked(def, p, out["yaw"]):
-		why = "Something is in the way"
+		why = "Dig out the stump first" if world.harvest.stump_near(Vector2(p.x, p.z), def.footprint().length() / 2.0 + 0.2) else "Something is in the way"
 	if why != "":
 		out["ok"] = false
 		out["why"] = why

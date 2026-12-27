@@ -35,6 +35,7 @@ var crafting: Crafting
 ## What the player has built, and building with the hammer.
 var base: BaseBuilder
 var build_mode: BuildMode
+var house_view: HouseView
 var build_menu: BuildMenu
 ## The action bar, the menu buttons and the hint of the keys (hidden together, `_settle_hud()`).
 var _low_parts: Array[Control] = []
@@ -293,6 +294,8 @@ func _add_quests() -> void:
 	clock.name = "Clock"
 	add_child(clock)
 	clock.setup(world)
+	world.harvest.today = func() -> float: return clock.day + clock.time
+	world.harvest.watcher = player
 	story = Story.new()
 	story.name = "Story"
 	add_child(story)
@@ -439,6 +442,11 @@ func _add_building() -> void:
 	build_mode.name = "BuildMode"
 	add_child(build_mode)
 	build_mode.setup(base, player, camera)
+	house_view = HouseView.new()
+	house_view.name = "HouseView"
+	add_child(house_view)
+	house_view.setup(world, player, base, build_mode)
+	stand_out.houses = house_view
 	build_mode.placed.connect(story.on_placed)
 	build_mode.placed.connect(quests.on_built)
 	build_mode.shows = func(d: BuildPieceDefinition) -> bool: return d.station == "" or story.is_known(d.station) or build_mode.owned(d) > 0

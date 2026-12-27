@@ -13,4 +13,4 @@ tab = "Roofs"
 snap = "roof"
 menu_order = 676
 material = ExtResource("material")
-cost = 8
+cost = 4

@@ -13,6 +13,6 @@ tab = "Foundations"
 snap = "free"
 menu_order = 603
 material = ExtResource("material")
-cost = 6
+cost = 3
 turn_step = 90.0
 solid = false

@@ -22,7 +22,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 93 qu
 | 16 | **Burnt Fields** | Maud Hollins | 9 | Look over the burnt haystack · farm_fields<br>Look over the burnt cart · farm_fields<br>Defeat Goblins ×6 · farm_fields<br>Follow the tracks in the ash · farm_fields | 280 XP, 25 coins, herb_stew ×3 | Maud's Pantry |
 | 17 | **The Scared Rock** | Maud Hollins | 9 | Speak with Grimble | 80 XP | Burnt Fields |
 | 18 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
-| 19 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×24<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
+| 19 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×16<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
 | 20 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
 | 21 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
 | 22 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
@@ -554,7 +554,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 93 qu
 
 - *Accept:* I'll mend it.  ·  *Decline:* Not a carpenter.
 
-**Steps:** Gather block_wood ×24 → Build a fence ×6 → Build gateway rail ×1 → Build a gate ×1
+**Steps:** Gather block_wood ×16 → Build a fence ×6 → Build gateway rail ×1 → Build a gate ×1
 
 **While waiting:** Sheep can count gaps, you know.
 

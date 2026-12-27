@@ -6,7 +6,7 @@ extends Node
 ## A named place entered for the first time.
 signal discovered(place: String)
 
-const REWARD: Dictionary[String, int] = {"tree": 4, "rock": 5, "plant": 3, "loose": 1}
+const REWARD: Dictionary[String, int] = {"tree": 4, "stump": 1, "rock": 5, "plant": 3, "loose": 1}
 const DISCOVERY: int = 20
 const CHECK: float = 0.5
 

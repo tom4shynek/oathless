@@ -705,7 +705,7 @@ QUESTS = {
     ),
     "maud_fence": dict(
         giver="maud", name="Good Fences", level=2, kind="Hollow Farm", chain="maud_sheep", keep=True,
-        objectives=[("gather", "block_wood", 24), ("build", "fence_rail", 6), ("build", "gateway_rail", 1), ("build", "gate_rail", 1)],
+        objectives=[("gather", "block_wood", 16), ("build", "fence_rail", 6), ("build", "gateway_rail", 1), ("build", "gate_rail", 1)],
         rewards=dict(xp=100, coin=15, items={"block_wood": 20}),
         offer=T("The fence. Look at it. My husband built it the year we wed.", "Built it badly, rest him.", "Six rails, a gateway and a gate, round the sheepfold here by the farm. You've a hammer, haven't you?"),
         accept="I'll mend it.", decline="Not a carpenter.",

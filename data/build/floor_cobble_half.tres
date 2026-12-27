@@ -13,5 +13,5 @@ tab = "Foundations"
 snap = "floor"
 menu_order = 727
 material = ExtResource("material")
-cost = 3
+cost = 2
 size = Vector2(3.00, 1.50)

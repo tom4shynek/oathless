@@ -67,7 +67,7 @@ func update() -> void:
 			_bodies.erase(c)
 
 
-## A felled tree leaves a thinner stump, what is gone nothing (0).
+## A felled tree leaves a thinner stump, what is gone nothing (0), what grows again its trunk.
 func set_radius(i: int, radius: float) -> void:
 	if i < 0 or i >= radii.size():
 		return
@@ -77,6 +77,7 @@ func set_radius(i: int, radius: float) -> void:
 		return
 	if radius > 0.0:
 		(shape.shape as CylinderShape3D).radius = radius
+		shape.set_deferred("disabled", false)
 	else:
 		shape.set_deferred("disabled", true)
 
