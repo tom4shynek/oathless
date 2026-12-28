@@ -82,6 +82,7 @@ func _run() -> void:
 	if part in [0, 4]:
 		_test_pause()
 		_test_settings()
+		await _test_debug(world)
 		await _test_sounds(world)
 		await _test_camp_music(world)
 		await _test_night_voices(world)
@@ -3707,6 +3708,89 @@ func _press(to: Node, code: Key) -> void:
 	e.physical_keycode = code
 	e.pressed = true
 	to.call("_unhandled_input", e)
+
+
+## The console and the debug menu: what they run, and the key that opens the console on a Czech and an American keyboard.
+func _test_debug(world: ForestWorld) -> void:
+	var player: Player3D = _add_player(world)
+	var bag: Inventory = player.inventory
+	var c: DebugCommands = DebugCommands.new()
+	c.player = player
+	c.world = world
+	c.clock = WorldClock.new()
+	c.clock.running = false
+	root.add_child(c)
+	c.add_child(c.clock)
+	var wood: int = bag.get_amount("wood")
+	c.run("give=wood*200,iron_sword+9")
+	_check("debug: give as on the command line", bag.get_amount("wood") == wood + 200 and bag.enchant_of("iron_sword") == 9)
+	c.run("give wood 7")
+	c.run("--give=wood*3 --time=night")
+	_check("debug: with spaces, and several with --", bag.get_amount("wood") == wood + 210 and c.clock.is_night())
+	c.run("give=iron_sword+2")
+	var levels: Array = range(bag.all_size()).filter(func(i: int) -> bool: return bag.get_slot(i) != null and bag.get_slot(i).item.id == "iron_sword").map(func(i: int) -> int: return bag.get_slot(i).enchant)
+	_check("debug: only the new sword is enchanted", levels.has(9) and levels.has(2), str(levels))
+	_check("debug: an unknown thing gives nothing, a near name is told", c.run("give=wod").contains("wood") and c.run("give=../wood").begins_with("No item"))
+	var days: Array[int] = []
+	c.clock.new_day.connect(func(day: int) -> void: days.append(day))
+	c.run("time=morning")
+	c.run("day=2")
+	_check("debug: time only goes forward, every new day is told", days == ([1, 2, 3] as Array[int]) and not c.clock.is_night(), str(days))
+	c.run("level=5")
+	_check("debug: a level with its points", player.progression.level == 5 and player.progression.points == 2 + 4 * player.progression.points_per_level)
+	c.run("god")
+	_check("debug: nothing hurts", player.health.invulnerable and not player.health.apply_hit(HitInfo.new(5)))
+	c.run("god")
+	c.run("tp=wolf_territory")
+	_check("debug: to a place, on open ground", player.ground().distance_to(WorldPlaces.centre("wolf_territory")) < 25.0 and world.is_walkable(player.global_position.x, player.global_position.z))
+	for line: String in ["", "nonsense", "give", "time=blue", "tp=nowhere", "spawn=nobody", "speed=0", "level=x", "event=x", "events=x"]:
+		c.run(line)
+	_check("debug: nonsense does nothing", player.progression.level == 5 and player.max_speed == 5.0)
+
+	var console: DebugConsole = DebugConsole.new()
+	console.commands = c
+	root.add_child(console)
+	var key: Callable = func(physical: Key, unicode: int) -> void:
+		var e: InputEventKey = InputEventKey.new()
+		e.physical_keycode = physical
+		e.unicode = unicode
+		e.pressed = true
+		console._input(e)
+	key.call(KEY_SEMICOLON, 0x16F)
+	_check("debug: a Czech u with a ring does not open the console", not console.is_open)
+	key.call(KEY_QUOTELEFT, 0x3B)
+	_check("debug: the key left of 1 does, the game stands still", console.is_open and paused)
+	key.call(KEY_QUOTELEFT, 0x3B)
+	key.call(KEY_SEMICOLON, 0x3B)
+	_check("debug: and the American ;", console.is_open)
+	console.submit("give=wood*1")
+	console._recall(-1)
+	_check("debug: the earlier line comes back", console.line.text == "give=wood*1")
+	console._write("give=iron_swo")
+	console._finish()
+	_check("debug: Tab finishes a name", console.line.text == "give=iron_sword", console.line.text)
+	console.set_open(false)
+	console.allowed = func() -> bool: return false
+	key.call(KEY_QUOTELEFT, 0x3B)
+	_check("debug: closed where it is not allowed", not console.is_open and not paused)
+
+	var menu: DebugMenu = DebugMenu.new()
+	menu.commands = c
+	root.add_child(menu)
+	_press(menu, KEY_F3)
+	_check("debug: F3 shows every item", menu.is_open and menu.slots.size() == DebugCommands.options("give").size(), str(menu.slots.size()))
+	menu.amount = 10
+	wood = bag.get_amount("wood")
+	menu.take(ItemDefinition.by_id("wood"))
+	_check("debug: a click gives as many as chosen", bag.get_amount("wood") == wood + 10)
+	var broken: Array = DebugMenu.BUTTONS.values().reduce(func(a: Array, b: Array) -> Array: return a + b, []).filter(func(b: Array) -> bool: return not DebugCommands.COMMANDS.has(DebugCommands.parse(b[1])[0][0]))
+	_check("debug: every button has its command", broken.is_empty(), str(broken))
+	menu.set_open(false)
+	await process_frame
+	menu.free()
+	console.free()
+	c.free()
+	player.free()
 
 
 func _test_pause() -> void:

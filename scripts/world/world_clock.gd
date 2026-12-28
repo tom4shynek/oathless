@@ -35,12 +35,22 @@ func setup(p_world: ForestWorld) -> void:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	var next: float = time + delta / (DAY_MINUTES * 60.0)
-	time = fmod(next, 1.0)
-	if next >= 1.0:
+	pass_time(delta / (DAY_MINUTES * 60.0))
+
+
+## Goes on by `days` (0.5 = half a day); every new day on the way is told.
+func pass_time(days: float) -> void:
+	time += days
+	while time >= 1.0:
+		time -= 1.0
 		day += 1
 		new_day.emit(day)
 	_apply()
+
+
+## Goes on to the next time it is `part` (0 .. 1) of the day.
+func go_to(part: float) -> void:
+	pass_time(fposmod(part - time, 1.0))
 
 
 ## How dark it is now: 0 by day, 1 at full night.

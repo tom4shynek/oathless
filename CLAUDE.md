@@ -45,6 +45,7 @@ iOS later.
 # ... a new journey without the main story's start (every station stands, the old starting kit): add --unlock-all
 # ... with things in the backpack for trying out (item ids; +N = enchanted, *N = how many): add --give=forestheart_staff,iron_sword+9,enchanting_stone*20
 # ... with every look, companion and glowing thing for the house: add --all-cosmetics (use --saves= too, so that it stays out of the real journeys)
+# In the game (debug builds, or --debug): F3 = debug menu, the key left of 1 (";" on a Czech keyboard) = console: give=wood*200, time=night, tp=wolf_territory, help
 # Open the editor
 /Applications/Godot.app/Contents/MacOS/Godot --path . -e
 # Tests: world, walking, gathering, combat, encampment, maps (exit code 0 = all passed)
@@ -326,6 +327,7 @@ python3 tools/collections/build_collections.py
 - Animals that wander = `SpawnGroup.roam` (m/s); a band that comes for a while (events) = `WildSpawns3D.add_travellers()`. A new happening = a branch in `WorldEvents.start()`; happenings are not saved.
 - New kind of small find = an entry in `WildSiteLayouts.FIRST` or `WildSiteLayouts2.SITES`, then `bake_footprints.gd` if its models are new; `ForestWildSites` finds it room.
 - Node-typed exports set in a `.tscn` need `node_paths=PackedStringArray("prop")` in the node header.
+- Something new to try out by hand = a command in `DebugCommands` (`COMMANDS` + a branch in `_do`), and a line in `DebugMenu.BUTTONS` if it deserves a button.
 - Keep `test_world3d.gd` green; extend it when adding systems it can check.
 - Do not implement systems outside the current sprint's scope.
 - Update `docs/DEVELOPMENT_LOG.md` at the end of every sprint.

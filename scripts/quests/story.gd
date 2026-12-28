@@ -95,6 +95,13 @@ func teach(ids: Array[String]) -> void:
 		changed.emit()
 
 
+## Every station's recipe at once, without a word (trying things out).
+func teach_all() -> void:
+	for id: String in StationDefinition.load_all():
+		known[id] = true
+	changed.emit()
+
+
 ## A piece was put up (BuildMode.placed). The first station of its kind is what a quest waited for.
 func on_placed(rec: Dictionary) -> void:
 	var id: String = (rec["def"] as BuildPieceDefinition).station

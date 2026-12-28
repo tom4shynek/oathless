@@ -104,7 +104,20 @@ func start(kind: String, plan: float = -1.0) -> bool:
 	return ok
 
 
+## Something every half minute (as `--events=fast`), or as usual again.
+func set_fast(on: bool) -> void:
+	_fast = on
+	_next = 30.0 if on else _rng.randf_range(BETWEEN.x, BETWEEN.y)
+	_next_storm = 45.0 if on else _rng.randf_range(STORM_BETWEEN.x, STORM_BETWEEN.y)
+
+
 # ---------------------------------------------------------------- the storm
+
+## The storm is over at once.
+func calm() -> void:
+	_storm_plan = Vector3.ZERO
+	set_storm(0.0)
+
 
 func _weather(delta: float) -> void:
 	if _storm_plan != Vector3.ZERO:

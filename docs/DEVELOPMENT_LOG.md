@@ -1,6 +1,14 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-28 – Debug menu and console
+
+- **F3** = the debug menu (`DebugMenu`): every item to click for (search, kind, how many, enchantment), time, happenings, the hero, enemies, places. **The key left of 1** (";" on a Czech keyboard, "`" on an American one, or any key that writes ";") = the console (`DebugConsole`): Enter runs, up / down = earlier lines, Tab finishes a name, `help` lists all.
+- Both run `DebugCommands` (`scripts/debug/`): `give=wood*200,iron_sword+9` as on the command line (`--give=` goes through the same code), or `give wood 200`. Several commands on a line when they are written with `=` or `--`.
+- Only in debug builds (the editor's Godot is one), elsewhere with `--debug`. What is given is saved with the journey: try things out with `--saves=`. God mode, speed and stopped time are not saved.
+- New: `WorldClock.pass_time()` / `go_to()`, `WorldEvents.calm()` / `set_fast()`, `Progression.reach()`, `Story.teach_all()`.
+
+
 ## 2026-12-28 – The action bar has its own places
 
 - What lies on a key is no longer in the backpack as well: the player's `Inventory` has ten slots behind the backpack's sixty (`bar_count`, `bar_at(key)`, `all_size()`; `size()` stays the backpack). `ToolBelt.slots` only reads them. Counting, crafting, eating and enchanting go through all of them.

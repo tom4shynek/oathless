@@ -49,6 +49,20 @@ func gain(amount: int, reason: String = "") -> void:
 	experience_changed.emit(experience, needed())
 
 
+## Up to level `to` at once, with the points of all the levels between; told once.
+func reach(to: int) -> void:
+	to = mini(to, MAX_LEVEL)
+	if to <= level:
+		return
+	points += points_per_level * (to - level)
+	level = to
+	experience = 0
+	_apply()
+	points_changed.emit(points)
+	level_up.emit(level)
+	experience_changed.emit(experience, needed())
+
+
 func spend(amount: int = 1) -> bool:
 	if points < amount:
 		return false

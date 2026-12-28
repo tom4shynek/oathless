@@ -73,6 +73,9 @@ var waystone: WaystoneTravel
 var story: Story
 var storage_window: StorageWindow
 var sounds: GameSounds
+## For trying things out (F3, the console on the key left of 1); null in a released game without `--debug`.
+var debug_menu: DebugMenu
+var debug_console: DebugConsole
 
 
 func _ready() -> void:
@@ -150,6 +153,7 @@ func _ready() -> void:
 	camera.snap()
 	quests.game_camera = camera
 	_add_building()
+	_add_debug(args)
 	var wishes: WorldSettings = WorldSettings.new()
 	wishes.name = "WorldSettings"
 	add_child(wishes)
@@ -175,20 +179,7 @@ func _ready() -> void:
 		_give_all_cosmetics()
 	for a: String in args:
 		if a.begins_with("--give="):  # things for trying out: --give=forestheart_wand,iron_sword+9,enchanting_stone*20
-			for entry: String in a.substr(7).split(",", false):
-				var id: String = entry.get_slice("+", 0).get_slice("*", 0)
-				var item: ItemDefinition = ItemDefinition.by_id(id)
-				var level: int = entry.get_slice("+", 1).to_int() if entry.contains("+") else 0
-				var many: int = entry.get_slice("*", 1).to_int() if entry.contains("*") else 1
-				if item == null or (level == 0 and many == 1 and player.inventory.has(id)):
-					continue
-				player.inventory.add(item, many)
-				if level > 0:  # the weapon just added is the last plain one of its kind
-					for i: int in range(player.inventory.all_size() - 1, -1, -1):
-						var stack: ItemStack = player.inventory.get_slot(i)
-						if stack != null and stack.item == item and stack.enchant == 0:
-							player.inventory.set_enchant(i, level)
-							break
+			DebugCommands.give(player.inventory, a.substr(7), true)
 		if a.begins_with("--shots="):
 			var tour: Showcase = Showcase.new()
 			tour.setup(self, a.substr(8))
@@ -453,6 +444,37 @@ func _add_building() -> void:
 	_settle_hud()
 
 
+## The debug menu and the console: in debug builds (the editor's Godot is one), elsewhere only with `--debug`.
+func _add_debug(args: PackedStringArray) -> void:
+	if not OS.is_debug_build() and not args.has("--debug"):
+		return
+	var commands: DebugCommands = DebugCommands.new()
+	commands.name = "DebugCommands"
+	commands.player = player
+	commands.world = world
+	commands.clock = clock
+	commands.events = events
+	commands.story = story
+	commands.explored = explored
+	commands.wild = wild
+	commands.camera = camera
+	commands.bands = [enemies, wild, hollow, stag]
+	commands.give_looks = _give_all_cosmetics
+	add_child(commands)
+	var free: Callable = func() -> bool: return not (_loading.visible or pause_menu.is_open or settings_window.is_open)
+	debug_menu = DebugMenu.new()
+	debug_menu.name = "DebugMenu"
+	debug_menu.commands = commands
+	debug_menu.allowed = free
+	add_child(debug_menu)
+	debug_menu.toggled.connect(func(_open: bool) -> void: _settle_hud())
+	debug_console = DebugConsole.new()
+	debug_console.name = "DebugConsole"
+	debug_console.commands = commands
+	debug_console.allowed = free
+	add_child(debug_console)
+
+
 ## A journey from before there was mist on the map: he knows the land round all he has found.
 func _recall() -> void:
 	var start: Vector3 = world.spawn_point()
@@ -568,7 +590,7 @@ func _add_hud() -> void:
 
 ## What of the HUD shows now: nothing low while a window is open or the shelf of the build menu stands there.
 func _settle_hud() -> void:
-	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or settings_window.is_open or journal.is_open or shop_window.is_open)
+	var free: bool = not (character_window.is_open or talent_window.is_open or world_map.is_open or crafting_window.is_open or storage_window.is_open or pause_menu.is_open or settings_window.is_open or journal.is_open or shop_window.is_open or (debug_menu != null and debug_menu.is_open))
 	var shelf: bool = build_mode != null and build_mode.active and not build_mode.single
 	for part: Control in _low_parts:
 		part.modulate.a = 1.0 if free and not shelf else 0.0
