@@ -385,10 +385,10 @@ func is_badly_hurt() -> bool:
 	return health.current < health.max_health * PlayerStats.HURT_SHARE
 
 
-## Eats one of `item` from the inventory. False = not hungry (unhurt), none left or still chewing.
-func eat(item: ItemDefinition) -> bool:
+## Eats one of `item` from the inventory (from its slot `from`, -1 = any). False = not hungry (unhurt), none left or still chewing.
+func eat(item: ItemDefinition, from: int = -1) -> bool:
 	if _dead or item == null or item.heals <= 0 or (_eat_rest > 0.0 and not get_tree().paused) or health.current >= health.max_health \
-			or not inventory.remove(item.id):
+			or not (inventory.remove(item.id) if from < 0 else inventory.remove_at(from)):
 		return false
 	_eat_rest = EAT_PAUSE
 	var healed: int = roundi(item.heals * stats.scale(Stats.FOOD))

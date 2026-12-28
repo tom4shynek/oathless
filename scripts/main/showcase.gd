@@ -429,7 +429,7 @@ func _enchanting() -> void:
 	window._on_hovered(window.bag_slot(inv.slot_of("enchanting_stone")), true)
 	await _frames(20)
 	await _save("enchanting_4_stone_card")
-	window._hold(ItemDefinition.by_id("iron_sword"))
+	window._hold(inv.slot_of("iron_sword"))
 	window.tip.hide_card()
 	window.set_open(false)
 	await _frames(10)
@@ -1195,7 +1195,7 @@ func _ui() -> void:
 			if stack != null and stack.item.equipment != null and (stack.item.id.begins_with(set_id) or not stack.item.equipment.slot in ["head", "chest", "legs", "feet", "hands", "shield"]):
 				player.equipment.equip_from(i)
 		if set_id == "forest_guardian":
-			window._hold(load("res://data/items/guardian_blade.tres"))
+			window._hold(player.inventory.slot_of("guardian_blade"))
 		await _frames(30)
 		await _save("wearing_%s" % set_id)
 	for i: int in player.inventory.size():

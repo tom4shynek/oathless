@@ -58,8 +58,9 @@ func has_room(r: RecipeDefinition, count: int = 1) -> bool:
 		return true
 	var after: Inventory = Inventory.new()
 	after.slot_count = inventory.size()
+	after.bar_count = inventory.bar_count
 	after._resize()
-	for i: int in inventory.size():
+	for i: int in inventory.all_size():
 		var stack: ItemStack = inventory.get_slot(i)
 		if stack != null:
 			after.put(i, ItemStack.new(stack.item, stack.amount))

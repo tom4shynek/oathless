@@ -23,7 +23,7 @@ func _ready() -> void:
 func setup(tools: ToolBelt, inventory: Inventory) -> void:
 	_tools = tools
 	_inventory = inventory
-	for i: int in tools.slots.size():
+	for i: int in tools.size():
 		var slot: ItemSlot = SLOT_SCENE.instantiate() as ItemSlot
 		slot.index = i
 		slot.group = "bar"
@@ -61,13 +61,11 @@ func _on_slot_clicked(slot: ItemSlot) -> void:
 
 func _refresh() -> void:
 	for i: int in _slots.size():
-		var item: ItemDefinition = _tools.slots[i]
-		var many: int = 1
-		if item != null and _inventory != null:
-			many = _inventory.get_amount(item.id) if item.max_stack > 1 else _arrows() if item.weapon != null and item.weapon.is_bow() else 1
-		_slots[i].show_item(item, many, _inventory.enchant_of(item.id) if item != null and _inventory != null else 0)
-		_slots[i].set_selected(i == _tools.selected and item != null)
-		_slots[i].set_available(_tools.is_available(i))
+		var stack: ItemStack = _tools.stack_at(i)
+		_slots[i].show_stack(stack)
+		if stack != null and stack.item.weapon != null and stack.item.weapon.is_bow():
+			_slots[i].show_item(stack.item, _arrows(), stack.enchant)
+		_slots[i].set_selected(i == _tools.selected and stack != null)
 
 
 ## A bow shows how many arrows there are for it.

@@ -184,7 +184,7 @@ func _ready() -> void:
 					continue
 				player.inventory.add(item, many)
 				if level > 0:  # the weapon just added is the last plain one of its kind
-					for i: int in range(player.inventory.size() - 1, -1, -1):
+					for i: int in range(player.inventory.all_size() - 1, -1, -1):
 						var stack: ItemStack = player.inventory.get_slot(i)
 						if stack != null and stack.item == item and stack.enchant == 0:
 							player.inventory.set_enchant(i, level)

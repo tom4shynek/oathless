@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 
 
 func _has_enchanted() -> bool:
-	for i: int in player.inventory.size():
+	for i: int in player.inventory.all_size():
 		var s: ItemStack = player.inventory.get_slot(i)
 		if s != null and s.enchant > 0:
 			return true

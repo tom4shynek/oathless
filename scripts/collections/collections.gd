@@ -54,7 +54,7 @@ func catch_up(log: QuestLog = null) -> void:
 	_quiet = true
 	for place: String in _rewards.seen:
 		_count("places", _places.get(place, ""), 1)
-	for i: int in _player.inventory.size():
+	for i: int in _player.inventory.all_size():
 		var stack: ItemStack = _player.inventory.get_slot(i)
 		if stack != null:
 			_count("treasures", stack.item.id, 1)

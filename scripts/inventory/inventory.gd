@@ -3,6 +3,8 @@ extends Node
 ## The player's inventory (GDD §6.1): a fixed number of slots, each empty or
 ## holding one ItemStack. Stackable items fill existing stacks first, then
 ## empty slots, up to ItemDefinition.max_stack (tools have max_stack 1).
+## Behind the backpack's slots (0 .. size() - 1) lie the action bar's own (`bar_at(key)`, only the player has them): a thing
+## is on a key or in the backpack, never in both. Counting, adding and taking go through all of them.
 ##
 ## The single place items are stored – pickups add here, the HUD and the
 ## tool belt read from here. UI only listens to the signals below.
@@ -18,6 +20,8 @@ signal changed(item_id: String, total: int)
 signal enchanted(index: int, item: ItemDefinition, level: int)
 
 @export var slot_count: int = 24
+## Keys of the action bar (0 = a chest).
+@export var bar_count: int = 0
 ## Put into the inventory when it starts (one of each; repeat for more).
 @export var starting_items: Array[ItemDefinition] = []
 
@@ -35,8 +39,47 @@ func _ready() -> void:
 			add(item, 1)
 
 
+## Places in the backpack (without the action bar).
 func size() -> int:
+	return slot_count
+
+
+## All places: the backpack, then the action bar.
+func all_size() -> int:
 	return _slots.size()
+
+
+## The slot of a key of the action bar.
+func bar_at(key: int) -> int:
+	return slot_count + key
+
+
+func is_on_bar(index: int) -> bool:
+	return index >= slot_count and index < _slots.size()
+
+
+## May `item` lie in this slot? (Anything in the backpack, only what can be used on a key.)
+func takes(index: int, item: ItemDefinition) -> bool:
+	return index >= 0 and index < _slots.size() and (index < slot_count or ToolBelt.accepts(item))
+
+
+## The first empty place of the backpack, -1 = it is full.
+func free_place() -> int:
+	var at: int = _slots.find(null)
+	return at if at < slot_count else -1
+
+
+## The free key a new weapon, tool or food takes by itself, -1 = none (or it lies on one already).
+func _key_for(item: ItemDefinition) -> int:
+	if item.weapon == null and item.heals <= 0:
+		return -1
+	var free: int = -1
+	for i: int in range(slot_count, _slots.size()):
+		if _slots[i] == null:
+			free = i if free < 0 else free
+		elif _slots[i].item.id == item.id:
+			return -1
+	return free
 
 
 ## The stack in a slot, or null if the slot is empty.
@@ -58,10 +101,11 @@ func has(item_id: String, amount: int = 1) -> bool:
 
 ## How many more of `item` fit.
 func space_for(item: ItemDefinition) -> int:
-	var space: int = 0
-	for stack: ItemStack in _slots:
+	var space: int = item.max_stack if _key_for(item) >= 0 else 0
+	for i: int in _slots.size():
+		var stack: ItemStack = _slots[i]
 		if stack == null:
-			space += item.max_stack
+			space += item.max_stack if i < slot_count else 0
 		elif stack.item.id == item.id:
 			space += stack.space_left()
 	return space
@@ -76,19 +120,23 @@ func add(item: ItemDefinition, amount: int = 1) -> int:
 	if item == null or amount <= 0:
 		return amount
 	var left: int = amount
-	for i: int in _slots.size():  # top up existing stacks first
+	for k: int in _slots.size():  # top up existing stacks first, the one on a key before the others
+		var i: int = (k + slot_count) % _slots.size()
 		var stack: ItemStack = _slots[i]
 		if left > 0 and stack != null and stack.item.id == item.id and stack.space_left() > 0:
 			var moved: int = mini(left, stack.space_left())
 			stack.amount += moved
 			left -= moved
 			slot_changed.emit(i)
-	for i: int in _slots.size():  # then open new stacks in empty slots
-		if left > 0 and _slots[i] == null:
-			var moved: int = mini(left, item.max_stack)
-			_slots[i] = ItemStack.new(item, moved)
-			left -= moved
-			slot_changed.emit(i)
+	while left > 0:  # then open new stacks in empty slots
+		var key: int = _key_for(item)
+		var i: int = key if key >= 0 else free_place()
+		if i < 0:
+			break
+		var moved: int = mini(left, item.max_stack)
+		_slots[i] = ItemStack.new(item, moved)
+		left -= moved
+		slot_changed.emit(i)
 	var added: int = amount - left
 	if added > 0:
 		var total: int = get_amount(item.id)
@@ -97,25 +145,48 @@ func add(item: ItemDefinition, amount: int = 1) -> int:
 	return left
 
 
-## Takes `amount` away (last stacks first) if there is enough. Returns false
-## (and changes nothing) otherwise.
+## Takes `amount` away if there is enough: from the action bar first, then the last stacks; of weapons the least enchanted,
+## those in the backpack first. Returns false (and changes nothing) otherwise.
 func remove(item_id: String, amount: int = 1) -> bool:
 	if amount <= 0 or get_amount(item_id) < amount:
 		return false
 	var left: int = amount
+	var order: Array[int] = []
 	for i: int in range(_slots.size() - 1, -1, -1):
-		var stack: ItemStack = _slots[i]
-		if left > 0 and stack != null and stack.item.id == item_id:
-			var moved: int = mini(left, stack.amount)
-			stack.amount -= moved
+		if _slots[i] != null and _slots[i].item.id == item_id:
+			order.append(i)
+	if _slots[order[0]].item.weapon != null:
+		order.sort_custom(func(a: int, b: int) -> bool:
+			return _slots[a].enchant < _slots[b].enchant or (_slots[a].enchant == _slots[b].enchant and a < b))
+	for i: int in order:
+		if left > 0 and _slots[i] != null:
+			var moved: int = mini(left, _slots[i].amount)
 			left -= moved
-			if stack.amount == 0:
-				_slots[i] = null
-			slot_changed.emit(i)
+			_lessen(i, moved)
+			while left > 0 and is_on_bar(i) and _slots[i] != null:  # the key was filled up from the backpack
+				moved = mini(left, _slots[i].amount)
+				left -= moved
+				_lessen(i, moved)
 	var total: int = get_amount(item_id)
 	item_removed.emit(item_id, amount, total)
 	changed.emit(item_id, total)
 	return true
+
+
+## A slot loses `amount`. A key that ran out is filled up with the next stack of the same from the backpack.
+func _lessen(index: int, amount: int) -> void:
+	var stack: ItemStack = _slots[index]
+	stack.amount -= amount
+	if stack.amount == 0:
+		_slots[index] = null
+		if is_on_bar(index) and stack.item.weapon == null:
+			for i: int in range(slot_count - 1, -1, -1):
+				if _slots[i] != null and _slots[i].item.id == stack.item.id:
+					_slots[index] = _slots[i]
+					_slots[i] = null
+					slot_changed.emit(i)
+					break
+	slot_changed.emit(index)
 
 
 ## Puts a stack (or null = nothing) into a slot, replacing what was there.
@@ -130,12 +201,18 @@ func put(index: int, stack: ItemStack) -> void:
 			changed.emit(s.item.id, get_amount(s.item.id))
 
 
-## Drags a stack onto another slot: joins the same items, otherwise swaps the two.
+## Drags a stack onto another slot: joins the same items, otherwise swaps the two. What can't lie on a key stays where it
+## is: a thing from the bar let go on it goes to a free place beside.
 func move(from: int, to: int) -> void:
 	var a: ItemStack = get_slot(from)
-	if a == null or from == to or to < 0 or to >= _slots.size():
+	if a == null or from == to or not takes(to, a.item):
 		return
 	var b: ItemStack = _slots[to]
+	if b != null and not takes(from, b.item):
+		to = free_place()
+		if to < 0:
+			return
+		b = null
 	if b != null and b.item.id == a.item.id and b.space_left() > 0:
 		var moved: int = mini(a.amount, b.space_left())
 		b.amount += moved
@@ -149,7 +226,7 @@ func move(from: int, to: int) -> void:
 	slot_changed.emit(to)
 
 
-## The enchantment of an item the player has: the best of his stacks of it (the hand and the action bar know items, not slots).
+## The enchantment of an item the player has: the best of his stacks of it.
 func enchant_of(item_id: String) -> int:
 	var best: int = 0
 	for stack: ItemStack in _slots:
@@ -204,10 +281,7 @@ func remove_at(index: int, amount: int = 1) -> bool:
 	var stack: ItemStack = get_slot(index)
 	if stack == null or amount <= 0 or stack.amount < amount:
 		return false
-	stack.amount -= amount
-	if stack.amount == 0:
-		_slots[index] = null
-	slot_changed.emit(index)
+	_lessen(index, amount)
 	var total: int = get_amount(stack.item.id)
 	item_removed.emit(stack.item.id, amount, total)
 	changed.emit(stack.item.id, total)
@@ -223,7 +297,9 @@ func hand_over(index: int, to: Inventory, at: int = -1) -> bool:
 	var there: ItemStack = to.get_slot(at)
 	if at < 0:
 		if stack.enchant > 0 or stack.item.max_stack == 1:  # a weapon goes whole, its enchantment with it
-			at = to._slots.find(null)
+			at = maxi(to._key_for(stack.item), -1)
+			if at < 0:
+				at = to.free_place()
 			if at < 0:
 				return false
 		else:
@@ -261,7 +337,7 @@ func _went(index: int, stack: ItemStack) -> void:
 ## Puts half of a stack into the first empty slot.
 func split(index: int) -> bool:
 	var stack: ItemStack = get_slot(index)
-	var free: int = _slots.find(null)
+	var free: int = free_place()
 	if stack == null or stack.amount < 2 or free < 0:
 		return false
 	var half: int = stack.amount / 2
@@ -272,13 +348,13 @@ func split(index: int) -> bool:
 	return true
 
 
-## Joins stacks and orders them: weapons and tools, things to wear, food, the rest by kind and name.
+## Joins the backpack's stacks and orders them (the action bar stays): weapons and tools, things to wear, food, the rest by kind and name.
 func sort() -> void:
 	const ORDER: PackedStringArray = ["weapon", "tool", "equipment", "food", "potion", "quest", "resource", "material", "plant", "station", "furniture", "light", "decoration", "build"]
 	var totals: Dictionary[String, int] = {}
 	var items: Array[ItemDefinition] = []
 	var levels: Dictionary[String, Array] = {}  # enchanted weapons keep their level, the best first
-	for s: ItemStack in _slots:
+	for s: ItemStack in _slots.slice(0, slot_count):
 		if s != null:
 			if s.enchant > 0:
 				var l: Array = levels.get_or_add(s.item.id, [])
@@ -292,7 +368,8 @@ func sort() -> void:
 		if ka != kb:
 			return ka < kb
 		return a.rarity > b.rarity if a.rarity != b.rarity else a.display_name < b.display_name)
-	_slots.fill(null)
+	for i: int in slot_count:
+		_slots[i] = null
 	var at: int = 0
 	for item: ItemDefinition in items:
 		var left: int = totals[item.id]
@@ -302,12 +379,12 @@ func sort() -> void:
 			_slots[at] = ItemStack.new(item, mini(left, item.max_stack), int(l.pop_back()) if not l.is_empty() else 0)
 			left -= _slots[at].amount
 			at += 1
-	for i: int in _slots.size():
+	for i: int in slot_count:
 		slot_changed.emit(i)
 
 
 func free_slots() -> int:
-	return _slots.count(null)
+	return _slots.slice(0, slot_count).count(null)
 
 
 ## Any stored definition with this id (for icons / names).
@@ -319,19 +396,23 @@ func get_item(item_id: String) -> ItemDefinition:
 
 
 func save_state() -> Dictionary:
-	return {"slots": _slots.map(func(s: ItemStack) -> Array:
-		return [] if s == null else [s.item.id, s.amount, s.enchant] if s.enchant > 0 else [s.item.id, s.amount])}
+	var all: Array = _slots.map(func(s: ItemStack) -> Array:
+		return [] if s == null else [s.item.id, s.amount, s.enchant] if s.enchant > 0 else [s.item.id, s.amount])
+	return {"slots": all} if bar_count == 0 else {"slots": all.slice(0, slot_count), "bar": all.slice(slot_count)}
 
 
+## (A journey from before the action bar had its own places has no "bar": ToolBelt.load_state() moves its things there.)
 func load_state(state: Dictionary) -> void:
 	var ids: Dictionary[String, bool] = {}
 	for s: ItemStack in _slots:
 		if s != null:
 			ids[s.item.id] = true
 	_slots.fill(null)
-	var saved: Array = state.get("slots", [])
+	var saved: Array = (state.get("slots", []) as Array).slice(0, slot_count)
+	saved.resize(slot_count)
+	saved.append_array(state.get("bar", []))
 	for i: int in mini(saved.size(), _slots.size()):
-		var entry: Array = saved[i] as Array
+		var entry: Array = saved[i] if saved[i] != null else []
 		var item: ItemDefinition = ItemDefinition.by_id(str(entry[0])) if entry.size() >= 2 else null
 		if item != null and int(entry[1]) > 0:
 			var level: int = clampi(int(entry[2]), 0, ItemDefinition.MAX_ENCHANT) if entry.size() > 2 and item.enchantable() else 0
@@ -344,5 +425,6 @@ func load_state(state: Dictionary) -> void:
 
 
 func _resize() -> void:
-	if _slots.size() != slot_count:
-		_slots.resize(maxi(slot_count, 0))
+	slot_count = maxi(slot_count, 0)
+	if _slots.size() != slot_count + bar_count:
+		_slots.resize(slot_count + bar_count)

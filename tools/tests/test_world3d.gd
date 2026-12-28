@@ -1374,7 +1374,7 @@ func _add_player(world: ForestWorld) -> Player3D:
 
 
 func _slot_of(inventory: Inventory, id: String) -> int:
-	for i: int in inventory.size():
+	for i: int in inventory.all_size():
 		if inventory.get_slot(i) != null and inventory.get_slot(i).item.id == id:
 			return i
 	return -1
@@ -1407,10 +1407,11 @@ func _test_backpack(world: ForestWorld) -> void:
 	_check("half a stack goes to a free slot", inv.get_slot(at).amount == 15 and inv.get_amount("wood") == 30)
 	inv.move(at, 50)
 	_check("a stack moves to another slot", inv.get_slot(at) == null and inv.get_slot(50).amount == 15)
+	var first: String = inv.get_slot(0).item.id
 	inv.move(0, 50)
-	_check("two different things trade places", inv.get_slot(0).item.id == "wood" and inv.get_slot(50).item.id == "short_sword")
+	_check("two different things trade places", inv.get_slot(0).item.id == "wood" and inv.get_slot(50).item.id == first)
 	inv.sort()
-	_check("sorting joins stacks, weapons first", inv.get_slot(0).item.category == "weapon" and inv.get_slot(_slot_of(inv, "wood")).amount == 30)
+	_check("sorting joins stacks, things to wear before wood", inv.get_slot(0).item.category == "equipment" and inv.get_slot(_slot_of(inv, "wood")).amount == 30)
 	var skeleton: Skeleton3D = player.find_child("Skeleton3D", true, false) as Skeleton3D
 	var speed: float = player.speed()
 	for id: String in LIGHT_RARE:
@@ -1447,7 +1448,9 @@ func _test_backpack(world: ForestWorld) -> void:
 	player.gatherer.use_slot(0)
 	_check("a key takes the new weapon in hand", belt.selected_item().id == "iron_sword" and player.held_tool() != null)
 	belt.bind(0, null)
-	_check("a cleared key empties the hand", belt.selected_item() == null and not player.gatherer.swing())
+	_check("a cleared key: the sword lies in the backpack, the hand takes the next weapon", belt.slots[0] == null and not inv.is_on_bar(inv.slot_of("iron_sword"))
+		and belt.selected_item() != null and belt.selected_item().id != "iron_sword", str(belt.selected))
+	_bar_places(player)
 	var berries: int = inv.get_amount("wild_berry")
 	player.health.reset()
 	player.gatherer.use_slot(4)
@@ -2013,6 +2016,55 @@ func _test_prowess(world: ForestWorld, player: Player3D) -> void:
 	await physics_frame
 
 
+## A thing lies on a key or in the backpack, never in both; what a key can't hold stays off it; old journeys move over.
+func _bar_places(player: Player3D) -> void:
+	var inv: Inventory = player.inventory
+	var belt: ToolBelt = player.tools
+	var in_bag: Callable = func(id: String) -> int:
+		var n: int = 0
+		for i: int in inv.size():
+			n += inv.get_slot(i).amount if inv.get_slot(i) != null and inv.get_slot(i).item.id == id else 0
+		return n
+	_check("what is on a key is not in the backpack", in_bag.call("stone_axe") == 0 and inv.get_amount("stone_axe") == 1 and in_bag.call("wild_berry") == 0 and in_bag.call("iron_sword") == 1)
+	var free: int = inv.free_slots()
+	belt.bind(0, _item("iron_sword"))
+	_check("... it frees a place there", inv.free_slots() == free + 1 and belt.slots[0] == _item("iron_sword") and inv.get_amount("iron_sword") == 1)
+	var wood: int = _slot_of(inv, "wood")
+	inv.move(wood, inv.bar_at(0))
+	_check("wood can't lie on a key", inv.get_slot(wood).item.id == "wood" and belt.slots[0] == _item("iron_sword"))
+	inv.move(inv.bar_at(0), wood)
+	_check("a sword let go on wood goes beside it", inv.get_slot(wood).item.id == "wood" and belt.slots[0] == null and in_bag.call("iron_sword") == 1)
+	inv.set_enchant(inv.slot_of("iron_sword"), 4)
+	inv.add(_item("iron_sword"))
+	belt.bind(0, null)
+	belt.bind(0, _item("iron_sword"))
+	belt.select(0)
+	_check("the hand knows which of two swords it holds", belt.held_enchant() == 4 and inv.get_amount("iron_sword") == 2, "+%d" % belt.held_enchant())
+	inv.remove("iron_sword")
+	_check("of two swords the plain one is used up", inv.get_amount("iron_sword") == 1 and inv.enchant_of("iron_sword") == 4 and belt.held_enchant() == 4)
+	var stew: ItemDefinition = _item("roasted_meat") if ResourceLoader.exists("res://data/items/roasted_meat.tres") else _item("herb_stew")
+	inv.add(stew, stew.max_stack + 2)
+	var key: int = belt.slots.find(stew)
+	var full: bool = key >= 0 and belt.stack_at(key).amount == stew.max_stack and in_bag.call(stew.id) == 2
+	inv.remove(stew.id, stew.max_stack)
+	_check("food takes a key, the rest the backpack; an empty key fills up from there", full and belt.stack_at(key) != null and belt.stack_at(key).amount == 2 and in_bag.call(stew.id) == 0)
+	inv.remove(stew.id, 2)
+	var total: int = inv.get_amount("wood")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify({"inventory": inv.save_state(), "tools": belt.save_state()}))
+	inv.load_state(saved["inventory"])
+	belt.load_state(saved["tools"])
+	_check("saved and loaded: the same keys, the same hand", belt.slots[0] == _item("iron_sword") and belt.held_enchant() == 4 and in_bag.call("iron_sword") == 0 and inv.get_amount("wood") == total)
+	var old: Array = saved["inventory"]["slots"]  # as it was saved before: everything in the backpack, the keys only names
+	for entry: Array in saved["inventory"]["bar"]:
+		if not entry.is_empty():
+			old[old.find([])] = entry
+	inv.load_state({"slots": old})
+	belt.load_state(saved["tools"])
+	_check("an old journey: what the keys named moves onto them, nothing is lost or doubled", belt.slots[0] == _item("iron_sword") and belt.held_enchant() == 4 and in_bag.call("iron_sword") == 0
+		and inv.get_amount("iron_sword") == 1 and inv.get_amount("stone_axe") == 1 and in_bag.call("stone_axe") == 0 and inv.get_amount("wood") == total)
+	belt.bind(0, null)
+
+
 ## The backpack and the talents as the player uses them: keys, dragging with the mouse, right click, learning.
 func _test_windows(world: ForestWorld) -> void:
 	root.size = Vector2i(1920, 1080)
@@ -2040,6 +2092,11 @@ func _test_windows(world: ForestWorld) -> void:
 	_check("a hood dragged onto the chest is not", player.equipment.get_item("chest") == _item("scout_armor_tunic") and player.inventory.has("scout_armor_hood"))
 	await _drag(bag.bar.slot_view(0), bag.bar.slot_view(7))
 	_check("the sword dragged to key 8 sits there", player.tools.slots[7] == _item("short_sword") and player.tools.slots[0] == null)
+	var empty: int = player.inventory.free_place()
+	await _drag(bag.bar.slot_view(7), bag.bag_slot(empty))
+	_check("... dragged into the backpack it lies there and not on the bar", player.tools.slots[7] == null and bag.bag_slot(empty).item == _item("short_sword") and bag.bar.slot_view(7).item == null)
+	await _drag(bag.bag_slot(empty), bag.bar.slot_view(7))
+	_check("... and back on the bar it is gone from the backpack", player.tools.slots[7] == _item("short_sword") and bag.bag_slot(empty).item == null and player.inventory.get_amount("short_sword") == 1)
 	var hood: ItemSlot = bag.bag_slot(_slot_of(player.inventory, "scout_armor_hood"))
 	bag._on_hovered(hood, true)
 	_check("the card tells what the hood does", bag.tip.visible and bag.tip.text().contains("+4 Defense") and bag.tip.text().contains("Critical"))
@@ -2581,17 +2638,23 @@ func _test_crafting(world: ForestWorld) -> void:
 				line.append("set of " + made.id)
 	_check("60 pieces of armour, each tier made from the one before, the epic at the altar", line.is_empty(), ", ".join(line))
 	while player.inventory.free_slots() > 0:
-		player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
+		player.inventory.put(player.inventory.free_place(), ItemStack.new(_item("pine_cone"), 1))
+	while player.tools.slots.has(null):
+		player.inventory.put(player.inventory.bar_at(player.tools.slots.find(null)), ItemStack.new(_item("bear_claw_dagger"), 1))
 	var cape: RecipeDefinition = crafting.recipe("copper_dagger")
 	player.inventory.remove("pine_cone", 3)
 	player.inventory.add(_item("copper_ingot"), 50 - player.inventory.get_amount("copper_ingot"))  # a full stack of 50
 	player.inventory.add(_item("leather"), 2)
 	player.inventory.add(_item("wood"), 5)
-	player.inventory.put(player.inventory._slots.find(null), ItemStack.new(_item("pine_cone"), 1))
+	player.inventory.put(player.inventory.free_place(), ItemStack.new(_item("pine_cone"), 1))
 	_check("a full backpack makes nothing and loses nothing", crafting.times(cape) == 2 and not crafting.craft(cape) and player.inventory.get_amount("copper_ingot") == 50)
 	player.inventory.remove("leather", 1)
 	_check("... unless the materials leave a place", crafting.craft(cape) and player.inventory.has("copper_dagger"))
 	player.inventory.remove("pine_cone", player.inventory.get_amount("pine_cone"))
+	player.inventory.remove("bear_claw_dagger", player.inventory.get_amount("bear_claw_dagger"))
+	player.inventory.remove("copper_dagger")
+	player.inventory.add(_item("copper_dagger"))
+	_check("... or a key is free for it", player.tools.slots.has(_item("copper_dagger")))
 
 	var window: CraftingWindow = CraftingWindow.new()
 	root.add_child(window)
@@ -2784,13 +2847,14 @@ func _test_enchanting(world: ForestWorld) -> void:
 	var inv: Inventory = player.inventory
 	var stone: ItemDefinition = ItemDefinition.by_id("enchanting_stone")
 	var sword: ItemDefinition = ItemDefinition.by_id("iron_sword")
-	for i: int in inv.size():
+	var had: Array[ItemDefinition] = player.tools.slots
+	for i: int in inv.all_size():
 		inv.put(i, null)
 	inv.put(0, ItemStack.new(stone, 12))
 	inv.put(5, ItemStack.new(sword, 1))
 	inv.put(6, ItemStack.new(ItemDefinition.by_id("wood"), 3))
 	var axe: ItemDefinition = null
-	for item: ItemDefinition in player.tools.slots:
+	for item: ItemDefinition in had:
 		if item != null and item.weapon != null and item.weapon.kind == "tool":
 			axe = item
 	inv.put(7, ItemStack.new(axe, 1) if axe != null else null)
@@ -4082,6 +4146,8 @@ func _test_carried_things(world: ForestWorld) -> void:
 	if sword < 0:
 		inv.add(_item("iron_sword"), 1)
 		sword = inv.slot_of("iron_sword")
+	player.tools.bind(player.tools.slots.find(_item("iron_sword")), null)  # off the bar: a chest takes what is in the backpack
+	sword = inv.slot_of("iron_sword")
 	inv.set_enchant(sword, 3)
 	var stones: int = inv.get_amount("stone")
 	for i: int in 20:
@@ -4605,7 +4671,7 @@ func _test_story(world: ForestWorld) -> void:
 	_check("without the story every station's recipe is known", story.is_built("furnace") and made_at_bench.call("furnace") and made_at_bench.call("arcane_station"))
 	story.begin()
 	var only_berries: bool = true
-	for i: int in player.inventory.size():
+	for i: int in player.inventory.all_size():
 		var st: ItemStack = player.inventory.get_slot(i)
 		only_berries = only_berries and (st == null or st.item.id == "wild_berry")
 	_check("a new journey: nothing but berries, no station; only fire and bench are known, made by hand", only_berries and stations.stations.is_empty()
