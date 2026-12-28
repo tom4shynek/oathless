@@ -59,7 +59,7 @@ func begin() -> void:
 	enabled = true
 	built.clear()
 	known.clear()
-	for i: int in player.inventory.size():
+	for i: int in player.inventory.all_size():
 		var stack: ItemStack = player.inventory.get_slot(i)
 		if stack != null and not KEPT.has(stack.item.id):
 			player.inventory.remove_at(i, stack.amount)

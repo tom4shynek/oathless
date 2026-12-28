@@ -65,6 +65,7 @@ func setup(p_player: Player3D) -> void:
 	player.equipment.changed.connect(_refresh_worn)
 	player.wardrobe.changed.connect(_paint_tabs)
 	player.tools.tool_changed.connect(func(_i: int, _item: ItemDefinition) -> void: _refresh_worn())
+	player.tools.slots_changed.connect(_refresh_hand)
 	player.stats.changed.connect(_refresh_stats)
 	player.health.health_changed.connect(func(_c: int, _m: int) -> void: _refresh_stats())
 	player.inventory.slot_changed.connect(_refresh_bag)
@@ -77,8 +78,9 @@ func worn_slot(place: String) -> ItemSlot:
 	return _worn[place]
 
 
+## The slot that shows place `index` of the inventory: in the backpack or on the action bar.
 func bag_slot(index: int) -> ItemSlot:
-	return _bag[index]
+	return bar.slot_view(index - _bag.size()) if index >= _bag.size() else _bag[index]
 
 
 ## The two pages: 0 = Character and Backpack, 1 = Cosmetics.
@@ -323,9 +325,12 @@ func _draw_stage(stage: Control) -> void:
 func _refresh_worn() -> void:
 	for place: String in _worn:
 		_worn[place].show_item(player.equipment.get_item(place))
-	var held: ItemDefinition = player.tools.selected_item()
-	_hand.show_item(held, 1, player.inventory.enchant_of(held.id) if held != null else 0)
+	_refresh_hand()
 	_refresh_stats()
+
+
+func _refresh_hand() -> void:
+	_hand.show_item(player.tools.selected_item(), 1, player.tools.held_enchant())
 
 
 func _refresh_bag(index: int) -> void:
@@ -392,7 +397,7 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 		"worn":
 			hint = "Right click – take off"
 		"bar":
-			hint = "Right click – clear the key"
+			hint = "Right click – back to the backpack"
 		"bag":
 			hint = "Drag onto a weapon – enchant it" if slot.item.enchant_power > 0 else "Right click – what to do with it"
 	tip.show_item(slot.item, slot.get_global_rect(), player.equipment, player.tools, slot.group == "worn" or slot.group == "hand", hint, _enchant_in(slot))
@@ -401,29 +406,25 @@ func _on_hovered(slot: ItemSlot, on: bool) -> void:
 func _on_dropped(from: ItemSlot, to: ItemSlot) -> void:
 	tip.hide_card()
 	if _enchants(from, to):
-		player.inventory.enchant(from.index, _bag_index(to))
+		player.inventory.enchant(from.index, _place_of(to))
 		to.pop()
 		return
 	match [from.group, to.group]:
 		["bag", "bag"]:
 			player.inventory.move(from.index, to.index)
+		["bag", "bar"], ["bar", "bag"], ["bar", "bar"]:
+			player.inventory.move(_place_of(from), _place_of(to))
 		["bag", "worn"]:
 			player.equipment.equip_from(from.index, to.place)
-		["bag", "bar"]:
-			player.tools.bind(to.index, from.item)
 		["bag", "hand"]:
-			_hold(from.item)
+			_hold(from.index)
 		["worn", "bag"]:
 			if to.item != null and player.equipment.fits(to.item, from.place):
 				player.equipment.equip_from(to.index, from.place)
 			else:
 				player.equipment.unequip(from.place, to.index)
-		["bar", "bar"]:
-			player.tools.bind(to.index, from.item)
 		["bar", "hand"]:
 			player.tools.select(from.index)
-		["bar", "bag"]:
-			player.tools.bind(from.index, null)
 	to.pop()
 
 
@@ -480,9 +481,9 @@ func _on_menu(what: String) -> void:
 		"wear":
 			player.equipment.equip_from(_menu_slot)
 		"hold":
-			_hold(stack.item)
+			_hold(_menu_slot)
 		"eat":
-			player.eat(stack.item)
+			player.eat(stack.item, _menu_slot)
 		"build":
 			menu.close()
 			set_open(false)
@@ -505,31 +506,35 @@ func _on_menu(what: String) -> void:
 func _enchants(from: ItemSlot, to: ItemSlot) -> bool:
 	if from.group != "bag" or from.item == null or from.item.enchant_power <= 0 or to.item == null or to.group == "worn":
 		return false
-	return player.inventory.can_enchant(from.index, _bag_index(to))
+	return player.inventory.can_enchant(from.index, _place_of(to))
 
 
 ## The same for a slot that only knows the item it shows (the hand, the bar).
 func _enchants_held(item: ItemDefinition, to: ItemSlot) -> bool:
 	return item.enchant_power > 0 and to.item != null and to.item.enchantable() \
-		and player.inventory.enchant_of(to.item.id) < ItemDefinition.MAX_ENCHANT
+		and _enchant_in(to) < ItemDefinition.MAX_ENCHANT
 
 
-## Where in the backpack the weapon of a slot lies.
-func _bag_index(slot: ItemSlot) -> int:
-	return slot.index if slot.group == "bag" else player.inventory.slot_of(slot.item.id) if slot.item != null else -1
+## Which place of the inventory a slot shows (backpack, action bar, hand).
+func _place_of(slot: ItemSlot) -> int:
+	return slot.index if slot.group == "bag" else player.inventory.bar_at(slot.index if slot.group == "bar" else player.tools.selected)
 
 
 ## How far the weapon in a slot is enchanted.
 func _enchant_in(slot: ItemSlot) -> int:
 	if slot.item == null or slot.group == "worn":
 		return 0
-	var at: int = _bag_index(slot)
-	return player.inventory.get_slot(at).enchant if at >= 0 and player.inventory.get_slot(at) != null else 0
+	var stack: ItemStack = player.inventory.get_slot(_place_of(slot))
+	return stack.enchant if stack != null else 0
 
 
-## Takes a weapon in hand: on its own key, or instead of the one held now.
-func _hold(item: ItemDefinition) -> void:
+## Takes the weapon in place `index` of the inventory in hand: from its own key, on a free one, or instead of the one held now.
+func _hold(index: int) -> void:
 	var belt: ToolBelt = player.tools
-	if not belt.slots.has(item):
-		belt.bind(belt.slots.find(null) if belt.slots.has(null) else maxi(belt.selected, 0), item)
-	belt.select(belt.slots.find(item))
+	if not player.inventory.is_on_bar(index):
+		var free: int = belt.slots.find(null)
+		var key: int = free if free >= 0 else maxi(belt.selected, 0)
+		player.inventory.move(index, player.inventory.bar_at(key))
+		belt.select(key)
+	else:
+		belt.select(index - player.inventory.size())

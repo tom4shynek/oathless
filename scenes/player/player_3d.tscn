@@ -58,11 +58,12 @@ omni_attenuation = 0.9
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("3_inv")
 slot_count = 60
+bar_count = 10
 starting_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("7_hammer"), ExtResource("s_scout_hood"), ExtResource("s_scout_tunic"), ExtResource("s_scout_pants"), ExtResource("s_scout_boots"), ExtResource("s_scout_gloves"), ExtResource("s_wooden_shield"), ExtResource("s_hunters_pendant"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry"), ExtResource("s_wild_berry")])
 
 [node name="Tools" type="Node" parent="." node_paths=PackedStringArray("inventory")]
 script = ExtResource("4_tools")
-slots = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_wild_berry"), ExtResource("7_hammer"), null, null, null])
+start_items = Array[Resource]([ExtResource("9_sword"), ExtResource("11_wand"), ExtResource("7_axe"), ExtResource("8_pick"), ExtResource("s_wild_berry"), ExtResource("7_hammer"), null, null, null])
 inventory = NodePath("../Inventory")
 
 [node name="Targeting" type="Node" parent="." node_paths=PackedStringArray("player", "tools", "stats")]

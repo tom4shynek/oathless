@@ -1,6 +1,15 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-28 – The action bar has its own places
+
+- What lies on a key is no longer in the backpack as well: the player's `Inventory` has ten slots behind the backpack's sixty (`bar_count`, `bar_at(key)`, `all_size()`; `size()` stays the backpack). `ToolBelt.slots` only reads them. Counting, crafting, eating and enchanting go through all of them.
+- A new weapon, tool or food still takes a free key by itself. Food that ran out on a key fills up from the backpack. Of several same weapons the least enchanted is used up first. What can't be used on a key can't get there.
+- A weapon taken off the bar goes to the backpack, the hand takes the next one (never the hammer by itself). A chest is filled from the backpack only, like with armour.
+- Saves: `inventory` has a `bar`; in older journeys the things that the keys named move onto them at loading (`ToolBelt.load_state`).
+- The hero's bars in softer colours (`PlayerFrame.RED`, `BLUE`, `GREEN`): number 1 of the five in `docs/proposals/ui/bars_tones.jpg`.
+
+
 ## 2026-12-27 – Houses open only from inside
 
 - What stands between the camera and the hero still fades in a tube round him (trees, rocks, ruins, gates, towers, tents), but houses don't: `ForestScatter.HOUSES` and the player's own walls and roofs (`HOUSE_PIECES`) have their own shaders (`surface_house`, `foliage_house`).

@@ -51,8 +51,8 @@ func _ready() -> void:
 	if tools:
 		tools.tool_changed.connect(_on_tool_changed)
 		if tools.inventory != null:  # a stone put into the weapon in hand: it shines at once
-			tools.inventory.enchanted.connect(func(_i: int, item: ItemDefinition, _level: int) -> void:
-				if item == tools.selected_item():
+			tools.inventory.enchanted.connect(func(i: int, item: ItemDefinition, _level: int) -> void:
+				if i == tools.inventory.bar_at(tools.selected):
 					_on_tool_changed(tools.selected, item))
 		if player != null:
 			player.wardrobe.changed.connect(func() -> void: _on_tool_changed(tools.selected, tools.selected_item()))
@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 	_wish = maxf(0.0, _wish - delta)
 	_since_swing += delta
 	if input and tools:
-		for i: int in tools.slots.size():
+		for i: int in tools.size():
 			if input.consume_action(InputProvider.hotbar_action(i)):
 				_next_slot = i
 		if _next_slot >= 0 and _time < 0.0:
@@ -171,9 +171,9 @@ func _way() -> Vector2:
 
 ## A hotbar key: takes the weapon or tool in hand, eats the food.
 func use_slot(index: int) -> void:
-	var item: ItemDefinition = tools.slots[index] if index >= 0 and index < tools.slots.size() else null
+	var item: ItemDefinition = tools.item_at(index)
 	if item != null and item.heals > 0:
-		player.eat(item)
+		player.eat(item, tools.inventory.bar_at(index))
 	elif item != null and item.weapon == null and BuildPieceDefinition.of_item(item) != null:
 		if tools.is_available(index):
 			build_wanted.emit(item)
@@ -342,6 +342,6 @@ func _on_tool_changed(_index: int, item: ItemDefinition) -> void:
 	if look != null and player.held_tool() != null:  # its own light, not the enchantment's
 		CosmeticLook.finish(player.held_tool().get_child(0), look)
 		return
-	var level: int = tools.inventory.enchant_of(item.id) if item != null and tools.inventory != null else 0
+	var level: int = tools.held_enchant() if item != null else 0
 	if level > 0 and item.enchantable() and player.held_tool() != null:
 		EnchantGlow3D.on(player.held_tool(), level, w.kind)

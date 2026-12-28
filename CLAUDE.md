@@ -282,7 +282,7 @@ python3 tools/collections/build_collections.py
   the player's `Inventory`.
 - New tool or weapon = `WeaponDefinition` in `data/weapons/` (`harvest_damage` per harvestable
   `kind`, model, swing) + `ItemDefinition` with `weapon` set and `max_stack = 1`; add it to the
-  player's `Tools.slots` / `Inventory.starting_items` in `scenes/player/player_3d.tscn`.
+  player's `Tools.start_items` / `Inventory.starting_items` in `scenes/player/player_3d.tscn`.
 - The tiered gear (12 sets × 5 pieces, 28 weapons, 4 shields, arrows) and its recipes are written by `tools/gear/build_gear.py`: change it there, never in the .tres. Rare = the old three sets. Renamed ids go to `ItemDefinition.RENAMED`.
 - A bow (`WeaponDefinition.is_bow`) is held in the left hand and takes `ArrowDefinition` items from the backpack (`Gatherer3D.best_arrow()`).
 - New thing to wear = `ItemDefinition` with `equipment` (slot, bonus, set); armour also needs its mesh in `HeroOutfit.SETS`.
@@ -293,6 +293,7 @@ python3 tools/collections/build_collections.py
   A weapon's `kind` says which attribute it goes by; armour has a `material`.
 - Active skill = a SKILL talent with `skill` instead of a bonus + `data/skills/<talent id>.tres` (`SkillDefinition`: rest, mana (spells only), needs, movement, numbers) + its branch in `SkillCaster._land()`;
   blows go through `SkillCaster.deal()`, lasting effects through `Prowess.grant()`, pictures of it through `SkillFx`. Three are carried (`player.skills`, `SkillBelt`): Q, right mouse, R. E stays for picking and opening.
+- A thing is on a key of the action bar or in the backpack, never in both: the bar's slots lie in the player's `Inventory` behind the backpack's (`bar_at(key)`); loop to `size()` for the backpack, to `all_size()` for everything he carries.
 - New UI = the minimap's tones and serif through `UiStyle` (`draw_key`, `title`, `rule`), `WoodPanel` and `GameWindow`, but quiet:
   the bold gold frame belongs to the minimap alone; windows have a hairline edge, the action bar no panel at all.
 - Enemies' strength comes from where they live: `WorldLevels` (`world.levels.level_at(p)`, bands from home + `WorldPlaces` `"level"`), `Enemy3D.level` against `EnemyDefinition.base_level`

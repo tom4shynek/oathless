@@ -12,10 +12,10 @@ const RING: float = 5.0
 const BOX: Rect2 = Rect2(34.0, 6.0, 322.0, 72.0)
 ## Health, mana, stamina.
 const BARS: Array[Rect2] = [Rect2(98, 14, 244, 20), Rect2(98, 38, 244, 15), Rect2(98, 57, 244, 15)]
-const RED: Color = Color(0.86, 0.3, 0.24)
+const RED: Color = Color(0.72, 0.31, 0.26)
 const POISONED: Color = Color(0.56, 0.74, 0.2)
-const BLUE: Color = Color(0.27, 0.55, 0.92)
-const GREEN: Color = Color(0.62, 0.76, 0.28)
+const BLUE: Color = Color(0.36, 0.51, 0.68)
+const GREEN: Color = Color(0.55, 0.62, 0.36)
 
 var _vignette: ColorRect
 var _player: Player3D
