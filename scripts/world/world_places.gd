@@ -198,6 +198,19 @@ const RAMP_PATHS: Array[Array] = [
 ]
 
 
+## A road moved after the forest was laid out: the passes that plant and build still go by its old line (so nothing else
+## moves), then ForestScatter._move_roads() lays it anew: [which of PATHS, its points from .. to that go, the new ones].
+## The north road ran straight up the plateau's cliff; now it goes round its western foot.
+const MOVED: Array[Array] = [
+	[0, Vector2(-6, -12), Vector2(-14, -66), [Vector2(-7.5, -19), Vector2(-7, -27), Vector2(-7.5, -37), Vector2(-8.5, -46), Vector2(-11, -56)]],
+]
+
+
+static func moved(which: Array) -> PackedVector2Array:
+	var road: PackedVector2Array = PackedVector2Array(PATHS[which[0]])
+	return road.slice(0, road.find(which[1]) + 1) + PackedVector2Array(which[3]) + road.slice(road.find(which[2]))
+
+
 static func paths() -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for p: Array in PATHS + BLIGHT_PATHS + RAMP_PATHS:

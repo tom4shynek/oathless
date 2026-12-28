@@ -453,7 +453,8 @@ func _follow(delta: float) -> void:
 # ---------------------------------------------------------------- the maps
 
 ## Marks for the minimap and the map: [x/z, kind, title, line, number, main story?] – the givers' signs, the tracked
-## steps' goals ("goal" = somewhere round there, "person" = go to this one person).
+## steps' goals ("goal" = somewhere round there, "person" = go to this one person). A goal has two more: the outline of the
+## land it lies in and that land's middle (QuestAreas). Several goals of one quest in one land = one goal, the others "step".
 func pins() -> Array:
 	var out: Array = []
 	for q: QuestDefinition in log.leads():  # whom the story leads to next, known place or not
@@ -471,11 +472,19 @@ func pins() -> Array:
 			out.append_array(_together(q))
 			continue
 		out.append(_goal_pin(q, i, QuestDefinition.line(q.objectives[i]), number))
+		var lands: Array[String] = [_land(out[-1][0])["key"]]
 		var span: Vector2i = log.step_span(q)
 		for k: int in range(span.x, span.y):  # the rest of a list of things, each where it is to be had (ore: its mine)
 			var o: Dictionary = q.objectives[k]
 			if k != i and o.get("place", "") != "" and log.have(q, k) < int(o.get("count", 1)):
-				out.append([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), number, q.main])
+				var pin: Array = _with_land([QuestDefinition.spot(world, o["place"]), "goal", q.display_name, QuestDefinition.line(o), number, q.main])
+				var land: String = _land(pin[0])["key"]
+				if lands.has(land):
+					pin = pin.slice(0, 6)
+					pin[1] = "step"
+					pin[4] = 0
+				lands.append(land)
+				out.append(pin)
 		if q.objectives[i]["kind"] == "kill":
 			out.append_array(_hunted(q, q.objectives[i]))
 	var led_to: Array = out.filter(func(p: Array) -> bool: return p[1] == "person")
@@ -494,26 +503,41 @@ func pins() -> Array:
 ## The mark of step `i`: of a person, or of the land where it is to be done.
 func _goal_pin(q: QuestDefinition, i: int, words: String, number: int) -> Array:
 	var aim: Array = _aim(q, i)
-	return [aim[0], "person" if aim[1] else "goal", q.display_name, words, number, q.main]
+	var pin: Array = [aim[0], "person" if aim[1] else "goal", q.display_name, words, number, q.main]
+	return pin if aim[1] else _with_land(pin)
 
 
-## A quest whose steps are done in any order: one goal zone over where they lie, a small mark at each that is left;
+var _areas: QuestAreas
+
+
+func _land(at: Vector2) -> Dictionary:
+	if _areas == null:
+		_areas = QuestAreas.new(world)
+	return _areas.of(at)
+
+
+func _with_land(pin: Array) -> Array:
+	var land: Dictionary = _land(pin[0])
+	return pin + [land["outline"], land["middle"]]
+
+
+## A quest whose steps are done in any order: one goal zone over each land they lie in, a small mark at each that is left;
 ## the people among them have each their own mark and no zone.
 func _together(q: QuestDefinition) -> Array:
 	var out: Array = []
 	var number: int = log.tracked.find(q.id) + 1
-	var middle: Vector2 = Vector2.ZERO
-	var lie: int = 0
+	var lands: Dictionary[String, Dictionary] = {}
 	for i: int in log.open_steps(q):
 		var pin: Array = _goal_pin(q, i, QuestDefinition.line(q.objectives[i]), number)
 		if pin[1] == "goal":
 			pin[1] = "step"
 			pin[4] = 0
-			middle += pin[0]
-			lie += 1
+			pin = pin.slice(0, 6)
+			var land: Dictionary = _land(pin[0])
+			lands[land["key"]] = land
 		out.append(pin)
-	if lie > 0:
-		out.push_front([middle / lie, "goal", q.display_name, q.summary, number, q.main])
+	for land: Dictionary in lands.values():
+		out.push_front([land["middle"], "goal", q.display_name, q.summary, number, q.main, land["outline"], land["middle"]])
 	return out
 
 

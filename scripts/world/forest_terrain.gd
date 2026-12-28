@@ -186,25 +186,10 @@ var _brook_field: PackedFloat32Array
 ## Path distance, meadow mask, pond distance and place mask on the height grid: only
 ## cells near a path, an opening … are computed, the rest keep the far value.
 func _bake_fields() -> void:
-	_path_field = PackedFloat32Array()
-	_path_field.resize(ROWS * RES)
-	_path_field.fill(PATH_FIELD_MAX)
+	_bake_path_field()
 	_open_field = PackedFloat32Array()
 	_open_field.resize(ROWS * RES)
 	_open_field.fill(0.0)
-	for pl: PackedVector2Array in paths:
-		for i: int in pl.size() - 1:
-			var a: Vector2 = pl[i]
-			var b: Vector2 = pl[i + 1]
-			var lo: Vector2 = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2.ONE * PATH_FIELD_MAX
-			var hi: Vector2 = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2.ONE * PATH_FIELD_MAX
-			for z: int in range(_row(lo.y), _row(hi.y) + 1):
-				for x: int in range(_cell(lo.x), _cell(hi.x) + 1):
-					var p: Vector2 = Vector2(-WIDE + x * STEP, -TOP + z * STEP)
-					var d: float = p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
-					var k: int = z * RES + x
-					if d < _path_field[k]:
-						_path_field[k] = d
 	for o: Vector3 in openings:
 		var reach: float = o.z * 1.5
 		for z: int in range(_row(o.y - reach), _row(o.y + reach) + 1):
@@ -249,6 +234,48 @@ func _bake_fields() -> void:
 				var d: float = Vector2(-WIDE + x * STEP - q.x, -TOP + z * STEP - q.y).length()
 				var v: float = maxf(1.0 - smoothstep(bare + 0.5, bare + 5.0, d), PLACE_THIN * (1.0 - smoothstep(q.z + 0.5, q.z + 5.0, d)))
 				_place_field[z * RES + x] = maxf(_place_field[z * RES + x], v)
+
+
+func _bake_path_field() -> void:
+	_path_field = PackedFloat32Array()
+	_path_field.resize(ROWS * RES)
+	_path_field.fill(PATH_FIELD_MAX)
+	for pl: PackedVector2Array in paths:
+		for i: int in pl.size() - 1:
+			var a: Vector2 = pl[i]
+			var b: Vector2 = pl[i + 1]
+			var lo: Vector2 = Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2.ONE * PATH_FIELD_MAX
+			var hi: Vector2 = Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2.ONE * PATH_FIELD_MAX
+			for z: int in range(_row(lo.y), _row(hi.y) + 1):
+				for x: int in range(_cell(lo.x), _cell(hi.x) + 1):
+					var p: Vector2 = Vector2(-WIDE + x * STEP, -TOP + z * STEP)
+					var d: float = p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+					var k: int = z * RES + x
+					if d < _path_field[k]:
+						_path_field[k] = d
+
+
+## Lays one of the paths along another line (WorldPlaces.MOVED); `fresh` = its new stretch, trodden into the ground like the rest.
+func move_path(i: int, line: PackedVector2Array, fresh: PackedVector2Array) -> void:
+	paths[i] = line
+	path = paths[0]
+	_bake_path_field()
+	var done: Dictionary = {}
+	for n: int in fresh.size() - 1:
+		var box: Rect2 = Rect2(fresh[n], Vector2.ZERO).expand(fresh[n + 1]).grow(2.0)
+		for z: int in range(_row(box.position.y), _row(box.end.y) + 1):
+			for x: int in range(_cell(box.position.x), _cell(box.end.x) + 1):
+				var k: int = z * RES + x
+				if not done.has(k):
+					done[k] = true
+					heights[k] -= 0.18 * (1.0 - smoothstep(0.6, 2.0, line_dist(Vector2(-WIDE + x * STEP, -TOP + z * STEP), fresh)))
+
+
+static func line_dist(p: Vector2, line: PackedVector2Array) -> float:
+	var best: float = INF
+	for i: int in line.size() - 1:
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])))
+	return best
 
 
 func _cell(v: float) -> int:

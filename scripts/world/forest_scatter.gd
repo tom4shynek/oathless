@@ -390,6 +390,7 @@ func run() -> void:
 	lap.call("cover")
 	if extras:
 		_open_ground()
+		_move_roads()
 		StationYard.new(self).build()
 	await _tell(0.84, "Treading the paths")
 	terrain.tread_paths()
@@ -1079,26 +1080,64 @@ const OPENED: Array[Array] = [[Vector2(-346.0, 184.0), 12.0, 5.0]]
 func _open_ground() -> void:
 	for o: Array in OPENED:
 		var c: Vector2 = o[0]
-		var gone: Dictionary = {}
-		for name: String in buckets:
-			var small: bool = is_small(name.substr(0, name.rfind("_")))
-			var reach: float = o[2] if small else o[1]
-			var low: Vector2i = _cell(c.x - reach, c.y - reach, CHUNK)
-			var high: Vector2i = _cell(c.x + reach, c.y + reach, CHUNK)
-			for x: int in range(low.x, high.x + 1):
-				for y: int in range(low.y, high.y + 1):
-					var all: Array = buckets[name].get(Vector2i(x, y), [])
-					for i: int in all.size():
-						var at: Vector3 = (all[i] as Transform3D).origin
-						if Vector2(at.x, at.z).distance_to(c) < reach:
-							all[i] = Transform3D(Basis().scaled(Vector3.ZERO), at)
-							gone["%s|%s|%d" % [name, Vector2i(x, y), i]] = true
-		harvest_refs = harvest_refs.filter(func(r: Dictionary) -> bool: return not gone.has("%s|%s|%d" % [r["name"], r["chunk"], r["index"]]))
-		for i: int in obstacles.size():
-			if Vector2(obstacles[i].x, obstacles[i].y).distance_to(c) < float(o[1]):
-				obstacles[i].z = 0.0
-		trees = trees.filter(func(tree: Vector3) -> bool: return Vector2(tree.x, tree.y).distance_to(c) >= float(o[1]))
+		_clear(Rect2(c, Vector2.ZERO), func(p: Vector2) -> float: return p.distance_to(c), o[1], o[2])
 		terrain.paint(c, float(o[2]) + 2.0, ForestTerrain.CH_DIRT, 0.8, 0.45)
+
+
+## Takes away what grew within `wide` m (small plants: `narrow` m) by `far`, a distance from something that lies in `box`.
+func _clear(box: Rect2, far: Callable, wide: float, narrow: float) -> void:
+	var gone: Dictionary = {}
+	for name: String in buckets:
+		var reach: float = narrow if is_small(name.substr(0, name.rfind("_"))) else wide
+		var low: Vector2i = _cell(box.position.x - reach, box.position.y - reach, CHUNK)
+		var high: Vector2i = _cell(box.end.x + reach, box.end.y + reach, CHUNK)
+		for x: int in range(low.x, high.x + 1):
+			for y: int in range(low.y, high.y + 1):
+				var all: Array = buckets[name].get(Vector2i(x, y), [])
+				for i: int in all.size():
+					var at: Vector3 = (all[i] as Transform3D).origin
+					if far.call(Vector2(at.x, at.z)) < reach:
+						all[i] = Transform3D(Basis().scaled(Vector3.ZERO), at)
+						gone["%s|%s|%d" % [name, Vector2i(x, y), i]] = true
+	harvest_refs = harvest_refs.filter(func(r: Dictionary) -> bool: return not gone.has("%s|%s|%d" % [r["name"], r["chunk"], r["index"]]))
+	var near: Rect2 = box.grow(wide)
+	for i: int in obstacles.size():
+		var at: Vector2 = Vector2(obstacles[i].x, obstacles[i].y)
+		if near.has_point(at) and far.call(at) < wide:
+			obstacles[i].z = 0.0
+	trees = trees.filter(func(tree: Vector3) -> bool: return not near.has_point(Vector2(tree.x, tree.y)) or far.call(Vector2(tree.x, tree.y)) >= wide)
+
+
+## How far from a moved road's middle no tree or rock stands, and no small plant grows (m).
+const ROAD_WIDE: float = 3.4
+const ROAD_NARROW: float = 1.5
+
+
+## Roads laid along another line in the finished forest (WorldPlaces.MOVED): their new stretch is cleared and trodden,
+## grass grows over the old one, from a stream of its own.
+func _move_roads() -> void:
+	for which: Array in WorldPlaces.MOVED:
+		var was: PackedVector2Array = terrain.paths[which[0]]
+		var gone: PackedVector2Array = was.slice(was.find(which[1]), was.find(which[2]) + 1)
+		var fresh: PackedVector2Array = PackedVector2Array([which[1]]) + PackedVector2Array(which[3]) + PackedVector2Array([which[2]])
+		var box: Rect2 = Rect2(fresh[0], Vector2.ZERO)
+		for p: Vector2 in fresh:
+			box = box.expand(p)
+		_clear(box, ForestTerrain.line_dist.bind(fresh), ROAD_WIDE, ROAD_NARROW)
+		terrain.move_path(which[0], WorldPlaces.moved(which), fresh)
+		var r: RandomNumberGenerator = RandomNumberGenerator.new()
+		r.seed = _home_seed + 1511
+		for i: int in gone.size() - 1:
+			var side: Vector2 = (gone[i + 1] - gone[i]).orthogonal().normalized()
+			for k: int in int(gone[i].distance_to(gone[i + 1]) * 2.6 / 0.3):  # as thick as _sow_strip
+				var p: Vector2 = gone[i].lerp(gone[i + 1], r.randf()) + side * r.randf_range(-1.3, 1.3)
+				var shade: float = _cover_at(p.x, p.y)
+				if r.randf() > lerpf(0.85, 0.06, shade) or terrain.path_dist(p) < 1.5 or terrain.slope(p.x, p.y) > 0.35 or not _free(p.x, p.y, 0.15):
+					continue
+				var fam: String = _cover_family(_region_at(p.x, p.y), shade, r)
+				if fam != "":
+					var names: Array = families[fam]
+					place(names[r.randi() % names.size()], p.x, p.y, r.randf_range(0.85, 1.35) * (1.6 if fam.begins_with("grass") else 1.0), 0.8, 0.0, r.randf() * TAU)
 
 
 ## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.

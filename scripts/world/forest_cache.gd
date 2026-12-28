@@ -181,6 +181,7 @@ func fill_terrain(terrain: ForestTerrain) -> void:
 		terrain.splat.append(parts["paint_%d" % i].to_float32_array())
 	for name: String in TERRAIN_LISTS:
 		_give(terrain, name)
+	terrain.path = terrain.paths[0]
 
 
 func fill_scatter(scatter: ForestScatter) -> void:

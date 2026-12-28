@@ -1,6 +1,14 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-28 – Quest areas that follow the land, the north road round the plateau
+
+- On the full map a tracked goal is no longer a circle of 40 m round the very spot but the land it lies in (`QuestAreas`): the plateau up to its cliff ("Smoke on the Hill"), the encampment within its palisade, a great place, a pond with its shores, a farm or homestead, and in the wild wood a ragged stretch with the spot somewhere in it (its middle goes by 24 m squares). What lies at the plateau's foot ends at the cliff.
+- The number stands in the middle of the land; once the player is in it, on a tip at the very spot. The minimap's signs and pointers show the very spot as before.
+- Steps of one quest that lie in different lands have a zone each (before: one circle at their average); several in one land share one.
+- The north road ran up the plateau's western cliff; it now goes round its foot (`WorldPlaces.MOVED`). The forest is planted by the old line and the road moved at the very end (`ForestScatter._move_roads`): its way is cleared, grass grows over the old one, everything else keeps its place, so older journeys fit.
+
+
 ## 2026-12-28 – Debug menu and console
 
 - **F3** = the debug menu (`DebugMenu`): every item to click for (search, kind, how many, enchantment), time, happenings, the hero, enemies, places. **The key left of 1** (";" on a Czech keyboard, "`" on an American one, or any key that writes ";") = the console (`DebugConsole`): Enter runs, up / down = earlier lines, Tab finishes a name, `help` lists all.

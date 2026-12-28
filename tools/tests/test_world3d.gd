@@ -3423,6 +3423,10 @@ func _test_creature_kit() -> void:
 	_check("creature kit: %d light models at real size" % sizes.size(), wrong.is_empty(), ", ".join(wrong))
 
 
+func sites_of(world: ForestWorld, id: String) -> Vector2:
+	return world.scatter.sites[id]
+
+
 ## The Waystone by the homestead and the journey home from far away; a blow on the way breaks it.
 func _test_waystone(world: ForestWorld) -> void:
 	var sites: Dictionary = world.scatter.sites
@@ -3439,6 +3443,17 @@ func _test_waystone(world: ForestWorld) -> void:
 					break
 	var rise: float = world.height_at(ForestTerrain.PLATEAU_C.x, ForestTerrain.PLATEAU_C.y) - world.height_at(-6.0, -12.0)
 	_check("two ramps lead up onto the plateau", bad.is_empty() and rise > 4.0, ", ".join(bad.slice(0, 6)) + " rise %.1f m" % rise)
+	bad.clear()
+	for which: Array in WorldPlaces.MOVED:  # a moved road: no cliff, rock or tree on it, and it is the one the world knows
+		var road: PackedVector2Array = [which[1]] + which[3] + [which[2]]
+		for i: int in road.size() - 1:
+			for k: int in int(road[i].distance_to(road[i + 1])) + 1:
+				var q: Vector2 = road[i].move_toward(road[i + 1], k)
+				if not world.is_walkable(q.x, q.y) or world.terrain.plateau_mask(q) > 0.3 or world.terrain.path_dist(q) > 0.5:
+					bad.append("%s steep or no road" % q)
+				if world.scatter.obstacles.any(func(o: Vector3) -> bool: return o.z > 0.0 and Vector2(o.x, o.y).distance_to(q) < o.z + 0.8):
+					bad.append("%s blocked" % q)
+	_check("the north road goes round the plateau's foot, free all the way; none up the cliff any more", bad.is_empty() and world.terrain.path_dist(Vector2(2, -30)) > 6.0, ", ".join(bad.slice(0, 6)))
 	_check("the Waystone stands by the homestead", sites.has("waystone") and (sites["waystone"] as Vector2).distance_to(sites["homestead"]) < 40.0)
 	var player: Player3D = _add_player(world)
 	var travel: WaystoneTravel = WaystoneTravel.new()
@@ -4880,6 +4895,21 @@ func _test_story(world: ForestWorld) -> void:
 	var on_maud: Array = qw.pins().filter(func(p: Array) -> bool: return p[0] == maud_at and p[1] not in ["person", "offer"])
 	_check("a quest that leads to a person marks the person, one that leads to a place its land, a finished one whom to return to",
 		kinds[0] == ["person false"] and kinds[1] == ["goal false"] and kinds[2].size() > 0 and kinds[2].all(func(w: String) -> bool: return w == "person false") and kinds[3] == ["person true"] and kinds[4] == ["person"] and on_maud.is_empty(), "%s %s" % [kinds, on_maud])
+	var areas: QuestAreas = QuestAreas.new(world)
+	var hill: Dictionary = areas.of(QuestDefinition.spot(world, "ruins"))
+	var over: Array = [sites_of(world, "homestead"), sites_of(world, "farm"), Vector2(-6, -12), Vector2(-7, -27)].filter(func(p: Vector2) -> bool: return Geometry2D.is_point_in_polygon(p, hill["outline"]))
+	_check("Smoke on the Hill: its land on the map is the plateau up to its cliff, not the homestead or the road below", hill["key"] == "plateau" and over.is_empty() and absf(hill["outline"][36].x - ForestTerrain.PLATEAU_C.x) > 25.0, str(over))
+	var astray: Array[String] = []
+	for aq: QuestDefinition in QuestDefinition.load_all().values():
+		for o: Dictionary in aq.objectives:
+			var place: String = o.get("place", "") if o.get("place", "") != "" else (o["target"] if o["kind"] == "go" else "")
+			if place == "":
+				continue
+			var at: Vector2 = QuestDefinition.spot(world, place)
+			var land: Dictionary = areas.of(at)
+			if not Geometry2D.is_point_in_polygon(at, land["outline"]) or Geometry2D.triangulate_polygon(land["outline"]).is_empty():
+				astray.append("%s: %s" % [aq.id, place])
+	_check("every quest's spot lies in the land drawn for it", astray.is_empty(), ", ".join(astray))
 	log.quests = were
 	log.tracked = was_tracked
 	_check("its signs on the map are blue", pins.any(func(p: Array) -> bool: return p.size() > 5 and p[5]))

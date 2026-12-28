@@ -50,7 +50,7 @@ var stag: SpiritStag3D
 var explored: ExploredMap
 ## The full map lights the Waystone's sign while the mouse is on it (a click there takes you home).
 var way_hover: bool = false
-## How far round a quest's goal its gold zone reaches (m).
+## How far round a quest's goal its gold zone reaches when its pin brings no outline of the land (m).
 const GOAL_ZONE: float = 40.0
 ## The full map tells what is under the mouse (tip_at): a dark card with a gold rule (name, what it is, state, how far).
 var tips: bool = false
@@ -301,8 +301,7 @@ func _draw_marks() -> void:
 			var words: String = pin[3] if pin.size() > 3 else ""
 			var story: bool = pin.size() > 5 and pin[5]
 			if pin[1] == "goal" and not circle:
-				_goal(qp, pin[4] if pin.size() > 4 else 0, k, story)
-				_hit(qp, 14.0 * k, title, "Quest goal", words, pin[0])
+				_hit(_goal(pin, k, story), 14.0 * k, title, "Quest goal", words, pin[0])
 			elif pin[1] == "person" and (not circle or _in_view(qp, 10.0)):
 				_person(qp, pin[4], k, story)
 				_hit(qp - Vector2(0, 14.0 * k), 14.0 * k, title, "Main story" if story else "Quest", words, pin[0])
@@ -349,20 +348,39 @@ func _hit(p: Vector2, r: float, title: String, what: String, more: String, at: V
 var _coins: Array[Vector2] = []
 
 
-## A tracked quest's goal: a soft gold wash over where it is to be done, a fine bright rim under a glow and in its
-## middle the quest's number (as in the QuestTracker); off the map, a pointer on its edge with the number.
-func _goal(p: Vector2, number: int, k: float, story: bool = false) -> void:
-	if not _in_view(p, 10.0):
-		_edge_pointer(p, number, story)
-		return
+## A tracked quest's goal: a soft gold wash over the land where it is to be done (QuestAreas), a fine bright rim under a
+## glow and in its middle the quest's number (as in the QuestTracker). Once the player is in that land the number stands on
+## a tip at the very spot. Off the map, a pointer on its edge with the number. Returns where the number stands.
+func _goal(pin: Array, k: float, story: bool = false) -> Vector2:
+	var number: int = pin[4] if pin.size() > 4 else 0
+	var spot: Vector2 = world_to_local(pin[0])
+	var line: PackedVector2Array = pin[6] if pin.size() > 7 else PackedVector2Array()
+	var p: Vector2 = world_to_local(pin[7]) if pin.size() > 7 else spot
+	var there: bool = pin.size() > 7 and pin[0] != pin[7] and player != null and is_instance_valid(player) \
+		and Geometry2D.is_point_in_polygon(Vector2(player.global_position.x, player.global_position.z), line)
+	var on: Vector2 = spot if there else p
+	if not _in_view(on, 10.0):
+		_edge_pointer(on, number, story)
+		return on
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 2.2)
-	var r: float = maxf(GOAL_ZONE * minf(size.x, size.y) / view_size, 22.0 * k)
+	var edge: PackedVector2Array = []
+	var least: float = 22.0 * k
+	var r: float = maxf(GOAL_ZONE * minf(size.x, size.y) / view_size, least)
+	for i: int in (line.size() if not line.is_empty() else 64):
+		var out: Vector2 = world_to_local(line[i]) - p if not line.is_empty() else Vector2.from_angle(TAU * i / 64.0) * r
+		edge.append(p + out.normalized() * maxf(out.length(), least))
 	var wash: Color = Color(0.3, 0.58, 1.0) if story else Color(1.0, 0.78, 0.32)
-	_marks.draw_circle(p, r, Color(wash, 0.22 + 0.05 * beat))
-	_marks.draw_arc(p, r + 1.5, 0, TAU, 64, Color(wash, 0.25), 6.0, true)
-	_marks.draw_arc(p, r, 0, TAU, 64, Color(0.75, 0.88, 1.0) if story else Color(1.0, 0.9, 0.6), 1.2, true)
+	_marks.draw_colored_polygon(edge, Color(wash, 0.22 + 0.05 * beat))
+	edge.append(edge[0])
+	_marks.draw_polyline(edge, Color(wash, 0.25), 6.0, true)
+	_marks.draw_polyline(edge, Color(0.75, 0.88, 1.0) if story else Color(1.0, 0.9, 0.6), 1.2, true)
+	if there:
+		_person(spot, number, k, story)
+		return spot
 	var coin: float = 12.0 * maxf(k, 1.0)
-	quest_badge(_marks, _free_spot(p, coin), number, coin, story)
+	var at: Vector2 = _free_spot(p, coin)
+	quest_badge(_marks, at, number, coin, story)
+	return at
 
 
 ## A tracked quest that leads to one person: no zone, only its number on a coin whose tip stands where they are.
