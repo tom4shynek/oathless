@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "blight_back"
 slot = "back"
-order = 22
+order = 21
 display_name = "Bramble Throne"
 theme = "Blight Thorn"
 line = "A throne nobody else would sit on."

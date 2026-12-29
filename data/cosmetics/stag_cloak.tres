@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "stag_cloak"
 slot = "back"
-order = 28
+order = 26
 display_name = "Cloak of the White Stag"
 theme = "Ghost Stag"
 line = "Pale light, worn soft."

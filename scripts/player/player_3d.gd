@@ -142,6 +142,7 @@ func _ready() -> void:
 	animator.name = "Animator"
 	add_child(animator)
 	animator.setup(_visual.get_child(0) as Node3D)
+	CapeCloth.on(_visual.get_child(0) as Node3D)
 	var effects: StepFx3D = StepFx3D.new()
 	effects.name = "StepFx"
 	add_child(effects)

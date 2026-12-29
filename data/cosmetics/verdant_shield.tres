@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "verdant_shield"
 slot = "shield"
-order = 46
+order = 52
 display_name = "Shield of a Hundred Leaves"
 theme = "Verdant King"
 line = "A hundred leaves, and each has a turn."

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "lantern_pack"
 slot = "back"
-order = 26
+order = 24
 display_name = "Lantern Keeper's Bough"
 theme = "Curiosities"
 line = "Somebody has to light the road."

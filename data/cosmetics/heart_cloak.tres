@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "heart_cloak"
 slot = "back"
-order = 29
+order = 28
 display_name = "Mantle of the World Tree"
 theme = "Forest Heart"
 line = "The tree at the middle of everything."

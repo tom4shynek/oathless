@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "stag_bow"
 slot = "bow"
-order = 44
+order = 50
 display_name = "Spirit Antler Bow"
 theme = "Ghost Stag"
 line = "Strung with something that is not there."

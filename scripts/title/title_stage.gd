@@ -284,6 +284,8 @@ func _being(b: Array) -> void:
 	anim.speed_scale = 1.0 if v.get("live", false) else 0.0
 	if not hero:
 		return
+	if v.get("live", false):
+		CapeCloth.on(model)
 	HeroOutfit.dress(model, v.get("wears", ["ancient_druid_hood", "ancient_druid_robe", "ancient_druid_pants", "ancient_druid_boots"]))
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

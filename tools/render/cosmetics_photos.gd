@@ -2,7 +2,7 @@ extends SceneTree
 ## Photographs of the bonus cosmetics (tools/blender/cosmetics.py) on the hero in a wood at night (needs a window):
 ##   godot --path . --script res://tools/render/cosmetics_photos.gd -- --out=/abs/dir [--do=cards,looks,friends] [--only=stag_mask,stag_]
 ## cards = every piece from two sides, looks = a whole theme worn at once (front and back), friends = spirit animals.
-## The proposals are not imported: they are read straight from their folder.
+## What is not imported yet (a proposal) is read straight from its folder.
 
 const MODELS: String = "res://assets/source_models/cosmetics"
 const HERO: String = "res://assets/source_models/hero/wanderer.gltf"
@@ -13,11 +13,12 @@ const PHOTO: Vector2i = Vector2i(760, 940)
 const LOOK: Vector2i = Vector2i(1700, 1180)
 ## Slot -> two views: [turn of the hero, height of the middle, metres seen, sideways]
 const VIEWS: Dictionary = {
+	"body": [[-24.0, 1.02, 2.35, 0.0], [156.0, 1.02, 2.35, 0.0]],
 	"head": [[-24.0, 1.8, 1.12, 0.0], [-112.0, 1.8, 1.12, 0.0]],
 	"shoulders": [[-14.0, 1.56, 1.35, 0.0], [150.0, 1.56, 1.35, 0.0]],
 	"back": [[158.0, 1.14, 2.55, 0.0], [-30.0, 1.14, 2.55, 0.0]],
 }
-const SLOTS: Dictionary = {"head": "Head", "shoulders": "Shoulders", "back": "Back", "weapon": "Weapon", "bow": "Bow", "shield": "Shield"}
+const SLOTS: Dictionary = {"body": "Outfit", "head": "Head", "shoulders": "Shoulders", "back": "Back", "weapon": "Weapon", "bow": "Bow", "shield": "Shield"}
 
 var out: String = ""
 var only: PackedStringArray = []
@@ -56,7 +57,9 @@ func _init() -> void:
 		var themes: Dictionary = {}
 		for id: String in catalog:
 			var t: String = catalog[id]["theme"]
-			if t != "Curiosities":
+			if id.begins_with("widow_"):
+				themes.get_or_add("The Widow", []).append(catalog[id])
+			elif t != "Curiosities":
 				themes.get_or_add(t, []).append(catalog[id])
 		for t: String in themes:
 			if only.is_empty() or themes[t].any(func(r: Dictionary) -> bool: return _wanted(r["id"])):
@@ -169,6 +172,9 @@ func _aim(middle: Vector3, height: float, pitch: float = 3.0) -> void:
 # ---------------------------------------------------------------- the pieces
 
 func _model(id: String) -> Node3D:
+	var made: String = MODELS.path_join(id + ".gltf")
+	if ResourceLoader.exists(made):  # as the game has it: bones go by their names (read raw, they go by number)
+		return (load(made) as PackedScene).instantiate() as Node3D
 	var doc: GLTFDocument = GLTFDocument.new()
 	var state: GLTFState = GLTFState.new()
 	state.use_named_skin_binds = true

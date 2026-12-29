@@ -58,6 +58,13 @@ LOOKS = {
     "heart_cloak": (("fell", "Forest Heart", 35), "The tree at the middle of everything."),
     "wolf_cloak": (("fell", "Moon Wolf", 50), "One night, one moon, all of them singing."),
     "aurora_cape": (("shop", RICH), "The sky came down to see who knows it all."),
+    # ------------------------------------------------ whole outfits
+    "stag_suit": (("fell", "Ghost Stag", 6), "The herd runs along the hem, and never tires."),
+    "wolf_suit": (("fell", "Moon Wolf", 75), "Cut by moonlight, lined by the pack."),
+    "verdant_suit": (("fell", "Verdant King", 35), "Nobody sewed it. It was let grow."),
+    "blight_suit": (("fell", "Blight Thorn", 45), "It closed round him, and he walked on."),
+    "raven_suit": (("fell", "Raven Omen", 75), "Black for the field, violet for the names."),
+    "widow_suit": (("fell", "Widow", 50), "She left it behind. She has a bigger one now."),
     # ------------------------------------------------ in the hand
     "stag_staff": (("fell", "Ghost Stag", 4), "It leans on you as much as you on it."),
     "raven_scythe": (("fell", "Raven Omen", 100), "What he reaped, he wants forgotten."),
@@ -95,7 +102,7 @@ COMPANIONS = {
     "friend_bear": ("Verdant Bear Cub", "bear", 0.38, "#7af08a", "Verdant King", None, "Mostly moss. Entirely bear."),
     "friend_piglet": ("Blight Piglet", "wild_boar", 0.42, "#b4f03a", "Blight Thorn", None, "Nobody told it that it is cursed."),
     "friend_crow": ("Omen Crow", "crow", 1.0, "#a988ff", "Raven Omen", None, "It knows your name. It will not say from whom."),
-    "friend_spider": ("Dream Weaver", "giant_spider", 0.3, "#b48aff", "", ["widow_mask", "widow_fang"], "It only spins at night, and only good ones."),
+    "friend_spider": ("Dream Weaver", "giant_spider", 0.3, "#b48aff", "", ["widow_mask", "widow_suit", "widow_fang"], "It only spins at night, and only good ones."),
 }
 
 # The journal's Cosmetics, in order: theme -> the photograph of a place behind it, a line. What belongs to no theme is a curiosity.

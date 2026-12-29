@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "tree_staff"
 slot = "weapon"
-order = 41
+order = 47
 display_name = "Seedling of the World Tree"
 theme = "Curiosities"
 line = "Plant it anywhere. It will not mind."

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "widow_fang"
 slot = "weapon"
-order = 43
+order = 49
 display_name = "Widow's Kiss"
 theme = "Curiosities"
 line = "A kiss, and only one."

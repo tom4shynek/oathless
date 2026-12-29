@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "widow_suit"
+slot = "body"
+order = 37
+display_name = "Shell of the Widow"
+theme = "Curiosities"
+line = "She left it behind. She has a bigger one now."
+model = "res://assets/source_models/cosmetics/widow_suit.gltf"
+light = Color(0.5529, 0.3020, 1.0000, 1)
+lights_at = PackedVector3Array(0.0000, 1.2500, 0.3000, 0.0000, 0.5500, 0.2800)
+power = 1.0
+hides = PackedStringArray("Torso", "Belt", "Arms", "Legs", "Boots", "Hands", "Cloak")
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("giant_spider")
+number = 50.0
+boss = ""
+how = "Fell 50 Giant Spiders."

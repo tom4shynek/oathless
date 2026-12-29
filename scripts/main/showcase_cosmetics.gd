@@ -3,7 +3,7 @@ extends RefCounted
 ## The showcase's part "cosmetics": the merchant and his shop, the wardrobe, looks and a companion in the wood by day and night,
 ## and what the journal says of them.
 
-const WEARS: Array[Array] = [["stag_mask", "stag_shoulders", "stag_cloak", "stag_staff", "friend_stag"], ["wolf_mask", "wolf_shoulders", "wolf_cloak", "wolf_axe", "friend_wolf"], ["raven_mask", "raven_shoulders", "raven_cloak", "raven_scythe", "friend_crow"]]
+const WEARS: Array[Array] = [["stag_mask", "stag_shoulders", "stag_cloak", "stag_staff", "friend_stag", "stag_suit"], ["wolf_mask", "wolf_shoulders", "wolf_cloak", "wolf_axe", "friend_wolf", "wolf_suit"], ["raven_mask", "raven_shoulders", "raven_cloak", "raven_scythe", "friend_crow", "raven_suit"], ["verdant_mask", "verdant_shoulders", "verdant_cloak", "verdant_glaive", "friend_bear", "verdant_suit"], ["blight_helm", "blight_shoulders", "blight_back", "blight_sword", "friend_piglet", "blight_suit"], ["widow_mask", "widow_suit", "friend_spider", "widow_fang"]]
 
 
 static func _shot(s: Showcase, name: String, seconds: float = 0.7) -> void:

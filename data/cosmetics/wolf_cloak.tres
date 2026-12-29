@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "wolf_cloak"
 slot = "back"
-order = 30
+order = 29
 display_name = "Night of the Howling Moon"
 theme = "Moon Wolf"
 line = "One night, one moon, all of them singing."

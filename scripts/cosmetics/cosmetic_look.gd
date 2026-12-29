@@ -11,7 +11,7 @@ const MOTES: Shader = preload("res://assets/shaders/fx/motes.gdshader")
 const MARK: StringName = &"look"
 const HIDDEN: StringName = &"look_hides"
 ## Which bone the lights of a worn look go with.
-const BONES: Dictionary[String, String] = {"head": "head", "shoulders": "chest", "back": "chest"}
+const BONES: Dictionary[String, String] = {"head": "head", "shoulders": "chest", "back": "chest", "body": "chest"}
 const LIGHT: float = 0.55
 const REACH: float = 2.2
 ## How strongly spirit parts shine in a window's little stage, and in the wood, whose own light would bleach their colour.
@@ -47,6 +47,10 @@ static func dress(hero: Node3D, wardrobe: Wardrobe) -> void:
 		elif piece.slot == "head":  # the helm or hood under it is worn, not seen
 			for id: String in HeroOutfit.PIECES:
 				if id.ends_with("_helm") or id.ends_with("_hood"):
+					HeroOutfit._show(skeleton, id, false)
+		elif piece.slot == "body":  # so is all his armour but the headgear
+			for id: String in HeroOutfit.PIECES:
+				if not id.ends_with("_helm") and not id.ends_with("_hood"):
 					HeroOutfit._show(skeleton, id, false)
 	skeleton.set_meta(HIDDEN, hidden)
 

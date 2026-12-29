@@ -55,6 +55,8 @@ func setup(player: Player3D, portrait: bool = false) -> void:
 	var anim: AnimationPlayer = hero.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	anim.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 	anim.play("idle")
+	if not portrait:
+		CapeCloth.on(hero)
 	_camera = Camera3D.new()
 	_camera.fov = 24.0
 	_viewport.add_child(_camera)

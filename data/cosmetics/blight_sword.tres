@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "blight_sword"
 slot = "weapon"
-order = 36
+order = 42
 display_name = "Briarfang"
 theme = "Blight Thorn"
 line = "It grew. Nobody forged this."

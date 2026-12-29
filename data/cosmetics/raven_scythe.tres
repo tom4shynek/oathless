@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "raven_scythe"
 slot = "weapon"
-order = 33
+order = 39
 display_name = "Reaper of Omens"
 theme = "Raven Omen"
 line = "What he reaped, he wants forgotten."

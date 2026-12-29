@@ -485,13 +485,55 @@ for _s, _n in ((1, "L"), (-1, "R")):
     ]
 
 
+# The cloth of every cloak hangs on a net of bones (rows from the shoulder blades to the hem, five in a row); CapeCloth moves them
+# in the game. Row 0 is the chest itself.
+CAPE_Z, CAPE_COLS = (1.30, 1.05, 0.80, 0.55, 0.30), 5
+CAPE_TURN = math.radians(40)  # between two columns, round the back
+
+
+def cape_shape(z):
+    """Middle (y), half width and depth of a hanging cloak at a height."""
+    return (np.interp(z, [0.30, 0.80, 1.10, 1.30], [0.095, 0.075, 0.058, 0.050]), np.interp(z, [0.30, 0.80, 1.10, 1.30], [0.298, 0.242, 0.215, 0.205]),
+            np.interp(z, [0.30, 0.80, 1.10, 1.30], [0.191, 0.155, 0.138, 0.131]))
+
+
+def cape_bones():
+    out = []
+    for r, z in enumerate(CAPE_Z[1:], 1):
+        y, w, d = cape_shape(z)
+        for c in range(CAPE_COLS):
+            a = (c - 2) * CAPE_TURN
+            h = (float(w * math.sin(a)), float(y + d * math.cos(a)), z)
+            out.append(("cape_%d_%d" % (r, c), h, (h[0], h[1], z - 0.08), "chest"))
+    return out
+
+
+def cape_weights(P, old):
+    """Weights of a cloak's points: `old` above the shoulder blades, the net below."""
+    z = P[:, 2]
+    y, w, d = cape_shape(z)
+    u = np.clip(np.arctan2(P[:, 0] / w, (P[:, 1] - y) / d) / CAPE_TURN + 2, 0, CAPE_COLS - 1)
+    r = np.clip((CAPE_Z[0] - z) / (CAPE_Z[0] - CAPE_Z[1]), 0, len(CAPE_Z) - 1)
+    top = np.clip((z - CAPE_Z[0]) / 0.11, 0, 1)
+    top = top * top * (3 - 2 * top)
+    out = {b: q * top for b, q in old.items()}
+    out["chest"] = out.get("chest", 0) + (1 - top) * np.clip(1 - r, 0, 1)
+    for i in range(1, len(CAPE_Z)):
+        for c in range(CAPE_COLS):
+            out["cape_%d_%d" % (i, c)] = np.clip(1 - np.abs(r - i), 0, 1) * np.clip(1 - np.abs(u - c), 0, 1)
+    return out
+
+
+HERO_BONES = BONES
+
+
 def make_armature():
     arm_data = bpy.data.armatures.new("HeroRig")
     arm = bpy.data.objects.new("HeroRig", arm_data)
     bpy.context.scene.collection.objects.link(arm)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
-    for name, h, t, parent in BONES:
+    for name, h, t, parent in BONES + (cape_bones() if BONES is HERO_BONES else []):
         b = arm_data.edit_bones.new(name)
         b.head, b.tail = Vector(h), Vector(t)
         b.roll = 0.0

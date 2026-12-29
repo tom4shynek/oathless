@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "friend_spider"
 slot = "companion"
-order = 52
+order = 58
 display_name = "Dream Weaver"
 theme = "Curiosities"
 line = "It only spins at night, and only good ones."
@@ -14,5 +14,5 @@ model = "res://assets/source_models/creatures/giant_spider.gltf"
 size = 0.3
 light = Color(0.7059, 0.5412, 1.0000, 1)
 source = "pieces"
-of = PackedStringArray("widow_mask", "widow_fang")
-how = "Own Widow's Eight Eyes and Widow's Kiss."
+of = PackedStringArray("widow_mask", "widow_suit", "widow_fang")
+how = "Own Widow's Eight Eyes, Shell of the Widow and Widow's Kiss."

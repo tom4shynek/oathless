@@ -86,6 +86,7 @@ func show_person(who: NpcDefinition) -> void:
 		NpcActor3D.make_ghostly(figure)
 	for i: int in _suns.size():  # a ghost has a light of its own
 		_suns[i].light_energy = [2.5, 2.0, 0.6][i] * (0.22 if who.ghost else 1.0)
+	CapeCloth.on(figure)
 	_moves = figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var bones: Skeleton3D = figure.find_child("Skeleton3D", true, false) as Skeleton3D
 	var bone: int = bones.find_bone("head") if bones != null else -1

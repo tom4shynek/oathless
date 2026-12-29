@@ -1,0 +1,36 @@
+{
+ "id": "wolf_suit",
+ "slot": "body",
+ "theme": "Moon Wolf",
+ "title": "Garb of the Night Hunt",
+ "light": [
+  0.15896083414554596,
+  0.43415364623069763,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.3,
+   1.25
+  ],
+  [
+   0.0,
+   -0.28,
+   0.55
+  ]
+ ],
+ "power": 1.0,
+ "hides": [
+  "Torso",
+  "Belt",
+  "Arms",
+  "Legs",
+  "Boots",
+  "Hands",
+  "Cloak"
+ ],
+ "motes": true,
+ "triangles": 75761,
+ "order": 67
+}

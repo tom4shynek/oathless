@@ -54,6 +54,7 @@ func _ready() -> void:
 		model = scene.instantiate()
 		model.scale = Vector3.ONE * npc.scale
 		add_child(model)
+		CapeCloth.on(model)
 		_anim = model.find_child("AnimationPlayer", true, false)
 		play("idle")
 		if npc.ghost:

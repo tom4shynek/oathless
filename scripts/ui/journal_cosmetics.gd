@@ -205,6 +205,7 @@ func _process(_delta: float) -> void:
 	for at: Vector2 in [Vector2(-0.73, 0.18), Vector2(0.73, 2.9)]:
 		var hero: Node3D = (load(HeroPreview.MODEL) as PackedScene).instantiate()
 		both.add_child(hero)
+		CapeCloth.on(hero)
 		hero.position.x = at.x
 		hero.rotation.y = at.y
 		_put_on(hero, on)
@@ -357,7 +358,7 @@ func _foot(r: Rect2) -> void:
 	var left: Array = Array(pet.of).filter(func(id: String) -> bool: return not wardrobe.has(id))
 	var mine: bool = wardrobe.has(pet.id)
 	say("FOR THE", r.position + Vector2(20, 45), 13, UiStyle.TEXT_DIM)
-	say("WIDOW'S PAIR" if shown.is_single() else "WHOLE THEME", r.position + Vector2(20, 64), 13, UiStyle.TEXT_DIM)
+	say("WIDOW'S LOOKS" if shown.is_single() else "WHOLE THEME", r.position + Vector2(20, 64), 13, UiStyle.TEXT_DIM)
 	look(Rect2(r.position + Vector2(142, 11), Vector2(76, 76)), pet, mine)
 	say(pet.display_name, r.position + Vector2(236, 45), 24, UiStyle.TITLE if mine else UiStyle.TEXT, true)
 	say("at your side now" if wardrobe.wears(pet.id) else "a companion that follows you", r.position + Vector2(236, 68), 15, UiStyle.TEXT_DIM)

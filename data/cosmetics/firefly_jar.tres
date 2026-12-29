@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "firefly_jar"
 slot = "weapon"
-order = 42
+order = 48
 display_name = "Jar of a Thousand Fireflies"
 theme = "Curiosities"
 line = "A thousand, says Silas. Count them, says Silas."

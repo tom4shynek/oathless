@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "wolf_axe"
 slot = "weapon"
-order = 37
+order = 43
 display_name = "Moonfall Axe"
 theme = "Moon Wolf"
 line = "Falls like the moon does: slowly, then not."

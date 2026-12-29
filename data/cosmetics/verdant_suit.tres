@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "verdant_suit"
+slot = "body"
+order = 34
+display_name = "Vestment of the Green King"
+theme = "Verdant King"
+line = "Nobody sewed it. It was let grow."
+model = "res://assets/source_models/cosmetics/verdant_suit.gltf"
+light = Color(0.2471, 0.8784, 0.3529, 1)
+lights_at = PackedVector3Array(0.0000, 1.2500, 0.3000, 0.0000, 0.5500, 0.2800)
+power = 1.0
+hides = PackedStringArray("Torso", "Belt", "Arms", "Legs", "Boots", "Hands", "Cloak")
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("bear", "giant_bear")
+number = 35.0
+boss = ""
+how = "Fell 35 bears."

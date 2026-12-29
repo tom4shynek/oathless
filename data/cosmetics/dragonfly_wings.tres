@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "dragonfly_wings"
 slot = "back"
-order = 27
+order = 25
 display_name = "Dragonfly Glass"
 theme = "Curiosities"
 line = "Thinner than glass, older than the ponds."

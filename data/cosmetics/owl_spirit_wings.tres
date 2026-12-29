@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "owl_spirit_wings"
 slot = "back"
-order = 25
+order = 23
 display_name = "Wings of the Great Owl Spirit"
 theme = "Curiosities"
 line = "There is no place left it has not flown over."

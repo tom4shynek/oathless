@@ -1,0 +1,36 @@
+{
+ "id": "stag_suit",
+ "slot": "body",
+ "theme": "Ghost Stag",
+ "title": "Raiment of the Pale Herd",
+ "light": [
+  0.013702083379030228,
+  0.672443151473999,
+  0.3915724754333496
+ ],
+ "at": [
+  [
+   0.0,
+   -0.3,
+   1.25
+  ],
+  [
+   0.0,
+   -0.28,
+   0.55
+  ]
+ ],
+ "power": 1.0,
+ "hides": [
+  "Torso",
+  "Belt",
+  "Arms",
+  "Legs",
+  "Boots",
+  "Hands",
+  "Cloak"
+ ],
+ "motes": true,
+ "triangles": 55748,
+ "order": 66
+}

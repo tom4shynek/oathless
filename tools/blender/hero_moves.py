@@ -1,6 +1,6 @@
 """The hero's movements: walk, run, run_back, roll, slash, slash_back, zap, pick. Works on the finished
 assets/source_models/hero/wanderer.gltf: model, skeleton and the other clips stay, these go into wanderer_moves.bin
-beside it and replace clips of the same name (running it again replaces them; run it after hero_sculpt.py). Needs only
+beside it and replace clips of the same name (running it again replaces them; run it after hero_game.py). Needs only
 Blender's Python:
   $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/hero_moves.py
 
@@ -100,7 +100,7 @@ def walk(p, t):
     p.turn("chest", x=1.5, z=6 * cos(t, 0.02))
     p.turn("neck", z=-2 * cos(t))
     p.turn("head", x=-4 + 1.0 * cos(2 * t, 0.2), z=-3 * cos(t))
-    arms(p, t, 22, 22, 9, 9, 6)
+    arms(p, t, 22, 22, 9, 5, 6)
     stride(p, t, STRIDE["walk"], 0.62, 0.44, [(0.3, 0.36, 0.2, 38), (0.6, 0.0, 0.155, 8), (0.86, -0.42, 0.13, -20)],
            [(0, -16), (0.2, 0), (0.6, 0), (1, 30)], 0.025)
 
@@ -112,7 +112,7 @@ def run(p, t):
     p.turn("chest", x=5 + 1.5 * cos(2 * t, 0.2), z=12 * cos(t, 0.98))
     p.turn("neck", x=-5, z=-5 * cos(t, 0.98))
     p.turn("head", x=-9 + 2 * cos(2 * t, 0.22), z=-6 * cos(t, 0.98))
-    arms(p, t, 42, 84, 12, 13, 20)
+    arms(p, t, 42, 84, 12, 10, 20)
     stride(p, t, STRIDE["run"], 0.28, 0.34, [(0.2, 0.66, 0.42, 72), (0.42, 0.3, 0.52, 62), (0.64, -0.16, 0.36, 22), (0.86, -0.46, 0.2, -10)],
            [(0, -10), (0.22, 0), (0.5, 4), (1, 46)], 0.05)
 

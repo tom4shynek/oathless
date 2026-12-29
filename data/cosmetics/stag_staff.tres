@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "stag_staff"
 slot = "weapon"
-order = 32
+order = 38
 display_name = "Staff of the White Stag"
 theme = "Ghost Stag"
 line = "It leans on you as much as you on it."

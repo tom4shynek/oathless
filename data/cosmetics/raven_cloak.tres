@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "raven_cloak"
 slot = "back"
-order = 21
+order = 27
 display_name = "Cloak of a Thousand Ravens"
 theme = "Raven Omen"
 line = "A thousand feathers and not one of them bought."

@@ -44,6 +44,7 @@ var _clips: Dictionary[StringName, Animation] = {}
 var _tracks: Dictionary[StringName, PackedInt32Array] = {}  # per bone, -1 = none
 var _hips_track: Dictionary[StringName, int] = {}
 var _bones: int = 0
+var _mine: PackedInt32Array = []  # all but the net of the cloak (CapeCloth moves that)
 var _upper: PackedByteArray = []
 var _hips: int = 0
 var _order: PackedInt32Array = []
@@ -83,8 +84,11 @@ func setup(model: Node3D) -> void:
 	_pose.resize(_bones)
 	_from.resize(_bones)
 	_upper.resize(_bones)
+	_mine.clear()
 	_twist_share.resize(_bones)
 	for b: int in _bones:
+		if not CapeCloth.owns(_skeleton.get_bone_name(b)):
+			_mine.append(b)
 		_pose[b] = _skeleton.get_bone_pose_rotation(b)
 		_upper[b] = 1 if _skeleton.get_bone_name(b) in UPPER else 0
 		_twist_share[b] = TWIST.get(_skeleton.get_bone_name(b), 0.0)
@@ -153,7 +157,7 @@ func reset() -> void:
 
 
 func _start_melt(length: float) -> void:
-	for b: int in _bones:
+	for b: int in _mine:
 		_from[b] = _pose[b]
 	_from_hips = _pose_hips
 	_melt_length = length
@@ -175,7 +179,7 @@ func advance(delta: float) -> void:
 	_step(delta)
 	_mix()
 	_twist_back(delta)
-	for b: int in _bones:
+	for b: int in _mine:
 		_skeleton.set_bone_pose_rotation(b, _pose[b])
 	_skeleton.set_bone_pose_position(_hips, _pose_hips)
 	_bend_over(delta)
@@ -212,7 +216,7 @@ func _mix() -> void:
 	var at: float = _action_time / _action_length * _clips[_action].length if _action != &"" else 0.0
 	if _action != &"":
 		at = minf(at, _clips[_action].length)
-	for b: int in _bones:
+	for b: int in _mine:
 		var q: Quaternion
 		var in_action: float = 0.0
 		if _action != &"":
