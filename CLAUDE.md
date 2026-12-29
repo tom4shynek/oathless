@@ -57,7 +57,7 @@ iOS later.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 # Screenshots of a scripted play-through, then quit (`--lazy` = creatures are made only near the player, as in the game: far less memory; without it all of them at once can choke the graphics card and every picture shows the loading screen)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir
-# ... some parts only: walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, map_people (marks of people and places, story and side), foe_looks (foes standing out from the forest, its frame cost), reserves (mana and stamina), clearing_wood (felled wood, stumps dug out, a floor in their place), houses (whole from outside, open inside, shapes behind them), glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, chapter2, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu), wonders (the glowing things in a house), wonders_near, settings (pause menu, the four parts of the Settings, frame cost of each quality), cosmetics (merchant, shop, wardrobe, drops in the journal), cosmetics_worn (looks on the hero, their frame cost), cosmetics_journal (the journal's Cosmetics); perf prints frame costs
+# ... some parts only: hero (he alone, close, in motion and in armour), walk, gather, fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, enchanting, lively, lively_life, build, build_kit, quests, quests_live, map_looks, map_zoom, quest_marks, waystone, waystone_travel, ramps, map_quests, map_people (marks of people and places, story and side), foe_looks (foes standing out from the forest, its frame cost), reserves (mana and stamina), clearing_wood (felled wood, stumps dug out, a floor in their place), houses (whole from outside, open inside, shapes behind them), glade_heal, prologue, prologue_start, loose_looks, hares, wolf_waves, sheep_count, bush_looks, half_kit, build_grid, enemy_levels, encampment, chapter1, chapter2, home_ores, mines, quest_lists, carried, story_leads, mooncaps, one_trip, journal, journal_variants, ui_variants (proposals of the other windows → docs/proposals/ui; --cards=map,skills_A_book for some), cards (the talk with everybody, the storage chest, the build menu), wonders (the glowing things in a house), wonders_near, settings (pause menu, the four parts of the Settings, frame cost of each quality), cosmetics (merchant, shop, wardrobe, drops in the journal), cosmetics_worn (looks on the hero, their frame cost), cosmetics_journal (the journal's Cosmetics); perf prints frame costs
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top -- --shots=/abs/dir --only=places,maps
 # Forest viewer (free camera WASD/QE/wheel, screenshots, perf probes; see docs/forest_3d/README.md)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top res://scenes/world/forest_viewer.tscn -- --shots=/abs/dir
@@ -112,11 +112,13 @@ P=$(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/audio/song.py -- /abs/song.wav home
 # hand tools → assets/source_models/tools
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/tools3d.py
-# the hero (skeleton and animations come from hero.py, whose own first hero is no longer in the game) → assets/source_models/hero/wanderer.gltf; look=/dir = check pictures only
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_sculpt.py
-# the hero's movements (walk, run, roll, cuts, spell ...) into wanderer.gltf; always after hero_sculpt.py; frames → docs/hero/hero_moves.png
+# the hero without armour: the body and clothes of hero_body.py (a_wanderer) made light, skeleton and first clips from hero.py → assets/source_models/hero/wanderer.gltf (~10 min, run nothing big beside it; look=/dir = pictures of the light model, out=/dir = elsewhere). hero_sculpt.py = his body until 2026-12-29, still the measure the armour and cosmetics are made to
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_game.py
+# the hero's movements (walk, run, roll, cuts, spell ...) into wanderer.gltf; always after hero_game.py; frames → docs/hero/hero_moves.png
 $(ls /Applications/Blender.app/Contents/Resources/*/python/bin/python3* | head -1) tools/blender/hero_moves.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/hero_moves_sheet.gd
+# ... cloaks in motion, frame by frame (needs a window; --only=own,forest_guardian,stag_cloak --yaw=70)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/cape_sheet.gd -- --out=/abs/dir
 # sword, wand, coins + icons → assets/source_models/gear, assets/icons
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/combat3d.py -- preview
 # wildlife and enemies, detailed originals → tools/blender/creatures.blend, pictures → docs/creatures
@@ -155,15 +157,14 @@ python3 tools/gear/build_gear.py
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/provisions3d.py
 # weapons, arrows, shields → assets/source_models/weapons (only=iron_sword,hunter_bow for some)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/arms3d.py
-# staves and wands in four tiers → weapons; druid sets in four tiers → armor (only=<id>; look=/dir = check pictures only)
+# staves and wands in four tiers → weapons; the twelve sets on his new body → armor (only=<set>, to=/dir; ~2-8 min a set, two at once at most, then re-import). Their makers stay in armor3d.py, war_sets.py, druid_sets.py: never run those by themselves, they would write the old models over the new ones
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/gear_magic.py
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/druid_sets.py
-# ... clubs, swords, daggers, bows, shields in four tiers → weapons; iron and scout sets in four tiers → armor (same options)
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_sets.py -- game only=iron_armor
+# ... clubs, swords, daggers, bows, shields in four tiers → weapons (same options)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/gear_arms.py
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/war_sets.py
 # ... one line of gear in its tiers, side by side → docs/gear (needs a window; --lines=staves,wands,clubs,swords,daggers,bows,shields,magic,heavy,light --views=front,back,close,moves)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/gear_tiers.gd -- --out=/abs/dir
-# glowing cosmetics (masks, shoulders, cloaks, weapons) → assets/source_models/cosmetics, then re-import (only=stag_mask or a whole theme only=stag_); their photographs (needs a window; --do=cards,looks,friends --only=stag_)
+# glowing cosmetics (masks, shoulders, cloaks, weapons; whole outfits = cosmetics_body.py, look=/dir = their check pictures) → assets/source_models/cosmetics, then re-import (only=stag_mask or a whole theme only=stag_); their photographs (needs a window; --do=cards,looks,friends --only=stag_)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/cosmetics.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --script res://tools/render/cosmetics_photos.gd -- --out=/abs/dir
 # ... how each is earned, names, prices: tools/cosmetics/cosmetics_plan.py → data/cosmetics; their icons → assets/icons/cosmetics (needs a window; then re-import)
@@ -184,7 +185,7 @@ python3 tools/quests/quest_docs.py
 # ... the quest givers' models on the hero's skeleton → assets/source_models/npcs (only=bram,maud; look=/dir = check pictures only; ~2 min a person, at most three at once on 8 GB), then re-import and journal_art.gd for their small faces; sheet → docs/quests/npc_sheet.jpg
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/npcs.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --script res://tools/render/model_sheet.gd -- --sheet=npcs
-# the recipe of the faces: the hero's (hero_sculpt.py takes `FACE` = a_wanderer) and the people's (npc_faces.py); by itself it makes the five proposed heads (only=a_wanderer; look = quick, not baked)
+# the recipe of the faces: the hero's (hero_game.py takes `FACE` = a_wanderer) and the people's (npc_faces.py); by itself it makes the five proposed heads (only=a_wanderer; look = quick, not baked)
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/hero_faces.py -- out=/abs/dir
 # the journal's Collections: sets, texts, rewards from tools/collections/collections_plan.py → data/collections
 python3 tools/collections/build_collections.py
@@ -194,8 +195,6 @@ python3 tools/collections/build_collections.py
 /Applications/Godot.app/Contents/MacOS/Godot --path . --always-on-top --resolution 1000x600 -- --shots=/abs/dir --only=journal_photos
 # the omen crow, a companion with its own clips → creatures/crow.gltf
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/crow.py
-# armour sets on the hero's bones → assets/source_models/armor (slow, ~10 min a set; only=<set>; look=/dir = check pictures only)
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/armor3d.py
 ```
 
 ## Folder layout
@@ -239,6 +238,8 @@ python3 tools/collections/build_collections.py
   The player's saves are in `user://saves`; tests and tools use their own folder (`SaveGames.folder`).
 - The hero is animated by `HeroAnimator` (not by his AnimationPlayer): actions go through `Player3D.play_action()`, the legs
   go on by themselves. New movement = a clip in `hero_moves.py`. `Player3D.facing()` is where he aims, not where his legs go.
+- Cloaks fly by `CapeCloth` (a net of 20 bones `cape_<row>_<column>` in the hero's skeleton, `hero.py` `cape_weights`): any piece whose part is named "cloak" is bound to it in Blender and needs nothing else. A new copy of the hero in a window asks for it with `CapeCloth.on(hero)`.
+- Detailed figures become game models through `tools/blender/lighten.py` (hero, sets, people, outfits): hidden faces are cut away, stitches painted, the rest baked. Judge the result by photographs from the game.
 - What moves every drawn frame (camera, effects at the hand) has `physics_interpolation_mode = OFF` and asks others for
   `get_global_transform_interpolated()`; after a teleport call `reset_physics_interpolation()`.
 - Anything hittable implements `receive_hit(hit: HitInfo) -> bool`. Combat goes through
@@ -277,7 +278,7 @@ python3 tools/collections/build_collections.py
 - New chest or its loot = `ChestDefinition` in `data/chests/`; where chests stand = `WorldChests3D.SPOTS` (offset from a place or site). `refill_time = 0` = opens once in a journey; `grand` = stands exactly there.
 - The maps know only what the player has seen: `ExploredMap` (`main.explored`). A new mark on the map must ask `MapView._visible()` / `_known()`; tools that need the whole map call `explored.reveal_all()`.
 - New building piece = a model in `building_kit.py` / `building_kit_furnish.py` (front −Y, base at z 0, walls 3 m wide on the edge line; the grid is 1.5 m, `BuildPieceDefinition.STEP`, a piece smaller than 3 m says its `size` in `build_pieces.py`) + a line in `tools/build/build_pieces.py` (snap kind, tab, and a recipe, or for a shape of a house its building material and cost); never edit `data/build/`. A new building material = a line in `MATERIALS` there + its pile in `gen_block` (`building_kit_shapes.py`) + `BuildIcons.BLOCKS`. Snap rules live in `BuildSnap`, what a placed piece is in `BaseBuilder`. Physics layer 4 (value 8) = built pieces.
-- Side quests (`docs/quests/`): change people and quests in `tools/quests/quest_plan.py`, never in `data/npcs/` or `data/quests/`; a new look = a line in `npcs.py` `LOOKS` (clothes, colours) and one in `npc_faces.py` `FACES` (features, hair, beard; hats are there too). Their skin and fur pictures are shared (`npcs/npc_shared`), the face itself is never baked: its paint is vertex colours.
+- Side quests (`docs/quests/`): change people and quests in `tools/quests/quest_plan.py`, never in `data/npcs/` or `data/quests/`; a new look = a line in `npcs.py` `LOOKS` (clothes and build, cut by `hero_body.py` and `npc_body.py`) and one in `npc_faces.py` `FACES` (features, hair, beard; hats are there too). Their skin and fur pictures are shared (`npcs/npc_shared`), the face itself is never baked: its paint is vertex colours.
   `QuestLog` keeps the state and hears what happens (`killed`, `talked`, `touched`, `reached`, `built`, `crafted`, `refresh`); `QuestWorld3D` (`main.quests`) puts it in the world (givers, quest things, talks, rewards) and the game feeds it through its `on_*` functions; UI: `DialogueWindow` (the game camera stays), `QuestTracker`, `QuestJournal` (no key, a button in `MenuButtons`), `MapView.quest_pins`, the sign over a head `QuestMarker3D` (shapes in `quest_mark.gdshader`).
   The map's look and what shows at which zoom = `MapLook` (`DEFAULT`). On the full map a tracked quest's goal is a gold zone with its number on a gold coin, the same as in the tracker (`MapView._goal`, `quest_badge`, `GOAL_ZONE` m;
   pins from `QuestWorld3D.pins()` are `[where, kind, title, line, number]`), and pointing at a sign shows a dark tooltip (`MapView.tips`: whatever draws a sign calls `_hit()` with its name and words).
@@ -290,6 +291,7 @@ python3 tools/collections/build_collections.py
   Collections: change sets in `tools/collections/collections_plan.py`, never in `data/collections/`. A new creature, treasure, plant or place worth collecting = an entry there + its picture (`journal_art.gd`, or a view in `ShowcaseJournal.VIEWS`); a set must have its reward (a thing for the home, a stat). A renamed entry id loses its count.
 - Cosmetics (`scripts/cosmetics/`): change them in `cosmetics_plan.py`, never in `data/cosmetics/`. A look has no stats and is never an item: `player.wardrobe.give(id)` owns it, `wear(id)` puts it on, `look_of(slot)` is asked by `HeroOutfit` / `Gatherer3D`.
   A theme is earned by felling its foes (`FOES` in the plan, source `fell`: the n-th fall gives the piece, a boss the next one at once), counted by `CosmeticFinds` in `Wardrobe.felled`; the single things (Curiosities) are sold by Silas (source `shop`); a companion comes with its whole theme. No chances, no quests. A new way to earn = a `source` in the plan + its branch there (and in `JournalCosmetics.progress` / `way_to`). Renamed ids are lost from saves. Themes, their place and line = `THEMES` in the plan → `data/cosmetic_themes/`. Glowcap, Nightbloom, Luna Moth and Foxfire were taken out (`archive/cosmetics/`, `SHELVED`), so were the dyes (colours of light).
+  A whole outfit (slot `body`, `cosmetics_body.py`) covers his clothes and all armour but the headgear (`CosmeticLook.dress`); it belongs to its theme like any other piece, so its companion waits for it too.
 - The Wonders (`BuildPieceDefinition.collection`, tab "Wonders"): one glowing thing for the house for each collection, given with its reward, never made. Model = `tools/blender/wonders.py` (own `scene`, not the kit), words and light = `WONDERS` in `build_pieces.py`, the reward = `collections_plan.py`. Their lights are short (about 4 m): overlapping lights are what costs. `CosmeticLook.enchant()` gives the mesh its spirit parts. A new collection needs one (a test asks for it).
 - The wandering merchant: `trades=True` and `stops` in `quest_plan.py`; `MerchantRounds` moves him each game day, `MerchantStall` holds the day's goods, `ShopWindow` sells.
 - The main story (Content Bible ch. 19): its quests are side quests' kin in `quest_plan.py` with `main=True` (blue signs everywhere: `QuestMarker3D.main`, `MapView` pins' 6th field, `quest_badge(..., story)`, the journal's "Main story" group).

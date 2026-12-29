@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "wyrd_hammer"
 slot = "weapon"
-order = 39
+order = 45
 display_name = "Runestone Maul"
 theme = "Wyrdstone"
 line = "The rune says: not yet."

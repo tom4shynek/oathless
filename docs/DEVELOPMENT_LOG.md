@@ -1,6 +1,24 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-29 – Flying cloaks, sets and people on the new body, six outfits
+
+- Cloaks: `CapeCloth` moves a net of 20 bones (`cape_<row>_<column>`) as cloth: they fly behind him at a run, swing in a turn and settle; a heel that flies up takes the cloth along (`KICKS`). All of them: his own, those of the sets, the cosmetic ones, also in the windows.
+- The 12 sets are made anew for the new body with more detail (`hero_sets.py -- game`): folds, stitches, rivets, welted boots. 34 000–55 000 triangles a set, no piece over 26 000, 3072 textures, compressed for the graphics card.
+- The 17 people have a real build and layered clothes (`npcs.py` rewritten, `npc_body.py`); faces stayed. Edric wears the ranger's outfit, Rook the mercenary's, Tor the northman's.
+- New place of the wardrobe, `body`: whole outfits for Ghost Stag, Moon Wolf, Verdant King, Blight Thorn, Raven Omen and the Widow (`cosmetics_body.py`). Looks only, over any armour but the headgear, earned by foes felled like the rest; a companion now waits for the outfit too (who has it keeps it).
+- `lighten.py`: the one way from a detailed figure to a light one, shared by the hero, sets, people and outfits. Gowns, aprons and shawls keep only their outer side (`outer`), else the two sides come through each other; fur is thinned (`fur`).
+- Refreshed from the new models: icons of all armour, the people's small faces in the journal. `cosmetics_photos.gd` photographs imported models as the game has them (read raw, bones went by number and masks hung at his waist).
+
+
+## 2026-12-29 – The hero's new body: the Wanderer
+
+- The hero without armour has an anatomical build (chest, narrow waist, calves; arms close to the body) and new clothes: linen shirt, fitted quilted vest with buckles, bracers, pouches, fur and the red cloak, strapped boots. Shape in `tools/blender/hero_body.py` (`a_wanderer`), the game's model from the new `tools/blender/hero_game.py`; the head is the same.
+- Made light without losing the look: faces under other layers are cut away, stitches are only painted, everything is baked into one 4096 texture set (before 2048). 95 900 triangles with head and fur (before 65 400), 657 000 in the detailed model.
+- Same bones, pieces and clips, so code, armour and cosmetics are untouched. He stands at ease (`hero_body.ease`), arms hang closer when he walks and runs (`hero_moves.py`). `hero_sculpt.py` no longer exports a hero; it stays the measure the armour and cosmetics are made to.
+- Showcase part `hero`, photographs in `docs/hero/game`. With both lands, `--shots=` needs about 10 GB because it wakes all 8 251 creatures; `--lazy` leaves them asleep as in the real game.
+
+
 ## 2026-12-28 – The action bar has its own places
 
 - What lies on a key is no longer in the backpack as well: the player's `Inventory` has ten slots behind the backpack's sixty (`bar_count`, `bar_at(key)`, `all_size()`; `size()` stays the backpack). `ToolBelt.slots` only reads them. Counting, crafting, eating and enchanting go through all of them.

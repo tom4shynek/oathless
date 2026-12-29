@@ -53,7 +53,7 @@ SHELVED = ("Glowcap", "Nightbloom", "Luna Moth", "Foxfire")
 
 
 def piece(id_, slot, theme, title, tris=7000, size=1024, light=TEAL, at=None, power=1.0, hides=(), motes=True):
-    """slot: head, shoulders, back, weapon, bow, shield. at = where its light sits (hero space, or the weapon's own)."""
+    """slot: head, shoulders, back, body (a whole outfit), weapon, bow, shield. at = where its light sits (hero space, or the weapon's own)."""
     def put(f):
         PIECES[id_] = dict(fn=f, id=id_, slot=slot, theme=theme, title=title, tris=tris, size=size, light=[float(x) for x in light],
                            at=[[float(x) for x in p] for p in (at or [])], power=power, hides=list(hides), motes=motes)
@@ -258,7 +258,45 @@ def weights(kind, P):
     return D.weights(kind, P)
 
 
+def make_outfit(p, out):
+    """A whole outfit (cosmetics_body.py): a mesh for each of the hero's own pieces, one picture for all."""
+    import hero_body as HB
+    import lighten as LI
+    t0, name = time.time(), p["id"]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    made = p["fn"]()
+    host = {o.name.split(".")[0]: o.name for q in made.values() for o in q}
+    small = {"arm_st": "trim", "neck_st": "trim", "front_st": "trim", "bracer_st": "bracer", "belt_st": "straps", "boot_st": "boot_trim", "boot_buckles": "boot_trim"}
+    items, ghosts = [], []
+    for piece_, parts in made.items():
+        for o in parts:
+            n = o.name.split(".")[0]
+            if n in small:
+                o["on"] = host[small[n]]
+            (ghosts if o.data.materials[0].name == "ghost" else items).append((piece_, HB.bone_name(piece_, n), o))
+    light = [o for _, _, o in items if "on" not in o and any(w in o.name for w in ("leaves", "bloom"))]
+    pieces, heavy = LI.lighten(items, name, max(p["tris"], sum(G.tris(o) for o in light) + 22000), p["size"], 0.008, dict(hands=2.0, gloves=1.4, sleeves=1.7, trousers=1.5, barkplate=1.4, chitin=1.4, soles=0.7), fur=10000)
+    for piece_, kind, o in ghosts:
+        pieces.setdefault(piece_, []).append((kind, o))
+    arm, total = HR.make_armature(), 0
+    for piece_, q in pieces.items():
+        counts = [(k, len(o.data.vertices)) for k, o in q]
+        ob = S.join("%s_%s" % (name, piece_.lower()), [o for _, o in q])
+        HS.bind(ob, piece_, counts)
+        ob.parent = arm
+        ob.modifiers.new("rig", "ARMATURE").object = arm
+        ob.data.validate()
+        total += G.tris(ob)
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".gltf"), export_format="GLTF_SEPARATE", export_texture_dir="textures", export_apply=False, export_yup=True,
+                              export_vertex_color="MATERIAL", export_animations=False, export_skins=True, export_cameras=False, export_lights=False, export_extras=False)
+    print("COSMETIC %-20s %7d -> %6d tris  %.0f s" % (name, heavy, total, time.time() - t0), flush=True)
+    return total
+
+
 def make(p, out):
+    if p["slot"] == "body":
+        return make_outfit(p, out)
     t0 = time.time()
     name, wear = p["id"], p["slot"] in ("head", "shoulders", "back")
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -310,14 +348,24 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only = next((a[5:].split(",") for a in argv if a.startswith("only=")), None)
     out = next((a[4:] for a in argv if a.startswith("out=")), OUT)
-    import cosmetics_arms, cosmetics_back, cosmetics_head, cosmetics_shoulders  # noqa: E401, F401
+    import cosmetics_arms, cosmetics_back, cosmetics_body, cosmetics_head, cosmetics_shoulders  # noqa: E401, F401
     M.keep_leaves()
     os.makedirs(os.path.join(out, "textures"), exist_ok=True)
+    look = next((a[5:] for a in argv if a.startswith("look=")), None)
     failed = []
     for id_, p in PIECES.items():
         if only and not any(id_ == o or (o.endswith("_") and id_.startswith(o)) for o in only):
             continue
         if not only and p["theme"] in SHELVED:
+            continue
+        if look and p["slot"] == "body":  # check pictures of the detailed outfit only
+            import hero_body as HB
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            HB.ROUGH = 1.4
+            made, arm = p["fn"](), HR.make_armature()
+            HB.posed(made, arm)
+            HB.shoot(look, id_, ["front", "back"], arm, 24)
+            print("LOOK", id_, flush=True)
             continue
         try:
             n = make(p, out)

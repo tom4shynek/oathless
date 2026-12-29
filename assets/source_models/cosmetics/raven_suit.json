@@ -1,0 +1,36 @@
+{
+ "id": "raven_suit",
+ "slot": "body",
+ "theme": "Raven Omen",
+ "title": "Dress of the Raven Court",
+ "light": [
+  0.26635560393333435,
+  0.07421357184648514,
+  1.0
+ ],
+ "at": [
+  [
+   0.0,
+   -0.3,
+   1.25
+  ],
+  [
+   0.0,
+   -0.28,
+   0.55
+  ]
+ ],
+ "power": 1.0,
+ "hides": [
+  "Torso",
+  "Belt",
+  "Arms",
+  "Legs",
+  "Boots",
+  "Hands",
+  "Cloak"
+ ],
+ "motes": true,
+ "triangles": 51624,
+ "order": 70
+}

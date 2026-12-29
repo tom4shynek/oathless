@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "wyrd_halo"
 slot = "back"
-order = 24
+order = 22
 display_name = "Circle of Standing Stones"
 theme = "Wyrdstone"
 line = "The circle follows whoever read it."

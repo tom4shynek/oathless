@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cadgi1bpc2bq0"
-path="res://.godot/imported/cr_npc_tor_albedo.jpg-f7d824aaa1f1a3888747be4675e68248.ctex"
+uid="uid://bdhv1mk5qvqsx"
+path.s3tc="res://.godot/imported/cr_npc_tor_albedo.jpg-f7d824aaa1f1a3888747be4675e68248.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/source_models/npcs/npc_tor_textures/cr_npc_tor_albedo.jpg"
-dest_files=["res://.godot/imported/cr_npc_tor_albedo.jpg-f7d824aaa1f1a3888747be4675e68248.ctex"]
+dest_files=["res://.godot/imported/cr_npc_tor_albedo.jpg-f7d824aaa1f1a3888747be4675e68248.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -24,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "friend_stag"
 slot = "companion"
-order = 47
+order = 53
 display_name = "Little White Stag"
 theme = "Ghost Stag"
 line = "It keeps pace. It always has."
@@ -14,5 +14,5 @@ model = "res://assets/source_models/creatures/deer.gltf"
 size = 0.5
 light = Color(0.5608, 0.9608, 0.8627, 1)
 source = "pieces"
-of = PackedStringArray("stag_mask", "stag_shoulders", "stag_cloak", "stag_staff", "stag_bow")
-how = "Own every look of the Ghost Stag (5 pieces)."
+of = PackedStringArray("stag_mask", "stag_shoulders", "stag_cloak", "stag_suit", "stag_staff", "stag_bow")
+how = "Own every look of the Ghost Stag (6 pieces)."

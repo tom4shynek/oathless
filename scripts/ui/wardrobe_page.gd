@@ -1,7 +1,7 @@
 class_name WardrobePage
 extends WoodPanel
 ## The Cosmetics of the character window: the looks he owns, apart from the backpack. On the left he stands in what he wears,
-## its six places round him and the chosen look; on the right everything there is, by place: what he
+## its seven places round him and the chosen look; on the right everything there is, by place: what he
 ## has not is a dark shape, and the card says how it is earned. A click puts a look on, another takes it off. Rules: Wardrobe.
 
 const PAD: float = 34.0
@@ -11,8 +11,8 @@ const TILE: float = 114.0
 const GAP: float = 11.0
 const COLUMNS: int = 7
 const SIDE: float = 78.0
-const TABS: Dictionary[String, String] = {"": "All", "head": "Heads", "shoulders": "Shoulders", "back": "Backs", "weapon": "Weapons", "shield": "Shields", "companion": "Companions"}
-const NAMES: Dictionary[String, String] = {"head": "Head", "shoulders": "Shoulders", "back": "Back", "weapon": "Weapon", "shield": "Shield", "companion": "Companion"}
+const TABS: Dictionary[String, String] = {"": "All", "head": "Heads", "shoulders": "Shoulders", "back": "Backs", "body": "Outfits", "weapon": "Weapons", "shield": "Shields", "companion": "Companions"}
+const NAMES: Dictionary[String, String] = {"head": "Head", "shoulders": "Shoulders", "back": "Back", "body": "Outfit", "weapon": "Weapon", "shield": "Shield", "companion": "Companion"}
 
 var player: Player3D
 var wardrobe: Wardrobe
@@ -129,7 +129,7 @@ func _paint_page(p: BookPage) -> void:
 	p.draw_set_transform(Vector2.ZERO)
 	var k: int = 0
 	for place: String in NAMES:
-		var r: Rect2 = Rect2(PAD if k < 3 else PAD + LEFT - SIDE, 128 + (k % 3) * 128, SIDE, SIDE)
+		var r: Rect2 = Rect2(PAD if k < 4 else PAD + LEFT - SIDE, 108 + (k % 4) * 116, SIDE, SIDE)
 		var now: CosmeticDefinition = _worn_in(place)
 		if now != null:
 			_tile(p, r, now)
@@ -147,14 +147,14 @@ func _paint_page(p: BookPage) -> void:
 	p.say("Looks only – what you wear for its strength stays under them.", Vector2(x, 48), 17, Color(BookPage.PROSE, 0.8), true)
 	for place: String in TABS:
 		var t: Vector2i = wardrobe.totals(place)
-		var w: float = MapView.map_font().get_string_size(TABS[place], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 60.0
+		var w: float = MapView.map_font().get_string_size(TABS[place], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 44.0
 		var r: Rect2 = Rect2(x, 68, w, 36)
 		var on: bool = tab == place
 		p.plate(r, Color(0.36, 0.28, 0.16, 0.98) if on else Color(0.3, 0.24, 0.17, 0.95) if p.over(r) else Color(0.2, 0.16, 0.12, 0.9), Color(UiStyle.SELECTED_BORDER, 0.6 if on else 0.18))
 		p.say(TABS[place], r.position + Vector2(12, 24), 17, UiStyle.TITLE if on else UiStyle.TEXT, true)
 		p.say(str(t.x), Vector2(r.end.x - 11, r.position.y + 24), 14, UiStyle.TEXT_DIM, false, 2)
 		p.spot(r, show_tab.bind(place))
-		x += w + 7.0
+		x += w + 5.0
 
 
 ## Under him: the chosen look, what it is, how it came or how it is earned.

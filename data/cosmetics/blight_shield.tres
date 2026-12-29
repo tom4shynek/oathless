@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "blight_shield"
 slot = "shield"
-order = 45
+order = 51
 display_name = "Heart of Thorns"
 theme = "Blight Thorn"
 line = "The heart of it still beats, a little."

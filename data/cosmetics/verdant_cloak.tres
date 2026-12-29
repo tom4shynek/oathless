@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "verdant_cloak"
 slot = "back"
-order = 23
+order = 30
 display_name = "Cloak of Living Leaves"
 theme = "Verdant King"
 line = "The forest's thanks, sewn leaf by leaf."

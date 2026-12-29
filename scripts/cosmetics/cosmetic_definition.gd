@@ -1,6 +1,6 @@
 class_name CosmeticDefinition
 extends Resource
-## A look of the wardrobe: a mask, shoulders, a cloak, a weapon's or a shield's look, or a spirit companion.
+## A look of the wardrobe: a mask, shoulders, a cloak, a whole outfit, a weapon's or a shield's look, or a spirit companion.
 ## Looks only, never strength. Written to data/cosmetics/ by tools/cosmetics/build_cosmetics.py from
 ## tools/cosmetics/cosmetics_plan.py; change it there.
 
@@ -10,15 +10,16 @@ const ICONS: String = "res://assets/icons/cosmetics/%s.png"
 const P_HEAD: PackedStringArray = ["head"]
 const P_SHOULDERS: PackedStringArray = ["shoulders"]
 const P_BACK: PackedStringArray = ["back"]
+const P_BODY: PackedStringArray = ["body"]
 const P_WEAPON: PackedStringArray = ["weapon", "bow"]
 const P_SHIELD: PackedStringArray = ["shield"]
 const P_COMPANION: PackedStringArray = ["companion"]
 const PLACES: Dictionary[String, PackedStringArray] = {
-	"head": P_HEAD, "shoulders": P_SHOULDERS, "back": P_BACK, "weapon": P_WEAPON, "shield": P_SHIELD, "companion": P_COMPANION,
+	"head": P_HEAD, "shoulders": P_SHOULDERS, "back": P_BACK, "body": P_BODY, "weapon": P_WEAPON, "shield": P_SHIELD, "companion": P_COMPANION,
 }
 
 @export var id: String = ""
-## head, shoulders, back, weapon, bow, shield or companion
+## head, shoulders, back, body (a whole outfit), weapon, bow, shield or companion
 @export var slot: String = ""
 @export var order: int = 0
 @export var display_name: String = ""
@@ -101,7 +102,7 @@ func icon_path() -> String:
 func kind_line() -> String:
 	if not kinds.is_empty():
 		return "Look of a " + " or a ".join(kinds)
-	return {"head": "Headpiece", "shoulders": "Shoulders", "back": "Back", "shield": "Look of a shield", "companion": "Companion"}.get(slot, "")
+	return {"head": "Headpiece", "shoulders": "Shoulders", "back": "Back", "body": "Whole outfit", "shield": "Look of a shield", "companion": "Companion"}.get(slot, "")
 
 
 func price() -> int:

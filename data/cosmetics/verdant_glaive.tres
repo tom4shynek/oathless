@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "verdant_glaive"
 slot = "weapon"
-order = 38
+order = 44
 display_name = "Thornleaf Glaive"
 theme = "Verdant King"
 line = "A thorn, as Mother Elm sees it."

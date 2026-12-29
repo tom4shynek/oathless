@@ -5,7 +5,7 @@ extends SceneTree
 const OUT: String = "res://assets/icons/cosmetics"
 const SIZE: int = 256
 ## Slot -> turn of the thing (yaw, pitch, roll).
-const TURNS: Dictionary = {"head": Vector3(-26, 6, 0), "shoulders": Vector3(-16, 12, 0), "back": Vector3(166, 6, 0), "weapon": Vector3(70, 0, -45), "bow": Vector3(70, 0, -40), "shield": Vector3(-20, 6, 0), "companion": Vector3(-52, 8, 0)}
+const TURNS: Dictionary = {"head": Vector3(-26, 6, 0), "shoulders": Vector3(-16, 12, 0), "back": Vector3(166, 6, 0), "body": Vector3(-24, 4, 0), "weapon": Vector3(70, 0, -45), "bow": Vector3(70, 0, -40), "shield": Vector3(-20, 6, 0), "companion": Vector3(-52, 8, 0)}
 
 
 func _init() -> void:

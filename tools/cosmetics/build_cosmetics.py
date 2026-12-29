@@ -14,8 +14,8 @@ import cosmetics_plan as P  # noqa: E402
 MODELS = os.path.join(ROOT, "assets", "source_models", "cosmetics")
 OUT = os.path.join(ROOT, "data", "cosmetics")
 THEMES = os.path.join(ROOT, "data", "cosmetic_themes")
-SLOTS = ["head", "shoulders", "back", "weapon", "bow", "shield"]
-COUNT = ["first", "second", "third", "fourth", "fifth"]
+SLOTS = ["head", "shoulders", "back", "body", "weapon", "bow", "shield"]
+COUNT = ["first", "second", "third", "fourth", "fifth", "sixth"]
 
 
 def srgb(c):
@@ -98,7 +98,7 @@ def main():
         if pieces is None:
             pieces = [p for p, c in cards.items() if c["theme"] == theme]
         titles = [cards[p]["title"] for p in pieces]
-        how = "Own every look of the %s (%d pieces)." % (theme, len(pieces)) if theme else "Own %s." % " and ".join(titles)
+        how = "Own every look of the %s (%d pieces)." % (theme, len(pieces)) if theme else "Own %s." % " and ".join([", ".join(titles[:-1]), titles[-1]])
         write(pid, [("slot", '"companion"'), ("order", order), ("display_name", gd(name)), ("theme", gd(theme or "Curiosities")), ("line", gd(line)),
                     ("model", gd("res://assets/source_models/creatures/%s.gltf" % creature)), ("size", float(size)),
                     ("light", hexed(light)),

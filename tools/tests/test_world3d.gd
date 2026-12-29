@@ -2185,7 +2185,7 @@ func _test_cosmetics(world: ForestWorld) -> void:
 			ok = ok and c.price() > 0
 		if not ok:
 			wrong.append(c.id)
-	_check("47 looks and 6 companions: each has its model, picture, words and a real way to it", wrong.is_empty() and all.size() == 53, "%s %d" % [", ".join(wrong), all.size()])
+	_check("53 looks and 6 companions: each has its model, picture, words and a real way to it", wrong.is_empty() and all.size() == 59, "%s %d" % [", ".join(wrong), all.size()])
 	var player: Player3D = _add_player(world)
 	await process_frame
 	await process_frame
@@ -2210,6 +2210,27 @@ func _test_cosmetics(world: ForestWorld) -> void:
 	w.take_off("stag_mask")
 	w.take_off("heart_cloak")
 	_check("a cloak hides his own; taken off, nothing is left of either", not under and cloak.visible and looks.call() == 0)
+	# a whole outfit: over the armour too, the helm stays; taken off, everything is as it was
+	var plate: ItemDefinition = _item("iron_armor_chestplate")
+	var helm: ItemDefinition = _item("iron_armor_helm")
+	for it: ItemDefinition in [plate, helm]:
+		player.inventory.add(it, 1)
+		for i: int in player.inventory.size():
+			if player.inventory.get_slot(i) != null and player.inventory.get_slot(i).item == it:
+				player.equipment.equip_from(i)
+				break
+	var there: Callable = func(name: String) -> bool:
+		var m: Node3D = skeleton.get_node_or_null(name) as Node3D
+		return m != null and m.visible
+	w.give("wolf_suit")
+	w.wear("wolf_suit")
+	var suited: bool = not there.call(plate.id) and there.call(helm.id) and not there.call("Torso") and not there.call("Legs") and not there.call("Hands") and there.call("wolf_suit_torso")
+	w.take_off("wolf_suit")
+	var armoured: bool = there.call(plate.id) and there.call("Legs") and not there.call("Torso") and looks.call() == 0
+	for it: ItemDefinition in [plate, helm]:
+		player.equipment.unequip(it.equipment.slot)
+		player.inventory.remove(it.id, 1)
+	_check("a whole outfit covers his armour but the helm; taken off, all is back", suited and armoured and there.call("Torso") and there.call("Cloak"), "%s %s" % [suited, armoured])
 	var hiding: CosmeticDefinition = null
 	for c: CosmeticDefinition in all.values():
 		if c.hides.has("Head"):
@@ -2248,7 +2269,7 @@ func _test_cosmetics(world: ForestWorld) -> void:
 	_check("the tenth wolf (the alpha counts) brings the first look of the pack", int(pack[0].number) == 10 and not early and w.has(pack[0].id) and not w.has(pack[1].id), "%d" % w.felled_for(pack[0]))
 	fell.call("wolf", 200)
 	_check("... and enough of them the whole of it, with its companion", pack.all(func(c: CosmeticDefinition) -> bool: return w.has(c.id)) and w.has("friend_wolf"))
-	fell.call("white_stag", 5)
+	fell.call("white_stag", 6)
 	_check("the White Stag brings a look each time, and its last calls the companion", CosmeticDefinition.from("fell", "white_stag").all(func(c: CosmeticDefinition) -> bool: return w.has(c.id)) and w.has("friend_stag"))
 	var heart: Array[CosmeticDefinition] = CosmeticFinds.in_turn(CosmeticDefinition.from("fell", "corrupted_guardian"))
 	var missing: int = heart.filter(func(c: CosmeticDefinition) -> bool: return not w.has(c.id)).size()
@@ -2376,7 +2397,7 @@ func _test_cosmetics_journal(player: Player3D) -> void:
 	journal.looks.open_theme(stag)
 	for k: int in 3:
 		await process_frame
-	_check("a theme opens at the first look he has not", journal.looks.chosen == stag.pieces()[1] and stag.totals(w) == Vector2i(2, 5))
+	_check("a theme opens at the first look he has not", journal.looks.chosen == stag.pieces()[1] and stag.totals(w) == Vector2i(2, 6))
 	var button: Vector2 = Vector2(QuestJournal.RX + QuestJournal.RW - 100, QuestJournal.H - 85)
 	var pressed: bool = journal.looks.press(button)
 	var on: bool = w.wears("stag_mask") and w.wears("stag_cloak") and journal.looks.wears_all(stag)

@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses", "hero"]
 
 var main: Node3D
 var dir: String = ""
@@ -2809,3 +2809,71 @@ func _kit_clear(lo: Vector2, hi: Vector2, trees_only: bool = false) -> void:
 				var g: Vector2 = BaseBuilder.to_grid(Vector2(at.x, at.z)) - _kit_origin
 				if g.x > lo.x and g.x < hi.x and g.y > lo.y and g.y < hi.y:
 					world.scatter.hide_instance(model, c, i)
+
+
+## The hero himself, close, by day on open ground: without armour from all sides and in motion, then in the first and
+## third set of each line, in a robe alone, and in his window.
+func _hero() -> void:
+	var at: Vector2 = _open_side(player_ground(), 0.0)
+	await _go(at, 14.0)
+	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	var away: Vector2 = -player.facing()  # towards the bare path: no grass before the camera
+	player.face(away)
+	await _physics(60)
+	for v: Array in [["front", -24.0, 4.2, 0.95], ["side", 75.0, 4.2, 0.95], ["back", 158.0, 4.2, 0.95], ["close", -20.0, 2.1, 1.35], ["legs", -28.0, 2.1, 0.45]]:
+		await _of_hero("hero_" + v[0], v[1], v[2], v[3])
+	for step: Array in [["walk", 0.45], ["run", 1.0]]:
+		await _go(at, 14.0)
+		scripted.set_move_vector(Vector2(0.0, 1.0) * float(step[1]))
+		await _physics(16)
+		for k: int in 3:
+			await _physics(5)
+			await _of_hero("hero_%s_%d" % [step[0], k], -60.0, 4.8, 0.95, 1)
+		scripted.set_move_vector(Vector2.ZERO)
+		await _physics(30)
+	for clip: Array in [["slash", 0.5, 12], ["roll", 0.64, 14], ["pick", 0.55, 16]]:
+		await _go(at, 14.0)
+		player.face(away)
+		await _physics(30)
+		player.play_action(StringName(clip[0]), clip[1])
+		await _physics(clip[2])
+		await _of_hero("hero_" + clip[0], 40.0, 4.8, 0.9, 1)
+		await _physics(60)
+	await _go(at, 14.0)
+	player.face(away)
+	await _frames(20)
+	await _save("hero_as_played")
+	for set_id: String in ["iron_armor", "guardian_iron", "scout_armor", "shadow_scout", "druid_armor", "ancient_druid"]:
+		for id: String in HeroOutfit.SETS[set_id]:
+			var item: ItemDefinition = ItemDefinition.by_id("%s_%s" % [set_id, id])
+			player.equipment.remake(item.equipment.slot, item)
+		await _physics(20)
+		await _of_hero("hero_in_" + set_id, -24.0, 4.2, 0.95)
+	for slot: String in ["head", "legs", "feet", "hands"]:  # a body armour only: the rest is his own
+		player.equipment.unequip(slot)
+	await _physics(20)
+	await _of_hero("hero_in_robe_only", -24.0, 4.2, 0.95)
+	player.equipment.unequip(ItemDefinition.by_id("ancient_druid_robe").equipment.slot)
+	main.character_window.set_open(true)
+	await _frames(40)
+	await _save("hero_window")
+	main.character_window.set_open(false)
+
+
+## A picture of the hero from `yaw` degrees round his front, `far` metres away, looking at `height` over the ground.
+func _of_hero(shot: String, yaw: float, far: float, height: float, wait: int = 14) -> void:
+	var cam: Camera3D = Camera3D.new()
+	cam.fov = 27.0
+	cam.far = 400.0
+	add_child(cam)
+	var to: Vector3 = player.global_position + Vector3(0, height, 0)
+	var ahead: Vector2 = player.facing()
+	var away: Vector3 = Vector3(ahead.x, 0.12, ahead.y).rotated(Vector3.UP, deg_to_rad(yaw)).normalized()
+	cam.look_at_from_position(to + away * far, to)
+	cam.make_current()
+	main.get_node("HUD").visible = false
+	await _frames(wait)
+	await _save(shot)
+	main.get_node("HUD").visible = true
+	camera.make_current()
+	cam.queue_free()

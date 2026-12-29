@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wrmntuauylqf"
-path="res://.godot/imported/cr_npc_bram_orm.jpg-4d199b3ea11f0f1c7bfbf05c8eb8b84d.ctex"
+uid="uid://cjg4p1db6u6an"
+path.s3tc="res://.godot/imported/cr_npc_bram_orm.jpg-4d199b3ea11f0f1c7bfbf05c8eb8b84d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/source_models/npcs/npc_bram_textures/cr_npc_bram_orm.jpg"
-dest_files=["res://.godot/imported/cr_npc_bram_orm.jpg-4d199b3ea11f0f1c7bfbf05c8eb8b84d.ctex"]
+dest_files=["res://.godot/imported/cr_npc_bram_orm.jpg-4d199b3ea11f0f1c7bfbf05c8eb8b84d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -24,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

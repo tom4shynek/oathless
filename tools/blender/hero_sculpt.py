@@ -1,14 +1,9 @@
-"""The hero, sculpted like the creatures (Blender, headless): a bearded wanderer in a quilted
-gambeson, leather bracers and belt, tall boots and a worn red cloak with the hood down.
-
-Same skeleton (bone names, places) and animations as hero.py, so the game code stays as it is.
-Every piece of clothing is its own mesh (Head, Torso, Belt, Arms, Hands, Legs, Boots, Cloak) that
-shares one baked texture set: armour can later replace a piece by hiding it.
+"""The hero as he was until 2026-12-29 (Blender, headless): a bearded wanderer in a quilted gambeson, leather
+bracers and belt, tall boots and a worn red cloak with the hood down. The hero of the game is now made by hero_game.py;
+this body is still what the NPCs, the armour sets and the cosmetics are built on, and its weights and stance are shared.
 
 Run:
-  Blender -b --factory-startup --python tools/blender/hero_sculpt.py -- look=/dir     detailed model, check pictures only
-  Blender -b --factory-startup --python tools/blender/hero_sculpt.py -- [look=/dir game]  game model
-    -> assets/source_models/hero/wanderer.gltf + wanderer_textures/ (hero/textures is hidden from Godot)
+  Blender -b --factory-startup --python tools/blender/hero_sculpt.py -- look=/dir     pictures only
 """
 import math
 import os
@@ -21,7 +16,6 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import creatures as C  # noqa: E402
-import creatures_game as G  # noqa: E402
 import hero as H  # noqa: E402
 import sculpt as S  # noqa: E402
 from creatures import angle, band, eye_mask, grime, hand, mat, mix, rag  # noqa: E402
@@ -367,10 +361,9 @@ def cloak():
 PIECES = {"Head": head, "Torso": torso, "Belt": belt, "Arms": arms, "Hands": hands, "Legs": legs, "Boots": boots, "Cloak": cloak}
 
 
-# ------------------------------------------------------------------ game model
+# ------------------------------------------------------------------ on the bones
 
-TRIS, SIZE, REACH = 18800, 2048, 0.007  # without the head
-FACE = "a_wanderer"  # his head, from hero_faces.py; head() here is the older one, still what helms are tried on
+REACH = 0.007  # head() here is an older one, still what helms are tried on
 
 
 def weights(piece, name, P):
@@ -414,6 +407,8 @@ def weights(piece, name, P):
         u = s(0.17, 0.29, np.abs(x)) * s(1.3, 1.4, z) * 0.45
         w = {b: v * (1 - u) for b, v in w.items()}
         w.update(sides("upper_arm", u))
+    if name == "cloak":
+        return H.cape_weights(P, w)
     k = s(0.98, 0.5, z) * 0.6
     w["hips"] = w["hips"] * (1 - k)
     return {**w, **sides("thigh", k, wide)}
@@ -471,72 +466,6 @@ def ground(arm, amount):
         hips.keyframe_insert("location", frame=f)
 
 
-def game(made):
-    import hero_faces as F  # it imports this file too
-    bpy.context.scene.render.fps = H.FPS
-    made = {k: v for k, v in made.items() if k != "Head"}
-    solid, owner, locks = [], [], []
-    for piece, parts in made.items():
-        for p in parts:
-            if "stations" in p:
-                locks.append((piece, p.name, p))
-            else:
-                solid.append(p)
-                owner.append((piece, p.name))
-    heavy = sum(G.tris(p) for p in solid) + sum(G.tris(p) for _, _, p in locks)
-    lows = [G.decimated(p, t) for p, t in zip(solid, G.budget(solid, TRIS))]
-    lows = G.unwrap(lows, SIZE)
-    im = G.bake("wanderer", [(lo, [hi]) for lo, hi in zip(lows, solid)], SIZE, REACH)
-    im.pop("glow")
-    m = G.baked_material("wanderer", im)
-    pieces = {}
-    for (piece, name), lo in zip(owner, lows):
-        lo.data.materials.clear()
-        lo.data.materials.append(m)
-        S.set_colour(lo.data, np.ones((len(lo.data.vertices), 3), np.float32))
-        pieces.setdefault(piece, []).append((name, lo))
-    for piece, name, p in locks:
-        pieces[piece].append((name, G.light_locks(p)))
-    for p in solid + [p for _, _, p in locks]:
-        bpy.data.objects.remove(p)
-    pieces["Head"] = F.light(F.head({**F.BASE, **F.VARIANTS[FACE], "rough": 1.0}), "wanderer")
-    arm = H.make_armature()
-    out, total = [], 0
-    for piece, parts in pieces.items():
-        counts = [(n, len(o.data.vertices)) for n, o in parts]
-        ob = S.join(piece, [o for _, o in parts])
-        bind(ob, piece, counts)
-        ob.parent = arm
-        ob.modifiers.new("rig", "ARMATURE").object = arm
-        total += G.tris(ob)
-        print("  %-6s %6d tris" % (piece, G.tris(ob)))
-        out.append(ob)
-    for name, fn, frames, loop in (("idle", stance(H.idle_pose, True), 75, True), ("walk", stance(H.walk_pose, False), 18, True), ("chop", H.chop_pose, 20, False),
-                                   ("slash", H.slash_pose, 15, False), ("zap", H.zap_pose, 15, False), ("hurt", H.hurt_pose, 9, False), ("die", H.die_pose, 35, False)):
-        act = H.make_action(arm, name, fn, frames, loop)
-        if name != "die":
-            arm.animation_data.action = act
-            for tr in arm.animation_data.nla_tracks:
-                tr.mute = True
-            ground(arm, 0.95 if name == "walk" else 1.0)
-            arm.animation_data.action = None
-    print("HERO: %d -> %d tris" % (heavy, total))
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "wanderer.gltf"), export_format="GLTF_SEPARATE", export_texture_dir="wanderer_textures", export_apply=False, export_yup=True,
-                              export_vertex_color="MATERIAL", export_animations=True, export_animation_mode="ACTIONS", export_skins=True, export_cameras=False, export_lights=False, export_extras=False)
-    return arm
-
-
-def motions(arm, folder):
-    sc, cam = C.studio((700, 800), 24, extent=1.05, centre=(0, 0, 1.0))
-    for tr in arm.animation_data.nla_tracks:
-        tr.mute = True
-    for name, act, frame, yaw, pitch in (("idle", "idle", 10, -25, 6), ("walk", "walk", 5, 60, 8), ("walkb", "walk", 14, 150, 12), ("chop", "chop", 8, 40, 8), ("slash", "slash", 8, -30, 8), ("zap", "zap", 7, -50, 8)):
-        arm.animation_data.action = bpy.data.actions[act]
-        sc.frame_set(frame)
-        C.shoot(sc, cam, os.path.join(folder, "m_%s.png" % name), (0, 0, 1.0), yaw, pitch, 5.3)
-
-
 def look(obs, folder, views):
     P = np.vstack([S.verts(o) for o in obs])
     sc, cam = C.studio((900, 1200), 32, extent=1.05, centre=(0, 0, 1.0))
@@ -554,12 +483,9 @@ VIEWS = [("h_front", -22, 6, None, (1150, 1150)), ("h_back", 155, 8, None, (1150
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     folder = next((a[5:] for a in argv if a.startswith("look=")), None)
+    if folder is None:
+        sys.exit("The game's hero comes from hero_game.py; here only look=/dir")
     only = next((a[5:].split(",") for a in argv if a.startswith("only=")), list(PIECES))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    made = {n: PIECES[n]() for n in only if n != "Head" or folder}
-    if "game" in argv or not folder:
-        rig = game(made)
-        if folder:
-            motions(rig, folder)
-    elif folder:
-        look([o for p in made.values() for o in p], folder, VIEWS if len(only) > 1 else VIEWS[2:])
+    made = {n: PIECES[n]() for n in only}
+    look([o for p in made.values() for o in p], folder, VIEWS if len(only) > 1 else VIEWS[2:])

@@ -6,7 +6,7 @@ extends Resource
 const DIR: String = "res://data/cosmetic_themes/"
 ## The drawer of single things: no whole to be worn at once.
 const SINGLE: String = "Curiosities"
-const SLOTS: PackedStringArray = ["head", "shoulders", "back", "weapon", "bow", "shield"]
+const SLOTS: PackedStringArray = ["head", "shoulders", "back", "body", "weapon", "bow", "shield"]
 
 @export var id: String = ""
 @export var order: int = 0

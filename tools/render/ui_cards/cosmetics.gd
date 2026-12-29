@@ -24,7 +24,7 @@ const OWNED: PackedStringArray = [
 ]
 ## The drawer of single pieces has no set: these stand for it.
 const ODD: PackedStringArray = ["firefly_halo", "owl_spirit_wings", "firefly_jar"]
-const ORDER: PackedStringArray = ["head", "shoulders", "back", "weapon", "bow", "shield", "companion"]
+const ORDER: PackedStringArray = ["head", "shoulders", "back", "body", "weapon", "bow", "shield", "companion"]
 
 var w: Wardrobe
 
@@ -642,7 +642,7 @@ func _threads() -> void:
 		var at: Dictionary = {
 			"head": [Vector2(118, 200), Vector2(mid - 10, 196)], "weapon": [Vector2(118, 470), Vector2(mid - 66, 440)],
 			"shoulders": [Vector2(p.size.x - 118, 170), Vector2(mid + 62, 268)], "back": [Vector2(p.size.x - 118, 360), Vector2(mid + 104, 262)],
-			"shield": [Vector2(p.size.x - 118, 550), Vector2(mid + 78, 420)],
+			"shield": [Vector2(p.size.x - 118, 550), Vector2(mid + 78, 420)], "body": [Vector2(118, 335), Vector2(mid - 40, 330)],
 		}
 		for x: CosmeticDefinition in all:
 			var mine: bool = w.has(x.id)

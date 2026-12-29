@@ -100,10 +100,10 @@ func look_of(weapon: WeaponDefinition) -> CosmeticDefinition:
 	return worn_at("kind:" + weapon.kind) if weapon != null else null
 
 
-## What he has on his body: head, shoulders, back.
+## What he has on his body: the outfit, head, shoulders, back.
 func on_body() -> Array[CosmeticDefinition]:
 	var out: Array[CosmeticDefinition] = []
-	for place: String in ["head", "shoulders", "back"]:
+	for place: String in ["body", "head", "shoulders", "back"]:
 		if worn_at(place) != null:
 			out.append(worn_at(place))
 	return out

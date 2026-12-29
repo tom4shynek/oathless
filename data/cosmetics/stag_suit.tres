@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CosmeticDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stag_suit"
+slot = "body"
+order = 32
+display_name = "Raiment of the Pale Herd"
+theme = "Ghost Stag"
+line = "The herd runs along the hem, and never tires."
+model = "res://assets/source_models/cosmetics/stag_suit.gltf"
+light = Color(0.1216, 0.8392, 0.6588, 1)
+lights_at = PackedVector3Array(0.0000, 1.2500, 0.3000, 0.0000, 0.5500, 0.2800)
+power = 1.0
+hides = PackedStringArray("Torso", "Belt", "Arms", "Legs", "Boots", "Hands", "Cloak")
+kinds = PackedStringArray()
+source = "fell"
+of = PackedStringArray("white_stag")
+number = 6.0
+boss = ""
+how = "Fell the White Stag for the sixth time."

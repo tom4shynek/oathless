@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "friend_wolf"
 slot = "companion"
-order = 48
+order = 54
 display_name = "Moon Cub"
 theme = "Moon Wolf"
 line = "It has not learned to howl yet. It tries."
@@ -14,5 +14,5 @@ model = "res://assets/source_models/creatures/wolf.gltf"
 size = 0.55
 light = Color(0.5529, 0.7490, 1.0000, 1)
 source = "pieces"
-of = PackedStringArray("wolf_mask", "wolf_shoulders", "wolf_cloak", "wolf_axe")
-how = "Own every look of the Moon Wolf (4 pieces)."
+of = PackedStringArray("wolf_mask", "wolf_shoulders", "wolf_cloak", "wolf_suit", "wolf_axe")
+how = "Own every look of the Moon Wolf (5 pieces)."

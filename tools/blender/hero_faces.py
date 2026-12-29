@@ -2,7 +2,7 @@
 lids that really close over the eyes, hair and beard that grow out of the skin instead of sitting on it.
 
 Each variant is the piece "Head" on the hero's skeleton with its own small texture, light enough for the game.
-The chosen one, a_wanderer, is the hero's head in the game (FACE in hero_sculpt.py); the others stay proposals.
+The chosen one, a_wanderer, is the hero's head in the game (FACE in hero_game.py); the others stay proposals.
 
 Run:
   Blender -b --factory-startup --python tools/blender/hero_faces.py -- out=/dir [only=a_wanderer] [look]

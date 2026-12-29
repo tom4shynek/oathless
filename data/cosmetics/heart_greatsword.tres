@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "heart_greatsword"
 slot = "weapon"
-order = 34
+order = 40
 display_name = "Heartwood Greatsword"
 theme = "Forest Heart"
 line = "Heartwood does not break. It remembers."

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "heart_lantern"
 slot = "weapon"
-order = 35
+order = 41
 display_name = "Wisp Shepherd's Crook"
 theme = "Forest Heart"
 line = "Wisps are like sheep, only fewer legs."
