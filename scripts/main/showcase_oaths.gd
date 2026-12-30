@@ -283,6 +283,15 @@ static func _camp(s: Showcase, qw: QuestWorld3D) -> void:
 	await s._go(home + Vector2(0, 3), 24.0)
 	await s._frames(40)
 	await s._save("camp_all")
+	var mode: BuildMode = s.main.build_mode
+	mode.set_active(true)
+	mode.set_dismantling(true)
+	mode.aim = qw.actors["edric"].global_position
+	await s._go(Vector2(qw.actors["edric"].global_position.x, qw.actors["edric"].global_position.z) + Vector2(0, 3), 13.0)
+	await s._frames(20)
+	await s._save("camp_take_down")
+	mode.aim = null
+	mode.set_active(false)
 	for who: String in ["joan", "edric", "tor"]:
 		await _talk(s, qw, who, "")
 		await s._save("camp_talk_" + who)

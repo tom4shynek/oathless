@@ -44,7 +44,7 @@ NPCS = {
         idle=["Wood won't split itself.", "Smells like rain. My knee says so too.", "Mind the wolves past the brook."],
         oath="Keeper's Oath", teaches=['storage_chest'],
         talk=['Kept bees here once. Kept goats. Kept my mouth shut. That last one was hardest.', 'C, for what your own hands can make. Fire and bench. The rest you make with whoever knows how.', "Joan for a roof. Edric for a coat. Maud for a supper. Tor for a blade. That's a village, near enough.", 'My wife planted that apple. It never gave one apple. I never told her I minded.'],
-        quests=["tale_stone", "tale_joan", "tale_edric", "tale_maud", "tale_tor", "tale_back_way", "tale_aldous", "bram_letter", "bram_last_walk"],
+        quests=["tale_stone", "tale_bench", "tale_joan", "tale_edric", "tale_maud", "tale_tor", "tale_back_way", "tale_aldous", "bram_letter", "bram_last_walk"],
     ),
     "joan": dict(
         name="Joan Thatcher", title="Builder", home=("joan_house", (0.5, 4.0)), model="npc_joan",

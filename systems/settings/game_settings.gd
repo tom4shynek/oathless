@@ -32,6 +32,7 @@ const PARTS: Dictionary = {
 		{"id": &"ui_size", "kind": "slide", "from": 0.75, "to": 1.0, "step": 0.05, "unit": "%", "default": 1.0, "name": "Size of windows and bars", "line": "Smaller shows more of the forest"},
 		{"id": &"minimap", "kind": "switch", "default": true, "name": "Minimap", "line": "In the corner of the screen"},
 		{"id": &"tracker", "kind": "switch", "default": true, "name": "Quests on the screen", "line": "What you follow, under the minimap"},
+		{"id": &"tips", "kind": "switch", "default": true, "name": "Tips", "line": "Cards that tell how a thing works, each once"},
 		{"id": &"numbers", "kind": "switch", "default": true, "name": "Damage numbers", "line": "Over whoever was hurt or healed"},
 		{"id": &"red_edges", "kind": "switch", "default": true, "name": "Red edges when hurt", "line": "The harder the blow, the redder"},
 		{"id": &"calm_flashes", "kind": "switch", "default": false, "name": "Calm lightning", "line": "Storms without bright flashes"},

@@ -33,6 +33,12 @@ var talking: bool = false:
 			_name.visible = false
 
 
+## Beasts that are all over them (Story): they turn from one to the next, fend them off and shout.
+var beset_by: Array = []
+const FENDS: PackedStringArray = ["Get off! OFF!", "Back! Get back!", "Not the coat!", "You there! Help an old man!"]
+var _fend: float = 0.0
+var _shout: int = 0
+
 ## Which way they look while nobody is near (NAN = as they were left).
 var looks: float = NAN
 
@@ -111,6 +117,10 @@ func _process(delta: float) -> void:
 			_say.visible = false
 	if _player == null or talking or walking:
 		return
+	if not beset_by.is_empty():
+		beset_by = beset_by.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy3D).is_dead())
+		_fend_off(delta)
+		return
 	var to: Vector3 = _player.global_position - global_position
 	to.y = 0.0
 	var d: float = to.length()
@@ -128,6 +138,24 @@ func _process(delta: float) -> void:
 		_waved = false
 	if d >= NEAR and not is_nan(looks):
 		rotation.y = lerp_angle(rotation.y, looks, minf(1.0, delta * 2.0))
+
+
+func _fend_off(delta: float) -> void:
+	_name.visible = false
+	if beset_by.is_empty():
+		play("idle")
+		_fend = 0.0
+		return
+	_fend -= delta
+	if _fend <= 0.0:
+		_fend = 1.6
+		_shout += 1
+		play("wave" if _shout % 2 == 0 else "talk")
+		if _shout % 3 == 1 and global_position.distance_to(_player.global_position) < 40.0:
+			say(FENDS[_shout / 3 % FENDS.size()], 2.6)
+	var near: Enemy3D = beset_by[_shout % beset_by.size()]
+	var to: Vector3 = near.global_position - global_position
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(1.0, delta * 7.0))
 
 
 ## Now and then a line to himself, and one to whoever walks up.

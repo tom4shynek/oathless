@@ -120,7 +120,6 @@ func greet(who: NpcDefinition, quests: Array, trades: bool = false, camp: bool =
 		options.append(["Talk", "talk", "talk"])
 		if crafts:
 			options.append(["Craft", "craft", "craft"])
-		options.append(["Come and live elsewhere", "move", "move"])
 	options.append(["Farewell.", "bye", "bye"])
 	_show_card(null)
 	_speak(PackedStringArray([who.greeting]))
@@ -152,11 +151,11 @@ func answer(q: QuestDefinition, index: int) -> void:
 	_speak(PackedStringArray([q.questions[index * 2 + 1]]))
 
 
-func waiting(who: NpcDefinition, q: QuestDefinition) -> void:
+func waiting(who: NpcDefinition, q: QuestDefinition, words: String = "") -> void:
 	_open(who)
 	options = [["I'm working on it.", "bye", "back"]]
 	_show_card(q)
-	_speak(PackedStringArray([q.waiting]))
+	_speak(PackedStringArray([words if words != "" else q.waiting]))
 
 
 ## Handing it in: their thanks, and the rewards on the card.
@@ -364,7 +363,7 @@ func _paint_card(p: BookPage, c: Rect2) -> void:
 
 ## What the right end of an answer says about it.
 const NOTES: Dictionary[String, String] = {"accept": "Take the quest", "decline": "Leave", "trade": "Trade", "bye": "Leave", "ask": "Ask", "quest": "New quest", "hand_in": "Hand in", "waiting": "Under way", "complete": "Take the reward",
-	"talk": "Hear them out", "craft": "Make things with them", "move": "Carry their token", "told": "Go on"}
+	"talk": "Hear them out", "craft": "Make things with them", "told": "Go on"}
 
 
 func _paint_answers(p: BookPage) -> void:

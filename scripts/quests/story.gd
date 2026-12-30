@@ -13,6 +13,8 @@ signal station_built(id: String)
 signal changed
 ## He may make this station from now on.
 signal taught(id: String)
+## Somebody gave him their oath.
+signal swore(npc: String)
 
 ## Stations made without a workbench, known from the start.
 const BY_HAND: PackedStringArray = ["campfire", "workbench"]
@@ -22,6 +24,12 @@ const RAID_FROM: float = 32.0
 const RAID_NOTICE: float = 50.0
 ## Seconds between one wave falling and the next coming out of the woods.
 const WAVE_PAUSE: float = 6.0
+## Round somebody they beset (step "beset"): metres from him at which they are there, at which it is cried out, within which
+## they turn on the player, and how many do so of themselves (whoever he strikes turns anyway).
+const BESET_FROM: float = 64.0
+const BESET_CRY: float = 30.0
+const BESET_TURN: float = 11.0
+const BESET_AT_ONCE: int = 2
 ## Kept of what a new journey's backpack holds (the rest is earned in the story).
 const KEPT: PackedStringArray = ["wild_berry"]
 
@@ -45,6 +53,9 @@ var _tick: float = 0.0
 var _calm: Dictionary[String, float] = {}  # quest id -> seconds till its next wave
 ## What QuestWorld3D says a raid is for while such a step is on: [quest id, enemy id, how many still, where, the step].
 var raid_wanted: Callable = func() -> Array: return []
+## Who of the people that is, in the world: person.call(id) -> NpcActor3D.
+var person: Callable = func(_id: String) -> NpcActor3D: return null
+var _cried: Dictionary[String, bool] = {}
 
 
 func setup(p_world: ForestWorld, p_player: Player3D, p_wild: WildSpawns3D) -> void:
@@ -99,6 +110,7 @@ func swear(npc: String) -> void:
 	sworn[npc] = true
 	for id: String in NpcDefinition.by_id(npc).teaches:
 		known[id] = true
+	swore.emit(npc)
 	changed.emit()
 
 
@@ -130,10 +142,19 @@ func teach(ids: Array[String]) -> void:
 		known[id] = true
 		if not built.has(id):
 			var def: StationDefinition = StationDefinition.load_all()[id]
-			tell.call("New recipe: " + def.display_name, "Make it on the Crafting page (C), then put it up where you like" if BY_HAND.has(id) \
-				else "Make it at the Workbench, then put it up where you like")
+			tell.call("New recipe: " + def.display_name, _made_with(id))
 			taught.emit(id)
 		changed.emit()
+
+
+## Who can make this station with him, in words.
+static func _made_with(id: String) -> String:
+	if BY_HAND.has(id):
+		return "You can make it with your own hands"
+	for n: NpcDefinition in NpcDefinition.of_camp():
+		if n.teaches.has(id):
+			return "%s can make it with you" % n.display_name
+	return "It can be made at the Workbench"
 
 
 ## A piece was put up (BuildMode.placed). The first station of its kind is what a quest waited for.
@@ -156,6 +177,10 @@ func _process(delta: float) -> void:
 		var qid: String = want[0]
 		var alive: Array = (_raids.get(qid, []) as Array).filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy3D).is_dead())
 		_raids[qid] = alive
+		var him: NpcActor3D = person.call(want[4].get("beset", ""))
+		if him != null:
+			_beset(want, alive, him)
+			continue
 		if alive.is_empty() and int(want[2]) > 0:
 			if player.is_dead() or Vector2(player.global_position.x, player.global_position.z).distance_to(want[3]) > RAID_NOTICE:
 				continue  # they come only when he is there to meet them
@@ -170,6 +195,30 @@ func _process(delta: float) -> void:
 		for e: Enemy3D in alive:
 			if Vector2(e.home.x, e.home.z).distance_to(to) < 14.0 and me.distance_to(to) < RAID_NOTICE and not player.is_dead():
 				e.provoke(player)
+
+
+## They were there before the player: all of them round `him`, till the player takes them off him, a few at a time.
+func _beset(want: Array, alive: Array, him: NpcActor3D) -> void:
+	var qid: String = want[0]
+	var at: Vector2 = Vector2(him.global_position.x, him.global_position.z)
+	var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	if alive.is_empty() and int(want[2]) > 0 and me.distance_to(at) < BESET_FROM and not player.is_dead():
+		alive = _raid(want[1], int(want[2]), at, (want[4] as Dictionary).merged({"waits": true, "place": ""}, true))
+		_raids[qid] = alive
+	if me.distance_to(at) < BESET_CRY and not alive.is_empty() and not _cried.has(qid) and want[4].has("cry"):
+		_cried[qid] = true
+		tell.call(want[4]["cry"][0][0], want[4]["cry"][0][1])
+	var on_me: int = alive.filter(func(e: Enemy3D) -> bool: return e.is_hostile()).size()
+	for k: int in alive.size():
+		var e: Enemy3D = alive[k]
+		if e.is_hostile():
+			continue
+		if on_me < BESET_AT_ONCE and not player.is_dead() and e.ground().distance_to(me) < BESET_TURN:
+			e.provoke(player)
+			on_me += 1
+		else:
+			e.beset(him, TAU * k / alive.size())
+	him.beset_by = alive
 
 
 ## Where they come to: the spot itself, or the open yard before the cottage's door of a homestead.

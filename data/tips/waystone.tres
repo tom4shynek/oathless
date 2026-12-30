@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "waystone"
+order = 14
+part = "Out in the wood"
+title = "The Way Home"
+words = "The Waystone knows you now. Click its sign on the map and it takes you home from anywhere."
+picture = "explorers_map"
+keys = [[PackedStringArray("toggle_map"), "Open the map"]]
+stay = 60.0
+in_fight = false
+pressing = false

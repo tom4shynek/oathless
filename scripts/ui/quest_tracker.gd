@@ -70,7 +70,7 @@ func _draw() -> void:
 		y += 26.0
 		if ready:
 			var giver: NpcDefinition = NpcDefinition.by_id(q.handed_to())
-			_text(font, Vector2(26, y + 13), "Return to %s" % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
+			_text(font, Vector2(26, y + 13), ("Speak with %s" if q.auto else "Return to %s") % (giver.display_name if giver != null else "the giver"), 16, UiStyle.SELECTED_BORDER, shade)
 			y += 24.0
 		else:
 			var span: Vector2i = log.step_span(q)

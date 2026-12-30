@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "map"
+order = 13
+part = "Out in the wood"
+title = "Far from Home"
+words = "The map shows where you have been, and where your quests lead."
+picture = "explorers_map"
+keys = [[PackedStringArray("toggle_map"), "Open the map"], [PackedStringArray("Wheel"), "Zoom"]]
+stay = 45.0
+in_fight = false
+pressing = false

@@ -22,11 +22,16 @@ func _ready() -> void:
 
 func setup(player: Player3D, rewards: ExperienceRewards) -> void:
 	player.progression.level_up.connect(func(level: int) -> void:
-		announce("Level %d" % level, "Two skill points await you  –  K"))
+		announce("Level %d" % level, "Two skill points await you"))
 	player.second_wind.connect(func() -> void: announce("Second Wind", "Not yet"))
 	player.held_on.connect(func() -> void: announce("Unbroken", "It takes more than that"))
 	if rewards != null:
 		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY))
+
+
+## Is there something to read just now, or about to be?
+func is_speaking() -> bool:
+	return _busy
 
 
 ## `at_once` = before all that wait (a cry in a fight, words just read).

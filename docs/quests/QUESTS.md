@@ -1,82 +1,83 @@
 # Side quests – the whole list (proposal)
 
-Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 quests, 20 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
+Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 74 quests, 20 quest givers. In-game text is English. The order is by quest giver, then the order they give them in.
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
-| 1 | **The Broken Stone** | Old Bram | 1 | Take the old sword · waking_stone<br>Go to homestead<br>Defeat Wolves ×5 · homestead<br>Speak with Old Bram<br>Give Old Bram a place in the camp<br>Make a Workbench by hand | 330 XP, 10 coins, minor_health_potion ×2 |  |
-| 2 | **Three Knocks** | Old Bram | 2 | Go to joan_house<br>Defeat Wild Boars ×3 · joan_house<br>Put the ladder back · joan_house<br>Speak with Joan Thatcher<br>Give Joan Thatcher a place in the camp<br>Make the Builder's Bench with Joan | 380 XP, 15 coins | The Broken Stone |
-| 3 | **Blood Trail** | Old Bram | 4 | Look over Edric's camp · edric_camp<br>Look at the trail · edric_trail_1<br>Look at the trail · edric_trail_2<br>Look at the trail · edric_trail_3<br>Defeat Wolves ×6 · edric_trap<br>Speak with Edric Tamsworth<br>Give Edric Tamsworth a place in the camp<br>Make the Tanning Rack with Edric<br>Make the Armor Station with Edric | 520 XP, 20 coins, animal_hide ×4, leather ×2 | Three Knocks |
-| 4 | **Burning Field** | Old Bram | 5 | Go to maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Defeat Goblins ×7 · maud_field<br>Speak with Maud Hollins<br>Give Maud Hollins a place in the camp<br>Make the Cooking Station with Maud | 650 XP, 25 coins, herb_stew ×4 | Three Knocks |
-| 5 | **Hammer in the Dark** | Old Bram | 6 | Go to copper_mine<br>Defeat the Foreman ×1 · copper_mine<br>Unlock the cage · copper_mine<br>Speak with Tor Ashby<br>Give Tor Ashby a place in the camp<br>Make the Furnace with Tor | 800 XP, 30 coins, iron_ore ×6, copper_ore ×6 | Three Knocks |
-| 6 | **The Back Way** | Old Bram | 7 | Speak with Grimble<br>Walk with grimble to encampment_backway | 350 XP, 20 coins, shaman_wand ×1 | Blood Trail + Burning Field + Hammer in the Dark |
-| 7 | **The Last Guard** | Old Bram | 10 | Speak with Captain Aldous Grey<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Defeat Skeletons ×8 · old_battlefield<br>Speak with Captain Aldous Grey<br>Give Captain Aldous Grey a place in the camp | 1000 XP, 60 coins, reinforced_iron_helm ×1 | Chief of the Encampment |
-| 8 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | The Broken Stone |
-| 9 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
-| 10 | **Poison in the Bog** | Maud Hollins | 10 | Speak with Wren<br>Walk with wren to hollow_edge<br>Speak with Wren<br>Give Wren a place in the camp<br>Make the Alchemy Table with Wren | 1000 XP, 40 coins, health_potion ×3, bloodroot ×6 | The Last Guard |
-| 11 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
-| 12 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×16<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
-| 13 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
-| 14 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
-| 15 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
-| 16 | **Iron in the Hill** | Tor Ashby | 5 | Gather copper_ore ×8<br>Gather iron_ore ×4<br>Gather coal ×6 | 100 XP, 20 coins, copper_sword ×1 | Hammer in the Dark |
-| 17 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
-| 18 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
-| 19 | **Masterwork** | Tor Ashby | 9 | Gather hardwood ×4<br>Gather treant_core ×1<br>Gather iron_ingot ×6<br>Make guardian_blade ×1 | 500 XP, 80 coins, enchanting_stone ×2 | The Broken Blade |
-| 20 | **The White Stag** | Wren | 11 | Go to green_hollow<br>Wait for nightfall<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Gather enchanting_stone ×1<br>Speak with Ingrith<br>Give Ingrith a place in the camp<br>Make Ingrith's Enchanting Table | 1050 XP, 50 coins | Poison in the Bog |
-| 21 | **What Opens in the Dark** | Wren | 2 | Wait for nightfall<br>Gather moonflower ×5 | 70 XP, 10 coins, health_potion ×2 |  · night |
-| 22 | **Fever** | Wren | 4 | Gather bloodroot ×3<br>Gather venom_sac ×2<br>Make health_potion ×1<br>Speak with Wren | 160 XP, 20 coins, forest_amulet ×1 | What Opens in the Dark |
-| 23 | **Light Underground** | Wren | 4 | Go to forest_cave<br>Gather glowcap ×6<br>Defeat Giant Spiders ×3 · forest_cave | 140 XP, 20 coins, mushroom_soup ×3 |  |
-| 24 | **Red Roots** | Wren | 5 | Go to heron_water<br>Gather bloodroot ×6<br>Defeat Wild Boars ×3 | 130 XP, 25 coins, healing_bandage ×5 |  |
-| 25 | **The Herbarium** | Wren | 7 | Gather frost_fern ×1<br>Gather spirit_bloom ×1<br>Gather mooncap ×1<br>Gather nightshade ×1<br>Gather forest_bloom ×1 | 300 XP, 50 coins, ancient_elixir ×1 | Fever |
-| 26 | **The Thief in Grey** | Fenwick Moss | 3 | Mend the heron's nest · mirror_tarn<br>Find Fenwick's fishing lines · mirror_tarn | 80 XP, 10 coins, roasted_meat ×3 |  |
-| 27 | **The Drowned Bell** | Fenwick Moss | 5 | Wait for nightfall<br>Go to silver_lake<br>Ring the old bell · silver_lake<br>Defeat Skeletons ×4 · silver_lake | 170 XP, 30 coins, spirit_essence ×2 |  · night |
-| 28 | **The Old King** | Fenwick Moss | 8 | Gather raw_meat ×5<br>Gather spider_silk ×3<br>Look into the deep pool · mirror_tarn<br>Defeat Giant Bear ×1 | 280 XP, 45 coins, bear_skin ×1 | The Thief in Grey |
-| 29 | **Hides Before Snow** | Edric Tamsworth | 3 | Gather small_hide ×6<br>Gather animal_hide ×3 | 90 XP, 25 coins, leather ×4 |  |
-| 30 | **Sprung** | Edric Tamsworth | 4 | Check a trap · trapper_cabin<br>Check a trap · wolf_territory<br>Check a trap · frost_mere<br>Defeat Alpha Wolf ×1 | 150 XP, 30 coins, stalker_bow ×1 | Hides Before Snow |
-| 31 | **Moonfang** | Edric Tamsworth | 7 | Go to moonfang_den<br>Defeat Alpha Wolves ×3 · moonfang_den<br>Find the skull of Moonfang · moonfang_den | 260 XP, 50 coins, wolf_trophy ×1, wolf_pelt ×4 | Sprung |
-| 32 | **The Bear Widow** | Edric Tamsworth | 9 | Go to grizzly_dell<br>Find the lost bear cub · grizzly_dell<br>Walk with edric to trapper_cabin | 320 XP, 40 coins, bear_claw_dagger ×1 |  |
-| 33 | **Where's Biscuit?** | Tansy | 2 | Go to grizzly_dell<br>Find Biscuit the dog · grizzly_dell<br>Go to south_farm | 80 XP, 3 coins, berry_snack ×5 |  |
-| 34 | **Hide and Seek** | Tansy | 1 | Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm | 40 XP, wooden_shield ×1 | Where's Biscuit? |
-| 35 | **Knight of the Farm** | Tansy | 5 | Make wooden_sword ×1<br>Defeat Goblins ×6 · south_farm<br>Speak with Tansy | 180 XP, 20 coins, banner_green ×1 | Hide and Seek |
-| 36 | **The Overturned Wagon** | Hobb | 4 | Defeat Bandits ×4<br>Find Hobb's strongbox · road<br>Speak with Hobb | 150 XP, 60 coins, lantern_post ×1 |  |
-| 37 | **Pots for Everyone** | Hobb | 2 | Speak with Maud Hollins<br>Speak with Wren<br>Speak with Edric Tamsworth | 90 XP, 30 coins, clay_pots ×1 |  |
-| 38 | **Curiosities** | Hobb | 6 | Gather crystal_shard ×3<br>Gather monster_essence ×3<br>Gather spider_silk ×5 | 160 XP, 90 coins |  |
-| 39 | **The Luck of Goblins** | Hobb | 7 | Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
-| 40 | **Vane's Scroll** | Captain Aldous Grey | 13 | Speak with Rook<br>Find the Oath in Vane's chest · cutthroat_camp | 1400 XP, 80 coins, health_potion ×3 | The Lantern at Night |
-| 41 | **Aldous's Shame** | Captain Aldous Grey | 13 | Light a fire by Aldous, wait for the dark · by_aldous<br>Speak with Captain Aldous Grey | 1200 XP, 100 coins, spirit_essence ×3, hardwood ×8 | Vane's Scroll |
-| 42 | **The Beacon Burns** | Captain Aldous Grey | 4 | Gather resin ×6<br>Gather wood ×15<br>Gather coal ×4<br>Light the beacon · beacon_tower | 130 XP, 25 coins, iron_shield ×1 |  |
-| 43 | **Two Fields** | Captain Aldous Grey | 6 | Go to old_battlefield<br>Find the torn war banner · old_battlefield<br>Find the torn war banner · field_of_crows<br>Defeat Skeletons ×8 | 240 XP, 40 coins, banner_red ×2 | The Beacon Burns |
-| 44 | **Small Lights** | Sister Ysolde | 5 | Gather resin ×4<br>Gather plant_fiber ×4<br>Light the shrine candles · ancient_forest_shrine | 110 XP, 15 coins, candles ×2 |  |
-| 45 | **Four Promises** | Sister Ysolde | 7 | Pray at the Blackroot shrine · blackroot_shrine<br>Pray at the Serpent Stones · serpent_stones<br>Pray at the Elder Oak · elder_oak<br>Defeat Blighted Treants ×3 | 260 XP, 30 coins, spirit_bloom ×3, runed_staff ×1 | Small Lights |
-| 46 | **The Black Seed** | Sister Ysolde | 10 | Go to thornheart<br>Defeat Elder Treant ×1 · thornheart<br>Find the black seed · thornheart<br>Speak with Mother Elm | 420 XP, 40 coins, primal_essence ×2 | Four Promises |
-| 47 | **Vigil** | Sister Ysolde | 6 | Wait for nightfall<br>Keep vigil at the stone · ancient_forest_shrine<br>Defeat Corrupted Treants ×4 · ancient_forest_shrine | 180 XP, 10 coins, spirit_essence ×2 |  · night |
-| 48 | **Eye of Newt, Hold the Newt** | Nan Greaves | 6 | Gather slime_gel ×5<br>Gather nightshade ×3<br>Gather mooncap ×2 | 140 XP, health_potion ×3, monster_glue ×2 |  |
-| 49 | **Sour Sisters** | Nan Greaves | 8 | Go to witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow | 250 XP, storm_wand ×1 | Eye of Newt, Hold the Newt |
-| 50 | **The Adder's Bite** | Nan Greaves | 9 | Go to adder_stones<br>Touch the adder stone · adder_stones<br>Defeat Goblin Shamans ×2 | 280 XP, 20 coins, crystal_shard ×4, enchanting_stone ×1 | Sour Sisters |
-| 51 | **Nan's Secret Stew** | Nan Greaves | 7 | Gather raw_meat ×3<br>Gather glowcap ×2<br>Gather wild_berry ×5<br>Make herb_stew ×1<br>Speak with Nan Greaves | 150 XP, ancient_elixir ×1 |  |
-| 52 | **Stones Remember** | Ingrith | 11 | Speak with Brother Cuthbert<br>Touch the stone with the leaf · ancient_ruins<br>Touch the stone with the hand · ancient_ruins<br>Touch the stone with the flame · ancient_ruins<br>Speak with Brother Cuthbert<br>Give Brother Cuthbert a place in the camp | 1050 XP, 50 coins, crystal_shard ×4, health_potion ×2 | The White Stag |
-| 53 | **The Twelfth Stone** | Ingrith | 7 | Go to old_road<br>Find the twelfth stone · fallen_spires<br>Build stone steps ×1 | 260 XP, 60 coins, ancient_stone ×2 | Stones Remember |
-| 54 | **The Serpent's Coil** | Ingrith | 8 | Go to serpent_stones<br>Burn the serpent coil · serpent_stones<br>Burn the serpent coil · serpent_stones<br>Defeat Giant Spiders ×4 · serpent_stones | 230 XP, 50 coins, ancient_fragment ×3 |  |
-| 55 | **The Old Road North** | Ingrith | 11 | Go to wardens_rest<br>Open the Warden's door · wardens_rest<br>Speak with Ingrith | 450 XP, 80 coins, forestheart_wand ×1 | The Twelfth Stone |
-| 56 | **What the Fire Left** | Gideon Ashe | 6 | Go to ashford<br>Find Gideon's tin box · ashford<br>Defeat Bandits ×5 · ashford | 180 XP, 10 coins, hunters_pendant ×1 |  |
-| 57 | **Ashes to Earth** | Gideon Ashe | 7 | Gather block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
-| 58 | **Lissa** | Gideon Ashe | 9 | Go to cutthroat_camp<br>Speak with Rook<br>Go to bandit_hideout<br>Find Lissa's ribbon · bandit_hideout<br>Defeat Bandits ×6 · bandit_hideout | 380 XP, 60 coins, ring_of_vitality ×1 | Ashes to Earth |
-| 59 | **Rainy Day** | Rook | 6 | Go to cutthroat_camp<br>Find Rook's hidden stash · cutthroat_camp | 150 XP, 50 coins, iron_dagger ×1 |  |
-| 60 | **Wanted** | Rook | 8 | Speak with Captain Aldous Grey<br>Speak with Rook | 200 XP | Rainy Day |
-| 61 | **A New Name** | Rook | 9 | Walk with rook to ashford<br>Speak with Gideon Ashe | 300 XP, 30 coins, wolf_pelt ×3 | Wanted |
-| 62 | **The Lantern at Night** | Brother Cuthbert | 12 | Light the watch fire, wait for the dark · crows_edge<br>Speak with The Lantern Man<br>Walk with lantern_man to company_camp<br>Touch the cold ashes · company_camp<br>Look into the captain's tent · company_camp<br>Touch the map table · company_camp | 1100 XP, spirit_essence ×5 | Stones Remember |
-| 63 | **The Broken Chronicle** | Brother Cuthbert | 4 | Gather ancient_fragment ×5 | 140 XP, 30 coins, bookcase ×1 |  |
-| 64 | **Ring for Supper** | Brother Cuthbert | 6 | Gather block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
-| 65 | **The Last Page** | Brother Cuthbert | 8 | Go to fallen_spires<br>Gather ancient_fragment ×10<br>Defeat Skeletons ×8 · fallen_spires<br>Speak with Brother Cuthbert | 320 XP, 40 coins, ancient_ring ×1 | Ring for Supper |
-| 66 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
-| 67 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
-| 68 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
-| 69 | **Chief of the Encampment** | Grimble | 8 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3<br>Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut<br>Speak with Grimble<br>Give Grimble a place in the camp<br>Tune the Waystone with Bram · waystone | 1200 XP, 110 coins, minor_health_potion ×6 | The Back Way |
-| 70 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
-| 71 | **Chief Grimble** | Grimble | 9 | Defeat Goblins ×6 · encampment<br>Put up Grimble's notice · encampment_hut | 350 XP, 50 coins, reinforced_club ×1 | Chief of the Encampment |
-| 72 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern at Night |
-| 73 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line |
+| 1 | **The Broken Stone** | Old Bram | 1 | Take the old sword · waking_stone<br>Go to homestead<br>Defeat Wolves ×5 · homestead | 270 XP, 10 coins, minor_health_potion ×2, roasted_meat ×2 |  |
+| 2 | **The First Bench** | Old Bram | 1 | Make a Workbench by hand | 60 XP, 5 coins | The Broken Stone |
+| 3 | **Three Knocks** | Old Bram | 2 | Go to joan_house<br>Defeat Wild Boars ×3 · joan_house<br>Put the ladder back · joan_house<br>Speak with Joan Thatcher<br>Give Joan Thatcher a place in the camp<br>Make the Builder's Bench with Joan | 380 XP, 15 coins | The First Bench |
+| 4 | **Blood Trail** | Old Bram | 4 | Look over Edric's camp · edric_camp<br>Look at the trail · edric_trail_1<br>Look at the trail · edric_trail_2<br>Look at the trail · edric_trail_3<br>Defeat Wolves ×6 · edric_trap<br>Speak with Edric Tamsworth<br>Give Edric Tamsworth a place in the camp<br>Make the Tanning Rack with Edric<br>Make the Armor Station with Edric | 520 XP, 20 coins, animal_hide ×4, leather ×2 | Three Knocks |
+| 5 | **Burning Field** | Old Bram | 5 | Go to maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Defeat Goblins ×7 · maud_field<br>Speak with Maud Hollins<br>Give Maud Hollins a place in the camp<br>Make the Cooking Station with Maud | 650 XP, 25 coins, herb_stew ×4 | Three Knocks |
+| 6 | **Hammer in the Dark** | Old Bram | 6 | Go to copper_mine<br>Defeat the Foreman ×1 · copper_mine<br>Unlock the cage · copper_mine<br>Speak with Tor Ashby<br>Give Tor Ashby a place in the camp<br>Make the Furnace with Tor | 800 XP, 30 coins, iron_ore ×6, copper_ore ×6 | Three Knocks |
+| 7 | **The Back Way** | Old Bram | 7 | Speak with Grimble<br>Walk with grimble to encampment_backway | 350 XP, 20 coins, shaman_wand ×1 | Blood Trail + Burning Field + Hammer in the Dark |
+| 8 | **The Last Guard** | Old Bram | 10 | Speak with Captain Aldous Grey<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Defeat Skeletons ×8 · old_battlefield<br>Speak with Captain Aldous Grey<br>Give Captain Aldous Grey a place in the camp | 1000 XP, 60 coins, reinforced_iron_helm ×1 | Chief of the Encampment |
+| 9 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | The Broken Stone |
+| 10 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
+| 11 | **Poison in the Bog** | Maud Hollins | 10 | Speak with Wren<br>Walk with wren to hollow_edge<br>Speak with Wren<br>Give Wren a place in the camp<br>Make the Alchemy Table with Wren | 1000 XP, 40 coins, health_potion ×3, bloodroot ×6 | The Last Guard |
+| 12 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
+| 13 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×16<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
+| 14 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
+| 15 | **The Scarecrow Walks** | Maud Hollins | 4 | Wait for nightfall<br>Keep watch at the post · farm<br>Defeat Goblins ×3 · farm<br>Find the scarecrow's hat · farm | 160 XP, 25 coins, scarecrow ×1 |  · night |
+| 16 | **Under the Mire** | Maud Hollins | 5 | Go to black_mire<br>Find Maud's wedding ring · black_mire<br>Defeat Slimes ×4 · black_mire | 180 XP, 30 coins, ring_of_vitality ×1 |  |
+| 17 | **Iron in the Hill** | Tor Ashby | 5 | Gather copper_ore ×8<br>Gather iron_ore ×4<br>Gather coal ×6 | 100 XP, 20 coins, copper_sword ×1 | Hammer in the Dark |
+| 18 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
+| 19 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
+| 20 | **Masterwork** | Tor Ashby | 9 | Gather hardwood ×4<br>Gather treant_core ×1<br>Gather iron_ingot ×6<br>Make guardian_blade ×1 | 500 XP, 80 coins, enchanting_stone ×2 | The Broken Blade |
+| 21 | **The White Stag** | Wren | 11 | Go to green_hollow<br>Wait for nightfall<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Gather enchanting_stone ×1<br>Speak with Ingrith<br>Give Ingrith a place in the camp<br>Make Ingrith's Enchanting Table | 1050 XP, 50 coins | Poison in the Bog |
+| 22 | **What Opens in the Dark** | Wren | 2 | Wait for nightfall<br>Gather moonflower ×5 | 70 XP, 10 coins, health_potion ×2 |  · night |
+| 23 | **Fever** | Wren | 4 | Gather bloodroot ×3<br>Gather venom_sac ×2<br>Make health_potion ×1<br>Speak with Wren | 160 XP, 20 coins, forest_amulet ×1 | What Opens in the Dark |
+| 24 | **Light Underground** | Wren | 4 | Go to forest_cave<br>Gather glowcap ×6<br>Defeat Giant Spiders ×3 · forest_cave | 140 XP, 20 coins, mushroom_soup ×3 |  |
+| 25 | **Red Roots** | Wren | 5 | Go to heron_water<br>Gather bloodroot ×6<br>Defeat Wild Boars ×3 | 130 XP, 25 coins, healing_bandage ×5 |  |
+| 26 | **The Herbarium** | Wren | 7 | Gather frost_fern ×1<br>Gather spirit_bloom ×1<br>Gather mooncap ×1<br>Gather nightshade ×1<br>Gather forest_bloom ×1 | 300 XP, 50 coins, ancient_elixir ×1 | Fever |
+| 27 | **The Thief in Grey** | Fenwick Moss | 3 | Mend the heron's nest · mirror_tarn<br>Find Fenwick's fishing lines · mirror_tarn | 80 XP, 10 coins, roasted_meat ×3 |  |
+| 28 | **The Drowned Bell** | Fenwick Moss | 5 | Wait for nightfall<br>Go to silver_lake<br>Ring the old bell · silver_lake<br>Defeat Skeletons ×4 · silver_lake | 170 XP, 30 coins, spirit_essence ×2 |  · night |
+| 29 | **The Old King** | Fenwick Moss | 8 | Gather raw_meat ×5<br>Gather spider_silk ×3<br>Look into the deep pool · mirror_tarn<br>Defeat Giant Bear ×1 | 280 XP, 45 coins, bear_skin ×1 | The Thief in Grey |
+| 30 | **Hides Before Snow** | Edric Tamsworth | 3 | Gather small_hide ×6<br>Gather animal_hide ×3 | 90 XP, 25 coins, leather ×4 |  |
+| 31 | **Sprung** | Edric Tamsworth | 4 | Check a trap · trapper_cabin<br>Check a trap · wolf_territory<br>Check a trap · frost_mere<br>Defeat Alpha Wolf ×1 | 150 XP, 30 coins, stalker_bow ×1 | Hides Before Snow |
+| 32 | **Moonfang** | Edric Tamsworth | 7 | Go to moonfang_den<br>Defeat Alpha Wolves ×3 · moonfang_den<br>Find the skull of Moonfang · moonfang_den | 260 XP, 50 coins, wolf_trophy ×1, wolf_pelt ×4 | Sprung |
+| 33 | **The Bear Widow** | Edric Tamsworth | 9 | Go to grizzly_dell<br>Find the lost bear cub · grizzly_dell<br>Walk with edric to trapper_cabin | 320 XP, 40 coins, bear_claw_dagger ×1 |  |
+| 34 | **Where's Biscuit?** | Tansy | 2 | Go to grizzly_dell<br>Find Biscuit the dog · grizzly_dell<br>Go to south_farm | 80 XP, 3 coins, berry_snack ×5 |  |
+| 35 | **Hide and Seek** | Tansy | 1 | Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm<br>Find a lost page of Pell's diary · south_farm | 40 XP, wooden_shield ×1 | Where's Biscuit? |
+| 36 | **Knight of the Farm** | Tansy | 5 | Make wooden_sword ×1<br>Defeat Goblins ×6 · south_farm<br>Speak with Tansy | 180 XP, 20 coins, banner_green ×1 | Hide and Seek |
+| 37 | **The Overturned Wagon** | Hobb | 4 | Defeat Bandits ×4<br>Find Hobb's strongbox · road<br>Speak with Hobb | 150 XP, 60 coins, lantern_post ×1 |  |
+| 38 | **Pots for Everyone** | Hobb | 2 | Speak with Maud Hollins<br>Speak with Wren<br>Speak with Edric Tamsworth | 90 XP, 30 coins, clay_pots ×1 |  |
+| 39 | **Curiosities** | Hobb | 6 | Gather crystal_shard ×3<br>Gather monster_essence ×3<br>Gather spider_silk ×5 | 160 XP, 90 coins |  |
+| 40 | **The Luck of Goblins** | Hobb | 7 | Gather goblins_lucky_coin ×1<br>Speak with Hobb | 220 XP, 100 coins, enchanting_stone ×1 | The Overturned Wagon |
+| 41 | **Vane's Scroll** | Captain Aldous Grey | 13 | Speak with Rook<br>Find the Oath in Vane's chest · cutthroat_camp | 1400 XP, 80 coins, health_potion ×3 | The Lantern at Night |
+| 42 | **Aldous's Shame** | Captain Aldous Grey | 13 | Light a fire by Aldous, wait for the dark · by_aldous<br>Speak with Captain Aldous Grey | 1200 XP, 100 coins, spirit_essence ×3, hardwood ×8 | Vane's Scroll |
+| 43 | **The Beacon Burns** | Captain Aldous Grey | 4 | Gather resin ×6<br>Gather wood ×15<br>Gather coal ×4<br>Light the beacon · beacon_tower | 130 XP, 25 coins, iron_shield ×1 |  |
+| 44 | **Two Fields** | Captain Aldous Grey | 6 | Go to old_battlefield<br>Find the torn war banner · old_battlefield<br>Find the torn war banner · field_of_crows<br>Defeat Skeletons ×8 | 240 XP, 40 coins, banner_red ×2 | The Beacon Burns |
+| 45 | **Small Lights** | Sister Ysolde | 5 | Gather resin ×4<br>Gather plant_fiber ×4<br>Light the shrine candles · ancient_forest_shrine | 110 XP, 15 coins, candles ×2 |  |
+| 46 | **Four Promises** | Sister Ysolde | 7 | Pray at the Blackroot shrine · blackroot_shrine<br>Pray at the Serpent Stones · serpent_stones<br>Pray at the Elder Oak · elder_oak<br>Defeat Blighted Treants ×3 | 260 XP, 30 coins, spirit_bloom ×3, runed_staff ×1 | Small Lights |
+| 47 | **The Black Seed** | Sister Ysolde | 10 | Go to thornheart<br>Defeat Elder Treant ×1 · thornheart<br>Find the black seed · thornheart<br>Speak with Mother Elm | 420 XP, 40 coins, primal_essence ×2 | Four Promises |
+| 48 | **Vigil** | Sister Ysolde | 6 | Wait for nightfall<br>Keep vigil at the stone · ancient_forest_shrine<br>Defeat Corrupted Treants ×4 · ancient_forest_shrine | 180 XP, 10 coins, spirit_essence ×2 |  · night |
+| 49 | **Eye of Newt, Hold the Newt** | Nan Greaves | 6 | Gather slime_gel ×5<br>Gather nightshade ×3<br>Gather mooncap ×2 | 140 XP, health_potion ×3, monster_glue ×2 |  |
+| 50 | **Sour Sisters** | Nan Greaves | 8 | Go to witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow<br>Burn a hex doll · witch_hollow | 250 XP, storm_wand ×1 | Eye of Newt, Hold the Newt |
+| 51 | **The Adder's Bite** | Nan Greaves | 9 | Go to adder_stones<br>Touch the adder stone · adder_stones<br>Defeat Goblin Shamans ×2 | 280 XP, 20 coins, crystal_shard ×4, enchanting_stone ×1 | Sour Sisters |
+| 52 | **Nan's Secret Stew** | Nan Greaves | 7 | Gather raw_meat ×3<br>Gather glowcap ×2<br>Gather wild_berry ×5<br>Make herb_stew ×1<br>Speak with Nan Greaves | 150 XP, ancient_elixir ×1 |  |
+| 53 | **Stones Remember** | Ingrith | 11 | Speak with Brother Cuthbert<br>Touch the stone with the leaf · ancient_ruins<br>Touch the stone with the hand · ancient_ruins<br>Touch the stone with the flame · ancient_ruins<br>Speak with Brother Cuthbert<br>Give Brother Cuthbert a place in the camp | 1050 XP, 50 coins, crystal_shard ×4, health_potion ×2 | The White Stag |
+| 54 | **The Twelfth Stone** | Ingrith | 7 | Go to old_road<br>Find the twelfth stone · fallen_spires<br>Build stone steps ×1 | 260 XP, 60 coins, ancient_stone ×2 | Stones Remember |
+| 55 | **The Serpent's Coil** | Ingrith | 8 | Go to serpent_stones<br>Burn the serpent coil · serpent_stones<br>Burn the serpent coil · serpent_stones<br>Defeat Giant Spiders ×4 · serpent_stones | 230 XP, 50 coins, ancient_fragment ×3 |  |
+| 56 | **The Old Road North** | Ingrith | 11 | Go to wardens_rest<br>Open the Warden's door · wardens_rest<br>Speak with Ingrith | 450 XP, 80 coins, forestheart_wand ×1 | The Twelfth Stone |
+| 57 | **What the Fire Left** | Gideon Ashe | 6 | Go to ashford<br>Find Gideon's tin box · ashford<br>Defeat Bandits ×5 · ashford | 180 XP, 10 coins, hunters_pendant ×1 |  |
+| 58 | **Ashes to Earth** | Gideon Ashe | 7 | Gather block_stone ×10<br>Build stone steps ×1<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford<br>Raise a grave marker · ashford | 200 XP, statue ×1 | What the Fire Left |
+| 59 | **Lissa** | Gideon Ashe | 9 | Go to cutthroat_camp<br>Speak with Rook<br>Go to bandit_hideout<br>Find Lissa's ribbon · bandit_hideout<br>Defeat Bandits ×6 · bandit_hideout | 380 XP, 60 coins, ring_of_vitality ×1 | Ashes to Earth |
+| 60 | **Rainy Day** | Rook | 6 | Go to cutthroat_camp<br>Find Rook's hidden stash · cutthroat_camp | 150 XP, 50 coins, iron_dagger ×1 |  |
+| 61 | **Wanted** | Rook | 8 | Speak with Captain Aldous Grey<br>Speak with Rook | 200 XP | Rainy Day |
+| 62 | **A New Name** | Rook | 9 | Walk with rook to ashford<br>Speak with Gideon Ashe | 300 XP, 30 coins, wolf_pelt ×3 | Wanted |
+| 63 | **The Lantern at Night** | Brother Cuthbert | 12 | Light the watch fire, wait for the dark · crows_edge<br>Speak with The Lantern Man<br>Walk with lantern_man to company_camp<br>Touch the cold ashes · company_camp<br>Look into the captain's tent · company_camp<br>Touch the map table · company_camp | 1100 XP, spirit_essence ×5 | Stones Remember |
+| 64 | **The Broken Chronicle** | Brother Cuthbert | 4 | Gather ancient_fragment ×5 | 140 XP, 30 coins, bookcase ×1 |  |
+| 65 | **Ring for Supper** | Brother Cuthbert | 6 | Gather block_stone ×20<br>Build Walls ×4<br>Build a stone pillar ×2<br>Toll the ruin bell · ancient_ruins | 200 XP, 20 coins, candelabra ×1 | The Broken Chronicle |
+| 66 | **The Last Page** | Brother Cuthbert | 8 | Go to fallen_spires<br>Gather ancient_fragment ×10<br>Defeat Skeletons ×8 · fallen_spires<br>Speak with Brother Cuthbert | 320 XP, 40 coins, ancient_ring ×1 | Ring for Supper |
+| 67 | **Children of the Oak** | Mother Elm | 7 | Gather pine_cone ×6<br>Gather greenleaf ×6<br>Plant acorns · elder_oak<br>Plant acorns · withered_circle | 180 XP, hardwood ×3 |  |
+| 68 | **Bitter Water** | Mother Elm | 9 | Go to weeping_pools<br>Defeat Corrupted Treants ×5 · weeping_pools<br>Cleanse the pool · weeping_pools | 300 XP, treant_core ×1, spirit_bloom ×2 | Children of the Oak |
+| 69 | **Heartwood** | Mother Elm | 12 | Go to guardian_hollow<br>Defeat Corrupted Guardian ×1<br>Gather guardians_heart ×1<br>Speak with Mother Elm | 800 XP, forest_heart ×1 | The Black Seed |
+| 70 | **Chief of the Encampment** | Grimble | 8 | Bring down a war totem · encampment_tower_1<br>Bring down a war totem · encampment_tower_2<br>Bring down a war totem · encampment_tower_3<br>Defeat Goblin Chief ×1<br>Find the Company's old banner · encampment_hut<br>Speak with Grimble<br>Give Grimble a place in the camp<br>Tune the Waystone with Bram · waystone | 1200 XP, 110 coins, minor_health_potion ×6 | The Back Way |
+| 71 | **Shiny!** | Grimble | 3 | Gather copper_ingot ×2<br>Gather crystal_shard ×1<br>Gather coin ×10 | 90 XP, minor_health_potion ×2 |  |
+| 72 | **Chief Grimble** | Grimble | 9 | Defeat Goblins ×6 · encampment<br>Put up Grimble's notice · encampment_hut | 350 XP, 50 coins, reinforced_club ×1 | Chief of the Encampment |
+| 73 | **Hold the Line** | The Lantern Man | 9 | Wait for nightfall<br>Defeat Skeletons ×10 · field_of_crows<br>Raise the standard · field_of_crows | 280 XP, spirit_essence ×3 | The Lantern at Night |
+| 74 | **Morning** | The Lantern Man | 10 | Walk with aldous to field_of_crows<br>Speak with The Lantern Man | 400 XP, guardian_shield ×1 | Hold the Line |
 
 ---
 
@@ -94,15 +95,38 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 
 - *Accept:* Get up.  ·  *Decline:* Lie still.
 
-**Steps:** Take the old sword · waking_stone → Go to homestead → Defeat Wolves ×5 · homestead → Speak with Old Bram → Give Old Bram a place in the camp → Make a Workbench by hand
+**Steps:** Take the old sword · waking_stone → Go to homestead → Defeat Wolves ×5 · homestead
 
 **While waiting:** Wolves first, talk after.
 
-**On hand-in:** Good spot. I can see the whole yard from here. And the wolves can see me. Hm. And a bench. Good. A camp starts with a bench. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here. When you've got your breath back, ask me.
+**On hand-in to Old Bram:** Easy. Easy, now. They're gone. Sit before you fall. Here, eat something. You came from the old stone, didn't you? Nobody comes from there. It broke the night the wood burned, thirty years back. You don't know your name? No. They never do, the ones the wood spits out. I'm Bram. This was my home. Tonight you kept it standing. Folk here used to swear an oath, when they owed a life. Here's mine: I'm with you. I'll stay right here and keep the light. For good.
 
 **Journal:** You woke in the night by a broken stone, without a name and without a memory. There is a light between the trees.
 
-**Rewards:** 330 XP, 10 coins, minor_health_potion ×2
+**Rewards:** 270 XP, 10 coins, minor_health_potion ×2, roasted_meat ×2
+
+#### The First Bench  (level 1, `tale_bench`)
+
+*Make the first bench of the camp*
+
+**Offer**
+
+> Now. You've a sword and a fire. That's a fight, not a home.
+> A camp starts with a bench. Branches, stones, a bit of plant fiber: it all lies about the yard. You need nothing but your hands.
+
+- *Player:* How do I make it?  
+  *Old:* With your hands. Everybody knows more than they think. Look at what you've picked up, and it'll come to you.
+- *Accept:* I'll make a bench.  ·  *Decline:* Let me catch my breath.
+
+**Steps:** Make a Workbench by hand
+
+**While waiting:** Branches, stones, plant fiber. Then your two hands. Put it anywhere you like.
+
+**On hand-in:** A bench. Good. It even stands straight. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here.
+
+**Journal:** Bram says a camp starts with a bench. It can be made by hand, out of what lies about the homestead.
+
+**Rewards:** 60 XP, 5 coins
 
 #### Three Knocks  (level 2, `tale_joan`)
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "collection"
+order = 16
+part = "Out in the wood"
+title = "A Whole Collection"
+words = "You found all of it. Your reward waits in the journal, under Collections."
+picture = "quest_journal"
+keys = [[PackedStringArray("lmb"), "The journal is bottom right"]]
+stay = 60.0
+in_fight = false
+pressing = false

@@ -17,8 +17,6 @@ signal used(target: String, reads: bool, at: Vector3)
 signal trade_wanted(npc: NpcDefinition)
 ## He wants to make what is made with one of the camp's people.
 signal craft_wanted(npc: NpcDefinition)
-## A thing from the backpack is to be put up right away (somebody's place in the camp).
-signal place_wanted(item: ItemDefinition)
 
 const TALK_REACH: float = 2.6
 const THING_REACH: float = 2.2
@@ -89,6 +87,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	if story != null:
 		log.story_on = func() -> bool: return story.enabled
 		story.raid_wanted = _raids
+		story.person = func(id: String) -> NpcActor3D: return actors.get(id)
 		story.station_built.connect(func(id: String) -> void:
 			log.station_built(id)
 			_refresh_all())
@@ -271,6 +270,8 @@ func _process(delta: float) -> void:
 			log.take(q)
 			told.emit("accepted", q)
 	log.refresh()  # night steps, things in the backpack
+	if log.state("tale_bench") == "active" and story != null and story.enabled:
+		stand_here("bram")  # a journey from when his token was still put down by hand
 	if stag != null:
 		stag.called = _stag_wanted()
 	_send_home(me)
@@ -409,6 +410,9 @@ func _raids() -> Array:
 			o = q.objectives[k]
 			if o.get("raid", false):
 				out.append([qid + "|" + str(k), o["target"], int(o["count"]) - log.have(q, k), QuestDefinition.spot(world, o["place"]), o])
+		if q.objectives[i]["kind"] == "go" and i + 1 < q.objectives.size() and q.objectives[i + 1].get("ahead", false):  # there before he comes
+			o = q.objectives[i + 1]
+			out.append([qid + "|" + str(i + 1), o["target"], int(o["count"]) - log.have(q, i + 1), QuestDefinition.spot(world, o["place"]), o])
 	return out
 
 
@@ -947,7 +951,7 @@ func _on_answered(choice: String) -> void:
 				talk.close()
 				trade_wanted.emit(who)
 				return
-			if choice in ["talk", "craft", "move"]:
+			if choice in ["talk", "craft"]:
 				_in_camp(choice)
 				return
 			_quest = QuestDefinition.by_id(choice)
@@ -957,7 +961,7 @@ func _on_answered(choice: String) -> void:
 					talk.done(_talking.npc, _quest)
 				"active":
 					_page = "waiting"
-					talk.waiting(_talking.npc, _quest)
+					talk.waiting(_talking.npc, _quest, _still_to_do(_quest))
 				_:
 					_page = "offer"
 					talk.offer(_talking.npc, _quest)
@@ -973,13 +977,10 @@ func _on_answered(choice: String) -> void:
 		"waiting", "thanks", "story":
 			_greet()
 		"told":
-			var o: Dictionary = (_telling[0] as QuestDefinition).objectives[_telling[1]]
 			var npc: NpcDefinition = _talking.npc
 			_telling = []
 			talk.close()
 			log.talked(npc.id)
-			if o.get("puts_up", false):
-				place_wanted.emit(ItemDefinition.by_id(npc.oath_id()))
 		"done":
 			var over: QuestDefinition = _quest
 			_hand_in(over, "" if choice == "bye" else choice)
@@ -992,7 +993,26 @@ func _on_answered(choice: String) -> void:
 			talk.close()
 
 
-## What one can do with somebody who lives in the camp: hear a story, make things, give them another place.
+## What the giver says while it is under way: their own words, or, once only the camp is left to see to, that.
+func _still_to_do(q: QuestDefinition) -> String:
+	var i: int = log.current_step(q)
+	if i == 0 or i >= q.objectives.size():
+		return q.waiting
+	var o: Dictionary = q.objectives[i]
+	var who: String = o.get("with", o["target"])
+	var name: String = NpcDefinition.by_id(who).display_name.get_slice(" ", 0) if NpcDefinition.by_id(who) != null else ""
+	match o["kind"]:
+		"settle":
+			return "Good work out there. Now find %s a place in the camp." % name
+		"station":
+			var what: String = StationDefinition.load_all()[o["target"]].display_name
+			if QuestDefinition.to_put_up.has(o["target"]):
+				return "You have the %s on your back. Put it up, then we'll see." % what
+			return "The hard part's done. There's only the %s left to make." % what if name == "" else "The hard part's done. Go and make the %s with %s." % [what, name]
+	return q.waiting
+
+
+## What one can do with somebody who lives in the camp: hear a story, make things. (Another place: the hammer takes them down like any piece.)
 func _in_camp(choice: String) -> void:
 	var npc: NpcDefinition = _talking.npc
 	match choice:
@@ -1007,15 +1027,6 @@ func _in_camp(choice: String) -> void:
 		"craft":
 			talk.close()
 			craft_wanted.emit(npc)
-		"move":
-			talk.close()
-			var token: ItemDefinition = ItemDefinition.by_id(npc.oath_id())
-			if not player.inventory.can_add(token, 1):
-				read.emit("No room in the backpack", "%s's token needs a place in it first" % npc.display_name)
-				return
-			story.base.remove(story.place_of(npc.id))
-			player.inventory.add(token, 1)
-			place_wanted.emit(token)
 
 
 ## Whom to see next, said by anybody in the camp.
@@ -1035,11 +1046,34 @@ func _on_step_done(q: QuestDefinition, i: int) -> void:
 		_give(0, 0, gives)
 
 
+## `npc` swears and lives from now on where they stand (or by the homestead's fire), without their token being put down.
+func stand_here(npc: String) -> void:
+	var token: ItemDefinition = ItemDefinition.by_id("oath_" + npc)
+	if story.base == null or not story.place_of(npc).is_empty():
+		return
+	story.swear(npc)
+	player.inventory.remove(token.id, 1)
+	var at: Array = QuestDefinition.by_id("tale_stone").people[npc]
+	var a: NpcActor3D = actors[npc]
+	var there: bool = a.visible and not (_stood.get(npc, []) as Array).is_empty()
+	var pos: Vector3 = a.global_position if there else _ground(free_spot(QuestDefinition.spot(world, at[0]) + Vector2(float(at[1]), float(at[2])), 0.6))
+	story.base.add(BuildPieceDefinition.of_item(token), pos, deg_to_rad(float(at[3])), "")
+	_refresh_all()
+
+
+## A piece came down (the hammer): one of the people is nowhere till their token is put down again.
+func on_taken_down(def: BuildPieceDefinition) -> void:
+	if def.npc != "":
+		_refresh_all()
+
+
 func _hand_in(q: QuestDefinition, choice: String) -> void:
 	for o: Dictionary in q.objectives:  # what was brought is given (unless it is needed next)
 		if o["kind"] == "gather" and not q.keep_items:
 			player.inventory.remove(o["target"], int(o["count"]))
 	log.hand_in(q, choice)
+	if q.stays != "" and story != null and story.enabled:
+		stand_here(q.stays)
 	told.emit("completed", q)
 
 
@@ -1091,7 +1125,7 @@ func adopt() -> void:
 	for n: NpcDefinition in NpcDefinition.of_camp():
 		var won: bool = QuestDefinition.load_all().values().any(func(q: QuestDefinition) -> bool:
 			return log.state(q.id) == "done" and (log.quests[q.id].get("choice", "") == "rook_sworn" and n.id == "rook" \
-				or q.objectives.any(func(o: Dictionary) -> bool: return (o.get("gives", {}) as Dictionary).has(n.oath_id()))))
+				or (q.stays == n.id and log.quests[q.id]["state"] == "done") or q.objectives.any(func(o: Dictionary) -> bool: return (o.get("gives", {}) as Dictionary).has(n.oath_id()))))
 		if won and not story.sworn.has(n.id):
 			_give(0, 0, {n.oath_id(): 1})
 	# Whoever built then did it with Joan, who came later into the story.
@@ -1099,15 +1133,9 @@ func adopt() -> void:
 		log.quests["tale_joan"] = {"state": "done", "steps": QuestDefinition.by_id("tale_joan").objectives.map(func(o: Dictionary) -> int: return int(o["count"])), "choice": ""}
 		if not story.sworn.has("joan"):
 			_give(0, 0, {"oath_joan": 1})
-	# Bram comes first: till he lives in the camp nobody tells of the others, so his quest is at its last step again.
-	var first: QuestDefinition = QuestDefinition.by_id("tale_stone")
-	if story.sworn.has("bram") and story.place_of("bram").is_empty() and log.state(first.id) == "done":
-		var steps: Array = first.objectives.map(func(o: Dictionary) -> int: return int(o["count"]))
-		for i: int in range(first.objectives.find_custom(func(o: Dictionary) -> bool: return o["kind"] == "settle"), steps.size()):
-			steps[i] = 0
-		log.quests[first.id] = {"state": "active", "steps": steps, "choice": ""}
-		log.track(first.id, true)
-	if not story.sworn.is_empty() and story.tell.is_valid():
+	if story.sworn.has("bram"):
+		stand_here("bram")
+	if story.sworn.keys().any(func(id: String) -> bool: return player.inventory.has("oath_" + id)) and story.tell.is_valid():
 		story.tell.call("They swore to stand by you", "Tokens of those you helped lie in your backpack: put them down in your camp")
 	story.from_before_oaths = false
 	_refresh_all()

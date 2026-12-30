@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "skill"
+order = 12
+part = "Out in the wood"
+title = "Your First Skill"
+words = "It waits left of the action bar. Each skill needs a rest after you use it."
+picture = "talent_book"
+keys = [[PackedStringArray("skill_1", "skill_2", "skill_3"), "Use a skill"]]
+stay = 45.0
+in_fight = false
+pressing = false

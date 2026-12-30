@@ -221,6 +221,8 @@ def quest(qid, q, stations=()):
         out += "shares = %s\n" % s(q["shares"])
     out += "id = %s\ngiver = %s\ndisplay_name = %s\nlevel = %d\narea = %s\nafter = %s\nneeds = %s\n" % (
         s(qid), s(q["giver"]), s(q["name"]), q["level"], s(q["kind"]), s(q.get("chain", "")), s(q.get("needs", "")))
+    if q.get("stays"):
+        out += "stays = %s\n" % s(q["stays"])
     if q.get("receiver"):
         out += "receiver = %s\n" % s(q["receiver"])
     if stations:

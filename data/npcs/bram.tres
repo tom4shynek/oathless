@@ -19,4 +19,4 @@ look = "Old, stooped, long grey beard, wool cap, patched brown coat, a clay pipe
 voice = "Slow, kind, dry; calls the player 'lad' or 'lass' and every animal by a name."
 greeting = "Ah. You're up. Kettle's cold, but the fire's not."
 idle_lines = PackedStringArray("Wood won't split itself.", "Smells like rain. My knee says so too.", "Mind the wolves past the brook.")
-quests = PackedStringArray("tale_stone", "tale_joan", "tale_edric", "tale_maud", "tale_tor", "tale_back_way", "tale_aldous", "bram_letter", "bram_last_walk")
+quests = PackedStringArray("tale_stone", "tale_bench", "tale_joan", "tale_edric", "tale_maud", "tale_tor", "tale_back_way", "tale_aldous", "bram_letter", "bram_last_walk")

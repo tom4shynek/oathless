@@ -12,7 +12,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 - **Voice:** Slow, kind, dry; calls the player 'lad' or 'lass' and every animal by a name.
 - **Greeting:** *Ah. You're up. Kettle's cold, but the fire's not.*
 - **In passing:** *Wood won't split itself.* · *Smells like rain. My knee says so too.* · *Mind the wolves past the brook.*
-- **Quests:** The Broken Stone (lv 1), Three Knocks (lv 2), Blood Trail (lv 4), Burning Field (lv 5), Hammer in the Dark (lv 6), The Back Way (lv 7), The Last Guard (lv 10), A Letter for Maud (lv 2), The Long Way Round (lv 5)
+- **Quests:** The Broken Stone (lv 1), The First Bench (lv 1), Three Knocks (lv 2), Blood Trail (lv 4), Burning Field (lv 5), Hammer in the Dark (lv 6), The Back Way (lv 7), The Last Guard (lv 10), A Letter for Maud (lv 2), The Long Way Round (lv 5)
 
 ## Joan Thatcher – Builder
 

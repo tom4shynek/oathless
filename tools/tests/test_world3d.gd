@@ -82,6 +82,7 @@ func _run() -> void:
 	if part in [0, 4]:
 		_test_pause()
 		_test_settings()
+		_test_tips()
 		await _test_sounds(world)
 		await _test_camp_music(world)
 		await _test_night_voices(world)
@@ -4053,6 +4054,80 @@ func _test_sounds(world: ForestWorld) -> void:
 	_check("sounds: the player of sounds leaves with the game", SoundPlayer.now == null)
 
 
+## The tip cards: what is in them, and the rules by which they come and go.
+func _test_tips(_world: ForestWorld = null) -> void:
+	var all: Array[TipDefinition] = TipDefinition.load_all()
+	var poor: Array = all.filter(func(t: TipDefinition) -> bool: return t.title == "" or t.words == "" or t.keys.is_empty() or BookPage.icon(t.picture) == null)
+	_check("tips: every card has its words, keys and picture", all.size() == 17 and poor.is_empty(), str(poor.map(func(t: TipDefinition) -> String: return t.id)))
+	var strange: Array = []
+	for t: TipDefinition in all:
+		for line: Array in t.keys:
+			for k: String in line[0]:
+				if (k.contains("_") or k in ["attack", "dodge", "interact"]) and not GameSettings.KEYS.any(func(row: Array) -> bool: return str(row[0]) == k):
+					strange.append(k)
+	_check("tips: their keys are keys of the game", strange.is_empty(), str(strange))
+	var before: bool = GameSettings.on(&"tips")
+	GameSettings.put(&"tips", true, false)
+	var tips: Tips = Tips.new()
+	tips.set_process(false)
+	root.add_child(tips)
+	var state: Dictionary = {"busy": false, "fight": false, "knows": false}
+	tips.busy = func() -> bool: return state["busy"]
+	tips.fighting = func() -> bool: return state["fight"]
+	for id: String in ["move", "fight", "talents", "map"]:
+		tips.calls[id] = func() -> bool: return true
+	tips.calls["fight"] = func() -> bool: return state["fight"]
+	tips.knows["talents"] = func() -> bool: return state["knows"]
+	var pass_by: Callable = func(seconds: float) -> void:
+		for i: int in int(seconds / 0.1):
+			tips.step(0.1)
+	state["busy"] = true
+	pass_by.call(5.0)
+	_check("tips: none under a great announcement or a window", tips.now == null)
+	state["busy"] = false
+	pass_by.call(0.6)
+	_check("tips: the first one comes, alone", tips.now != null and tips.now.id == "move" and tips.is_seen())
+	state["busy"] = true
+	_check("tips: it stands back while something greater speaks", not tips.is_seen())
+	state["busy"] = false
+	tips.know("move")
+	_check("tips: done, it is marked and stays a moment", tips.well and tips.now.id == "move")
+	state["fight"] = true
+	pass_by.call(4.0)
+	_check("tips: in a fight only the one about fighting", tips.now != null and tips.now.id == "fight" and tips.over.has("move"))
+	tips.over.erase("fight")
+	tips.now = TipDefinition.by_id("map")
+	tips.well = false
+	pass_by.call(1.0)
+	_check("tips: the one about fighting takes the place of another, which is not lost", tips.now.id == "fight" and not tips.over.has("map"))
+	tips.know("fight")
+	pass_by.call(5.0)
+	_check("tips: the others wait till the fight is over", tips.now == null)
+	state["fight"] = false
+	state["knows"] = true
+	pass_by.call(3.0)
+	_check("tips: who has done it already never sees it", tips.over.has("talents") and tips.now != null and tips.now.id == "map")
+	GameSettings.put(&"tips", false, false)
+	_check("tips: switched off in the settings", not tips.is_seen())
+	GameSettings.put(&"tips", true, false)
+	pass_by.call(tips.now.stay + 1.0)
+	_check("tips: nobody did it: it goes by itself and does not come back", tips.now == null and tips.over.has("map"))
+	pass_by.call(5.0)
+	_check("tips: each comes once", tips.now == null)
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(tips.save_state()))
+	kept["over"].append("no_such_tip")
+	var again: Tips = Tips.new()
+	again.set_process(false)
+	root.add_child(again)
+	again.load_state(kept)
+	_check("tips: saved with the journey", again.over == tips.over and again.told().size() == 4, str(again.over))
+	again.load_state({})
+	_check("tips: a journey from before them loads", again.over.is_empty())
+	tips.free()
+	again.free()
+	GameSettings.put(&"tips", before, false)
+
+
 func _test_settings(_world: ForestWorld = null) -> void:
 	var said: Array[StringName] = []
 	var hear: Callable = func(id: StringName) -> void: said.append(id)
@@ -4838,6 +4913,25 @@ func _test_story(world: ForestWorld) -> void:
 	qw._use({"thing": "tale_stone|0"})
 	_check("the sword he wakes beside goes straight into the hand", log.current_step(wake) == 1 and player.tools.selected_item() != null and player.tools.selected_item().id == "short_sword")
 	player.inventory.remove("short_sword", 1)
+	var pack: Array = qw._raids()
+	_check("the wolves are at Bram before the player is there, all five", log.current_step(wake) == 1 and pack.size() == 1 and pack[0][2] == 5 and pack[0][4]["beset"] == "bram")
+	log.quests["tale_stone"] = {"state": "ready", "steps": [1, 1, 5], "choice": ""}
+	qw._refresh_all()
+	var stood: Vector3 = bram.global_position
+	qw.begin_talk(bram)
+	qw._on_answered("tale_stone")
+	var thanks: bool = qw._page == "done"
+	qw._on_answered("bye")
+	var bench: QuestDefinition = QuestDefinition.by_id("tale_bench")
+	_check("the wolves gone, it is handed in to Bram, who gives something and at once asks for a bench", thanks and log.state("tale_stone") == "done" and qw._page == "offer" and qw._quest == bench and player.inventory.has("minor_health_potion"))
+	qw._on_answered("accept")
+	_check("Bram swears and simply stays where he stands; next the workbench", story.sworn.has("bram") and not player.inventory.has("oath_bram") and not story.place_of("bram").is_empty()
+		and bram.visible and bram.global_position.distance_to(stood) < 0.1 and QuestDefinition.in_camp.has("bram") and log.state("tale_bench") == "active" and bench.objectives[0]["target"] == "workbench")
+	base.remove(story.place_of("bram"))
+	story.sworn.erase("bram")
+	log.quests.erase("tale_bench")
+	log.quests["tale_stone"] = {"state": "active", "steps": [1, 0, 0], "choice": ""}
+	qw._refresh_all()
 	var mode: BuildMode = BuildMode.new()
 	root.add_child(mode)
 	mode.setup(base, player, null)
@@ -4958,6 +5052,8 @@ func _test_story_line(log: QuestLog) -> void:
 	var made: Array[String] = []
 	var won: Array[String] = []
 	for q: QuestDefinition in main:
+		if q.stays != "":
+			won.append(q.stays)
 		for o: Dictionary in q.objectives:
 			if o["kind"] == "station":
 				made.append(o["target"])
@@ -4972,10 +5068,10 @@ func _test_story_line(log: QuestLog) -> void:
 			for id: String in opt[2].get("items", {}):
 				if id.begins_with("oath_"):
 					won.append(id.trim_prefix("oath_"))
-	_check("the main story asks nobody to gather, build or make things but the stations", main.size() == 14 and errands.is_empty(), "%d %s" % [main.size(), ", ".join(errands)])
+	_check("the main story asks nobody to gather, build or make things but the stations", main.size() == 15 and errands.is_empty(), "%d %s" % [main.size(), ", ".join(errands)])
 	made.sort()
 	var placeless: Array = won.filter(func(id: String) -> bool: return not main.any(func(q: QuestDefinition) -> bool: return q.objectives.any(func(o: Dictionary) -> bool: return o["kind"] == "settle" and o["target"] == id)))
-	_check("... and wants a place in the camp for everybody who is won, but Rook, who comes only if he is asked to", placeless == ["rook"] and won.size() == 11, str(placeless))
+	_check("... and wants a place in the camp for everybody who is won, but Bram, who stays where he stands, and Rook, who comes only if he is asked to", placeless.size() == 2 and placeless.has("bram") and placeless.has("rook") and won.size() == 11, str(placeless))
 	_check("... each station once, with the one who teaches it", made == ["alchemy_table", "armor_station", "builder_bench", "cooking_station", "enchanting_table", "furnace", "tanning_rack", "workbench"], str(made))
 	var people: Array = NpcDefinition.of_camp().map(func(n: NpcDefinition) -> String: return n.id)
 	var taught: Array = []
@@ -4998,7 +5094,7 @@ func _test_story_line(log: QuestLog) -> void:
 		log.quests[next[0].id] = {"state": "done", "steps": [], "choice": ""}
 		if next[0].id == "tale_joan" and log.leads().size() != 3:
 			stops += " %d ways once the builder is in the camp" % log.leads().size()
-	_check("the story always leads on, first to the builder, then three ways at once in Chapter I", stops == "" and log.quests.size() == 14, stops)
+	_check("the story always leads on, first to the builder, then three ways at once in Chapter I", stops == "" and log.quests.size() == 15, stops)
 	log.is_about = about
 	log.quests = kept
 
@@ -5060,7 +5156,7 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	_check("both put up, in any order, the quest ends by itself", half and log.state("tale_edric") == "done" and log.unsaid.has("tale_edric"), "%s %s %s" % [put, log.state("tale_edric"), mode.fit.get("why", "")])
 	qw.begin_talk(edric)
 	var ways: Array = qw.talk.options.map(func(o: Array) -> String: return o[1])
-	_check("in the camp: Talk, Craft, another place", qw._page == "greet" and ways.has("talk") and ways.has("craft") and ways.has("move"), str(ways))
+	_check("in the camp: Talk and Craft, nothing about moving", qw._page == "greet" and ways.has("talk") and ways.has("craft") and not ways.has("move"), str(ways))
 	var wants: Array[NpcDefinition] = []
 	qw.craft_wanted.connect(func(n: NpcDefinition) -> void: wants.append(n))
 	qw._on_answered("talk")
@@ -5070,12 +5166,17 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	var his: Array[RecipeDefinition] = crafting.at_station("npc_edric")
 	_check("Craft opens what is made with him: the tanning rack and the armor station, which the Workbench does not make", chats and wants == [edric.npc] and his.has(crafting.recipe("armor_station")) and his.has(crafting.recipe("tanning_rack"))
 		and not crafting.at_station("workbench").has(crafting.recipe("armor_station")) and not qw.talk.is_open, str(his.map(func(r: RecipeDefinition) -> String: return r.id)))
-	var again: Array[ItemDefinition] = []
-	qw.place_wanted.connect(func(i: ItemDefinition) -> void: again.append(i))
-	qw.begin_talk(edric)
-	qw._on_answered("move")
-	qw._refresh_all()
-	_check("moving: his token is in the hand again, nobody stands in the old place", again.size() == 1 and bag.has("oath_edric") and story.place_of("edric").is_empty() and not edric.visible)
+	mode.taken_down.connect(qw.on_taken_down)
+	mode.set_active(true)
+	mode.set_dismantling(true)
+	mode.aim = edric.global_position
+	for k: int in 3:
+		await physics_frame
+	mode._refresh()
+	var lit: bool = mode.hover.get("def") == BuildPieceDefinition.of_item(ItemDefinition.by_id("oath_edric")) and (mode.hover["mesh"] as MeshInstance3D).layers == 1
+	var down: bool = mode.take_down()
+	mode.set_active(false)
+	_check("the hammer takes him down like any piece: his token is in the backpack, nobody stands there", lit and down and bag.has("oath_edric") and story.place_of("edric").is_empty() and not edric.visible)
 	mode.start(ItemDefinition.by_id("oath_edric"))
 	mode.aim = Vector3(at.x, 0, at.y)
 	mode._refresh()
@@ -5105,8 +5206,11 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	story.load_state({"enabled": true, "built": ["furnace"], "known": ["furnace"]})
 	var before: bool = story.from_before_oaths
 	qw.adopt()
-	_check("an old journey: whom he helped then has sworn, the rest is still to come", before and story.sworn.has("bram") and story.sworn.has("joan") and log.state("tale_joan") == "done" and story.sworn.has("tor") and story.sworn.has("edric") and not story.sworn.has("maud") and log.tracked == ["tale_stone"] and log.current_step(QuestDefinition.by_id("tale_stone")) == 4
+	_check("an old journey: whom he helped then has sworn, the rest is still to come", before and story.sworn.has("bram") and story.sworn.has("joan") and log.state("tale_joan") == "done" and story.sworn.has("tor") and story.sworn.has("edric") and not story.sworn.has("maud") and log.state("tale_stone") == "done" and not story.place_of("bram").is_empty()
 		and log.state("tale_tor") == "done" and log.state("tale_maud") == "" and story.is_known("furnace"), str(story.sworn.keys()))
+	base.remove(story.place_of("bram"))
+	log.load_state({"quests": {"tale_stone": {"state": "active", "steps": [1, 1, 5, 1, 1, 0]}}, "tracked": ["tale_stone"]})
+	_check("a journey with Bram's token put down by hand goes on at the workbench", log.state("tale_stone") == "done" and log.state("tale_bench") == "active" and log.tracked == ["tale_bench"])
 	for id: String in ["oath_bram", "oath_joan", "oath_tor", "oath_edric"]:
 		bag.remove(id, bag.get_amount(id))
 	log.load_state(log_was)

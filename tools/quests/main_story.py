@@ -3,11 +3,11 @@
 Read by quest_plan.py, written out by build_quests.py. What these quests use beyond the plain steps (all at the end of a step, in {}):
   "gives": {item: n}   got the moment the step is done; an item "oath_<person>" = they have sworn (Story)
   "says": [lines]      a talk step: what is said then ("(Name) ..." = another speaks); "reply": the player's answer;
-                       "puts_up": True = right after it their place in the camp is chosen (BuildMode)
   "group": name        steps next to one another with the same group are open together
   "in_order": True     of a group: they must be used one after another, "wrong": (heading, words) = and all from the start
   "raid": True         a kill step whose foes Story sends: out of the woods, or standing there ("waits"); "waves": [n, ...], "lv": level,
-                       "leader": enemy with the last wave, "cry": [(heading, words), ...] said as each wave comes
+                       "ahead": True = they are there before the "go" step ahead of it is done; "beset": person = they stand round him and
+                       go for him, two at a time for the player; "leader": enemy with the last wave, "cry": [(heading, words), ...] said as each wave comes
   "stays": True        the thing stands on afterwards ("left": model = as this one)
   "early": True        the thing stands there before its step comes too
   "flames": size       a thing that burns till it is used       "within": seconds a "follow" step may take ("too_late": (heading, words))
@@ -16,6 +16,7 @@ Read by quest_plan.py, written out by build_quests.py. What these quests use bey
 ("station", id, {"with": person}): make the station they teach and put it up, the only thing the story asks to be made; what is hard to
                        come by for it they bring along ("gives" of the settle step before).
 A quest: people={person: (place, x, z[, degrees])} who waits where while it is under way; auto=True: it begins by itself;
+stays=person: they swear when it is handed in and live from then on just where they stand (Bram: no token to put down);
 chain="a+b" = after both. dressing: (model, place, (x, z), degrees[, fire size[, True = only while the quest is under way]])."""
 
 
@@ -26,36 +27,45 @@ def T(*lines):
 MAIN = {
     # ================================================================ Prologue
     "tale_stone": dict(
-        giver="bram", name="The Broken Stone", level=1, kind="Prologue", main=True, auto=True,
+        giver="bram", name="The Broken Stone", level=1, kind="Prologue", main=True, auto=True, receiver="bram", stays="bram",
         people={"bram": ("homestead", -4.3, 2.1, -47)},
         dressing=[("story_oathstone_03", "waking_stone", (-2.4, -2.2), 25), ("camp_fire_01", "homestead", (-8.4, 5.6), 0, 1.0, True)],
         objectives=[
             ("use", "old_blade", "waking_stone", "story_blade_01", {"at": (1.4, -0.6), "gives": {"short_sword": 1}}),
             ("go", "homestead", {"label": "Go to the light between the trees"}),
-            ("kill", "wolf", 5, "homestead", {"raid": True, "waves": [2, 3], "lv": 1, "label": "Keep the wolves off the old man",
-                                              "cry": [("Wolves!", "They come out of the trees, straight for the old man"), ("More of them!", "The rest of the pack")]}),
-            ("talk", "bram", {"gives": {"oath_bram": 1}, "puts_up": True, "reply": "Where do you want to stand?", "says": T(
-                "Easy. Easy, now. They're gone. Sit before you fall.",
-                "You came from the old stone, didn't you? Nobody comes from there. It broke the night the wood burned, thirty years back.",
-                "You don't know your name? No. They never do, the ones the wood spits out. I'm Bram. This was my home. Tonight you kept it standing.",
-                "Folk here used to swear on a token, when they owed a life. Here's mine. Put it down where you want me, and that's where I'll be. For good.")}),
-            ("settle", "bram"),
-            ("station", "workbench", {"label": "Make a Workbench by hand"}),
+            ("kill", "wolf", 5, "homestead", {"raid": True, "ahead": True, "beset": "bram", "lv": 1, "label": "Drive the wolves off",
+                                              "cry": [("Wolves!", "They are all over the old man by the fire")]}),
         ],
-        rewards=dict(xp=330, coin=10, items={"minor_health_potion": 2}),
+        rewards=dict(xp=270, coin=10, items={"minor_health_potion": 2, "roasted_meat": 2}),
         reads={"old_blade": ("A sword in the ground", "Somebody left it here for somebody. It comes out easily.")},
         offer=T("Cold ground. A broken stone. You do not know how you came here."), accept="Get up.", decline="Lie still.",
         waiting="Wolves first, talk after.",
-        done=T("Good spot. I can see the whole yard from here. And the wolves can see me. Hm.",
-               "And a bench. Good. A camp starts with a bench. For a chest to keep it all in, come to me.",
-               "And there are people out there who won't last the winter alone. One of them I can hear from here. When you've got your breath back, ask me."),
+        done=T("Easy. Easy, now. They're gone. Sit before you fall. Here, eat something.",
+               "You came from the old stone, didn't you? Nobody comes from there. It broke the night the wood burned, thirty years back.",
+               "You don't know your name? No. They never do, the ones the wood spits out. I'm Bram. This was my home. Tonight you kept it standing.",
+               "Folk here used to swear an oath, when they owed a life. Here's mine: I'm with you. I'll stay right here and keep the light. For good."),
         journal="You woke in the night by a broken stone, without a name and without a memory. There is a light between the trees.",
         summary="Find out who keeps the light",
+    ),
+    # The first thing made by hand: the Crafting page.
+    "tale_bench": dict(
+        giver="bram", name="The First Bench", level=1, kind="Prologue", main=True, chain="tale_stone",
+        objectives=[("station", "workbench", {"label": "Make a Workbench by hand"})],
+        rewards=dict(xp=60, coin=5),
+        offer=T("Now. You've a sword and a fire. That's a fight, not a home.",
+                "A camp starts with a bench. Branches, stones, a bit of plant fiber: it all lies about the yard. You need nothing but your hands."),
+        ask=[("How do I make it?", "With your hands. Everybody knows more than they think. Look at what you've picked up, and it'll come to you.")],
+        accept="I'll make a bench.", decline="Let me catch my breath.",
+        waiting="Branches, stones, plant fiber. Then your two hands. Put it anywhere you like.",
+        done=T("A bench. Good. It even stands straight. For a chest to keep it all in, come to me.",
+               "And there are people out there who won't last the winter alone. One of them I can hear from here."),
+        journal="Bram says a camp starts with a bench. It can be made by hand, out of what lies about the homestead.",
+        summary="Make the first bench of the camp",
     ),
 
     # The builder: whoever wants a roof needs her first (the hammer and the Builder's Bench).
     "tale_joan": dict(
-        giver="bram", name="Three Knocks", level=2, kind="Prologue", main=True, chain="tale_stone",
+        giver="bram", name="Three Knocks", level=2, kind="Prologue", main=True, chain="tale_bench",
         people={"joan": ("joan_house", 0.6, 0.9, 0, 2.62)},  # up on the beams, till she has her ladder back
         dressing=[("story_frame_01", "joan_house", (0, 0), 0)],
         objectives=[

@@ -75,6 +75,8 @@ var waystone: WaystoneTravel
 var story: Story
 var storage_window: StorageWindow
 var sounds: GameSounds
+## The cards that tell how a thing works (asleep in the tours of screenshots).
+var tips: Tips
 
 
 func _ready() -> void:
@@ -156,6 +158,7 @@ func _ready() -> void:
 	camera.snap()
 	quests.game_camera = camera
 	_add_building()
+	TipWatch.wire(tips, self)
 	var wishes: WorldSettings = WorldSettings.new()
 	wishes.name = "WorldSettings"
 	add_child(wishes)
@@ -175,6 +178,8 @@ func _ready() -> void:
 	for i: int in 3:
 		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
 	hint.visible = true
+	if tips.is_processing() and GameSettings.on(&"tips"):
+		hint.rest()
 	WorldAhead.release()
 	_loading.fade_out()
 	sounds.music.begin()
@@ -322,6 +327,11 @@ func _add_quests() -> void:
 	add_child(journal)
 	journal.setup(quests.log, collections, player.wardrobe)
 	journal.looks.grip = player.grip
+	tips = Tips.new()
+	tips.name = "Tips"
+	tips.set_process(not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--shots=")))  # the tours of pictures without them
+	add_child(tips)
+	journal.hints.setup(tips)
 	finds = CosmeticFinds.new()
 	finds.name = "CosmeticFinds"
 	add_child(finds)
@@ -400,7 +410,7 @@ func _add_saver() -> void:
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
 		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "threshing": threshing, "stag": stag, "explored": explored, "building": base,
 		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "player": player,  # (what a set gives for good comes before the player's health)
-		"quests": quests, "clock": clock, "story": story, "map": world_map}
+		"quests": quests, "clock": clock, "story": story, "map": world_map, "tips": tips}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
@@ -432,6 +442,7 @@ func _add_saver() -> void:
 	collections.changed.connect(saver.want)
 	player.wardrobe.changed.connect(saver.want)
 	stall.changed.connect(saver.want)
+	tips.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
 	for b: EnemyBands3D in [enemies, wild, hollow, threshing, stag]:
 		b.enemy_died.connect(want)
@@ -463,7 +474,7 @@ func _add_building() -> void:
 	stand_out.houses = house_view
 	build_mode.placed.connect(story.on_placed)
 	build_mode.placed.connect(quests.on_built)
-	quests.place_wanted.connect(func(item: ItemDefinition) -> void: build_mode.start(item))
+	build_mode.taken_down.connect(quests.on_taken_down)
 	build_mode.shows = func(d: BuildPieceDefinition) -> bool: return d.station == "" or story.is_known(d.station) or build_mode.owned(d) > 0
 	character_window.build_wanted.connect(build_mode.start)
 	player.gatherer.build_wanted.connect(build_mode.start)
@@ -557,6 +568,14 @@ func _add_hud() -> void:
 				break)
 	quests.read.connect(func(title: String, words: String) -> void: announcer.announce(title, words, true))
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
+	story.swore.connect(func(n: String) -> void:
+		var who: NpcDefinition = NpcDefinition.by_id(n)
+		(func() -> void:  # (their token is in the backpack, or they stay where they are, a moment later)
+			announcer.announce("%s stands by you" % who.display_name, "%s has sworn to keep your camp" % who.display_name.get_slice(" ", 0) if story.place_of(n).is_empty() else "The light will not go out")).call_deferred())
+	var card: TipCard = TipCard.new()
+	card.name = "TipCard"
+	$HUD.add_child(card)
+	card.setup(tips)
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)

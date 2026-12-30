@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "loose_looks", "hares", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "home_ores", "mines", "quest_lists", "carried", "mooncaps", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses", "hero", "oaths"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "loose_looks", "hares", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "home_ores", "mines", "quest_lists", "carried", "mooncaps", "journal", "journal_variants", "ui_variants", "hint_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses", "hero", "oaths"]
 
 var main: Node3D
 var dir: String = ""
@@ -1806,6 +1806,12 @@ func _journal_variants() -> void:
 func _ui_variants() -> void:
 	if OS.get_cmdline_user_args().has("--only=ui_variants"):
 		await load("res://tools/render/ui_variants.gd").new().run(self)
+
+
+## Proposals of the hint for crafting by hand (tools/render/hint_variants.gd), only when asked for.
+func _hint_variants() -> void:
+	if OS.get_cmdline_user_args().has("--only=hint_variants"):
+		await load("res://tools/render/hint_variants.gd").new().run(self)
 
 
 ## A bit of the wood felled, its stumps, the stumps dug out, and a hut where it stood.

@@ -360,6 +360,15 @@ static func _renewed(data: Dictionary) -> Dictionary:
 	for old: String in OLD_STORY:
 		if had.has(old) and not had.has(OLD_STORY[old]) and (had[old].get("state", "") == "done" or old == "story_wake_up"):
 			had[OLD_STORY[old]] = {"state": "done", "steps": [], "choice": "rook_sworn" if old == "story_scroll" else ""}
+	# Bram's bench was the last step of the first quest (5 or 6 steps then), now it is a quest of its own.
+	var stone: Dictionary = had.get("tale_stone", {})
+	if not stone.is_empty() and not had.has("tale_bench") and (stone.get("steps", []) as Array).size() != 3:
+		var steps: Array = stone.get("steps", [])
+		if stone.get("state", "") == "done":
+			had["tale_bench"] = {"state": "done", "steps": [1], "choice": ""}
+		elif steps.size() > 3 and int(steps[3]) > 0:
+			stone["state"] = "done"
+			had["tale_bench"] = {"state": "active", "steps": [0], "choice": ""}
 	return out
 
 

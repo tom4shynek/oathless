@@ -1,7 +1,7 @@
 class_name QuestJournal
 extends GameWindow
-## The journal (its button by the backpack, no key of its own): a book with three parts, the Quests (JournalQuests), the
-## Collections (JournalCollections) and the Cosmetics (JournalCosmetics), and over it the feast when a whole set is claimed (CollectionFeast).
+## The journal (its button by the backpack, no key of its own): a book with four parts, the Quests (JournalQuests), the
+## Collections (JournalCollections), the Cosmetics (JournalCosmetics) and the Tips read so far (JournalTips), and over it the feast when a whole set is claimed (CollectionFeast).
 
 signal show_on_map(quest: QuestDefinition)
 
@@ -13,15 +13,16 @@ const PAD: float = 36.0
 const LEFT: float = 360.0
 const RX: float = PAD + LEFT + 60.0
 const RW: float = W - RX - PAD
-const HALVES: PackedStringArray = ["Quests", "Collections", "Cosmetics"]
+const HALVES: PackedStringArray = ["Quests", "Collections", "Cosmetics", "Tips"]
 
 var log: QuestLog
 var collections: Collections
 var quests: JournalQuests = JournalQuests.new()
 var sets: JournalCollections = JournalCollections.new()
 var looks: JournalCosmetics = JournalCosmetics.new()
+var hints: JournalTips = JournalTips.new()
 var feast: CollectionFeast
-## 0 = Quests, 1 = Collections, 2 = Cosmetics
+## 0 = Quests, 1 = Collections, 2 = Cosmetics, 3 = Tips
 var half: int = 0
 ## Which quests are shown: 0 active, 1 ready to hand in, 2 done.
 var tab: int:
@@ -65,7 +66,7 @@ func _build() -> Control:
 	var pages: Control = Control.new()
 	pages.custom_minimum_size = Vector2(W, H)
 	book.add_child(pages)
-	for half_page: BookPage in [quests, sets, looks]:
+	for half_page: BookPage in [quests, sets, looks, hints]:
 		half_page.size = Vector2(W, H)
 		pages.add_child(half_page)
 	quests.show_on_map.connect(func(q: QuestDefinition) -> void: show_on_map.emit(q))
@@ -129,9 +130,10 @@ func _refresh() -> void:
 	quests.visible = half == 0
 	sets.visible = half == 1
 	looks.visible = half == 2
+	hints.visible = half == 3
 	if half != 2:
 		looks.sleep()
-	[quests, sets, looks][half].refresh()
+	[quests, sets, looks, hints][half].refresh()
 	_head.queue_redraw()
 
 
@@ -146,14 +148,14 @@ func _paint_head(page: BookPage) -> void:
 	UiStyle.draw_diamond(page, Vector2(PAD + LEFT + 30, H * 0.5), 5.0)
 	page.say("Journal", Vector2(PAD, 74), 38, UiStyle.TITLE, true)
 	for i: int in HALVES.size():
-		if i == 1 and collections == null or i == 2 and looks.wardrobe == null:
-			break
-		var r: Rect2 = Rect2(PAD + i * 122, 96, 116, 38)
+		if i == 1 and collections == null or i == 2 and looks.wardrobe == null or i == 3 and hints.tips == null:
+			continue
+		var r: Rect2 = Rect2(PAD + i * 91, 96, 87, 38)
 		var on: bool = i == half
 		var lit: bool = page.over(r)
 		page.plate(r, Color(0.36, 0.28, 0.16, 0.98) if on else Color(0.28, 0.22, 0.16, 0.85) if lit else Color(0.2, 0.16, 0.12, 0.7),
 			Color(UiStyle.SELECTED_BORDER, 0.55) if on else Color(0.95, 0.84, 0.6, 0.4 if lit else 0.16))
-		page.say(HALVES[i], r.get_center() + Vector2(0, 6), 18, UiStyle.TITLE if on else UiStyle.TEXT if lit else UiStyle.TEXT_DIM, true, 1)
+		page.say_in(HALVES[i], r.get_center() + Vector2(0, 6), 17, r.size.x - 6, UiStyle.TITLE if on else UiStyle.TEXT if lit else UiStyle.TEXT_DIM, true, 1)
 		if i == 1 and not collections.waiting().is_empty():
 			page.draw_circle(Vector2(r.end.x - 6, r.position.y + 4), 5.0, UiStyle.SELECTED_BORDER, true, -1.0, true)
 		page.spot(r, open_half.bind(i))

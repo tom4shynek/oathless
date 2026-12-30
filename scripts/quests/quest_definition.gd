@@ -17,6 +17,8 @@ extends Resource
 @export var giver: String = ""
 ## Who it is handed in to, if not its giver (NpcDefinition id; ask `handed_to()`).
 @export var receiver: String = ""
+## Who swears when it is handed in, and lives from then on just where they stand ("" = nobody).
+@export var stays: String = ""
 @export var display_name: String = ""
 @export var level: int = 1
 ## Its heading in the journal: the place or person it belongs to ("Hollow Farm", "Shrines" ...).
@@ -124,7 +126,7 @@ static func line(o: Dictionary) -> String:
 	if o.get("kind", "") == "station" and to_put_up.has(target):
 		return "Put up the %s" % StationDefinition.load_all()[target].display_name
 	if o.get("label", "") != "":
-		if (o.get("place", "") as String).begins_with("encampment_"):  # which hut or tower: the map shows it
+		if (o.get("place", "") as String).begins_with("encampment_") or o.has("beset"):  # which hut or tower: the map shows it
 			place = ""
 		return o["label"] + (("  ·  " + place) if place != "" and o["kind"] in ["kill", "find", "use", "gather"] else "")
 	match o.get("kind", ""):

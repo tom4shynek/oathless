@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "chest"
+order = 10
+part = "The camp"
+title = "A Place for Things"
+words = "Drag things across, or send a whole stack over with Shift and a click."
+picture = "storage_chest"
+keys = [[PackedStringArray("interact"), "Open the chest"]]
+stay = 45.0
+in_fight = false
+pressing = false

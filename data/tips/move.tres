@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "move"
+order = 0
+part = "First steps"
+title = "On Your Feet"
+words = "There is a sword in the ground beside the stone. Go to it and take it."
+picture = "short_sword"
+keys = [[PackedStringArray("move_up", "move_left", "move_down", "move_right"), "Run"], [PackedStringArray("interact"), "Take, open, talk"]]
+stay = 120.0
+in_fight = false
+pressing = false
