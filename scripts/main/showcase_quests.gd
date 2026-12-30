@@ -236,7 +236,7 @@ func get_tree_unpause() -> void:
 
 ## The journal: active (with a quest chosen), ready to hand in, done (with Rook's choice made).
 func _journal() -> void:
-	var more: Array[String] = ["bram_firewood", "edric_traps", "aldous_oil", "ysolde_candles", "hobb_wagon", "nan_toads", "cuthbert_bell_tower"]
+	var more: Array[String] = ["maud_fence", "edric_traps", "aldous_oil", "ysolde_candles", "hobb_wagon", "nan_toads", "cuthbert_bell_tower"]
 	for qid: String in more:
 		if QuestDefinition.by_id(qid) != null:
 			log.take(QuestDefinition.by_id(qid))

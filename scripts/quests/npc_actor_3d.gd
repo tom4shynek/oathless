@@ -33,6 +33,10 @@ var talking: bool = false:
 			_name.visible = false
 
 
+## Which way they look while nobody is near (NAN = as they were left).
+var looks: float = NAN
+
+
 ## Walking along with the player (a quest's "follow" step): the walk clip, no turning toward them.
 var walking: bool = false:
 	set(v):
@@ -122,6 +126,8 @@ func _process(delta: float) -> void:
 			_anim.animation_finished.connect(func(_c: StringName) -> void: play("idle"), CONNECT_ONE_SHOT)
 	elif d > NEAR * 2.0:
 		_waved = false
+	if d >= NEAR and not is_nan(looks):
+		rotation.y = lerp_angle(rotation.y, looks, minf(1.0, delta * 2.0))
 
 
 ## Now and then a line to himself, and one to whoever walks up.
@@ -139,6 +145,32 @@ func _word_in_passing(d: float, delta: float) -> void:
 		var words: String = npc.idle_lines[randi() % npc.idle_lines.size()]
 		say(words)
 		SoundPlayer.speak(npc.id, words, self)
+
+
+## Their figure as one mesh, standing at ease (what BuildMode carries about when a place for them is chosen).
+static func still(def: NpcDefinition, holder: Node) -> Mesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	var root: Node3D = (load(def.model_path()) as PackedScene).instantiate()
+	root.scale = Vector3.ONE * def.scale
+	holder.add_child(root)
+	root.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * def.scale), Vector3.ZERO)
+	var anim: AnimationPlayer = root.find_child("AnimationPlayer", true, false)
+	if anim != null and anim.has_animation("idle"):
+		anim.play("idle")
+		anim.advance(0.0)
+	for s: Node in root.find_children("*", "Skeleton3D", true, false):
+		(s as Skeleton3D).force_update_all_bone_transforms()
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		var baked: Mesh = mi.bake_mesh_from_current_skeleton_pose() if DisplayServer.get_name() != "headless" else null
+		if baked == null:
+			baked = mi.mesh
+		for i: int in baked.get_surface_count():
+			var st: SurfaceTool = SurfaceTool.new()
+			st.append_from(baked, i, mi.global_transform)
+			st.commit(out)
+	root.queue_free()
+	return out
 
 
 func can_talk() -> bool:

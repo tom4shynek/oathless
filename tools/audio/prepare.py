@@ -44,7 +44,7 @@ CREATURES = {
     "deer": {"notice": "deer_alarm", "death": "deer_death"}, "white_stag": {"death": "stag_vanish"},
     "rabbit": {"hurt": "rabbit_hurt", "death": "rabbit_hurt"},
     "giant_spider": {"notice": "spider_notice", "attack": "spider_attack", "death": "spider_death"},
-    "forest_goblin": G, "goblin_mage": dict(G, attack="goblin_cast"), "goblin_shaman": dict(G, attack="goblin_cast", pitch=0.92),
+    "forest_goblin": G, "goblin_mage": dict(G, attack="goblin_cast"), "goblin_shaman": dict(G, attack="goblin_cast", pitch=0.92), "goblin_foreman": dict(G, pitch=0.84),
     "goblin_chief": {"notice": "chief_roar", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "chief_death", "pitch": 0.75, "own": ["chief_roar", "chief_death"]},
     "forest_bandit": R, "bandit_captain": dict(R, pitch=0.88), "garrick_vane": dict(R, pitch=0.84),
     "forest_skeleton": {"notice": "skeleton_notice", "attack": "skeleton_attack", "death": "skeleton_death", "body": "bone"},

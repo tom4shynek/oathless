@@ -104,6 +104,8 @@ const FINDS: Dictionary = {
 	"goblins_lucky_coin": ["Goblin's Lucky Coin", 0.0, 62.0], "guardians_heart": ["Guardian's Heart", 15.0, 12.0], "explorers_map": ["Explorer's Map", 12.0, 50.0],
 }
 const MATERIALS: Dictionary = {
+	"oath_bram": ["Keeper's Oath", 0.0, 66.0], "oath_joan": ["Builder's Oath", 0.0, 66.0], "oath_edric": ["Trapper's Oath", 0.0, 66.0], "oath_tor": ["Smith's Oath", 0.0, 66.0], "oath_maud": ["Farmer's Oath", 0.0, 66.0], "oath_grimble": ["Goblin's Oath", 0.0, 66.0],
+	"oath_aldous": ["Captain's Oath", 0.0, 66.0], "oath_wren": ["Herbalist's Oath", 0.0, 66.0], "oath_ingrith": ["Rune-reader's Oath", 0.0, 66.0], "oath_cuthbert": ["Monk's Oath", 0.0, 66.0], "oath_rook": ["Deserter's Oath", 0.0, 66.0],
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
 	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0], "enchanting_stone": ["Enchanting Stone", 12.0, 30.0],
 	"forest_heart": ["Forest Heart", 10.0, 12.0], "guardian_seed": ["Guardian Seed", 8.0, 8.0], "forest_guardian_trophy": ["Forest Guardian Trophy", 12.0, 4.0],

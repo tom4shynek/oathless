@@ -26,6 +26,12 @@ extends Resource
 ## Sells for coins (Merchant3D, ShopWindow), and where he is day by day.
 @export var trades: bool = false
 @export var stops: PackedStringArray = []
+## One of the camp's people: what the token that gives them a place there is called ("Smith's Oath"; item and piece `oath_<id>`), "" = stays at home.
+@export var oath: String = ""
+## Crafting stations made with them (their "Craft": data/crafting/npc_<id>.tres).
+@export var teaches: PackedStringArray = []
+## What they tell when asked to talk and no quest waits, one after another.
+@export var talk: PackedStringArray = []
 ## The quests they give, in order.
 @export var quests: PackedStringArray = []
 
@@ -46,6 +52,26 @@ static func load_all() -> Dictionary[String, NpcDefinition]:
 
 static func by_id(npc_id: String) -> NpcDefinition:
 	return load_all().get(npc_id)
+
+
+## The people who can live in the player's camp.
+static func of_camp() -> Array[NpcDefinition]:
+	var out: Array[NpcDefinition] = []
+	for n: NpcDefinition in load_all().values():
+		if n.oath != "":
+			out.append(n)
+	return out
+
+
+## The token that puts them in the camp.
+func oath_id() -> String:
+	return "oath_" + id
+
+
+## What is made with them (null = nothing).
+func craft() -> StationDefinition:
+	var path: String = "res://data/crafting/npc_%s.tres" % id
+	return load(path) as StationDefinition if ResourceLoader.exists(path) else null
 
 
 func model_path() -> String:

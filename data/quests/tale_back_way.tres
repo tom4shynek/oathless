@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"grimble": ["encampment_back_out", 0, 0]}
+id = "tale_back_way"
+giver = "bram"
+display_name = "The Back Way"
+level = 7
+area = "Chapter I"
+after = "tale_edric+tale_maud+tale_tor"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "grimble", "count": 1, "place": "", "model": "", "label": "", "reply": "Lead the way. Quietly.", "says": ["Grimble is not here. Grimble is a rock. ...Grimble is a very scared rock.", "The shamans put up totems. Big ones. Skulls and fire. Now all goblins are brave. Brave goblins are stupid goblins. Stupid goblins burn farms.", "The Chief threw Grimble out. For one goat. ONE. Grimble remembers.", "Grimble knows a hole in the palisade. Behind the thorns. Come. Quiet. Quieter than that."]}, {"kind": "follow", "target": "grimble", "count": 1, "place": "encampment_backway", "model": "", "label": ""}])
+xp = 350
+coins = 20
+items = Dictionary[String, int]({"shaman_wand": 1})
+offer = PackedStringArray("A trap that shouldn't have caught him. A field on fire. A smith in a cage. That's not three things, that's one thing three times.", "It all comes from the big goblin camp, east of here. And you won't go in at the front gate and come out again.", "Maud says there's a goblin hides behind it. Steals her turnips and thinks she doesn't know. Go round the back, wide round, and look for a rock that shivers.")
+questions = PackedStringArray("A goblin will help us?", "They threw him out. You'd be surprised what a fellow does when he's been thrown out.", "How do I go round?", "South about, along the edge of the trees. Not through. Never through.")
+accept = "A rock that shivers."
+decline = "We're not ready."
+waiting = "Behind the camp. Keep wide of the palisade."
+done = PackedStringArray("So he was real. I owe Maud a coin.")
+journal = "Everything leads to the goblin encampment in the east. Behind its palisade hides a goblin outcast who may know another way in. Walk wide round it."
+summary = "Find the outcast behind the encampment"

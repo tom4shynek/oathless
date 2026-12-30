@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"maud": ["maud_field", 0.5, 3.5]}
+id = "tale_maud"
+giver = "bram"
+display_name = "Burning Field"
+level = 5
+area = "Chapter I"
+after = "tale_joan"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "maud_field", "count": 1, "place": "", "model": "", "label": "Go to the smoke in the south-west"}, {"kind": "use", "target": "field_fire_1", "count": 1, "place": "maud_field", "model": "haystack_01", "label": "Put out a burning haystack", "at": [-6.0, 2.0], "group": "fire", "flames": 1.5, "stays": true, "left": "story_burnt_01"}, {"kind": "use", "target": "field_fire_2", "count": 1, "place": "maud_field", "model": "haystack_01", "label": "Put out a burning haystack", "at": [5.0, -4.0], "group": "fire", "flames": 1.5, "stays": true, "left": "story_burnt_01"}, {"kind": "use", "target": "field_fire_3", "count": 1, "place": "maud_field", "model": "haystack_01", "label": "Put out a burning haystack", "at": [-3.5, -8.5], "group": "fire", "flames": 1.5, "stays": true, "left": "story_burnt_01"}, {"kind": "use", "target": "field_fire_4", "count": 1, "place": "maud_field", "model": "haystack_01", "label": "Put out a burning haystack", "at": [2.5, 9.0], "group": "fire", "flames": 1.5, "stays": true, "left": "story_burnt_01"}, {"kind": "kill", "target": "forest_goblin", "count": 7, "place": "maud_field", "model": "", "label": "Drive off the goblins", "group": "fire", "raid": true, "waves": [3, 4], "lv": 4, "cry": [["Goblins with torches", "“My hay! Never mind me, the HAY!”"], ["They come back", "“Four more! I can count, you know!”"]]}, {"kind": "talk", "target": "maud", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_maud": 1}, "reply": "There's room at our fire.", "says": ["Four stacks. I had nine this morning. That's five gone, and one eyebrow.", "They came in daylight. With torches. Goblins are afraid of fire, everybody knows that. So who told them not to be?", "I can't hold this field alone. I won't say that twice. Here, my word on it. Put me near something I can cook on.", "If I've come to eat, I've come to work. Both, ideally."]}, {"kind": "settle", "target": "maud", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 650
+coins = 25
+items = Dictionary[String, int]({"herb_stew": 4})
+offer = PackedStringArray("Smell that? That's not my pipe.", "Maud Hollins has a field, west and south, on the big meadow. She'd never let a stack burn. If it's burning, she's not able to stop it.", "Go. Quick. And put the fire out first, or she'll never forgive either of us.")
+questions = PackedStringArray("Who would burn a field?", "Nobody who eats. That's what worries me.", "What about water?", "Stamp it, beat it, smother it. Hay's forgiving if you're fast.")
+accept = "I'm going."
+decline = "In a while."
+waiting = "The smoke's still there. The big meadow, south-west."
+done = PackedStringArray("(Maud Hollins) He told me to put the fire out FIRST?", "I know you, Maud.", "(Maud Hollins) ...He was right.")
+journal = "Smoke rises over the big meadow in the south-west, where Maud Hollins has her far field."
+summary = "Save Maud and her field"
+dressing = [["story_burnt_02", "maud_field", [-1.5, -4.5], 60], ["story_burnt_03", "maud_field", [7.5, 5.5], 150]]

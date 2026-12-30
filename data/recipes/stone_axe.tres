@@ -11,7 +11,7 @@
 script = ExtResource("1")
 id = "stone_axe"
 order = -3
-stations = PackedStringArray("workbench")
+stations = PackedStringArray("workbench", "npc_tor")
 result = ExtResource("stone_axe")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({

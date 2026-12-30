@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+auto = true
+people = {"grimble": ["encampment_backway", 0, 0]}
+id = "tale_chief"
+giver = "grimble"
+display_name = "Chief of the Encampment"
+level = 8
+area = "Chapter I"
+after = "tale_back_way"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "war_totem_1", "count": 1, "place": "encampment_tower_1", "model": "story_wartotem_02", "label": "Bring down a war totem", "group": "camp"}, {"kind": "use", "target": "war_totem_2", "count": 1, "place": "encampment_tower_2", "model": "story_wartotem_02", "label": "Bring down a war totem", "group": "camp"}, {"kind": "use", "target": "war_totem_3", "count": 1, "place": "encampment_tower_3", "model": "story_wartotem_02", "label": "Bring down a war totem", "group": "camp"}, {"kind": "kill", "target": "goblin_chief", "count": 1, "place": "", "model": "", "label": "Defeat Goblin Chief", "group": "camp"}, {"kind": "find", "target": "company_banner", "count": 1, "place": "encampment_hut", "model": "story_banner_03", "label": "Find the Company's old banner", "group": "camp"}, {"kind": "talk", "target": "grimble", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_grimble": 1}, "people": {"grimble": ["encampment_hut", -5.0, 3.0]}, "reply": "Rocks are welcome too.", "says": ["No more fire! No more Chief! And you have it! The antler flag!", "Grimble has nowhere to be a rock now. Everybody has seen him be brave.", "Big people give a thing and then they may stay. Grimble made one. It is mostly wood. Put it by the food.", "The flag, show it to the old man. Old men know old flags."]}, {"kind": "settle", "target": "grimble", "count": 1, "place": "", "model": "", "label": ""}, {"kind": "use", "target": "waystone_tune", "count": 1, "place": "waystone", "model": "-", "label": "Tune the Waystone with Bram"}])
+xp = 1200
+coins = 110
+items = Dictionary[String, int]({"minor_health_potion": 6})
+offer = PackedStringArray("Three totems, by the watchtowers. The Chief, by the big fire. The flag, in his long hut.")
+questions = PackedStringArray()
+accept = "Totems, Chief, flag."
+decline = "Not today."
+waiting = "Grimble smells fire. Grimble hears shouting. Is it done? All of it?"
+done = PackedStringArray("Grimble likes it here. Nobody throws. There are two goats at the farm. Grimble has not looked at them. Much.")
+journal = "Bring down the war totems by the encampment's watchtowers, defeat the goblin chief and take the old banner from his long hut, in whatever order you like. Then give Grimble a place, and lay your hand on the Waystone at home: it is waking."
+summary = "Bring down the totems, the chief and the banner"
+reads = {"waystone_tune": ["The Waystone wakes", "It knows you now. Look for it on your map: it will bring you home."]}

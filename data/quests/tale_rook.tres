@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"rook": ["cutthroat_camp", -34, -18]}
+id = "tale_rook"
+giver = "aldous"
+display_name = "Vane's Scroll"
+level = 13
+area = "Chapter II"
+after = "tale_lantern"
+needs = ""
+receiver = "rook"
+objectives = Array[Dictionary]([{"kind": "talk", "target": "rook", "count": 1, "place": "", "model": "", "label": "", "reply": "In and out.", "says": ["Easy. I'm not with them. Not any more.", "Vane? Garrick Vane? Keep your voice DOWN. He's in the middle of the camp, with everybody who'd like to be Vane one day.", "The paper's in the old field chest with the red cloth. The tube on his belt is just for show. I looked. Once.", "You can cut your way through all of them. Or you go round by the tents, low and quick, and he never knows till he opens the lid. Your neck. I'll be here."]}, {"kind": "find", "target": "oath_scroll", "count": 1, "place": "cutthroat_camp", "model": "story_scroll_01", "label": "Find the Oath in Vane's chest", "at": [-5, -11]}])
+xp = 1400
+coins = 80
+items = Dictionary[String, int]({"health_potion": 3})
+offer = PackedStringArray("The empty grave. The torn page. You've been asking about it. I have ears, soldier.", "The Oath itself was never burned. I gave the order, and the man I gave it to kept the paper and sold everything else. Garrick Vane. He leads the cutthroats now, far in the south.", "Bring it to me. I want to see my own hand on it once more. There is a boy who hides near that camp, a deserter. Rook. Start with him. Deserters know the doors.")
+questions = PackedStringArray("Do I have to fight Vane?", "I'd like to say yes. You need the paper. What you leave behind you is your affair.")
+accept = "I'll get the scroll."
+decline = "I'm not ready for them."
+waiting = "South, by Cutthroat Camp. Look for the boy with the scarf."
+done = PackedStringArray("(Depends on your choice.)")
+journal = "Garrick Vane never burned the Oath: he keeps it in a field chest in the middle of Cutthroat Camp. Rook, a deserter who hides nearby, knows how it is guarded. Fight your way in, or take it unseen."
+summary = "Take the Oath from Cutthroat Camp"
+choice = {"prompt": "You HAVE it. ...So. You've seen my face, you know where I sleep, and there's a captain in your camp who hangs people like me. What now?", "options": [["Come with me. There is room at the fire.", "rook_sworn", {"items": {"oath_rook": 1}}], ["Go south, and don't come back.", "rook_gone", {"coin": 150, "items": {"iron_dagger": 1}}]]}

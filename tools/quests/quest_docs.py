@@ -31,6 +31,8 @@ def step(o):
         return "%s · %s" % (lab, o[2])
     if k == "follow":
         return "Walk with %s to %s" % (o[1], o[2])
+    if k == "settle":
+        return "Give %s a place in the camp" % Q.NPCS[o[1]]["name"]
     return "Wait for nightfall"
 
 
@@ -55,7 +57,7 @@ def quests_md():
             q = Q.QUESTS[qid]
             n += 1
             md.append("| %d | **%s** | %s | %d | %s | %s | %s |" % (n, q["name"], npc["name"], q["level"], "<br>".join(step(o) for o in q["objectives"]),
-                                                                    rewards(q["rewards"]), (Q.QUESTS[q["chain"]]["name"] if q.get("chain") else "") + (" · " + q["needs"] if q.get("needs") else "")))
+                                                                    rewards(q["rewards"]), " + ".join(Q.QUESTS[c]["name"] for c in q["chain"].split("+")) if q.get("chain") else "" + (" · " + q["needs"] if q.get("needs") else "")))
     md += ["", "---", "", "## Every quest with its dialogue", ""]
     for nid, npc in Q.NPCS.items():
         md += ["### %s – %s" % (npc["name"], npc["title"]), ""]

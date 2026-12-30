@@ -300,7 +300,8 @@ func _add_quests() -> void:
 	story.name = "Story"
 	add_child(story)
 	story.setup(world, player, wild)
-	crafting.knows = story.knows_recipe
+	story.base = base
+	crafting.offers = story.offers
 	quests = QuestWorld3D.new()
 	quests.name = "Quests"
 	quests.story = story
@@ -338,6 +339,7 @@ func _add_quests() -> void:
 	add_child(shop_window)
 	shop_window.setup(stall)
 	quests.trade_wanted.connect(shop_window.open_at)
+	quests.craft_wanted.connect(func(n: NpcDefinition) -> void: crafting_window.open_at(n.craft()))
 	companion = Companion3D.new()
 	companion.name = "Companion"
 	add_child(companion)
@@ -368,8 +370,8 @@ func _add_life() -> void:
 	add_child(events)
 	events.setup(world, player, wild, chests, life)
 	events.tell = func(title: String, words: String) -> void: announcer.announce(title, words)
-	story.tell = events.tell
-	waystone.allowed = func() -> bool: return not story.enabled or quests.log.state("story_waystone") == "done"
+	story.tell = func(title: String, words: String) -> void: announcer.announce(title, words, true)
+	waystone.allowed = func() -> bool: return not story.enabled or quests.log.state("tale_chief") == "done"
 	waystone.refused.connect(func() -> void: events.tell.call("The Waystone", "The old stone does not know you yet."))
 
 
@@ -402,10 +404,13 @@ func _add_saver() -> void:
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
+	if story.from_before_oaths:
+		quests.adopt()
 	collections.catch_up(quests.log)
 	finds.catch_up()
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
 		story.begin()  # a new journey: the main story from the start
+		_wake_up()
 	elif fresh:
 		stations.stand_in_yard()
 	elif not base.knows_stations or not SaveGames.state.has("building"):  # saved when stations had their places: they stand there still, his to carry off now
@@ -432,6 +437,15 @@ func _add_saver() -> void:
 		b.enemy_died.connect(want)
 
 
+## Night, and a broken stone in the trees: there the story begins.
+func _wake_up() -> void:
+	clock.time = WorldClock.DEEP
+	clock.load_state(clock.save_state())
+	var at: Vector2 = quests.free_spot(QuestDefinition.spot(world, "waking_stone") + Vector2(0.4, 0.8), 0.6)
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y) + 0.1, at.y)
+	explored.see(at)
+
+
 ## Building with the hammer: added last, so its clicks and keys come before the player's and the windows'.
 ## A journey from before the hammer gets one.
 func _add_building() -> void:
@@ -449,6 +463,7 @@ func _add_building() -> void:
 	stand_out.houses = house_view
 	build_mode.placed.connect(story.on_placed)
 	build_mode.placed.connect(quests.on_built)
+	quests.place_wanted.connect(func(item: ItemDefinition) -> void: build_mode.start(item))
 	build_mode.shows = func(d: BuildPieceDefinition) -> bool: return d.station == "" or story.is_known(d.station) or build_mode.owned(d) > 0
 	character_window.build_wanted.connect(build_mode.start)
 	player.gatherer.build_wanted.connect(build_mode.start)
@@ -537,9 +552,10 @@ func _add_hud() -> void:
 	quests.told.connect(func(what: String, q: QuestDefinition) -> void:
 		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name)
 		for next: QuestDefinition in quests.log.leads():  # the story leads on at once
-			if what == "completed" and next.after == q.id and next.giver != q.handed_to():  # (the same person offers it in the same talk)
-				announcer.announce(next.display_name, "%s  ·  %s" % [next.lead_line(), next.giver_place()]))
-	quests.read.connect(announcer.announce)
+			if what == "completed" and next.befores().has(q.id):
+				announcer.announce("The story goes on", "%s  ·  %s" % [next.lead_line(), next.giver_place()])
+				break)
+	quests.read.connect(func(title: String, words: String) -> void: announcer.announce(title, words, true))
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))

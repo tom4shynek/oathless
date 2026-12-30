@@ -10,7 +10,7 @@
 script = ExtResource("1")
 id = "furnace"
 order = 23
-stations = PackedStringArray("workbench")
+stations = PackedStringArray("npc_tor", "workbench")
 result = ExtResource("result")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({

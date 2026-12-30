@@ -9,8 +9,11 @@ Icons: assets/icons/<id>.png from tools/render/build_icons.gd (run this again af
 import math
 import os
 import re
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "quests"))
+import quest_plan as Q  # noqa: E402  (the people of the camp: their oaths, what they teach)
 
 # The building materials (Enshrouded's way): the Builder's Bench makes them by the ten, the shapes of the
 # Foundations, Walls, Roofs and Fences tabs are built of them (each takes so many), furniture is made piece by piece.
@@ -167,7 +170,7 @@ PIECES = [
     ("wall_shelf", "furn_shelf_01", "Wall Shelf", "Two shelves of jars and herbs on a wall.", "Furniture", "wall_mount", "furniture", {"wood_plank": 2, "plant_fiber": 1}),
     ("bookcase", "furn_bookcase_01", "Bookcase", "Shelves full of old books.", "Furniture", "free", "furniture", {"wood_plank": 5, "leather": 2}),
     ("dresser", "furn_cupboard_01", "Dresser", "Doors below, plates and jugs above.", "Furniture", "free", "furniture", {"wood_plank": 5, "iron_ingot": 1}),
-    ("storage_chest", "furn_chest_01", "Storage Chest", "Keeps 24 stacks of what you don't want to carry. Can be taken up again when it is empty.", "Furniture", "free", "furniture", {"wood": 10, "plant_fiber": 4}, {"storage": 24, "at": "workbench"}),
+    ("storage_chest", "furn_chest_01", "Storage Chest", "Keeps 24 stacks of what you don't want to carry. Can be taken up again when it is empty.", "Furniture", "free", "furniture", {"wood": 10, "plant_fiber": 4}, {"storage": 24, "at": ("npc_bram", "workbench")}),
     ("wardrobe", "furn_wardrobe_01", "Wardrobe", "Tall, dark, antlers carved on its crown.", "Furniture", "free", "furniture", {"wood_plank": 6, "iron_ingot": 1}),
     ("desk", "furn_desk_01", "Writing Desk", "Books, ink, a quill and two candles.", "Furniture", "free", "furniture", {"wood_plank": 4, "leather": 1}),
     # ---- lights
@@ -229,6 +232,12 @@ WONDERS = [
     ("other_wood", "Gate to the Other Wood", "The same wood, as it was before. You can't go in. It is good to know it is there.", "free", "heart_of_blight", (0.0, 1.0, 0.45), "#9cf0c0", 2.7, 4.2),
 ]
 
+TEACHER = {sid: nid for nid, n in Q.NPCS.items() for sid in n.get("teaches", ())}
+CRAFT_WORDS = {
+    "bram": "Two old hands and yours. Enough for a chest.", "joan": "Measure twice. Then hit it.", "maud": "First the hearth, then the talking.", "tor": "Fire and iron. Hm.",
+    "edric": "Good knots, clean cuts, no hurry.", "wren": "A table for things that bubble!", "ingrith": "Gently. GENTLY.",
+}
+
 HEADER_ITEM = '[gd_resource type="Resource" script_class="ItemDefinition" format=3]\n\n[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1"]\n'
 
 
@@ -263,6 +272,7 @@ def item(id_, name, desc, category, stack, weapon=None):
 
 
 def recipe(id_, order, ingredients, amount=1, at="builder_bench"):
+    at = '", "'.join([at] if isinstance(at, str) else at)
     out = '[gd_resource type="Resource" script_class="RecipeDefinition" format=3]\n\n'
     out += '[ext_resource type="Script" path="res://scripts/crafting/recipe_definition.gd" id="1"]\n'
     out += '[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="2"]\n'
@@ -284,7 +294,7 @@ def piece(id_, model, tab, snap, extra, order, material=None, cost=0):
     out += '\n[resource]\nscript = ExtResource("1")\nid = "%s"\nitem = ExtResource("item")\nmodel = "%s"\ntab = "%s"\nsnap = "%s"\nmenu_order = %d\n' % (id_, model, tab, snap, order)
     if material:
         out += 'material = ExtResource("material")\ncost = %d\n' % cost
-    for k in ("station", "scene", "collection"):
+    for k in ("station", "scene", "collection", "npc"):
         if k in extra:
             out += '%s = "%s"\n' % (k, extra[k])
     if "storage" in extra:
@@ -346,8 +356,23 @@ def main():
         desc = re.search(r'^description = "(.*)"', text, re.M).group(1)
         cost = {m: int(n) for m, n in re.findall(r'"(\w+)": (\d+)', re.search(r"build_cost = .*?\((\{.*?\})\)", text, re.S).group(1))}
         item(id_, name, desc, "station", 5)
-        recipe(id_, 20 + k, cost, at="hand" if id_ in BY_HAND else "workbench")
+        recipe(id_, 20 + k, cost, at="hand" if id_ in BY_HAND else ("npc_" + TEACHER[id_], "workbench") if id_ in TEACHER else "workbench")
         piece(id_, "", "Stations", "free", {"station": id_}, 900 + k)
+    # The people of the camp: each swears an oath, a token that is put up like a piece; there they stand from then on.
+    for k, (nid, n) in enumerate((i, x) for i, x in Q.NPCS.items() if x.get("oath")):
+        id_, first = "oath_" + nid, n["name"].replace("Old ", "").replace("Captain ", "").replace("Brother ", "").split(" ")[0]
+        item(id_, n["oath"], "%s swore to stand by you. Put the token down in your camp, and there %s will be." % (n["name"], first), "oath", 1)
+        text = open(os.path.join(ROOT, "data", "items", id_ + ".tres")).read()
+        write("data/items/%s.tres" % id_, text.rstrip("\n") + '\nmodel_3d = "res://assets/source_models/items/%s.gltf"\n' % id_)
+        piece(id_, "", "", "free", {"npc": nid, "solid": True}, 950 + k)
+        craft = os.path.join(ROOT, "data", "crafting", "npc_%s.tres" % nid)
+        if n.get("teaches"):  # what is made with them
+            icon = '[ext_resource type="Texture2D" path="res://assets/icons/%s.png" id="icon"]\n' % id_ if icon_line(id_) else ""
+            write("data/crafting/npc_%s.tres" % nid, '[gd_resource type="Resource" script_class="StationDefinition" format=3]\n\n'
+                  '[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]\n' + icon + '\n[resource]\nscript = ExtResource("1")\n'
+                  'id = "npc_%s"\ndisplay_name = "%s"\ndescription = "%s"\nverb = "Make"\n' % (nid, n["name"], esc(CRAFT_WORDS[nid])) + ('icon = ExtResource("icon")\n' if icon else ""))
+        elif os.path.exists(craft):
+            os.remove(craft)
     # The building hammer: the tool that opens building mode.
     write("data/weapons/building_hammer.tres", '[gd_resource type="Resource" script_class="WeaponDefinition" format=3]\n\n'
           '[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'

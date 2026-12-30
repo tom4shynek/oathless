@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "tale_shame"
+giver = "aldous"
+display_name = "Aldous's Shame"
+level = 13
+area = "Chapter II"
+after = "tale_rook"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "camp_evening", "count": 1, "place": "by_aldous", "model": "camp_fire_01", "label": "Light a fire by Aldous, wait for the dark", "at": [0, 0], "till_night": true, "stays": true, "burns": 1.0}, {"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": "", "gathers": true, "reply": "(say nothing, and stay)", "says": ["You're all here. Good. Then I need say it only once.", "That is my signature. The ink ran, because it rained, and we all laughed. 'We will take what we need, and no more.'", "The page in the monk's book. I tore it out. It was me. I stood in front of forty men and told them to burn what they had sworn to keep.", "Edwin said no. He took his lantern and went to stand between the fire and the trees. I called it desertion.", "(Old Bram) ...I know, sir. I've always known. I put the kettle on for you anyway.", "The Guardian of the wood isn't dead. It's mad with grief, up in the north, and the blight is its weeping. The Oath can be sworn again. Not by a soldier. By someone who never broke one.", "(Ingrith) Or never swore one."]}])
+xp = 1200
+coins = 100
+items = Dictionary[String, int]({"spirit_essence": 3, "hardwood": 8})
+offer = PackedStringArray("You have it. Don't give it to me. Not yet.", "Light a fire here by me, when the day is done, and call them. All of them. There's a thing I should have said thirty years ago, and I'd rather say it to people who can throw something.")
+questions = PackedStringArray()
+accept = "I'll call them together."
+decline = "I need a moment."
+waiting = "The fire. Then the dark. Then I'll talk."
+done = PackedStringArray("Nobody threw anything. I had rather counted on it.", "There's one who was there before all of us. Mother Elm, at the Elder Oak. If the wood can still forgive, she'll know how to ask. Go when you're strong enough.", "And, wanderer. Thank you for not saying anything kind.")
+journal = "Captain Aldous wants the whole camp round one fire when night falls. He has something to say."
+summary = "Gather everyone round the fire"

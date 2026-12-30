@@ -29,8 +29,12 @@ func setup(player: Player3D, rewards: ExperienceRewards) -> void:
 		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY))
 
 
-func announce(title: String, sub: String = "") -> void:
-	_queue.append(PackedStringArray([title, sub]))
+## `at_once` = before all that wait (a cry in a fight, words just read).
+func announce(title: String, sub: String = "", at_once: bool = false) -> void:
+	if at_once:
+		_queue.push_front(PackedStringArray([title, sub]))
+	else:
+		_queue.append(PackedStringArray([title, sub]))
 	if not _busy:
 		_next()
 

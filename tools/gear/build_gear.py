@@ -165,7 +165,7 @@ def main():
         item(id_, name, words, rarity, "material", "items/" + id_, 50)
     for k, (id_, name, words, more, count, needs) in enumerate(ARROWS):
         item(id_, name, words, min(k, 1), "ammo", "weapons/" + id_, 99, 1.0, arrow={"damage": more})
-        recipe(id_, 44 + k, "workbench", needs_of(needs), 2, count)
+        recipe(id_, 44 + k, ("workbench", "npc_edric") if k < 2 else "workbench", needs_of(needs), 2, count)
     order = 50
     for line, (kind, shared, tiers) in WEAPONS.items():
         for t, (id_, name, words, damage, time, more, needs) in enumerate(tiers):

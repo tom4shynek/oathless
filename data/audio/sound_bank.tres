@@ -182,6 +182,7 @@ creatures = {
 "giant_spider": {"notice": "spider_notice", "attack": "spider_attack", "death": "spider_death"},
 "forest_goblin": {"notice": "goblin_notice", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "goblin_death"},
 "goblin_mage": {"notice": "goblin_notice", "attack": "goblin_cast", "hurt": "goblin_hurt", "death": "goblin_death"},
+"goblin_foreman": {"notice": "goblin_notice", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "goblin_death", "pitch": 0.84},
 "goblin_shaman": {"notice": "goblin_notice", "attack": "goblin_cast", "hurt": "goblin_hurt", "death": "goblin_death", "pitch": 0.92},
 "goblin_chief": {"notice": "chief_roar", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "chief_death", "pitch": 0.75, "own": ["chief_roar", "chief_death"]},
 "forest_bandit": {"notice": "bandit_notice", "attack": "bandit_attack", "hurt": "bandit_hurt", "death": "bandit_death"},

@@ -385,8 +385,16 @@ func _need_row(item: ItemDefinition, need: int) -> Control:
 	slot.show_item(item)
 	slot.modulate.a = 1.0 if enough else 0.6
 	var name_label: Label = UiStyle.text(item.display_name, 20, UiStyle.RARITY[item.rarity] if enough else UiStyle.TEXT_DIM, true)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_label)
+	var words: VBoxContainer = VBoxContainer.new()
+	words.add_theme_constant_override("separation", -2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(name_label)
+	var where: String = ItemSources.of(item) if not enough else ""
+	if where != "":
+		words.add_child(UiStyle.text(where, 15, UiStyle.CAPTION))
+	row.add_child(words)
 	row.add_child(UiStyle.text(str(have), 21, UiStyle.GOOD if enough else UiStyle.BAD))
 	row.add_child(UiStyle.text("/  %d" % need, 21, UiStyle.TEXT_DIM))
 	return row

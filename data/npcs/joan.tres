@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="NpcDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "joan"
+display_name = "Joan Thatcher"
+title = "Builder"
+home = "joan_house"
+offset = Vector2(0.5, 4.0)
+model = "npc_joan"
+scale = 1.0
+oath = "Builder's Oath"
+teaches = PackedStringArray("builder_bench")
+talk = PackedStringArray("Floor first. Then walls. Then the roof. You would be amazed how many people start with the roof.", "Hammer in hand, and look at the ground till you see where it wants to go. If it's red, it doesn't want to.", "My father thatched half this valley. It rained in on the other half too.", "Bram's cottage? Good bones. Terrible door.")
+look = "Thirty, sturdy, dark-skinned, black hair under a brick-red scarf, rolled sleeves, a leather apron full of nails, a hammer."
+voice = "Bright, loud, never still; judges every wall she passes."
+greeting = "Mind the plank. No, the other plank."
+idle_lines = PackedStringArray("That's not level. Nothing here is level.", "Measure twice. Then argue with it.", "Who built THAT?")
+quests = PackedStringArray()

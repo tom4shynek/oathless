@@ -255,6 +255,8 @@ static func _picture(o: Dictionary) -> Texture2D:
 			return small("waystone_01" if model in ["-", ""] else model)
 		"build":
 			return icon(target) if icon(target) != null else icon("building_hammer")
+		"settle":
+			return icon("oath_" + target)
 		"night":
 			return null
 		"enchant":

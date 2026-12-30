@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"edric": ["edric_trap", 0, 0]}
+id = "tale_edric"
+giver = "bram"
+display_name = "Blood Trail"
+level = 4
+area = "Chapter I"
+after = "tale_joan"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "use", "target": "edric_fire", "count": 1, "place": "edric_camp", "model": "camp_stuff_01", "label": "Look over Edric's camp", "stays": true, "at": [0.5, 1.6]}, {"kind": "use", "target": "blood_1", "count": 1, "place": "edric_trail_1", "model": "story_trail_01", "label": "Look at the trail", "stays": true, "at": [0, 0]}, {"kind": "use", "target": "blood_2", "count": 1, "place": "edric_trail_2", "model": "story_trail_01", "label": "Look at the trail", "stays": true, "at": [0, 0], "yaw": 120}, {"kind": "use", "target": "blood_3", "count": 1, "place": "edric_trail_3", "model": "story_trail_01", "label": "Look at the trail", "stays": true, "at": [0, 0], "yaw": 230}, {"kind": "kill", "target": "wolf", "count": 6, "place": "edric_trap", "model": "", "label": "Hold off the wolves till Edric is free", "raid": true, "waves": [2, 4], "lv": 3, "cry": [["A man in a trap", "“Behind you! Keep them off, I nearly have it open!”"], ["The rest of the pack", "“One more minute!”"]]}, {"kind": "talk", "target": "edric", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_edric": 1}, "reply": "Come and live with us.", "says": ["You walk loud. Wolves hear that. Today I'm glad of it.", "Two days in my own trap. Don't tell Bram. ...You'll tell Bram.", "I owe you a leg. A trapper pays. Take this and put it where you want me. I'll get there. Slowly.", "Hides, leather, a proper coat on your back: that you'll have from me. You look like you're dressed in a sack."]}, {"kind": "settle", "target": "edric", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 520
+coins = 20
+items = Dictionary[String, int]({"animal_hide": 4, "leather": 2})
+offer = PackedStringArray("Edric. Trapper. Camps west of here, on the meadow, this time of year. He brings me a rabbit every other day.", "He hasn't come for four.", "He'd never ask for help. So I'm asking. Go and look at his camp, and if he isn't there, look at the ground. He taught me that.")
+questions = PackedStringArray("Is it far?", "A fair walk. Meadow, then north. Keep to the trees' edge and nothing big should bother you.", "What's he good for?", "Hides. Leather. He'd have you in a whole suit of it before you'd learned his name.")
+accept = "I'll find him."
+decline = "Not now."
+waiting = "West, on the meadow. Then look at the ground."
+done = PackedStringArray("(Edric Tamsworth) He set it himself, you know. The trap.", "I heard that. You've still both legs, so I'll laugh.")
+journal = "Edric the trapper has not come for four days. His camp is on the meadow west of the homestead. Follow what you find there."
+summary = "Find Edric the trapper"
+reads = {"edric_fire": ["Edric's camp", "The fire is two days cold. The bow is gone. There is blood on the stones, and it leads north."], "blood_1": ["Blood", "He was dragging a leg. North, along the trees."], "blood_2": ["A torn strip of cloth", "He bound it here, and went on."], "blood_3": ["Wolf tracks", "They are over his. He is close."]}
+dressing = [["camp_tent_01", "edric_camp", [-3.4, -2.0], 30], ["camp_bedroll_01", "edric_camp", [2.4, -1.6], 70], ["wolf_trap_01", "edric_trap", [0.9, 0.9], 20, 0, true]]

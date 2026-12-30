@@ -4,6 +4,10 @@
                   (1 oak and sword, 2 broken ring and tower, 3 antlers and blade)
   story_wartotem  the shamans' war totems to bring down (1 hide drum and fire bowl, 2 skull cairn, 3 antler frame)
   story_burnt     what the goblins left of Hollow Farm (1 burnt haystack, 2 burnt fence on scorched ground, 3 burnt cart)
+  story_blade     the sword the story begins with, standing in the ground
+  story_frame     Joan's half-built house: posts, a loft of boards one can stand on (2.6 m up), rafters, saw horses
+  story_ladder    her ladder: 1 lying where the boars left it, 2 leaning on the loft
+  story_trail     a blood trail: drops on trodden earth, a torn strip of cloth
 
 Same materials and rules as the finds in the woods. Fronts face -Y (= Godot +Z).
 
@@ -226,7 +230,89 @@ def gen_burnt(rng, v):
     return m
 
 
-F.SETS = [("story_banner", gen_banner, 3), ("story_wartotem", gen_wartotem, 3), ("story_burnt", gen_burnt, 3)]
+# ================================================================ the quest rework: how it begins, and Edric's trail
+
+def gen_blade(rng, v):
+    """An old short sword somebody left standing in the ground, moss round its foot."""
+    m = M()
+    F2.sword(m, rng, (0.05, 0.0, 0.62), (-0.12, 0.04, -1), ln=0.8, w=0.04)
+    for k in range(6):
+        rock(m, rng, (0.13, 0.11, 0.09), on(k * 1.05, 0.17 + 0.05 * (k % 2)), 0.4, subdiv=2)
+    grass_foot(m, rng, fern_spots(rng, 5, 0.25, 0.5), 9, 0.16)
+    return m
+
+
+def gen_trail(rng, v):
+    """Trodden earth with dark drops on it, and a torn strip of cloth caught on a broken branch."""
+    m = M()
+    F2.blob(m, rng, (0, 0, 0), (0.95, 0.6, 0.035), turf(rng, 0.2, EARTH), wob=0.3, sub=3)
+    for k in range(13):
+        a, d = k * 2.4, 0.1 + 0.055 * k
+        s = rng.uniform(0.03, 0.085)
+        F2.blob(m, rng, (math.cos(a) * d * 1.1, math.sin(a) * d * 0.6, 0.03), (s, s * 0.8, 0.012), lambda co, n: mulc(C("#6c1210"), 0.8 + 0.5 * noise.noise(co * 14)), wob=0.3, sub=2)
+    log_between(m, rng, (-0.7, 0.35, 0.02), (0.15, 0.42, 0.42), 0.03, "bark_dead", log_col(rng, "#6c5a46", 0.2), 3, 0.03, ("broken", "broken"), 6)
+    tl = V((-0.2, 0.36, 0.3))
+    grid = [[tl + V((0.03 * i, -0.05 - 0.01 * j, -0.045 * j + 0.012 * math.sin(i * 1.3 + j))) for i in range(8)] for j in range(7)]
+    sheet(m, grid, "canvas", lambda co, t: mixc(C("#a89a7c"), C("#6c1210"), smooth01(1.2 * noise.noise(co * 9) + 0.25)), 1.0, outward=lambda q: V((0, -1, 0)), back=C("#5c5040"), skip=lambda i, j: j > 3 + (i * 5) % 3)
+    grass_foot(m, rng, fern_spots(rng, 4, 0.7, 1.0), 8, 0.18)
+    return m
+
+
+def gen_frame(rng, v):
+    """A timber frame somebody has been putting up for two years: sawn posts on stones, loft boards in front, four rafters."""
+    m = M()
+    pale, old = "#9a7c54", "#75603f"
+    X, Y, H = 2.1, 1.7, 2.5
+    for sx in (-1, 0, 1):
+        for sy in (-1, 1):
+            p = V((sx * X, sy * Y, 0))
+            S3.stone(m, rng, p + V((0, 0, 0.04)), (0.26, 0.24, 0.14), 0.3, C("#6d6b64"))
+            beam(m, rng, p + V((0, 0, 0.1)), p + V((0, 0, H + (0.0 if sy < 0 else 0.0))), 0.2, 0.2, V((0, 1, 0)), old if sx else pale, wear=1.4)
+    for sy in (-1, 1):  # plates along, braces in the corners
+        beam(m, rng, (-X - 0.2, sy * Y, H + 0.0), (X + 0.2, sy * Y, H + 0.0), 0.2, 0.2, UP, pale, wear=1.2)
+        for sx in (-1, 1):
+            beam(m, rng, (sx * X, sy * Y, H - 0.85), (sx * (X - 0.8), sy * Y, H - 0.08), 0.12, 0.12, V((0, 1, 0)), pale, wear=1.2)
+    for x in (-X, -0.7, 0.7, X):
+        beam(m, rng, (x, -Y - 0.15, H + 0.02), (x, Y + 0.15, H + 0.02), 0.16, 0.18, UP, old, wear=1.2)
+    for k in range(7):  # the loft: boards in the front half, the last ones not quite in place
+        y = -Y - 0.05 + k * 0.31
+        beam(m, rng, (-X - rng.uniform(0.05, 0.2), y, H + 0.14), (X + rng.uniform(0.0, 0.25) - (1.4 if k == 6 else 0), y + (0.06 if k == 5 else 0), H + 0.14), 0.28, 0.045, UP, pale if k % 3 else old, wear=1.6)
+    for x in (-X, -0.7):  # the rafters she put in while she waited, two pairs
+        for sy in (-1, 1):
+            beam(m, rng, (x, sy * (Y + 0.35), H - 0.12), (x, 0, H + 1.75), 0.13, 0.14, V((0, -sy, 1)), pale, wear=1.1)
+    beam(m, rng, (-X - 0.15, 0, H + 1.72), (-0.45, 0, H + 1.72), 0.12, 0.16, UP, pale)
+    for z in (0.45, 0.95, 1.45):  # some boarding on the back wall
+        beam(m, rng, (-X, Y + 0.12, z), (X - 1.3 * (z > 1) - 0.6 * (z > 0.5), Y + 0.12, z), 0.05, 0.42, UP, old if z > 1 else pale, wear=1.8)
+    # saw horses with a beam half cut, planks, shavings, her bitten lunch bag
+    for x in (3.2, 4.4):
+        for s in (-1, 1):
+            log_between(m, rng, (x - 0.05, 0.2 + s * 0.36, 0), (x + 0.05, 0.2 - s * 0.1, 0.78), 0.045, sides=6)
+        log_between(m, rng, (x, -0.2, 0.7), (x, 0.6, 0.7), 0.05, sides=6)
+    beam(m, rng, (2.7, 0.2, 0.84), (5.0, 0.24, 0.84), 0.2, 0.18, UP, pale, wear=1.1)
+    for k in range(6):
+        beam(m, rng, (2.9 + 0.05 * k, 1.7 + 0.12 * (k % 3), 0.05 + 0.055 * (k // 2)), (5.1 - 0.08 * k, 1.8 + 0.14 * (k % 3), 0.05 + 0.055 * (k // 2)), 0.24, 0.045, UP, pale if k % 2 else old, wear=1.8)
+    for k in range(26):
+        a = rng.uniform(0, 6.28); d = rng.uniform(0.1, 0.9)
+        beam(m, rng, (3.8 + math.cos(a) * d, 0.2 + math.sin(a) * d * 0.7, 0.02), (3.86 + math.cos(a) * d, 0.24 + math.sin(a) * d * 0.7, 0.03), 0.05, 0.01, UP, "#c8a66e")
+    sack(m, rng, (-2.6, -2.5, 0), 0.6, lie=True)
+    grass_foot(m, rng, fern_spots(rng, 9, 1.8, 3.4), 22, 0.32)
+    return m
+
+
+def gen_ladder(rng, v):
+    """Eight rungs, two of them chewed. Its foot is at the origin; leaning it reaches back and up to the loft."""
+    m = M()
+    if v == 0:
+        F2.ladder(m, rng, (0.4, -0.2, 0.06), (3.1, 0.7, 0.1), 0.5, 8)
+        for k in range(5):  # splinters
+            log_between(m, rng, (0.9 + 0.3 * k, 0.55 - 0.12 * k, 0.02), (1.05 + 0.3 * k, 0.6 - 0.1 * k, 0.04), 0.018, segs=1, sides=5)
+    else:
+        F2.ladder(m, rng, (0, 0, -0.05), (0, 1.02, 3.05), 0.5, 9)
+    grass_foot(m, rng, fern_spots(rng, 3, 0.4, 0.9), 8, 0.2)
+    return m
+
+
+F.SETS = [("story_frame", gen_frame, 1), ("story_ladder", gen_ladder, 2), ("story_banner", gen_banner, 3), ("story_wartotem", gen_wartotem, 3), ("story_burnt", gen_burnt, 3), ("story_blade", gen_blade, 1), ("story_trail", gen_trail, 1)]
 
 if __name__ == "__main__":
     F.main()

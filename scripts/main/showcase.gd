@@ -6,7 +6,7 @@ extends Node
 ## fight, places, wild, maps, ui, chests, finds, craft, skills, bow, boss, grove, blight, lands, stag, build; perf = no pictures, prints frame costs with the
 ## creatures and without).
 
-const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "prologue", "prologue_start", "loose_looks", "hares", "wolf_waves", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "chapter1", "chapter2", "home_ores", "mines", "quest_lists", "carried", "story_leads", "mooncaps", "one_trip", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses", "hero"]
+const PARTS: PackedStringArray = ["walk", "gather", "fight", "places", "wild", "maps", "ui", "chests", "finds", "craft", "skills", "bow", "boss", "grove", "blight", "lands", "stag", "enchant", "enchant_all", "enchanting", "lively", "lively_life", "build", "build_kit", "quests", "quests_live", "map_looks", "map_zoom", "quest_marks", "waystone", "waystone_travel", "ramps", "map_quests", "map_people", "glade_heal", "loose_looks", "hares", "sheep_count", "bush_looks", "half_kit", "build_grid", "enemy_levels", "encampment", "home_ores", "mines", "quest_lists", "carried", "mooncaps", "journal", "journal_variants", "ui_variants", "cards", "cosmetics", "cosmetics_worn", "cosmetics_journal", "wonders", "wonders_near", "settings", "journal_photos", "houses", "hero", "oaths"]
 
 var main: Node3D
 var dir: String = ""
@@ -218,137 +218,6 @@ func _mines() -> void:
 	await _frames(20)
 	await _save("mines_map")
 	map.set_open(false)
-
-
-## The main story's Chapter I in the world: the furnace, the burnt farm, Grimble by the back way, a war totem,
-## the Company's banner in the chief's hut, the Waystone to tune.
-func _chapter1() -> void:
-	var qw: QuestWorld3D = main.quests
-	var log: QuestLog = qw.log
-	var sites: Dictionary = world.scatter.sites
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	main.story.enabled = true
-	main.story.built.clear()
-	for id: String in ["campfire", "workbench", "builder_bench"]:
-		main.story.built[id] = true
-	var show: Callable = func(qid: String, steps: Array, shot: String, from: Vector2, up: float, height: float) -> void:
-		for id: String in log.quests.keys():
-			log.quests.erase(id)
-		log.quests[qid] = {"state": "active", "steps": steps, "choice": ""}
-		qw._refresh_all()
-		var key: String = "%s|%d" % [qid, steps.find(0)]
-		var at: Vector2 = qw.things[key]["pos"] if qw.things.has(key) else from
-		await _go(at + Vector2(0.0, 12.0), 20.0)
-		await _physics(10)
-		var dir: Vector2 = (from - at).normalized() if from != at else Vector2(0.0, 1.0)
-		await _view(shot, at + dir * up, height, _ground3(at, 0.8))
-	await show.call("story_furnace", [0, 0, 0], "ch1_furnace", sites["homestead"] + Vector2(-14.0, 10.0), 7.0, 3.0)
-	if main.stations.station("furnace") == null:
-		main.stations.stand_in_yard(["furnace"])
-	var furnace: CraftingStation3D = main.stations.station("furnace")
-	await _view("ch1_furnace", furnace.ground() + Vector2(4.0, 5.0), 2.6, _ground3(furnace.ground(), 0.8))
-	for k: int in [0, 1, 3]:
-		var steps: Array = [1, 1, 6, 1]
-		steps[k] = 0
-		for j: int in range(k + 1, 4):
-			steps[j] = 0
-		await show.call("story_burnt", steps, "ch1_burnt_%d" % k, sites["farm_fields"] + Vector2(-14.0, 8.0), 7.5, 3.2)
-	for id: String in log.quests.keys():
-		log.quests.erase(id)
-	qw._refresh_all()
-	await _go(sites["encampment_back_out"] + Vector2(0.0, 10.0), 20.0)
-	await _physics(10)
-	var g: NpcActor3D = qw.actors["grimble"]
-	var gp: Vector2 = Vector2(g.global_position.x, g.global_position.z)
-	await _view("ch1_grimble", gp + (sites["encampment_backway"] - gp).normalized() * 9.0 + Vector2(2.0, 0.0), 2.4, _ground3(gp, 0.8))
-	await _view("ch1_back_way", sites["encampment_backway"] - (gp - sites["encampment_backway"]).normalized() * 6.0, 2.2, _ground3(gp, 1.0))
-	await show.call("story_chief", [0, 0, 0, 0, 0], "ch1_totem", ForestTerrain.ENCAMP_C, 7.0, 2.6)
-	await show.call("story_chief", [1, 1, 1, 1, 0], "ch1_banner", ForestTerrain.ENCAMP_C, 6.0, 2.0)
-	await show.call("story_waystone", [0], "ch1_waystone", sites["homestead"], 7.0, 2.4)
-	for id: String in log.quests.keys():
-		log.quests.erase(id)
-	qw._refresh_all()
-	main.story.enabled = false
-	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
-
-
-## The main story's Chapter II in the world: a grave of the Company, a page of the chronicle, the oath stones, the White
-## Stag called to Green Hollow, the watch fire, the Lantern Man, the old camp and its past, Garrick Vane, the Oath, the beacon.
-func _chapter2() -> void:
-	var qw: QuestWorld3D = main.quests
-	var log: QuestLog = qw.log
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	main.story.enabled = true
-	var show: Callable = func(qid: String, step: int, shot: String, side: Vector2, far: float, height: float) -> Vector2:
-		for id: String in log.quests.keys():
-			log.quests.erase(id)
-		var q: QuestDefinition = QuestDefinition.by_id(qid)
-		var steps: Array = []
-		for i: int in q.objectives.size():
-			steps.append(int(q.objectives[i].get("count", 1)) if i < step else 0)
-		log.quests[qid] = {"state": "active", "steps": steps, "choice": ""}
-		qw._refresh_all()
-		var key: String = "%s|%d" % [qid, step]
-		var at: Vector2 = qw.things[key]["pos"]
-		await _go(at + side.normalized() * 9.0, 20.0)
-		for e: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):  # nobody in the way of the picture
-			if (e as Enemy3D).ground().distance_to(at) < 30.0:
-				(e as Node3D).visible = false
-				(e as Node).process_mode = Node.PROCESS_MODE_DISABLED
-		await _physics(10)
-		await _view(shot, at + side.normalized() * far, height, _ground3(at, 0.8))
-		return at
-	await show.call("story_roll_call", 0, "ch2_grave", Vector2(0.4, 1.0), 5.0, 2.2)
-	await show.call("story_pages", 0, "ch2_page", Vector2(0.3, 1.0), 3.4, 2.0)
-	await show.call("story_pages", 1, "ch2_book", Vector2(0.3, 1.0), 3.4, 2.0)
-	for k: int in 3:
-		await show.call("story_stones", k, "ch2_stone_%d" % (k + 1), Vector2(0.25, 1.0), 5.0, 1.9)
-	await show.call("story_scroll", 1, "ch2_scroll", Vector2(0.2, 1.0), 3.6, 2.1)
-	await show.call("story_shame", 0, "ch2_colours", Vector2(0.0, 1.0), 8.0, 2.6)
-	await show.call("story_shame", 1, "ch2_beacon", Vector2(0.0, 1.0), 8.0, 2.6)
-	# Vane among his men.
-	var den: Vector2 = QuestDefinition.spot(world, "cutthroat_camp")
-	await _go(den + Vector2(0.0, 12.0), 20.0)
-	await _physics(6)
-	for e: Node in get_tree().get_nodes_in_group(Enemy3D.GROUP):
-		if (e as Enemy3D).definition.id == "bandit_captain":
-			var v: Enemy3D = e as Enemy3D
-			v.set_physics_process(false)
-			v.visible = true
-			v.rotation.y = 0.35
-			var vp: Vector2 = v.ground()
-			await _view("ch2_vane", vp + Vector2(1.6, 4.4), 1.9, _ground3(vp, 1.35))
-			await _view("ch2_vane_back", vp + Vector2(-2.0, -4.0), 2.2, _ground3(vp, 1.2))
-	# The night at the Field of Crows and the past of the camp.
-	await show.call("story_lantern", 0, "ch2_watch_fire", Vector2(1.0, 0.6), 6.0, 2.4)
-	var fire_at: Vector2 = qw.things["story_lantern|0"]["pos"]
-	log.quests["story_camp"] = {"state": "active", "steps": [1, 1, 1, 1], "choice": ""}
-	qw._refresh_all()
-	var camp: Vector2 = QuestDefinition.spot(world, "company_camp")
-	await _go(camp + Vector2(0.0, 13.0), 20.0)
-	await _view("ch2_camp_day", camp + Vector2(1.0, 13.0), 4.5, _ground3(camp, 0.6))
-	log.quests.erase("story_camp")
-	log.quests["story_lantern"] = {"state": "active", "steps": [1, 0], "choice": ""}
-	main.clock.skip_to_night()
-	qw._refresh_all()
-	await _go(fire_at + Vector2(4.0, 6.0), 20.0)
-	await _view("ch2_fire_lit", fire_at + Vector2(3.0, 5.0), 2.2, _ground3(fire_at, 0.8))
-	qw._refresh_all()
-	var man: NpcActor3D = qw.actors["lantern_man"]
-	var mp: Vector2 = Vector2(man.global_position.x, man.global_position.z)
-	await _go(mp + Vector2(3.0, 6.0), 20.0)
-	await _view("ch2_lantern_man", mp + Vector2(1.5, 5.0), 2.0, _ground3(mp, 1.2))
-	for k: int in [1, 2, 3]:
-		var at: Vector2 = await show.call("story_camp", k, "ch2_camp_%d" % k, Vector2(0.2, 1.0), 9.0, 3.4)
-		qw._use({"thing": "story_camp|%d" % k})
-		await _physics(int(CompanyVision.FADE * 60.0) + 40)
-		await _view("ch2_vision_%d" % k, at + Vector2(0.8, 6.4), 2.3, _ground3(at, 1.4))
-	for id: String in log.quests.keys():
-		log.quests.erase(id)
-	qw._refresh_all()
-	main.clock.time = 0.1
-	main.story.enabled = false
-	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## The White Stag: it comes and is told of, its mark on the minimap, up close, running, and what it leaves.
@@ -709,107 +578,6 @@ func _quest_lists() -> void:
 	map.set_open(false)
 
 
-## The story leads on: Tor's ingots handed in, the way to Edric in the tracker, the journal and on a map that has never seen him.
-func _story_leads() -> void:
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
-	var home: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
-	await _go(home, 16.0)
-	main.story.enabled = true
-	var log: QuestLog = main.quests.log
-	for q: QuestDefinition in QuestDefinition.load_all().values():
-		if q.main and q.area == "Prologue" or q.id in ["story_iron", "story_ore"]:
-			log.quests[q.id] = {"state": "done", "steps": [], "choice": ""}
-	var ingots: QuestDefinition = QuestDefinition.by_id("story_furnace")
-	log.tracked.clear()
-	log.quests[ingots.id] = {"state": "ready", "steps": [1, 5, 7], "choice": ""}
-	log.tracked.append(ingots.id)
-	log.tracking_changed.emit()
-	main.quests._refresh_all()
-	await _frames(20)
-	await _save("leads_return_to_tor")
-	main.quests._hand_in(ingots, "")
-	main.quests._refresh_all()
-	await get_tree().create_timer(5.0).timeout
-	await _save("leads_tracker")
-	main.journal.set_open(true)
-	await _frames(20)
-	await _save("leads_journal")
-	main.journal.set_open(false)
-	log.quests["story_hides"] = {"state": "ready", "steps": [1, 3], "choice": ""}
-	log.tracked.append("story_hides")
-	log.tracking_changed.emit()
-	main.quests._refresh_all()
-	var tor: NpcActor3D = main.quests.actors["tor"]
-	await _go(Vector2(tor.global_position.x, tor.global_position.z) + Vector2(1.6, 1.2), 12.0)
-	await _frames(20)
-	await _save("hides_back_to_tor")
-	main.quests.begin_talk(tor)
-	main.quests._on_answered("story_hides")
-	main.quests.talk.finish_line(true)
-	await _frames(10)
-	await _save("hides_hand_in")
-	main.quests._on_answered("bye")
-	main.quests.talk.finish_line(true)
-	await _frames(10)
-	await _save("hides_next_offer")
-	main.quests.talk.close()
-	for id: String in ["story_hides"]:
-		log.quests.erase(id)
-	var map: WorldMap = main.world_map
-	map.show_at(main.quests.where(QuestDefinition.by_id("story_hides")))
-	await _frames(20)
-	await _save("leads_map")
-	map.set_open(false)
-	map.set_open(true)
-	await _frames(20)
-	await _save("leads_map_whole")
-	map.set_open(false)
-
-
-## One trip to the encampment: Grimble's offers (the story's and his own), the steps in the tracker, the marks on the map.
-func _one_trip() -> void:
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
-	var qw: QuestWorld3D = main.quests
-	var log: QuestLog = qw.log
-	main.story.enabled = true
-	log.quests.clear()
-	log.tracked.clear()
-	var before: QuestDefinition = QuestDefinition.by_id("story_back_way")
-	while before != null:
-		log.quests[before.id] = {"state": "done", "steps": [], "choice": ""}
-		before = QuestDefinition.by_id(before.after)
-	log.quests["grimble_shiny"] = {"state": "done", "steps": [], "choice": ""}
-	var g: NpcActor3D = qw.actors["grimble"]
-	await _go(Vector2(g.global_position.x, g.global_position.z) + Vector2(1.6, 1.6), 20.0)
-	await _physics(40)
-	qw.begin_talk(g)
-	await _frames(40)
-	await _save("trip_1_offers")
-	qw._on_answered("story_chief")
-	await _frames(40)
-	await _save("trip_2_story")
-	qw._on_answered("accept")
-	log.take(QuestDefinition.by_id("grimble_revenge"))
-	log.take(QuestDefinition.by_id("hobb_lucky_coin"))
-	log.quests["hobb_wagon"] = {"state": "done", "steps": [], "choice": ""}
-	log.take(QuestDefinition.by_id("hobb_lucky_coin"))
-	log.touched("war_totem_2")
-	await _physics(40)
-	await _save("trip_3_tracker")
-	var map: WorldMap = main.world_map
-	map.show_at(ForestTerrain.ENCAMP_C)
-	await _frames(20)
-	await _save("trip_4_map")
-	map.set_open(false)
-	log.quests.clear()
-	log.tracked.clear()
-	main.story.enabled = false
-	main.enemies.process_mode = Node.PROCESS_MODE_INHERIT
-	main.wild.process_mode = Node.PROCESS_MODE_INHERIT
-
-
 ## The marks of people and of places, the story's blue and the side quests' gold, on the minimap and the map.
 func _map_people() -> void:
 	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
@@ -819,11 +587,11 @@ func _map_people() -> void:
 	main.explored.reveal_all()
 	var log: QuestLog = main.quests.log
 	log.tracked.clear()
-	for id: String in ["story_colours", "bram_letter", "hobb_delivery", "aldous_banners", "story_furnace"]:  # story: a talk; side: two talks, a place; story: to hand in
+	for id: String in ["tale_aldous", "bram_letter", "hobb_delivery", "aldous_banners", "tale_rook"]:  # story: a talk; side: two talks, a place; story: to hand in
 		var steps: Array = []
 		steps.resize(QuestDefinition.by_id(id).objectives.size())
 		steps.fill(0)
-		log.quests[id] = {"state": "ready" if id == "story_furnace" else "active", "steps": steps, "choice": ""}
+		log.quests[id] = {"state": "ready" if id == "tale_rook" else "active", "steps": steps, "choice": ""}
 		log.tracked.append(id)
 	log.tracking_changed.emit()
 	main.quests._refresh_all()
@@ -851,7 +619,7 @@ func _map_quests() -> void:
 	main.explored.reveal_all()
 	var map: WorldMap = main.world_map
 	var log: QuestLog = main.quests.log
-	for id: String in ["bram_smoke", "grimble_revenge", "aldous_banners"]:
+	for id: String in ["tale_maud", "grimble_revenge", "aldous_banners"]:
 		var q: QuestDefinition = QuestDefinition.by_id(id)
 		var steps: Array = []
 		steps.resize(q.objectives.size())
@@ -898,99 +666,6 @@ func _map_quests() -> void:
 		await _save("quests_tip_" + spec[0])
 	map.view.tip_at = Vector2(-1, -1)
 	map.set_open(false)
-
-
-## The Prologue of the main story (Story): a new journey with the story on, Bram before his door with a blue "!",
-## the empty yard, the Crafting page, the campfire and the workbench put up, the
-## tracker, journal and map in blue, and the wolves coming by night.
-func _prologue() -> void:
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	var story: Story = main.story
-	var qw: QuestWorld3D = main.quests
-	var log: QuestLog = qw.log
-	story.begin()
-	for rec: Dictionary in main.base.pieces.duplicate():
-		main.base.remove(rec)
-	log.tracked.clear()
-	main.explored.reveal_all()
-	var home: Vector2 = world.scatter.sites["homestead"]
-	var bram: NpcActor3D = qw.actors["bram"]
-	var bp: Vector2 = Vector2(bram.global_position.x, bram.global_position.z)
-	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()
-	await _go(Vector2(world.spawn_point().x, world.spawn_point().z), 15.0)
-	qw._refresh_all()
-	await _frames(10)
-	await _save("pro_1_start")
-	await _go(bp + Vector2(0, 5.5), 12.0)
-	await _frames(10)
-	await _save("pro_1b_bram_game")
-	await _view("pro_2_bram_door", _clear_eye(bp + front * 6.5 + front.orthogonal() * 2.0, 0.6), 2.2, _ground3(home, 1.6))
-	var take: Callable = func(id: String) -> void:
-		log.take(QuestDefinition.by_id(id))
-	var finish: Callable = func(id: String) -> void:
-		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
-		log.tracked.erase(id)
-	finish.call("story_wake_up")
-	finish.call("bram_firewood")
-	take.call("story_fire")
-	qw._refresh_all()
-	await _physics(4)
-	var fire: Vector2 = ForestTerrain.CLEARING_C + Vector2(1.5, 1.0)
-	await _go(fire + Vector2(0, 5.0), 12.0)
-	for item: String in ["stone", "branch", "dry_grass", "plant_fiber"]:
-		player.inventory.add(ItemDefinition.by_id(item), 12)
-	main.crafting_window.toggle()
-	await _frames(20)
-	await _save("pro_3_crafting_page")
-	main.crafting_window.make()
-	main.crafting_window.toggle()
-	await _put_up("campfire", fire, 0.0, "pro_4_campfire_placing")
-	await _frames(20)
-	await _save("pro_5_campfire_built")
-	log.hand_in(QuestDefinition.by_id("story_fire"))
-	finish.call("story_fire")
-	take.call("story_bench")
-	qw._refresh_all()
-	var yard: Vector2 = home + StationYard.MIDDLE
-	await _go(yard, 22.0)
-	await _frames(20)
-	await _save("pro_6_yard")
-	main.crafting.craft(main.crafting.recipe("workbench"))
-	await _put_up("workbench", yard + Vector2(0, -3), 20.0)
-	await _frames(10)
-	await _save("pro_7_yard_bench_built")
-	take.call("story_supper")
-	finish.call("story_supper")
-	main.journal.chosen = QuestDefinition.by_id("story_bench")
-	main.journal.set_open(true)
-	await _frames(15)
-	await _save("pro_8_journal")
-	main.journal.set_open(false)
-	var map: WorldMap = main.world_map
-	map.set_open(true)
-	await _frames(15)
-	map.view.view_size = 300.0
-	map.view.view_center = map._clamp_center(home + Vector2(-10, 0))
-	await _frames(8)
-	await _save("pro_9_map")
-	map.set_open(false)
-	finish.call("story_bench")
-	finish.call("story_sword")
-	take.call("story_wolves")
-	main.clock.time = WorldClock.DEEP + 0.01
-	await _physics(4)
-	log.refresh()
-	qw._refresh_all()
-	await _go(home + front * 8.0, 18.0)
-	for i: int in 120:
-		await _physics(30)
-		if get_tree().get_nodes_in_group(Enemy3D.GROUP).any(func(e: Node) -> bool:
-			return e is Enemy3D and (e as Enemy3D).definition.id == "wolf" and (e as Node3D).global_position.distance_to(player.global_position) < 14.0):
-			break
-	for i: int in 8:  # they close in
-		await _physics(30)
-	await _save("pro_10_wolves")
-	await _view("pro_11_wolves_low", _clear_eye(home + front * 7.0 + front.orthogonal() * 3.0, 0.5), 2.0, _ground3(home + front * 2.0, 1.0))
 
 
 ## The two ramps up the plateau (ForestTerrain.RAMPS) from their foot and from above, and the well by the cottage.
@@ -1986,42 +1661,6 @@ func _enemy_levels() -> void:
 			e.queue_free()
 
 
-## The Prologue's first steps: Bram's sword in hand after the water, and the branches, stones, fibre and grass round the camp.
-func _prologue_start() -> void:
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	main.wild.process_mode = Node.PROCESS_MODE_DISABLED
-	var qw: QuestWorld3D = main.quests
-	main.story.begin()
-	var wake: QuestDefinition = QuestDefinition.by_id("story_wake_up")
-	qw.log.quests["story_wake_up"] = {"state": "done", "steps": [], "choice": ""}
-	qw._give(0, 0, wake.items)
-	qw.log.take(QuestDefinition.by_id("bram_firewood"))
-	qw._refresh_all()
-	# where the most things lie close together round the camp
-	var loose: Array[Vector2] = []
-	for t: Dictionary in world.harvest.targets:
-		if (t["def"] as HarvestableDefinition).id in ["loose_branch", "loose_stone", "loose_plant_fiber", "loose_dry_grass"] \
-				and (t["pos"] as Vector2).distance_to(ForestTerrain.CLEARING_C) < ForestScatter.HOME_TO:
-			loose.append(t["pos"])
-	var spots: Array[Vector2] = []
-	for p: Vector2 in loose:
-		var n: int = loose.filter(func(q: Vector2) -> bool: return q.distance_to(p) < 6.0).size()
-		if n >= 4 and spots.all(func(q: Vector2) -> bool: return q.distance_to(p) > 15.0):
-			spots.append(p)
-	print("prologue_start: %d things round the camp, %d rich spots" % [loose.size(), spots.size()])
-	await _go(ForestTerrain.CLEARING_C + Vector2(0, 4), 13.0)
-	await _frames(20)
-	await _save("pro_s1_sword_in_hand")
-	for k: int in mini(3, spots.size()):
-		await _go(spots[k] + Vector2(0, 2.5), 11.0)
-		await _frames(20)
-		await _save("pro_s%d_lying_about" % (k + 2))
-		await _view("pro_s%d_close" % (k + 2), _clear_eye(spots[k] + Vector2(0, 5.0), 0.6), 2.4, _ground3(spots[k], 0.0))
-	await _go(ForestTerrain.CLEARING_C, 40.0)
-	await _frames(20)
-	await _save("pro_s9_camp_from_above")
-
-
 ## Things lying about by the camp with their twinkles (LooseGlints), by day and by night.
 func _loose_looks() -> void:
 	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
@@ -2050,9 +1689,6 @@ func _loose_looks() -> void:
 func _hares() -> void:
 	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
 	var qw: QuestWorld3D = main.quests
-	for id: String in ["story_wake_up", "bram_firewood", "story_fire", "story_bench"]:
-		qw.log.quests[id] = {"state": "done", "steps": [], "choice": ""}
-	qw.log.take(QuestDefinition.by_id("story_supper"))
 	qw._refresh_all()
 	var sp: Vector2 = Vector2(world.spawn_point().x, world.spawn_point().z)
 	await _go(sp, 15.0)
@@ -2075,57 +1711,6 @@ func _hares() -> void:
 	await _go(sp, 60.0)
 	await _frames(10)
 	await _save("hares_above")
-
-
-## Wolves at the Fence played through: the night falls, the waves come (each killed by the showcase), the leader with the last.
-func _wolf_waves() -> void:
-	main.enemies.process_mode = Node.PROCESS_MODE_DISABLED
-	var story: Story = main.story
-	var qw: QuestWorld3D = main.quests
-	var log: QuestLog = qw.log
-	story.begin()
-	for id: String in ["story_wake_up", "bram_firewood", "story_fire", "story_bench", "story_supper", "story_sword"]:
-		log.quests[id] = {"state": "done", "steps": [], "choice": ""}
-	log.take(QuestDefinition.by_id("story_wolves"))
-	var home: Vector2 = world.scatter.sites["homestead"]
-	var front: Vector2 = (ForestTerrain.CLEARING_C - home).normalized()
-	var q: QuestDefinition = QuestDefinition.by_id("story_wolves")
-	await _go(home + Vector2(-220.0, 60.0), 18.0)  # night falls while the player is far off
-	main.clock.time = WorldClock.DEEP + 0.01
-	for t: int in 20:
-		await _physics(60)
-	var all_wolves: Array = get_tree().get_nodes_in_group(Enemy3D.GROUP).filter(func(e: Node) -> bool: return e is Enemy3D and (e as Enemy3D).definition.id == "wolf" and (e as Node3D).global_position.distance_to(Vector3(home.x, 0, home.y)) < 60.0)
-	print("far off at night: step %d, raids %s, wolves by the homestead %d" % [log.current_step(q), str(qw._raids()), all_wolves.size()])
-	await _go(home + front * 40.0, 18.0)  # back at the camp, but not by the yard: they come for him
-	await _physics(240)
-	var closest: float = 999.0
-	for w: Enemy3D in all_wolves:
-		if is_instance_valid(w):
-			closest = minf(closest, w.global_position.distance_to(player.global_position))
-	print("back in camp, %.0f m from the yard: nearest wolf %.1f m" % [(home + front * 40.0).distance_to(Story._yard(home)), closest])
-	await _save("wolves_come")
-	await _go(home + front * 8.0, 18.0)
-	print("wolves: step %d of %d, state %s, raids wanted %s" % [log.current_step(q), q.objectives.size(), log.state(q.id), str(qw._raids())])
-	var wave: int = 0
-	for t: int in 400:
-		await _physics(15)
-		var near: Array = get_tree().get_nodes_in_group(Enemy3D.GROUP).filter(func(e: Node) -> bool:
-			return e is Enemy3D and not (e as Enemy3D).is_dead() and (e as Enemy3D).definition.id in ["wolf", "alpha_wolf"] and (e as Node3D).global_position.distance_to(player.global_position) < 40.0)
-		if near.is_empty():
-			continue
-		await _physics(150)  # let them come close
-		wave += 1
-		var kinds: Array = near.map(func(e: Enemy3D) -> String: return "%s lv%d hp%d" % [e.definition.id, e.level, e.health.max_health])
-		print("wave %d: %d beasts: %s" % [wave, near.size(), ", ".join(kinds)])
-		player.health.reset(player.health.max_health)
-		await _save("wave_%d" % wave)
-		for e: Enemy3D in near:
-			if is_instance_valid(e) and not e.is_dead():
-				e.receive_hit(HitInfo.new(1000, Vector2(e.global_position.x, e.global_position.z), 0.0, player))
-		print("  killed; quest steps %s, state %s" % [str(log.quests[q.id]["steps"]), log.state(q.id)])
-		if log.state(q.id) == "ready" or wave >= 6:
-			break
-	print("wolves done: %d waves, quest %s" % [wave, log.state(q.id)])
 
 
 ## Seven Sheep: a wolf of the wild killed far from the homestead counts (real bands, real death).
@@ -2877,3 +2462,8 @@ func _of_hero(shot: String, yaw: float, far: float, height: float, wait: int = 1
 	main.get_node("HUD").visible = true
 	camera.make_current()
 	cam.queue_free()
+
+
+## The whole main story played through: everybody met, sworn and placed in the camp (ShowcaseOaths).
+func _oaths() -> void:
+	await ShowcaseOaths.run(self)

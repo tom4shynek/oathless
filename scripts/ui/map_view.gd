@@ -852,7 +852,7 @@ static func keeper(site: Dictionary) -> String:
 				return "slime"
 			"corrupted_treant", "blighted_treant":
 				return "treant"
-			"forest_goblin", "goblin_mage":
+			"forest_goblin", "goblin_mage", "goblin_foreman":
 				return "goblin"
 			"hexed_farmer", "hexed_reaper", "hexed_miller":
 				return "hexed"

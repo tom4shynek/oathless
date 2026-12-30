@@ -1,14 +1,13 @@
 class_name Story
 extends Node
-## The main story's hold on the world (docs: Content Bible ch. 19). A new journey begins with it on:
-## the player arrives with nothing but a few berries and no crafting station stands. The campfire and the
-## workbench he makes with his own hands (the Crafting page); how to make the others the main story's quests teach
-## him one by one (`known`), then he makes them at the Workbench, carries them and puts them up where he likes
-## (BuildMode). It also sends the beasts a step of the main story asks to drive off from a homestead
-## ("kill" at a site: they come out of the woods when the step begins).
+## The main story's hold on the world (docs: the quest rework, 2026-12-30). A new journey begins with it on: the player
+## wakes at night by a broken oath stone with nothing but a few berries, and no crafting station stands. The campfire and
+## the workbench he makes with his own hands (the Crafting page); the others he makes with the people he has helped:
+## each of them swears him an oath (`sworn`), a token he puts up like any piece (BuildMode), and there they live from
+## then on (`home_of`). It also sends the foes a step of a quest asks for ("raid" steps).
 ##
-## Off (every station stands and every recipe is known): journeys from before the story, tests and the showcase,
-## and `--unlock-all` on the command line.
+## Off (every station stands, every recipe is known, the people are at their homes): journeys from before the story,
+## tests and the showcase, and `--unlock-all` on the command line.
 
 signal station_built(id: String)
 signal changed
@@ -19,11 +18,6 @@ signal taught(id: String)
 const BY_HAND: PackedStringArray = ["campfire", "workbench"]
 ## How far from the place the beasts of a raid start, metres.
 const RAID_FROM: float = 32.0
-## Raids that come in waves: quest id -> how many of each wave, and who leads the last one.
-const WAVES: Dictionary = {"story_wolves": [3, 4, 5, 6, 8]}
-const LEADER: Dictionary = {"story_wolves": "alpha_wolf"}
-## Beasts of a raid are this many levels above what they are made for (they came hungry).
-const RAID_LEVELS: int = 4
 ## Metres from the yard within which a raid that has come goes for the player.
 const RAID_NOTICE: float = 50.0
 ## Seconds between one wave falling and the next coming out of the woods.
@@ -36,15 +30,20 @@ var enabled: bool = false
 var built: Dictionary[String, bool] = {}
 ## Stations whose recipe a quest has taught.
 var known: Dictionary[String, bool] = {}
+## People who have sworn him their oath: he has their token, in the backpack, in a chest or standing in the camp.
+var sworn: Dictionary[String, bool] = {}
+var base: BaseBuilder
 var player: Player3D
 var wild: WildSpawns3D
 var world: ForestWorld
 ## Says something on the screen: tell.call(title, words).
 var tell: Callable = func(_t: String, _w: String) -> void: pass
+## The journey loaded last began when the story was still a list of errands (QuestWorld3D.adopt brings it over).
+var from_before_oaths: bool = false
 var _raids: Dictionary[String, Array] = {}  # quest id -> the beasts sent
 var _tick: float = 0.0
 var _calm: Dictionary[String, float] = {}  # quest id -> seconds till its next wave
-## What QuestWorld3D says a raid is for: [quest id, enemy id, how many, place] while such a step is on.
+## What QuestWorld3D says a raid is for while such a step is on: [quest id, enemy id, how many still, where, the step].
 var raid_wanted: Callable = func() -> Array: return []
 
 
@@ -59,6 +58,7 @@ func begin() -> void:
 	enabled = true
 	built.clear()
 	known.clear()
+	sworn.clear()
 	for i: int in player.inventory.all_size():
 		var stack: ItemStack = player.inventory.get_slot(i)
 		if stack != null and not KEPT.has(stack.item.id):
@@ -79,6 +79,47 @@ func is_known(id: String) -> bool:
 ## May this recipe be shown and made? (Crafting.knows: only stations are ever kept back.)
 func knows_recipe(r: RecipeDefinition) -> bool:
 	return r.result.category != "station" or is_known(r.result.id)
+
+
+## Is this recipe offered at this station (or with this person: "npc_tor")? What somebody of the camp makes with him is
+## made there, not at the Workbench; without the story it is the Workbench's as ever.
+func offers(r: RecipeDefinition, at: String) -> bool:
+	if not knows_recipe(r):
+		return false
+	var theirs: bool = not r.stations.is_empty() and r.stations[0].begins_with("npc_")  # (named second, they only make it too)
+	return at.begins_with("npc_") == enabled if theirs else true
+
+
+# ---------------------------------------------------------------- the people of the camp
+
+## `npc` swears him an oath: from now on he can live in the camp, and what is made with him is known.
+func swear(npc: String) -> void:
+	if sworn.has(npc):
+		return
+	sworn[npc] = true
+	for id: String in NpcDefinition.by_id(npc).teaches:
+		known[id] = true
+	changed.emit()
+
+
+## The piece that is this person's place in the camp ({} = none now).
+func place_of(npc: String) -> Dictionary:
+	if base != null:
+		for rec: Dictionary in base.pieces:
+			if (rec["def"] as BuildPieceDefinition).npc == npc:
+				return rec
+	return {}
+
+
+## An oath can't be lost: a token that is nowhere any more (thrown away) is back in the backpack.
+func _keep_tokens() -> void:
+	for npc: String in sworn:
+		var token: String = NpcDefinition.by_id(npc).oath_id()
+		if player.inventory.has(token) or not place_of(npc).is_empty():
+			continue
+		if base != null and base.pieces.any(func(rec: Dictionary) -> bool: return rec.has("store") and (rec["store"] as Inventory).has(token)):
+			continue
+		player.inventory.add(ItemDefinition.by_id(token), 1)
 
 
 ## The stations the current steps of the main story ask for (QuestWorld3D): their recipes are known from now on.
@@ -110,35 +151,36 @@ func _process(delta: float) -> void:
 	if not enabled or _tick > 0.0 or wild == null:
 		return
 	_tick = 1.0
-	for want: Array in raid_wanted.call():  # [quest id, enemy, how many, where]
+	_keep_tokens()
+	for want: Array in raid_wanted.call():
 		var qid: String = want[0]
 		var alive: Array = (_raids.get(qid, []) as Array).filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy3D).is_dead())
 		_raids[qid] = alive
 		if alive.is_empty() and int(want[2]) > 0:
+			if player.is_dead() or Vector2(player.global_position.x, player.global_position.z).distance_to(want[3]) > RAID_NOTICE:
+				continue  # they come only when he is there to meet them
 			_calm[qid] = _calm.get(qid, WAVE_PAUSE * 0.5) - 1.0
 			if _calm[qid] <= 0.0:
 				_calm[qid] = WAVE_PAUSE
-				_raids[qid] = _wave(qid, want[1], int(want[2]), want[3])
+				_raids[qid] = _wave(want[4], want[1], int(want[2]), want[3])
 				alive = _raids[qid]
 		# Come so far, they wait by the yard and go for the player as soon as he is anywhere about the homestead.
 		var me: Vector2 = Vector2(player.global_position.x, player.global_position.z)
-		var to: Vector2 = _yard(want[3])
+		var to: Vector2 = _yard(want[3], want[4])
 		for e: Enemy3D in alive:
 			if Vector2(e.home.x, e.home.z).distance_to(to) < 14.0 and me.distance_to(to) < RAID_NOTICE and not player.is_dead():
 				e.provoke(player)
 
 
-## The open yard before the cottage's door at `at`, where the player stands to meet them.
-static func _yard(at: Vector2) -> Vector2:
-	return at + (ForestTerrain.CLEARING_C - at).normalized() * 7.0
+## Where they come to: the spot itself, or the open yard before the cottage's door of a homestead.
+static func _yard(at: Vector2, step: Dictionary) -> Vector2:
+	return at + (ForestTerrain.CLEARING_C - at).normalized() * 7.0 if step.get("place", "") == "homestead" else at
 
 
-## The next wave of quest `qid`'s raid when `left` of `enemy` are still wanted: a whole raid at once
-## if it has no waves; else the wave those still wanted fall in, the leader with the last.
-func _wave(qid: String, enemy: String, left: int, at: Vector2) -> Array:
-	if not WAVES.has(qid) or enemy == LEADER.get(qid, ""):
-		return _raid(enemy, left, at)
-	var sizes: Array = WAVES[qid]
+## Those who come next when `left` of `enemy` are still wanted by `step`: all of them at once, or (step "waves": how many
+## of each) the wave those still wanted fall in, and "leader" with the last.
+func _wave(step: Dictionary, enemy: String, left: int, at: Vector2) -> Array:
+	var sizes: Array = step.get("waves", [])
 	var total: int = 0
 	for n: int in sizes:
 		total += n
@@ -147,26 +189,24 @@ func _wave(qid: String, enemy: String, left: int, at: Vector2) -> Array:
 	for k: int in sizes.size():
 		upto += int(sizes[k])
 		if killed < upto:
-			var band: Array = _raid(enemy, upto - killed, at)
-			if k == sizes.size() - 1 and LEADER.has(qid):
-				band.append_array(_raid(LEADER[qid], 1, at))
-			if k == 0:
-				tell.call("Wolves at the fence", "They come out of the dark to the homestead's yard.")
-			else:
-				tell.call("Wave %d of %d" % [k + 1, sizes.size()], "More come out of the dark." if k < sizes.size() - 1 else "The leader of the pack comes with them.")
+			var band: Array = _raid(enemy, upto - killed, at, step)
+			if k == sizes.size() - 1 and step.get("leader", "") != "":
+				band.append_array(_raid(step["leader"], 1, at, step))
+			if step.has("cry") and k < (step["cry"] as Array).size():
+				tell.call(step["cry"][k][0], step["cry"][k][1])
 			return band
-	return _raid(enemy, left, at)
+	return _raid(enemy, left, at, step)
 
 
-## A band of `enemy` coming out of the woods to `place`, hungrier than the wood about (RAID_LEVELS).
-func _raid(enemy: String, count: int, at: Vector2) -> Array:
+## A band of `enemy`: out of the woods to the spot, or (step "waits") standing there already. Of level "lv".
+func _raid(enemy: String, count: int, at: Vector2, step: Dictionary) -> Array:
 	var def: EnemyDefinition = load("res://data/enemies/%s.tres" % enemy) as EnemyDefinition
 	if def == null:
 		return []
-	var front: Vector2 = (ForestTerrain.CLEARING_C - at).normalized()
-	var to: Vector2 = _yard(at)
+	var to: Vector2 = _yard(at, step)
 	var from: Vector2 = to
-	for k: int in 24:  # out of the woods to the side of the yard (not through the clearing), on walkable ground
+	var front: Vector2 = (ForestTerrain.CLEARING_C - at).normalized()
+	for k: int in (0 if step.get("waits", false) else 24):  # from the side (not through the clearing), on walkable ground
 		var turn: float = PI * 0.5 + (k + 1) / 2 * (1.0 if k % 2 == 0 else -1.0) * TAU / 48.0
 		var q: Vector2 = to + front.rotated(turn if k % 4 < 2 else -turn) * RAID_FROM
 		if world.is_walkable(q.x, q.y):
@@ -175,14 +215,14 @@ func _raid(enemy: String, count: int, at: Vector2) -> Array:
 	var members: Array[EnemyDefinition] = []
 	for i: int in count:
 		members.append(def)
-	var band: Array[Enemy3D] = wild.add_travellers(members, PackedVector2Array([from, to]), 1.8, true, 2.5)
+	var band: Array[Enemy3D] = wild.add_travellers(members, PackedVector2Array([from, to]) if from != to else PackedVector2Array([to]), 2.4, true, 2.5)
 	for e: Enemy3D in band:
-		e.set_level(e.made_for() + RAID_LEVELS)
+		e.set_level(int(step.get("lv", e.made_for())))
 	return band
 
 
 func save_state() -> Dictionary:
-	return {"enabled": enabled, "built": built.keys(), "known": known.keys()}
+	return {"enabled": enabled, "built": built.keys(), "known": known.keys(), "sworn": sworn.keys(), "oaths": true}
 
 
 ## A journey from before the story has no entry: then it stays off and every station stands.
@@ -194,3 +234,8 @@ func load_state(state: Dictionary) -> void:
 	known.clear()
 	for id: Variant in state.get("known", []):
 		known[str(id)] = true
+	sworn.clear()
+	for id: Variant in state.get("sworn", []):
+		if NpcDefinition.by_id(str(id)) != null:
+			sworn[str(id)] = true
+	from_before_oaths = enabled and not state.has("oaths")

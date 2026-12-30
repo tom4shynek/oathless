@@ -45,6 +45,8 @@ SHE = dict(chest=0.89, deep=0.92, waist=0.86, hip=0.97, arm=0.84, leg=0.88, hand
 LOOKS = {
     "bram": dict(skin="#a77a62", hair="#c9c3b8", hat="cap", hatc="#6a5a44", prop="stick", bend=6, figure=dict(chest=0.96, arm=0.94, belly=0.012, waist=1.05),
                  vest="tunic", cloth="#5b4a36", shirt="#5b4a36", trousers="#3a3229", arm="cuff", cuff="#3b2f22", belt="full", skirt=0.60, shawl="#4b3f33", shawl2="#8a7452"),
+    "joan": dict(skin="#7d5440", hair="#1c1512", hat="scarf", hatc="#74321f", prop="hammer", figure=dict(SHE, chest=0.98, waist=0.97, arm=0.98, bust=0.024),
+                 vest="jerkin", cloth="#5c4128", shirt="#b89a5c", trousers="#3f4438", arm="rolled", belt="full", skirt=0.62, apron="#6b4a2c", apron_kind="leather", bib=True, baldric=False, gloves=False),
     "maud": dict(skin="#b98468", hair="#4a3424", hat="scarf", hatc="#8a8478", prop="basket", out=3, figure=dict(SHE, chest=0.95, waist=0.96, hip=1.03, arm=0.92, bust=0.030, belly=0.010),
                  vest="bodice", cloth="#4c5836", shirt="#b3a88f", arm="rolled", belt="girdle", gown="#5a6646", braid="#a59a72", apron="#c4b99f", gloves=False),
     "tor": dict(skin="#9a6a50", hair="#1d1712", prop="hammer", figure=dict(chest=1.06, deep=1.08, waist=1.10, arm=1.12, leg=1.05, belly=0.012),

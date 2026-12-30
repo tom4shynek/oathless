@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"aldous": ["old_battlefield", -26, 14]}
+id = "tale_aldous"
+giver = "bram"
+display_name = "The Last Guard"
+level = 10
+area = "Chapter II"
+after = "tale_chief"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": "", "reply": "I'll stand with you.", "says": ["Halt. State your... Where did you get that banner? No. Don't tell me.", "Forty-one of us went north. They lie here. Most of them lie.", "When the mist comes, some get up again and look for their captain. I come every night and tell them to stand down. They don't hear me. I can't... I can't raise a sword to them.", "Four stones have lost their names. Read them to me. And those who walk, give them their rest. That's an order. ...That's a request."]}, {"kind": "use", "target": "company_grave_1", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [-15, 6], "group": "field"}, {"kind": "use", "target": "company_grave_2", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [13, 11], "group": "field"}, {"kind": "use", "target": "company_grave_3", "count": 1, "place": "old_battlefield", "model": "old_grave_02", "label": "Read a grave of the Company", "at": [12, -13], "group": "field"}, {"kind": "use", "target": "company_grave_4", "count": 1, "place": "old_battlefield", "model": "old_grave_01", "label": "Read a grave of the Company", "at": [-10, -14], "group": "field"}, {"kind": "kill", "target": "forest_skeleton", "count": 8, "place": "old_battlefield", "model": "", "label": "Give the Company's dead their rest", "group": "field"}, {"kind": "talk", "target": "aldous", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_aldous": 1}, "reply": "Stand guard with us, Captain.", "says": ["Hale. Brennick. Thomas Wyle. ...Grey. Edwin Grey. My brother.", "An empty grave? Then he... no. No.", "Thirty years I have guarded this field. There is nobody left on it to guard. Do you have a gate? A fence? Anything that wants a man standing beside it?", "I don't give my word any more. I gave it once, and look around you. But take this. It's heavier than it looks."]}, {"kind": "settle", "target": "aldous", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 1000
+coins = 60
+items = Dictionary[String, int]({"reinforced_iron_helm": 1})
+offer = PackedStringArray("That banner. Antlers round a blade. I carried a blade under it once.", "The Company. Captain Aldous Grey's men. They swore an oath to this wood and they broke it, and the wood has not forgotten.", "Aldous still lives. If you can call it that. He stands on the Old Battlefield, up in the north-east, and guards the dead. Bring him his colours. And bring him home, if he'll come.")
+questions = PackedStringArray("What oath?", "He'll tell you. When he can. Don't push.", "You were one of them?", "I left before the end. I'm the only one who sleeps.")
+accept = "I'll find the Captain."
+decline = "Let the dead be."
+waiting = "North-east, a long way. There's always mist on it."
+done = PackedStringArray("(Captain Aldous Grey) Private Bram.", "Captain.", "(Captain Aldous Grey) You've got old.", "You've got no room to talk, sir.")
+journal = "The banner belonged to the Company of Captain Aldous Grey. He stands guard over his dead on the Old Battlefield in the north-east."
+summary = "Find Captain Aldous on the Old Battlefield"
+reads = {"company_grave_1": ["Hale", "He carried the water. He gave most of it away."], "company_grave_2": ["Brennick", "He sang on the march. Badly, and always."], "company_grave_3": ["Thomas Wyle", "The youngest of us. Seventeen."], "company_grave_4": ["Edwin Grey", "The stone is there. The grave is empty."]}

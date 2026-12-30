@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"cuthbert": ["ancient_ruins", -12, 8]}
+id = "tale_cuthbert"
+giver = "ingrith"
+display_name = "Stones Remember"
+level = 11
+area = "Chapter II"
+after = "tale_stag"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "cuthbert", "count": 1, "place": "", "model": "", "label": "", "reply": "First the wood, then the word, then the fire.", "says": ["A guest! Mind the floor. And the ceiling. And the walls, frankly.", "The Company's Oath? It's written here, on three stones. They speak to nobody, of course. I've tried for nine years. I hang my washing on one.", "There's a rhyme. “First what was here before us. Then what we said. Last what we did.” The leaf, the hand and the flame. Try it! Do try it. In the wrong order they only sulk."]}, {"kind": "use", "target": "oath_leaf", "count": 1, "place": "ancient_ruins", "model": "story_oathstone_01", "label": "Touch the stone with the leaf", "at": [-19, 13], "group": "riddle", "in_order": true, "stays": true, "wrong": ["The stone is silent", "Something is out of order. Begin again: the leaf, the hand, the flame."]}, {"kind": "use", "target": "oath_hand", "count": 1, "place": "ancient_ruins", "model": "story_oathstone_02", "label": "Touch the stone with the hand", "at": [14, 9], "group": "riddle", "in_order": true, "stays": true, "wrong": ["The stone is silent", "Not yet. First what was here before us."]}, {"kind": "use", "target": "oath_flame", "count": 1, "place": "ancient_ruins", "model": "story_oathstone_03", "label": "Touch the stone with the flame", "at": [3, -17], "group": "riddle", "in_order": true, "stays": true, "wrong": ["The stone is silent", "Not yet. Last what we did."]}, {"kind": "talk", "target": "cuthbert", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_cuthbert": 1}, "reply": "Bring the books. All of them.", "says": ["They SPOKE. To YOU. Nine years I've brought them tea!", "They swore an Oath with the forest, and then they burned it. The forest, I mean. And so also the Oath. That's what is wrong in the north! It isn't a sickness. It's grief.", "I can't stay here with only the walls to tell. Take this, it was in the cover of the chronicle. I'll need a dry corner. And bread. And somebody to interrupt me."]}, {"kind": "settle", "target": "cuthbert", "count": 1, "place": "", "model": "", "label": ""}])
+xp = 1050
+coins = 50
+items = Dictionary[String, int]({"crystal_shard": 4, "health_potion": 2})
+offer = PackedStringArray("Oathless. I need to be sure. There is a place that would tell us: the Ancient Ruins, north of here.", "Three stones stand in them, and the Company's Oath is cut in all three. They have never answered anyone who is bound.", "There's a monk there. Cuthbert. He will talk. Let him. Somewhere in the middle of it there'll be something useful.")
+questions = PackedStringArray("And if they answer?", "Then I'll have to rewrite two books. Go on. GO on.")
+accept = "I'll listen to the stones."
+decline = "Stones can wait. They're stones."
+waiting = "The Ancient Ruins. Follow the talking."
+done = PackedStringArray("They answered. All three. In order. ...I need more ink.", "(Brother Cuthbert) I have ink! I have so much ink!")
+journal = "The Oath between people and the forest is cut in three stones of the Ancient Ruins. Brother Cuthbert knows a rhyme about them. Lay your hand on them in the right order."
+summary = "Solve the riddle of the oath stones"
+reads = {"oath_leaf": ["The leaf", "“We will take what we need, and no more.”"], "oath_hand": ["The hand", "“And the wood will keep our borders, as if they were its own.”"]}
+visions = {"oath_flame": {"who": [["npc_aldous", -1.6, 1.2, "Aldous Grey"], ["npc_edric", 1.6, 1.2, "Brennick"], ["npc_rook", 0.2, 2.4, "Thomas Wyle"]], "says": [[0, "Say it after me. We will take what we need, and no more."], [1, "And no more."], [2, "Captain? The trees went quiet."], [0, "They're listening, Tom. That's rather the point."]]}}

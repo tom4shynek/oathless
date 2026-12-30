@@ -1,6 +1,20 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-30 – The quest rework: oaths (branch `new-questing`)
+
+- The main story is written anew: 14 quests instead of 31 (`tools/quests/main_story.py`). Each is a small adventure that ends with somebody new in the camp; nobody asks to gather, build or make things any more, and quests end by themselves.
+- Oaths: whoever is helped gives a token (`oath_*`, models `oath_tokens.py`), put up like any piece; the person stands there at once and for good, and can be moved. Eleven people: Bram, Joan, Edric, Maud, Tor, Grimble, Aldous, Wren, Ingrith, Cuthbert, Rook.
+- E on somebody in the camp: Talk (a story, whom to see next), Craft (the stations they teach), another place. Bram: chest; Joan: hammer and Builder's Bench; Edric: tanning rack and Armor Station (from about level 4); Tor: furnace, weapon station; Maud: cooking station (stone instead of the iron ingot); Wren: alchemy table; Ingrith: enchanting table.
+- Joan Thatcher, the builder (new person, `npc_joan`): between Bram and Edric. She sits on her half-built house (`story_frame`, 100 m north-east, level 2), boars took her ladder (`story_ladder`). A person's place in a quest may have a height (`people`, fifth number).
+- New places of the story (`QuestDefinition.SPOTS`): the waking stone 50 m from the camp, Edric's camp 99 m and his trap 160 m, Maud's field 161 m, the Copper Mine 183 m on foot, no foe over the quest's level on the way.
+- New: waves with cries, stacks that burn till put out, a riddle that begins anew, somebody poisoned to be led out in time, a camp that gathers round a fire, the Goblin Foreman.
+- Recipes say where what is missing is to be had (`ItemSources`).
+- Old journeys: what was done then counts for the new quests, the helpers' tokens are in the backpack.
+- Simpler than the proposal: Chapter II reuses the graves, the visions and the stag. Aldous's bounties, Cuthbert's marks on the map, Grimble's trades and Rook's stashes are not built. New words have no voices yet. The private Content Bible still describes the old story.
+- Showcase part `oaths` plays the whole story through; the old parts of the Prologue and the chapters are gone.
+
+
 ## 2026-12-29 – Flying cloaks, sets and people on the new body, six outfits
 
 - Cloaks: `CapeCloth` moves a net of 20 bones (`cape_<row>_<column>`) as cloth: they fly behind him at a run, swing in a turn and settle; a heel that flies up takes the cloth along (`KICKS`). All of them: his own, those of the sets, the cosmetic ones, also in the windows.
