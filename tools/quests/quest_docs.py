@@ -33,6 +33,8 @@ def step(o):
         return "Walk with %s to %s" % (o[1], o[2])
     if k == "settle":
         return "Give %s a place in the camp" % Q.NPCS[o[1]]["name"]
+    if k == "station":
+        return o[-1]["label"] if isinstance(o[-1], dict) else lab
     return "Wait for nightfall"
 
 

@@ -168,7 +168,51 @@ static func _step(s: Showcase, qw: QuestWorld3D, q: QuestDefinition, i: int) -> 
 			return false
 		"settle":
 			return await _settle(s, qw, q, o["target"])
+		"station":
+			return await _station(s, qw, q, i)
 	return false
+
+
+## A station made (with the one who teaches it, or by hand) out of what it costs, and put up near them.
+static func _station(s: Showcase, qw: QuestWorld3D, q: QuestDefinition, i: int) -> bool:
+	var id: String = q.objectives[i]["target"]
+	var who: String = q.objectives[i].get("with", "")
+	var r: RecipeDefinition = s.main.crafting.recipe(id)
+	if not s.main.story.knows_recipe(r) or (who != "" and not s.main.crafting.at_station("npc_" + who).has(r)):
+		print("  %s can't be made" % id)
+		return false
+	for item: ItemDefinition in r.ingredients:
+		s.player.inventory.add(item, maxi(0, int(r.ingredients[item]) - s.player.inventory.get_amount(item.id)))
+	if who != "":
+		await _talk(s, qw, who, "")
+		await _shot(s, q, "%d_station_talk" % i)
+		qw._on_answered("craft")
+		await s._frames(20)
+		await _shot(s, q, "%d_station_craft" % i)
+		s.main.crafting_window.set_open(false)
+		await s._frames(5)
+	if not s.main.crafting.craft(r):
+		print("  %s was not made" % id)
+		return false
+	var by: Vector2 = Vector2(s.world.spawn_point().x, s.world.spawn_point().z) + CAMP[who if who != "" else "bram"]
+	await s._go(by + Vector2(0, 3.2), 13.0)
+	await _shot(s, q, "%d_station_made" % i)
+	var mode: BuildMode = s.main.build_mode
+	mode.start(ItemDefinition.by_id(id))
+	for k: int in 200:
+		var p: Vector2 = by + Vector2.from_angle(k * 2.4) * (1.6 + k * 0.04)
+		mode.aim = Vector3(p.x, 0, p.y)
+		await s._frames(2)
+		if mode.fit.get("ok", false):
+			break
+	var put: bool = mode.place()
+	if not put:
+		print("  %s could not be put up: %s" % [id, mode.fit])
+	mode.aim = null
+	mode.set_active(false)
+	await s._physics(30)
+	await _shot(s, q, "%d_station_after" % i)
+	return put
 
 
 ## The foes of a step, wave by wave: they come, a picture, they fall.

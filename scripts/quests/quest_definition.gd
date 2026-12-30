@@ -106,6 +106,8 @@ func befores() -> PackedStringArray:
 
 ## The people who have a place in the player's camp now, and where (QuestWorld3D keeps it).
 static var in_camp: Dictionary[String, Vector2] = {}
+## Stations made and waiting in the backpack to be put up (QuestWorld3D keeps it).
+static var to_put_up: Dictionary[String, bool] = {}
 ## Seconds left of a step with a time, by the person it is about (QuestWorld3D keeps it).
 static var clocks: Dictionary[String, int] = {}
 
@@ -119,6 +121,8 @@ static func line(o: Dictionary) -> String:
 	var count: int = o.get("count", 1)
 	var target: String = o.get("target", "")
 	var place: String = QuestDefinition.place_name(o.get("place", ""))
+	if o.get("kind", "") == "station" and to_put_up.has(target):
+		return "Put up the %s" % StationDefinition.load_all()[target].display_name
 	if o.get("label", "") != "":
 		if (o.get("place", "") as String).begins_with("encampment_"):  # which hut or tower: the map shows it
 			place = ""

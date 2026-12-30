@@ -103,7 +103,10 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_clock: WorldClock, p_came
 	add_child(talk)
 	talk.answered.connect(_on_answered)
 	talk.closed.connect(_end_talk)
-	player.inventory.changed.connect(func(_id: String, _t: int) -> void: log.refresh())
+	player.inventory.changed.connect(func(id: String, _t: int) -> void:
+		_note_station(id)
+		log.refresh())
+	QuestDefinition.to_put_up.clear()
 	var forager: Forager3D = player.get_node("Forager") as Forager3D
 	forager.extra_offer = _offer
 	forager.extra_used.connect(_use)
@@ -354,6 +357,18 @@ func on_built(rec: Dictionary) -> void:
 		return a == null or Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(at.x, at.z)) < 60.0)
 
 
+## A station that is made waits to be put up: its step says so.
+func _note_station(id: String) -> void:
+	var there: bool = StationDefinition.load_all().has(id) and player.inventory.has(id)
+	if there == QuestDefinition.to_put_up.has(id):
+		return
+	if there:
+		QuestDefinition.to_put_up[id] = true
+	else:
+		QuestDefinition.to_put_up.erase(id)
+	log.tracking_changed.emit()
+
+
 # ---------------------------------------------------------------- marks, things, people who walk along
 
 func _refresh_all() -> void:
@@ -422,6 +437,8 @@ func _mark(n: NpcDefinition) -> Array:
 		if log.state(qid) == "active":
 			var i: int = log.current_step(q)
 			if i < q.objectives.size() and q.objectives[i]["kind"] == "talk" and q.objectives[i]["target"] == n.id:
+				found.append(["ready", q.main])
+			elif i < q.objectives.size() and q.objectives[i].get("with", "") == n.id and not QuestDefinition.to_put_up.has(q.objectives[i]["target"]):  # a station to be made with them
 				found.append(["ready", q.main])
 	var rank: Dictionary = {"waiting": 1, "offer": 2, "ready": 3}
 	var best: Array = ["trade" if n.trades else "", false]
@@ -725,6 +742,8 @@ func _aim(q: QuestDefinition, i: int) -> Array:
 	var key: String = "%s|%d" % [q.id, i]
 	if things.has(key):
 		return [things[key]["pos"], false]
+	if o.has("with") and actors.has(o["with"]):  # a station is made with them
+		o = {"kind": "talk", "target": o["with"]}
 	if o["kind"] == "talk" and actors.has(o["target"]):
 		var t: NpcActor3D = actors[o["target"]]
 		return [Vector2(t.global_position.x, t.global_position.z), true]
@@ -1084,7 +1103,8 @@ func adopt() -> void:
 	var first: QuestDefinition = QuestDefinition.by_id("tale_stone")
 	if story.sworn.has("bram") and story.place_of("bram").is_empty() and log.state(first.id) == "done":
 		var steps: Array = first.objectives.map(func(o: Dictionary) -> int: return int(o["count"]))
-		steps[-1] = 0
+		for i: int in range(first.objectives.find_custom(func(o: Dictionary) -> bool: return o["kind"] == "settle"), steps.size()):
+			steps[i] = 0
 		log.quests[first.id] = {"state": "active", "steps": steps, "choice": ""}
 		log.track(first.id, true)
 	if not story.sworn.is_empty() and story.tell.is_valid():
@@ -1099,4 +1119,7 @@ func save_state() -> Dictionary:
 
 func load_state(data: Dictionary) -> void:
 	log.load_state(data)
+	QuestDefinition.to_put_up.clear()
+	for id: String in StationDefinition.load_all():
+		_note_station(id)
 	_refresh_all()

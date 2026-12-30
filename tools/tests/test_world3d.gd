@@ -4857,7 +4857,7 @@ func _test_story(world: ForestWorld) -> void:
 	_check("put up in the clearing without the hammer", began and mode.place() and not mode.active and not player.inventory.has("campfire")
 		and stations.station("campfire") != null and world.is_by_fire(Vector3(fp.x, 0, fp.y), 0.5) == (world.fx != null) and story.is_built("campfire"), str(mode.fit))
 	await _test_oaths(world, story, base, qw, mode, crafting)
-	log.quests["tale_maud"] = {"state": "active", "steps": [0, 0, 0, 0, 0, 0, 0, 0], "choice": ""}
+	log.quests["tale_maud"] = {"state": "active", "steps": [0, 0, 0, 0, 0, 0, 0, 0, 0], "choice": ""}
 	log.tracked.append("tale_maud")
 	var pins: Array = qw.pins()
 	log.quests.erase("tale_maud")
@@ -4955,10 +4955,15 @@ func _test_story_line(log: QuestLog) -> void:
 	log.quests.clear()
 	var main: Array = QuestDefinition.load_all().values().filter(func(q: QuestDefinition) -> bool: return q.main)
 	var errands: PackedStringArray = []
+	var made: Array[String] = []
 	var won: Array[String] = []
 	for q: QuestDefinition in main:
 		for o: Dictionary in q.objectives:
-			if o["kind"] in ["station", "craft", "build"] or (o["kind"] == "gather" and o["target"] != "enchanting_stone"):
+			if o["kind"] == "station":
+				made.append(o["target"])
+				if o["target"] != "workbench" and not NpcDefinition.by_id(o["with"]).teaches.has(o["target"]):
+					errands.append(q.id)
+			if o["kind"] in ["craft", "build"] or (o["kind"] == "gather" and o["target"] != "enchanting_stone"):
 				errands.append(q.id)
 			for id: String in o.get("gives", {}):
 				if id.begins_with("oath_"):
@@ -4967,7 +4972,11 @@ func _test_story_line(log: QuestLog) -> void:
 			for id: String in opt[2].get("items", {}):
 				if id.begins_with("oath_"):
 					won.append(id.trim_prefix("oath_"))
-	_check("the main story asks nobody to gather, build or make things", main.size() == 14 and errands.is_empty(), "%d %s" % [main.size(), ", ".join(errands)])
+	_check("the main story asks nobody to gather, build or make things but the stations", main.size() == 14 and errands.is_empty(), "%d %s" % [main.size(), ", ".join(errands)])
+	made.sort()
+	var placeless: Array = won.filter(func(id: String) -> bool: return not main.any(func(q: QuestDefinition) -> bool: return q.objectives.any(func(o: Dictionary) -> bool: return o["kind"] == "settle" and o["target"] == id)))
+	_check("... and wants a place in the camp for everybody who is won, but Rook, who comes only if he is asked to", placeless == ["rook"] and won.size() == 11, str(placeless))
+	_check("... each station once, with the one who teaches it", made == ["alchemy_table", "armor_station", "builder_bench", "cooking_station", "enchanting_table", "furnace", "tanning_rack", "workbench"], str(made))
 	var people: Array = NpcDefinition.of_camp().map(func(n: NpcDefinition) -> String: return n.id)
 	var taught: Array = []
 	for n: NpcDefinition in NpcDefinition.of_camp():
@@ -5001,20 +5010,20 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	var bag: Inventory = qw.player.inventory
 	var edric: NpcActor3D = qw.actors["edric"]
 	log.quests["tale_stone"] = {"state": "done", "steps": [], "choice": ""}
-	log.quests["tale_edric"] = {"state": "active", "steps": [1, 1, 1, 1, 6, 0, 0], "choice": ""}
+	log.quests["tale_edric"] = {"state": "active", "steps": [1, 1, 1, 1, 6, 0, 0, 0, 0], "choice": ""}
 	qw._refresh_all()
 	# The builder waits up on her half-built house, and comes down once she has her ladder back.
-	log.quests["tale_joan"] = {"state": "active", "steps": [1, 0, 0, 0, 0], "choice": ""}
+	log.quests["tale_joan"] = {"state": "active", "steps": [1, 0, 0, 0, 0, 0], "choice": ""}
 	qw._refresh_all()
 	var joan: NpcActor3D = qw.actors["joan"]
 	var up: float = joan.global_position.y - world.height_at(joan.global_position.x, joan.global_position.z)
 	var ladder: bool = qw.things.has("tale_joan|2|early|still")
-	log.quests["tale_joan"]["steps"] = [1, 3, 1, 0, 0]
+	log.quests["tale_joan"]["steps"] = [1, 3, 1, 0, 0, 0]
 	var goes_to: Array = qw.stand_of(joan.npc)
 	var low: float = absf((goes_to[0] as Vector3).y - world.height_at((goes_to[0] as Vector3).x, (goes_to[0] as Vector3).z))
 	_check("Joan sits on her house without a ladder till the boars are gone, then she comes down", joan.visible and up > 2.0 and ladder and low < 0.6, "%.1f %.1f %s" % [up, low, ladder])
 	_check("the hammer and the Builder's Bench are made with her, the chest with Bram", crafting.recipe("building_hammer").stations[0] == "npc_joan" and crafting.recipe("builder_bench").stations[0] == "npc_joan" and crafting.recipe("storage_chest").stations[0] == "npc_bram")
-	log.quests["tale_joan"] = {"state": "done", "steps": [1, 3, 1, 1, 1], "choice": ""}
+	log.quests["tale_joan"] = {"state": "done", "steps": [1, 3, 1, 1, 1, 1], "choice": ""}
 	var trap: Vector2 = QuestDefinition.spot(world, "edric_trap")
 	var at_trap: bool = edric.visible and Vector2(edric.global_position.x, edric.global_position.z).distance_to(trap) < 6.0
 	_check("Edric waits by his trap, with nothing but this to talk of", at_trap and edric.marker.kind == "ready" and edric.marker.main and qw.quests_of(edric.npc).filter(func(e: Array) -> bool: return not e[0].main).is_empty())
@@ -5035,8 +5044,20 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	var put: bool = mode.place()
 	qw._refresh_all()
 	log.refresh()
-	_check("put up like any piece, he stands there at once and the quest ends by itself", put and edric.visible and Vector2(edric.global_position.x, edric.global_position.z).distance_to(at) < 0.6
-		and log.state("tale_edric") == "done" and log.unsaid.has("tale_edric"), "%s %s %s" % [put, log.state("tale_edric"), mode.fit.get("why", "")])
+	qw._refresh_all()
+	var steps_left: Array[int] = log.open_steps(QuestDefinition.by_id("tale_edric"))
+	_check("put up like any piece, he stands there at once, and his two stations are asked for, with him", put and edric.visible and Vector2(edric.global_position.x, edric.global_position.z).distance_to(at) < 0.6
+		and log.state("tale_edric") == "active" and steps_left == [7, 8] and edric.marker.kind == "ready" and qw._aim(QuestDefinition.by_id("tale_edric"), 7)[1] and qw.where_step(QuestDefinition.by_id("tale_edric"), 7).distance_to(at) < 0.6, "%s %s" % [steps_left, edric.marker.kind])
+	var asked: String = QuestDefinition.line(QuestDefinition.by_id("tale_edric").objectives[8])
+	bag.add(ItemDefinition.by_id("armor_station"), 1)
+	var made: String = QuestDefinition.line(QuestDefinition.by_id("tale_edric").objectives[8])
+	bag.remove("armor_station", 1)
+	_check("the step says to make it, and once it is made, to put it up", asked == "Make the Armor Station with Edric" and made == "Put up the Armor Station", made)
+	log.station_built("armor_station")
+	var half: bool = log.state("tale_edric") == "active" and log.open_steps(QuestDefinition.by_id("tale_edric")) == [7]
+	log.station_built("tanning_rack")
+	qw._refresh_all()
+	_check("both put up, in any order, the quest ends by itself", half and log.state("tale_edric") == "done" and log.unsaid.has("tale_edric"), "%s %s %s" % [put, log.state("tale_edric"), mode.fit.get("why", "")])
 	qw.begin_talk(edric)
 	var ways: Array = qw.talk.options.map(func(o: Array) -> String: return o[1])
 	_check("in the camp: Talk, Craft, another place", qw._page == "greet" and ways.has("talk") and ways.has("craft") and ways.has("move"), str(ways))
@@ -5061,7 +5082,7 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	mode.place()
 	qw._refresh_all()
 	# Who follows runs out of time: from the talk again. A riddle in the wrong order: from the first stone.
-	log.quests["tale_wren"] = {"state": "active", "steps": [1, 0, 0, 0], "choice": ""}
+	log.quests["tale_wren"] = {"state": "active", "steps": [1, 0, 0, 0, 0], "choice": ""}
 	qw._refresh_all()
 	qw._follow(200.0)
 	_check("too slow with the poisoned Wren: the way out begins anew", log.current_step(QuestDefinition.by_id("tale_wren")) == 0)
@@ -5090,7 +5111,7 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 		bag.remove(id, bag.get_amount(id))
 	log.load_state(log_was)
 	story.load_state(story_was)
-	log.quests["tale_maud"] = {"state": "active", "steps": [1, 0, 0, 0, 0, 0, 0, 0], "choice": ""}
+	log.quests["tale_maud"] = {"state": "active", "steps": [1, 0, 0, 0, 0, 0, 0, 0, 0], "choice": ""}
 	qw._refresh_all()
 	var raids: Array = qw._raids()
 	var burning: int = qw.things.keys().filter(func(k: String) -> bool: return k.begins_with("tale_maud|")).size()
@@ -5160,7 +5181,7 @@ func _test_chapter2(log: QuestLog, qw: QuestWorld3D) -> void:
 	var bag: Inventory = qw.player.inventory
 	bag.remove("enchanting_stone", bag.get_amount("enchanting_stone"))
 	log.quests.clear()
-	log.quests[stag_q.id] = {"state": "active", "steps": [1, 1, 1, 1, 1, 0, 0, 0], "choice": ""}
+	log.quests[stag_q.id] = {"state": "active", "steps": [1, 1, 1, 1, 1, 0, 0, 0, 0], "choice": ""}
 	var called: bool = qw._stag_wanted().distance_to(QuestDefinition.spot(qw.world, "green_hollow")) < 1.0
 	bag.add(ItemDefinition.by_id("enchanting_stone"), 1)
 	log.refresh(stag_q)

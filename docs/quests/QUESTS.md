@@ -4,16 +4,16 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 
 | # | Quest | Giver | Lv | Steps | Rewards | Opens after |
 |---|---|---|---|---|---|---|
-| 1 | **The Broken Stone** | Old Bram | 1 | Take the old sword · waking_stone<br>Go to homestead<br>Defeat Wolves ×5 · homestead<br>Speak with Old Bram<br>Give Old Bram a place in the camp | 330 XP, 10 coins, minor_health_potion ×2 |  |
-| 2 | **Three Knocks** | Old Bram | 2 | Go to joan_house<br>Defeat Wild Boars ×3 · joan_house<br>Put the ladder back · joan_house<br>Speak with Joan Thatcher<br>Give Joan Thatcher a place in the camp | 380 XP, 15 coins, wood ×20, stone ×10 | The Broken Stone |
-| 3 | **Blood Trail** | Old Bram | 4 | Look over Edric's camp · edric_camp<br>Look at the trail · edric_trail_1<br>Look at the trail · edric_trail_2<br>Look at the trail · edric_trail_3<br>Defeat Wolves ×6 · edric_trap<br>Speak with Edric Tamsworth<br>Give Edric Tamsworth a place in the camp | 520 XP, 20 coins, animal_hide ×4, leather ×2 | Three Knocks |
-| 4 | **Burning Field** | Old Bram | 5 | Go to maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Defeat Goblins ×7 · maud_field<br>Speak with Maud Hollins<br>Give Maud Hollins a place in the camp | 650 XP, 25 coins, herb_stew ×4 | Three Knocks |
-| 5 | **Hammer in the Dark** | Old Bram | 6 | Go to copper_mine<br>Defeat the Foreman ×1 · copper_mine<br>Unlock the cage · copper_mine<br>Speak with Tor Ashby<br>Give Tor Ashby a place in the camp | 800 XP, 30 coins, iron_ore ×6, coal ×6, copper_ore ×6 | Three Knocks |
+| 1 | **The Broken Stone** | Old Bram | 1 | Take the old sword · waking_stone<br>Go to homestead<br>Defeat Wolves ×5 · homestead<br>Speak with Old Bram<br>Give Old Bram a place in the camp<br>Make a Workbench by hand | 330 XP, 10 coins, minor_health_potion ×2 |  |
+| 2 | **Three Knocks** | Old Bram | 2 | Go to joan_house<br>Defeat Wild Boars ×3 · joan_house<br>Put the ladder back · joan_house<br>Speak with Joan Thatcher<br>Give Joan Thatcher a place in the camp<br>Make the Builder's Bench with Joan | 380 XP, 15 coins | The Broken Stone |
+| 3 | **Blood Trail** | Old Bram | 4 | Look over Edric's camp · edric_camp<br>Look at the trail · edric_trail_1<br>Look at the trail · edric_trail_2<br>Look at the trail · edric_trail_3<br>Defeat Wolves ×6 · edric_trap<br>Speak with Edric Tamsworth<br>Give Edric Tamsworth a place in the camp<br>Make the Tanning Rack with Edric<br>Make the Armor Station with Edric | 520 XP, 20 coins, animal_hide ×4, leather ×2 | Three Knocks |
+| 4 | **Burning Field** | Old Bram | 5 | Go to maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Put out a burning haystack · maud_field<br>Defeat Goblins ×7 · maud_field<br>Speak with Maud Hollins<br>Give Maud Hollins a place in the camp<br>Make the Cooking Station with Maud | 650 XP, 25 coins, herb_stew ×4 | Three Knocks |
+| 5 | **Hammer in the Dark** | Old Bram | 6 | Go to copper_mine<br>Defeat the Foreman ×1 · copper_mine<br>Unlock the cage · copper_mine<br>Speak with Tor Ashby<br>Give Tor Ashby a place in the camp<br>Make the Furnace with Tor | 800 XP, 30 coins, iron_ore ×6, copper_ore ×6 | Three Knocks |
 | 6 | **The Back Way** | Old Bram | 7 | Speak with Grimble<br>Walk with grimble to encampment_backway | 350 XP, 20 coins, shaman_wand ×1 | Blood Trail + Burning Field + Hammer in the Dark |
 | 7 | **The Last Guard** | Old Bram | 10 | Speak with Captain Aldous Grey<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Read a grave of the Company · old_battlefield<br>Defeat Skeletons ×8 · old_battlefield<br>Speak with Captain Aldous Grey<br>Give Captain Aldous Grey a place in the camp | 1000 XP, 60 coins, reinforced_iron_helm ×1 | Chief of the Encampment |
 | 8 | **A Letter for Maud** | Old Bram | 2 | Speak with Maud Hollins | 30 XP, berry_snack ×3 | The Broken Stone |
 | 9 | **The Long Way Round** | Old Bram | 5 | Walk with bram to still_pond<br>Sit on Bram's bench · still_pond<br>Speak with Old Bram | 200 XP, hunters_pendant ×1 | A Letter for Maud |
-| 10 | **Poison in the Bog** | Maud Hollins | 10 | Speak with Wren<br>Walk with wren to hollow_edge<br>Speak with Wren<br>Give Wren a place in the camp | 1000 XP, 40 coins, health_potion ×3, bloodroot ×6 | The Last Guard |
+| 10 | **Poison in the Bog** | Maud Hollins | 10 | Speak with Wren<br>Walk with wren to hollow_edge<br>Speak with Wren<br>Give Wren a place in the camp<br>Make the Alchemy Table with Wren | 1000 XP, 40 coins, health_potion ×3, bloodroot ×6 | The Last Guard |
 | 11 | **Seven Sheep** | Maud Hollins | 2 | Defeat Wolves ×5<br>Gather wolf_pelt ×2 | 90 XP, 20 coins, herb_stew ×2 |  |
 | 12 | **Good Fences** | Maud Hollins | 2 | Gather block_wood ×16<br>Build a fence ×6<br>Build gateway rail ×1<br>Build a gate ×1 | 100 XP, 15 coins, block_wood ×20 | Seven Sheep |
 | 13 | **Seed for Spring** | Maud Hollins | 3 | Gather wild_berry ×10<br>Gather greenleaf ×6<br>Gather sunpetal ×3 | 80 XP, 10 coins, vegetable_bed ×2 |  |
@@ -23,7 +23,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 | 17 | **Hot Air** | Tor Ashby | 4 | Gather leather ×4<br>Gather resin ×3<br>Gather wood_plank ×4 | 110 XP, 15 coins, iron_ingot ×4 | Iron in the Hill |
 | 18 | **The Broken Blade** | Tor Ashby | 6 | Go to old_battlefield<br>Find the broken blade · old_battlefield<br>Defeat Skeletons ×6 · old_battlefield | 220 XP, 40 coins, iron_sword ×1 | Hot Air |
 | 19 | **Masterwork** | Tor Ashby | 9 | Gather hardwood ×4<br>Gather treant_core ×1<br>Gather iron_ingot ×6<br>Make guardian_blade ×1 | 500 XP, 80 coins, enchanting_stone ×2 | The Broken Blade |
-| 20 | **The White Stag** | Wren | 11 | Go to green_hollow<br>Wait for nightfall<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Gather enchanting_stone ×1<br>Speak with Ingrith<br>Give Ingrith a place in the camp | 1050 XP, 50 coins, crystal_shard ×6, ancient_fragment ×3 | Poison in the Bog |
+| 20 | **The White Stag** | Wren | 11 | Go to green_hollow<br>Wait for nightfall<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Look at the shining tracks · green_hollow<br>Gather enchanting_stone ×1<br>Speak with Ingrith<br>Give Ingrith a place in the camp<br>Make Ingrith's Enchanting Table | 1050 XP, 50 coins | Poison in the Bog |
 | 21 | **What Opens in the Dark** | Wren | 2 | Wait for nightfall<br>Gather moonflower ×5 | 70 XP, 10 coins, health_potion ×2 |  · night |
 | 22 | **Fever** | Wren | 4 | Gather bloodroot ×3<br>Gather venom_sac ×2<br>Make health_potion ×1<br>Speak with Wren | 160 XP, 20 coins, forest_amulet ×1 | What Opens in the Dark |
 | 23 | **Light Underground** | Wren | 4 | Go to forest_cave<br>Gather glowcap ×6<br>Defeat Giant Spiders ×3 · forest_cave | 140 XP, 20 coins, mushroom_soup ×3 |  |
@@ -94,11 +94,11 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 
 - *Accept:* Get up.  ·  *Decline:* Lie still.
 
-**Steps:** Take the old sword · waking_stone → Go to homestead → Defeat Wolves ×5 · homestead → Speak with Old Bram → Give Old Bram a place in the camp
+**Steps:** Take the old sword · waking_stone → Go to homestead → Defeat Wolves ×5 · homestead → Speak with Old Bram → Give Old Bram a place in the camp → Make a Workbench by hand
 
 **While waiting:** Wolves first, talk after.
 
-**On hand-in:** Good spot. I can see the whole yard from here. And the wolves can see me. Hm. A camp needs hands. C is for what your own two can make: a fire, a workbench. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here. When you've got your breath back, ask me.
+**On hand-in:** Good spot. I can see the whole yard from here. And the wolves can see me. Hm. And a bench. Good. A camp starts with a bench. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here. When you've got your breath back, ask me.
 
 **Journal:** You woke in the night by a broken stone, without a name and without a memory. There is a light between the trees.
 
@@ -120,15 +120,15 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Old:* You slept on the ground. You tell me.
 - *Accept:* I'll follow the knocking.  ·  *Decline:* In a while.
 
-**Steps:** Go to joan_house → Defeat Wild Boars ×3 · joan_house → Put the ladder back · joan_house → Speak with Joan Thatcher → Give Joan Thatcher a place in the camp
+**Steps:** Go to joan_house → Defeat Wild Boars ×3 · joan_house → Put the ladder back · joan_house → Speak with Joan Thatcher → Give Joan Thatcher a place in the camp → Make the Builder's Bench with Joan
 
 **While waiting:** Still knocking. North-east, past the ruins.
 
-**On hand-in:** (Joan Thatcher) Do you know what this ground is? LEVEL. It's LEVEL! She's happy. I think. (Joan Thatcher) Wood and stone, that's all I need. The hammer first, then the bench. Then we'll talk about your roof.
+**On hand-in:** (Joan Thatcher) Do you know what this ground is? LEVEL. It's LEVEL! She's happy. I think. (Joan Thatcher) And a bench that doesn't wobble. I checked. Twice. Now get yourself a hammer from me, and we'll talk about your roof.
 
 **Journal:** Three knocks, over and over, from the meadow in the north-east. Bram says it is Joan Thatcher the builder, and that she never knocks at night.
 
-**Rewards:** 380 XP, 15 coins, wood ×20, stone ×10
+**Rewards:** 380 XP, 15 coins
 
 #### Blood Trail  (level 4, `tale_edric`)
 
@@ -146,7 +146,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Old:* Hides. Leather. He'd have you in a whole suit of it before you'd learned his name.
 - *Accept:* I'll find him.  ·  *Decline:* Not now.
 
-**Steps:** Look over Edric's camp · edric_camp → Look at the trail · edric_trail_1 → Look at the trail · edric_trail_2 → Look at the trail · edric_trail_3 → Defeat Wolves ×6 · edric_trap → Speak with Edric Tamsworth → Give Edric Tamsworth a place in the camp
+**Steps:** Look over Edric's camp · edric_camp → Look at the trail · edric_trail_1 → Look at the trail · edric_trail_2 → Look at the trail · edric_trail_3 → Defeat Wolves ×6 · edric_trap → Speak with Edric Tamsworth → Give Edric Tamsworth a place in the camp → Make the Tanning Rack with Edric → Make the Armor Station with Edric
 
 **While waiting:** West, on the meadow. Then look at the ground.
 
@@ -172,7 +172,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Old:* Stamp it, beat it, smother it. Hay's forgiving if you're fast.
 - *Accept:* I'm going.  ·  *Decline:* In a while.
 
-**Steps:** Go to maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Defeat Goblins ×7 · maud_field → Speak with Maud Hollins → Give Maud Hollins a place in the camp
+**Steps:** Go to maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Put out a burning haystack · maud_field → Defeat Goblins ×7 · maud_field → Speak with Maud Hollins → Give Maud Hollins a place in the camp → Make the Cooking Station with Maud
 
 **While waiting:** The smoke's still there. The big meadow, south-west.
 
@@ -199,7 +199,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Old:* You need a smith. I've a stick.
 - *Accept:* I'll look into the mine.  ·  *Decline:* Not yet.
 
-**Steps:** Go to copper_mine → Defeat the Foreman ×1 · copper_mine → Unlock the cage · copper_mine → Speak with Tor Ashby → Give Tor Ashby a place in the camp
+**Steps:** Go to copper_mine → Defeat the Foreman ×1 · copper_mine → Unlock the cage · copper_mine → Speak with Tor Ashby → Give Tor Ashby a place in the camp → Make the Furnace with Tor
 
 **While waiting:** Still hammering. Good. Means he's alive.
 
@@ -207,7 +207,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 
 **Journal:** At night there is hammering in the old Copper Mine in the south. Tor Ashby the smith has been missing for three weeks.
 
-**Rewards:** 800 XP, 30 coins, iron_ore ×6, coal ×6, copper_ore ×6
+**Rewards:** 800 XP, 30 coins, iron_ore ×6, copper_ore ×6
 
 #### The Back Way  (level 7, `tale_back_way`)
 
@@ -325,7 +325,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Maud:* Then you go in again. And again. Until there's a girl standing in this yard.
 - *Accept:* I'll bring her.  ·  *Decline:* Not today, Maud.
 
-**Steps:** Speak with Wren → Walk with wren to hollow_edge → Speak with Wren → Give Wren a place in the camp
+**Steps:** Speak with Wren → Walk with wren to hollow_edge → Speak with Wren → Give Wren a place in the camp → Make the Alchemy Table with Wren
 
 **While waiting:** Is she here? I don't see her here.
 
@@ -557,7 +557,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
   *Wren:* You can't hurt him. He's an idea with legs. That's what Ingrith says.
 - *Accept:* By night, in Green Hollow.  ·  *Decline:* I don't chase ideas.
 
-**Steps:** Go to green_hollow → Wait for nightfall → Look at the shining tracks · green_hollow → Look at the shining tracks · green_hollow → Look at the shining tracks · green_hollow → Gather enchanting_stone ×1 → Speak with Ingrith → Give Ingrith a place in the camp
+**Steps:** Go to green_hollow → Wait for nightfall → Look at the shining tracks · green_hollow → Look at the shining tracks · green_hollow → Look at the shining tracks · green_hollow → Gather enchanting_stone ×1 → Speak with Ingrith → Give Ingrith a place in the camp → Make Ingrith's Enchanting Table
 
 **While waiting:** Green Hollow, at night. Look for clover that glows.
 
@@ -565,7 +565,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 73 qu
 
 **Journal:** Ingrith the rune-reader went to Green Hollow in the east to watch for a white stag, and stopped writing. His tracks shine at night. Follow them.
 
-**Rewards:** 1050 XP, 50 coins, crystal_shard ×6, ancient_fragment ×3
+**Rewards:** 1050 XP, 50 coins
 
 #### What Opens in the Dark  (level 2, `wren_moonflower`)
 

@@ -10,6 +10,7 @@
 - New places of the story (`QuestDefinition.SPOTS`): the waking stone 50 m from the camp, Edric's camp 99 m and his trap 160 m, Maud's field 161 m, the Copper Mine 183 m on foot, no foe over the quest's level on the way.
 - New: waves with cries, stacks that burn till put out, a riddle that begins anew, somebody poisoned to be led out in time, a camp that gathers round a fire, the Goblin Foreman.
 - Recipes say where what is missing is to be had (`ItemSources`).
+- Added the same day: after somebody moves in, the quest asks for their station to be made and put up (Bram: workbench, Joan: Builder's Bench, Edric: tanning rack and Armor Station, Maud: Cooking Station, Tor: furnace, Wren: Alchemy Table, Ingrith: Enchanting Table). They bring what is hard to find for it. Still nothing else to gather or make; the weapon station (iron ingots) is up to the player.
 - Old journeys: what was done then counts for the new quests, the helpers' tokens are in the backpack.
 - Simpler than the proposal: Chapter II reuses the graves, the visions and the stag. Aldous's bounties, Cuthbert's marks on the map, Grimble's trades and Rook's stashes are not built. New words have no voices yet. The private Content Bible still describes the old story.
 - Showcase part `oaths` plays the whole story through; the old parts of the Prologue and the chapters are gone.
