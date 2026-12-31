@@ -17,6 +17,8 @@ var _now: Dictionary = {}
 var _since: int = 0
 var _tween: Tween
 var _hushed: bool = false
+## While it says true, places found are not announced (the very beginning of a journey); they count all the same.
+var no_places: Callable
 var _busy: bool = false
 var _title: String = ""
 var _sub: String = ""
@@ -35,7 +37,10 @@ func setup(player: Player3D, rewards: ExperienceRewards) -> void:
 	player.second_wind.connect(func() -> void: announce("Second Wind", "Not yet"))
 	player.held_on.connect(func() -> void: announce("Unbroken", "It takes more than that"))
 	if rewards != null:
-		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY, false, true))
+		rewards.discovered.connect(func(place: String) -> void:
+			if no_places.is_valid() and no_places.call():
+				return
+			announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY, false, true))
 
 
 ## Is there something to read just now, or about to be?

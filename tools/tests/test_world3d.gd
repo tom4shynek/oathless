@@ -113,6 +113,7 @@ func _run() -> void:
 		_test_tips()
 		_test_announcer()
 		_test_taught()
+		_test_called_dawn()
 		await _test_sounds(world)
 		await _test_camp_music(world)
 		await _test_night_voices(world)
@@ -4208,6 +4209,51 @@ func _test_taught(_world: ForestWorld = null) -> void:
 	_check("story: who swears tells what can be made with them, once", heard == [["furnace", "weapon_station"]] and story.is_known("furnace"), str(heard))
 	_check("story: ... and in words", Story.made_with("furnace", true) == "Tor Ashby can make them with you", Story.made_with("furnace", true))
 	story.free()
+
+
+## The night he wakes up in gives way to the day once the wolves are gone; places found are not told of till then.
+func _test_called_dawn(_world: ForestWorld = null) -> void:
+	var clock: WorldClock = WorldClock.new()
+	var breaks: Array[int] = [0]
+	clock.daybreak.connect(func() -> void: breaks[0] += 1)
+	for from: float in [WorldClock.DEEP, 0.85, WorldClock.DUSK + 0.02]:
+		clock.time = from
+		clock._apply()
+		breaks[0] = 0
+		var dark: float = clock.darkness()
+		clock.break_day()
+		var jump: float = absf(clock.darkness() - dark)
+		var steepest: float = 0.0
+		var secs: float = 0.0
+		while clock.darkness() > 0.0 and secs < 120.0:
+			var was: float = clock.darkness()
+			clock._process(0.1)
+			secs += 0.1
+			steepest = maxf(steepest, absf(clock.darkness() - was))
+		_check("clock: a called dawn comes smoothly (from %.2f)" % from, jump < 0.01 and steepest < 0.01 and secs <= WorldClock.CALLED_DAWN + 1.0, "%.1f s, jump %.3f, step %.4f" % [secs, jump, steepest])
+	var at: float = clock.time
+	clock._process(1.0)
+	_check("clock: ... then the day goes at its own pace", is_equal_approx(clock.time - at, 1.0 / (WorldClock.DAY_MINUTES * 60.0)))
+	clock.time = 0.3
+	clock.break_day()
+	_check("clock: by day nothing happens", clock.time == 0.3)
+	clock.free()
+	var says: Announcer = Announcer.new()
+	root.add_child(says)
+	var who: Player3D = (load("res://scenes/player/player_3d.tscn") as PackedScene).instantiate()
+	root.add_child(who)
+	var rewards: ExperienceRewards = ExperienceRewards.new()
+	says.setup(who, rewards)
+	var early: Array[bool] = [true]
+	says.no_places = func() -> bool: return early[0]
+	rewards.discovered.emit("Still Pond")
+	var quiet: bool = not says.is_speaking()
+	early[0] = false
+	rewards.discovered.emit("Stone Spring")
+	_check("announcer: no places at the very beginning, then as ever", quiet and says._title == "Stone Spring", says._title)
+	says.free()
+	rewards.free()
+	who.free()
 
 
 func _test_settings(_world: ForestWorld = null) -> void:

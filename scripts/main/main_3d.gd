@@ -574,6 +574,10 @@ func _add_hud() -> void:
 				if next.giver != by_talk:  # (who asks for more himself says so in the same talk)
 					announcer.announce("The story goes on", "%s  ·  %s" % [next.lead_line(), next.giver_place()], false, true)
 				break)
+	announcer.no_places = func() -> bool: return story.enabled and quests.log.state("tale_stone") != "done"  # till the first talk with Bram
+	quests.log.completed.connect(func(q: QuestDefinition, _choice: String) -> void:
+		if q.id == "tale_stone" and story.enabled:  # the night he woke up in is over with the wolves
+			clock.break_day())
 	quests.talk.opened.connect(announcer.hush.bind(true))
 	quests.talk.closed.connect(announcer.hush.bind(false))
 	story.taught.connect(func(ids: PackedStringArray) -> void:
