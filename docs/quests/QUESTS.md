@@ -122,7 +122,7 @@ Written by `tools/quests/quest_docs.py` from `tools/quests/quest_plan.py`. 74 qu
 
 **While waiting:** Branches, stones, plant fiber. Then your two hands. Put it anywhere you like.
 
-**On hand-in:** A bench. Good. It even stands straight. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here.
+**On hand-in to Old Bram:** A bench. Good. It even stands straight. For a chest to keep it all in, come to me. And there are people out there who won't last the winter alone. One of them I can hear from here.
 
 **Journal:** Bram says a camp starts with a bench. It can be made by hand, out of what lies about the homestead.
 

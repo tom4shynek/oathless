@@ -416,6 +416,8 @@ func _add_saver() -> void:
 	saver.restore(SaveGames.header, SaveGames.state)
 	if story.from_before_oaths:
 		quests.adopt()
+	if fresh:
+		world_map.kept_size = WorldMap.FIRST
 	collections.catch_up(quests.log)
 	finds.catch_up()
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
@@ -561,17 +563,31 @@ func _add_hud() -> void:
 	quest_tracker.offset_top = minimap.offset_bottom + 64.0
 	quest_tracker.setup(quests.log)
 	quests.told.connect(func(what: String, q: QuestDefinition) -> void:
-		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name)
+		if what == "accepted":
+			announcer.announce("Quest Accepted", q.display_name)
+			return
+		var by_talk: String = quests.talk.npc.id if quests.talk.is_open and quests.talk.npc != null else ""
+		if by_talk == "":  # handed over in a talk, the reward was seen there
+			announcer.announce("Quest Complete", q.display_name, false, true)
 		for next: QuestDefinition in quests.log.leads():  # the story leads on at once
-			if what == "completed" and next.befores().has(q.id):
-				announcer.announce("The story goes on", "%s  ·  %s" % [next.lead_line(), next.giver_place()])
+			if next.befores().has(q.id):
+				if next.giver != by_talk:  # (who asks for more himself says so in the same talk)
+					announcer.announce("The story goes on", "%s  ·  %s" % [next.lead_line(), next.giver_place()], false, true)
 				break)
+	quests.talk.opened.connect(announcer.hush.bind(true))
+	quests.talk.closed.connect(announcer.hush.bind(false))
+	story.taught.connect(func(ids: PackedStringArray) -> void:
+		if Story.BY_HAND.has(ids[0]):  # (the quest and the tip card say it)
+			return
+		var names: String = ", ".join(Array(ids).map(func(id: String) -> String: return StationDefinition.load_all()[id].display_name))
+		announcer.announce.call_deferred("New recipe%s: %s" % ["s" if ids.size() > 1 else "", names], Story.made_with(ids[0], ids.size() > 1)))  # after who it is from
 	quests.read.connect(func(title: String, words: String) -> void: announcer.announce(title, words, true))
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
 	story.swore.connect(func(n: String) -> void:
 		var who: NpcDefinition = NpcDefinition.by_id(n)
 		(func() -> void:  # (their token is in the backpack, or they stay where they are, a moment later)
-			announcer.announce("%s stands by you" % who.display_name, "%s has sworn to keep your camp" % who.display_name.get_slice(" ", 0) if story.place_of(n).is_empty() else "The light will not go out")).call_deferred())
+			if story.place_of(n).is_empty():  # not who stays where he stands all the time (Bram)
+				announcer.announce("%s stands by you" % who.display_name, "%s has sworn to keep your camp" % who.display_name.get_slice(" ", 0))).call_deferred())
 	var card: TipCard = TipCard.new()
 	card.name = "TipCard"
 	$HUD.add_child(card)

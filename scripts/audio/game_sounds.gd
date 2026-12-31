@@ -289,7 +289,7 @@ func _hear_story() -> void:
 	main.quests.used.connect(func(target: String, reads: bool, at: Vector3) -> void:
 		var id: String = sounds.bank.of_thing(target)
 		SoundPlayer.at(id if id != "" else "page_read" if reads else "drop_land", at))
-	main.story.taught.connect(func(_id: String) -> void: SoundPlayer.tell("recipe_new"))
+	main.story.taught.connect(func(_ids: PackedStringArray) -> void: SoundPlayer.tell("recipe_new"))
 	main.rewards.discovered.connect(func(_p: String) -> void: SoundPlayer.tell("discover"))
 	main.collections.set_done.connect(func(_s: CollectionSet) -> void: SoundPlayer.tell("collection_done"))
 	main.waystone.started.connect(func() -> void: SoundPlayer.at("waystone_gather", main.player.global_position))

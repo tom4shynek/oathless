@@ -2,12 +2,21 @@ class_name Announcer
 extends Control
 ## Great moments in the upper middle of the screen, one after another: a new
 ## level, a place found for the first time, the second wind.
+## They wait while somebody talks (`hush()`), and when several come together the small ones give way: never a pile of them.
 
 signal shown(title: String)
 
 const STAY: float = 2.6
+## So many may wait; over that the minor ones are left out.
+const MOST: int = 2
+## One that a talk cut off sooner than this is said again after it.
+const READ: float = 1.4
 
-var _queue: Array[PackedStringArray] = []
+var _queue: Array[Dictionary] = []  # {title, sub, minor}
+var _now: Dictionary = {}
+var _since: int = 0
+var _tween: Tween
+var _hushed: bool = false
 var _busy: bool = false
 var _title: String = ""
 var _sub: String = ""
@@ -26,34 +35,56 @@ func setup(player: Player3D, rewards: ExperienceRewards) -> void:
 	player.second_wind.connect(func() -> void: announce("Second Wind", "Not yet"))
 	player.held_on.connect(func() -> void: announce("Unbroken", "It takes more than that"))
 	if rewards != null:
-		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY))
+		rewards.discovered.connect(func(place: String) -> void: announce(place, "Discovered  ·  +%d XP" % ExperienceRewards.DISCOVERY, false, true))
 
 
 ## Is there something to read just now, or about to be?
 func is_speaking() -> bool:
-	return _busy
+	return _busy or not _queue.is_empty()
 
 
-## `at_once` = before all that wait (a cry in a fight, words just read).
-func announce(title: String, sub: String = "", at_once: bool = false) -> void:
+## Somebody talks: whatever there is to say waits till they are done.
+func hush(on: bool) -> void:
+	_hushed = on
+	if on and _busy:
+		_tween.kill()
+		modulate.a = 0.0
+		_busy = false
+		if Time.get_ticks_msec() - _since < READ * 1000.0:
+			_queue.push_front(_now)
+	elif not on and not _busy:
+		_next()
+
+
+## `at_once` = before all that wait (a cry in a fight, words just read); `minor` = left out when more important ones wait.
+func announce(title: String, sub: String = "", at_once: bool = false, minor: bool = false) -> void:
+	var what: Dictionary = {"title": title, "sub": sub, "minor": minor}
 	if at_once:
-		_queue.push_front(PackedStringArray([title, sub]))
+		_queue.push_front(what)
 	else:
-		_queue.append(PackedStringArray([title, sub]))
-	if not _busy:
+		_queue.append(what)
+	if not _busy and not _hushed:
 		_next()
 
 
 func _next() -> void:
-	if _queue.is_empty():
+	var i: int = 0
+	while _queue.size() > MOST and i < _queue.size():
+		if _queue[i]["minor"]:
+			_queue.remove_at(i)
+		else:
+			i += 1
+	if _queue.is_empty() or _hushed:
 		_busy = false
 		return
 	_busy = true
-	var what: PackedStringArray = _queue.pop_front()
-	_title = what[0]
-	_sub = what[1]
+	_now = _queue.pop_front()
+	_title = _now["title"]
+	_sub = _now["sub"]
+	_since = Time.get_ticks_msec()
 	shown.emit(_title)
 	var tw: Tween = create_tween()
+	_tween = tw
 	tw.tween_property(self, "modulate:a", 1.0, 0.35)
 	tw.parallel().tween_method(func(v: float) -> void:
 		_spread = v

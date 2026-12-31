@@ -49,7 +49,7 @@ MAIN = {
     ),
     # The first thing made by hand: the Crafting page.
     "tale_bench": dict(
-        giver="bram", name="The First Bench", level=1, kind="Prologue", main=True, chain="tale_stone",
+        giver="bram", name="The First Bench", level=1, kind="Prologue", main=True, chain="tale_stone", receiver="bram",
         objectives=[("station", "workbench", {"label": "Make a Workbench by hand"})],
         rewards=dict(xp=60, coin=5),
         offer=T("Now. You've a sword and a fire. That's a fight, not a home.",

@@ -83,6 +83,8 @@ func _run() -> void:
 		_test_pause()
 		_test_settings()
 		_test_tips()
+		_test_announcer()
+		_test_taught()
 		await _test_sounds(world)
 		await _test_camp_music(world)
 		await _test_night_voices(world)
@@ -4128,6 +4130,58 @@ func _test_tips(_world: ForestWorld = null) -> void:
 	GameSettings.put(&"tips", before, false)
 
 
+## The great announcements: they wait for a talk to end, and a pile of them loses its small ones.
+func _test_announcer(_world: ForestWorld = null) -> void:
+	var says: Announcer = Announcer.new()
+	root.add_child(says)
+	var said: Array[String] = []
+	says.shown.connect(func(title: String) -> void: said.append(title))
+	var pass_by: Callable = func() -> void:  # the one on the screen is over
+		says._tween.kill()
+		says._next()
+	says.hush(true)
+	says.announce("Level 2")
+	says.announce("Quest Complete", "", false, true)
+	says.announce("The story goes on", "", false, true)
+	says.announce("Quest Accepted")
+	_check("announcer: silent while somebody talks", said.is_empty() and says.is_speaking())
+	says.hush(false)
+	for i: int in 4:
+		if says._busy:
+			pass_by.call()
+	_check("announcer: of a pile only what matters is said, in its order", said == ["Level 2", "Quest Accepted"] and not says.is_speaking(), str(said))
+	said.clear()
+	says.announce("Quest Complete", "", false, true)
+	pass_by.call()
+	_check("announcer: a small one alone is said", said == ["Quest Complete"], str(said))
+	said.clear()
+	for w: String in ["a", "b", "c", "d"]:
+		says.announce(w)
+	for i: int in 4:
+		pass_by.call()
+	_check("announcer: nothing important is ever left out", said == ["a", "b", "c", "d"], str(said))
+	said.clear()
+	says.announce("Night falls")
+	says.hush(true)
+	says.hush(false)
+	_check("announcer: cut off by a talk at once, it is said again after it", said == ["Night falls", "Night falls"], str(said))
+	says.free()
+
+
+## Whoever swears teaches their stations, and that is said once.
+func _test_taught(_world: ForestWorld = null) -> void:
+	var story: Story = Story.new()
+	story.enabled = true
+	var heard: Array = []
+	story.taught.connect(func(ids: PackedStringArray) -> void: heard.append(Array(ids)))
+	story.swear("tor")
+	story.swear("tor")
+	story.swear("bram")
+	_check("story: who swears tells what can be made with them, once", heard == [["furnace", "weapon_station"]] and story.is_known("furnace"), str(heard))
+	_check("story: ... and in words", Story.made_with("furnace", true) == "Tor Ashby can make them with you", Story.made_with("furnace", true))
+	story.free()
+
+
 func _test_settings(_world: ForestWorld = null) -> void:
 	var said: Array[StringName] = []
 	var hear: Callable = func(id: StringName) -> void: said.append(id)
@@ -4927,6 +4981,13 @@ func _test_story(world: ForestWorld) -> void:
 	qw._on_answered("accept")
 	_check("Bram swears and simply stays where he stands; next the workbench", story.sworn.has("bram") and not player.inventory.has("oath_bram") and not story.place_of("bram").is_empty()
 		and bram.visible and bram.global_position.distance_to(stood) < 0.1 and QuestDefinition.in_camp.has("bram") and log.state("tale_bench") == "active" and bench.objectives[0]["target"] == "workbench")
+	log.station_built("workbench")
+	var bench_waits: bool = log.state("tale_bench") == "ready" and log.state("tale_joan") == ""
+	qw.begin_talk(bram)
+	qw._on_answered("tale_bench")
+	qw._on_answered("bye")
+	_check("the bench made, he is told of it before he goes on to Joan", bench_waits and log.state("tale_bench") == "done" and qw._page == "offer" and qw._quest.id == "tale_joan")
+	qw._on_answered("decline")
 	base.remove(story.place_of("bram"))
 	story.sworn.erase("bram")
 	log.quests.erase("tale_bench")

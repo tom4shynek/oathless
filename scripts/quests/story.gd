@@ -11,8 +11,8 @@ extends Node
 
 signal station_built(id: String)
 signal changed
-## He may make this station from now on.
-signal taught(id: String)
+## He may make these stations from now on (one a quest asked for, or what somebody who swore makes with him).
+signal taught(ids: PackedStringArray)
 ## Somebody gave him their oath.
 signal swore(npc: String)
 
@@ -108,9 +108,14 @@ func swear(npc: String) -> void:
 	if sworn.has(npc):
 		return
 	sworn[npc] = true
+	var fresh: PackedStringArray = []
 	for id: String in NpcDefinition.by_id(npc).teaches:
+		if StationDefinition.load_all().has(id) and not is_known(id):
+			fresh.append(id)
 		known[id] = true
 	swore.emit(npc)
+	if not fresh.is_empty():
+		taught.emit(fresh)
 	changed.emit()
 
 
@@ -141,19 +146,15 @@ func teach(ids: Array[String]) -> void:
 			continue
 		known[id] = true
 		if not built.has(id):
-			var def: StationDefinition = StationDefinition.load_all()[id]
-			tell.call("New recipe: " + def.display_name, _made_with(id))
-			taught.emit(id)
+			taught.emit(PackedStringArray([id]))
 		changed.emit()
 
 
 ## Who can make this station with him, in words.
-static func _made_with(id: String) -> String:
-	if BY_HAND.has(id):
-		return "You can make it with your own hands"
+static func made_with(id: String, several: bool = false) -> String:
 	for n: NpcDefinition in NpcDefinition.of_camp():
 		if n.teaches.has(id):
-			return "%s can make it with you" % n.display_name
+			return "%s can make %s with you" % [n.display_name, "them" if several else "it"]
 	return "It can be made at the Workbench"
 
 

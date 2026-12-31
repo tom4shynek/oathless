@@ -15,6 +15,8 @@ const MIN_VIEW: float = 50.0
 ## The whole world on it: the forest and the Gloamfields side by side (m across; its height is the shorter side).
 const WIDTH: float = ForestTerrain.EAST + ForestTerrain.WIDE
 const MOST: float = ForestTerrain.DEEP
+## A new journey opens it so near (m): the camp, the land round it and the first goals; then as he leaves it.
+const FIRST: float = 180.0
 ## One step of the + / − keys and buttons.
 const STEP: float = 0.72
 

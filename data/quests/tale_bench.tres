@@ -12,6 +12,7 @@ level = 1
 area = "Prologue"
 after = "tale_stone"
 needs = ""
+receiver = "bram"
 objectives = Array[Dictionary]([{"kind": "station", "target": "workbench", "count": 1, "place": "", "model": "", "label": "Make a Workbench by hand"}])
 xp = 60
 coins = 5
