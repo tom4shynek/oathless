@@ -33,6 +33,7 @@ const STAND_IN: Dictionary = {"quest_bundle_01": "camp_stuff_01", "quest_box_01"
 ## A tracked kill step shows the nearest of its foes on the maps: this many, within this far.
 const HUNT_SHOWN: int = 4
 const HUNT_REACH: float = 80.0
+const SQUARE: float = 8.0
 
 var world: ForestWorld
 var player: Player3D
@@ -57,6 +58,9 @@ var _talking: NpcActor3D
 var _page: String = ""
 var _quest: QuestDefinition
 var _tick: float = 0.0
+## The world's obstacles by squares of SQUARE m (their numbers), and how many are sorted in.
+var _squares: Dictionary[Vector2i, PackedInt32Array] = {}
+var _squared: int = 0
 var _strayed: Dictionary[String, bool] = {}
 ## Where each of the camp's people was last put: person -> [Vector3, yaw] ([] = nowhere).
 var _stood: Dictionary[String, Array] = {}
@@ -227,16 +231,29 @@ func _front(n: NpcDefinition) -> Vector2:
 func free_spot(p: Vector2, room: float) -> Vector2:
 	for k: int in 300:
 		var q: Vector2 = p + Vector2.from_angle(k * 2.4) * (k * 0.15)
-		if not world.is_walkable(q.x, q.y):
-			continue
-		var free: bool = true
-		for o: Vector3 in world.scatter.obstacles:
-			if absf(o.x - q.x) < room + 4.0 and absf(o.y - q.y) < room + 4.0 and Vector2(o.x, o.y).distance_to(q) < o.z + room:
-				free = false
-				break
-		if free:
+		if world.is_walkable(q.x, q.y) and _is_free(q, room):
 			return q
 	return p
+
+
+## Does nothing solid stand within `room` of `q`? Looks only at the squares round it: this is asked every half a second,
+## and the world has 150 000 obstacles.
+func _is_free(q: Vector2, room: float) -> bool:
+	var all: Array[Vector3] = world.scatter.obstacles
+	while _squared < all.size():  # those added since (a chest of something that happens) too
+		var c: Vector2i = Vector2i(floori(all[_squared].x / SQUARE), floori(all[_squared].y / SQUARE))
+		if not _squares.has(c):
+			_squares[c] = PackedInt32Array()
+		_squares[c].append(_squared)
+		_squared += 1
+	var reach: float = room + 4.0
+	for x: int in range(floori((q.x - reach) / SQUARE), floori((q.x + reach) / SQUARE) + 1):
+		for y: int in range(floori((q.y - reach) / SQUARE), floori((q.y + reach) / SQUARE) + 1):
+			for i: int in _squares.get(Vector2i(x, y), PackedInt32Array()):
+				var o: Vector3 = all[i]
+				if absf(o.x - q.x) < reach and absf(o.y - q.y) < reach and Vector2(o.x, o.y).distance_to(q) < o.z + room:
+					return false
+	return true
 
 
 func _ground(p: Vector2) -> Vector3:

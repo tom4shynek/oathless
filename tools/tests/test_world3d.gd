@@ -17,6 +17,34 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Free ground is found by the squares round it: it must be what a look at every obstacle finds, those added later too.
+func _check_free_spots(qw: QuestWorld3D, world: ForestWorld) -> void:
+	var all: Array[Vector3] = world.scatter.obstacles
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	var wrong: int = 0
+	for i: int in 40:
+		var o: Vector3 = all[rng.randi() % all.size()]
+		var p: Vector2 = Vector2(o.x, o.y) + Vector2(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0))
+		var room: float = [0.4, 0.6, 0.9, 1.4][i % 4]
+		var free: bool = not all.any(func(b: Vector3) -> bool: return absf(b.x - p.x) < room + 4.0 and absf(b.y - p.y) < room + 4.0 and Vector2(b.x, b.y).distance_to(p) < b.z + room)
+		if qw._is_free(p, room) != free:
+			wrong += 1
+	_check("free ground: the squares say what every obstacle says", wrong == 0, str(wrong))
+	var spot: Vector2 = qw.free_spot(ForestTerrain.CLEARING_C, 0.9)
+	all.append(Vector3(spot.x, spot.y, 0.5))
+	_check("free ground: what was put there since is seen", not qw._is_free(spot, 0.9))
+	all.pop_back()
+	qw._squares.clear()
+	qw._squared = 0
+	qw._refresh_all()
+	var t0: int = Time.get_ticks_usec()
+	for i: int in 5:
+		qw._refresh_all()
+	var ms: float = (Time.get_ticks_usec() - t0) / 5000.0
+	_check("what the quests do every half a second is no hitch", ms < 25.0, "%.1f ms" % ms)
+
+
 func _run() -> void:
 	print("WORLD 3D TEST")
 	SaveGames.folder = "user://test_saves"  # never the player's own
@@ -5192,6 +5220,7 @@ func _test_oaths(world: ForestWorld, story: Story, base: BaseBuilder, qw: QuestW
 	story._keep_tokens()
 	story._keep_tokens()
 	_check("an oath can't be lost: thrown away, it is there again, once", bag.get_amount("oath_edric") == 1)
+	_check_free_spots(qw, world)
 	var at: Vector2 = qw.free_spot(ForestTerrain.CLEARING_C + Vector2(-3.0, -2.0), 0.9)
 	qw.player.global_position = Vector3(at.x, world.height_at(at.x, at.y), at.y + 3.0)
 	await physics_frame

@@ -1,6 +1,13 @@
 # OATHLESS – Development Log
 
 
+## 2026-12-31 – The hitch every half a second is gone (branch `new-questing`)
+
+- Since the quest rework the game stood still for about 160 ms twice a second: `QuestWorld3D` looks where the camp's people are to stand, and `free_spot` went through all 151 000 obstacles of the world for every place it tried. It now looks only at the 8 m squares round it (`_is_free`) and finds the very same places.
+- Measured on the M1 with a journey of today: that work 162 → 1.1 ms; standing still the slowest frame 190 → 42 ms, the usual one stays 31 ms.
+- Anything that runs on a timer must not walk through `scatter.obstacles`. Tests: `_check_free_spots`.
+
+
 ## 2026-12-30 – The quest rework: oaths (branch `new-questing`)
 
 - The main story is written anew: 14 quests instead of 31 (`tools/quests/main_story.py`). Each is a small adventure that ends with somebody new in the camp; nobody asks to gather, build or make things any more, and quests end by themselves.
