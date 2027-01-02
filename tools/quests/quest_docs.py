@@ -84,7 +84,7 @@ def npcs_md():
     for nid, n in Q.NPCS.items():
         home, off = n["home"]
         md += ["## %s – %s" % (n["name"], n["title"]), "", "![%s](npc_%s.jpg)" % (n["name"], nid), "",
-               "- **Lives:** %s (%+.0f, %+.0f m)" % (home, off[0], off[1]), "- **Model:** `%s`" % n["model"], "- **Look:** %s" % n["look"], "- **Voice:** %s" % n["voice"],
+               ("- **Lives:** on the roads, met now and then" if n.get("trades") else "- **Lives:** %s (%+.0f, %+.0f m)" % (home, off[0], off[1])), "- **Model:** `%s`" % n["model"], "- **Look:** %s" % n["look"], "- **Voice:** %s" % n["voice"],
                "- **Greeting:** *%s*" % n["greeting"], "- **In passing:** " + " · ".join("*%s*" % s for s in n["idle"]),
                "- **Quests:** " + ", ".join("%s (lv %d)" % (Q.QUESTS[q]["name"], Q.QUESTS[q]["level"]) for q in n["quests"]), ""]
     return "\n".join(md) + "\n"

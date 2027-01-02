@@ -4829,19 +4829,54 @@ func _test_quest_world(world: ForestWorld) -> void:
 	var rounds: MerchantRounds = MerchantRounds.new()
 	root.add_child(rounds)
 	rounds.setup(qw, player, trader)
-	rounds.stand(0)
-	var close: float = rounds.actor.global_position.distance_to(world.spawn_point())
-	var lost: PackedStringArray = []
-	for d: int in trader.stops.size():
-		var spot: Vector2 = rounds.spot_of(rounds.stop_of(d))
-		if not world.is_walkable(spot.x, spot.y) or spot.distance_to(QuestDefinition.spot(world, rounds.stop_of(d))) > 45.0:
-			lost.append(rounds.stop_of(d))
-	_check("the wandering merchant is near home from the first day, and every stop of his is free ground", close < 60.0 and lost.is_empty() and qw.mark_of(trader) == "trade", "%.0f m, %s" % [close, ", ".join(lost)])
-	rounds.set_out(1)
-	player.global_position = rounds.actor.global_position + Vector3(200, 0, 0)
-	rounds._process(0.1)
-	_check("... and is at the next stop once out of sight", Vector2(rounds.actor.global_position.x, rounds.actor.global_position.z).distance_to(rounds.spot_of(trader.stops[1])) < 1.0)
-	rounds.stand(0)
+	_check("the wandering merchant is nowhere at first, not at home either", not rounds.actor.visible and not qw.pins().any(func(p: Array) -> bool: return p[1] == "trade"))
+	var was_at: Vector3 = player.global_position
+	var came: Array[int] = [0, 0]
+	var wrong: PackedStringArray = []
+	var on_roads: Array[Vector2] = []
+	for road: PackedVector2Array in world.terrain.paths + world.terrain.east.paths:
+		for k: int in [road.size() / 4, road.size() / 2]:
+			on_roads.append(road[k])
+	for me: Vector2 in on_roads:
+		player.global_position = Vector3(me.x, 0, me.y)
+		came[1] += 1
+		if not rounds.appear_now():
+			continue
+		came[0] += 1
+		var him: Vector2 = Vector2(rounds.actor.global_position.x, rounds.actor.global_position.z)
+		var off_road: float = INF
+		for road: PackedVector2Array in world.terrain.paths + world.terrain.east.paths:
+			for k: int in range(1, road.size()):
+				off_road = minf(off_road, Geometry2D.get_closest_point_to_segment(him, road[k - 1], road[k]).distance_to(him))
+		if off_road > 0.5 or him.distance_to(me) < 44.0 or him.distance_to(me) > 81.0 or not rounds.fits(him) or him.distance_to(ForestTerrain.CLEARING_C) < 45.0:
+			wrong.append(str(him))
+		for k: int in 600:  # a minute of his way
+			rounds._process(0.1)
+			him = Vector2(rounds.actor.global_position.x, rounds.actor.global_position.z)
+			if rounds.about and (WorldPlaces.at(him, 0.0, true) != "" or him.distance_to(ForestTerrain.CLEARING_C) < 38.0):
+				wrong.append("walks into %s" % him)
+				break
+		rounds._go_away()
+	_check("the merchant comes along the roads, never into a place or the camp", came[0] > came[1] / 2 and wrong.is_empty(), "%d of %d, %s" % [came[0], came[1], ", ".join(wrong)])
+	for me: Vector2 in on_roads:
+		player.global_position = Vector3(me.x, 0, me.y)
+		if rounds.appear_now():
+			break
+	qw._refresh_all()
+	var signed: bool = rounds.actor.visible and qw.mark_of(trader) == "trade" and qw.pins().any(func(p: Array) -> bool: return p[1] == "trade")
+	player.global_position = rounds.actor.global_position + Vector3(5, 0, 0)
+	rounds._here = 0.0
+	var stands: Vector3 = rounds.actor.global_position
+	rounds._process(0.5)
+	var waits: bool = rounds.about and rounds.actor.global_position == stands
+	player.global_position = stands + Vector3(70, 0, 0)
+	rounds._process(0.5)
+	qw._refresh_all()
+	_check("... he waits for who comes to him and is gone once nobody sees him, for a good while", signed and waits and not rounds.about and not rounds.actor.visible and rounds.rest == MerchantRounds.REST, "%s %s" % [signed, waits])
+	rounds.allowed = func() -> bool: return false
+	rounds._process(100.0)
+	_check("... and not before he may", rounds.rest == MerchantRounds.REST)
+	player.global_position = was_at
 	rounds.queue_free()
 	_check("quest givers stand on free ground at home", qw.actors.size() >= 16 and far.is_empty(), ", ".join(far))
 	var ghosts: Array = qw.actors.values().filter(func(a: NpcActor3D) -> bool: return a.npc.ghost)

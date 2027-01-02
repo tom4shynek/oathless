@@ -12,7 +12,6 @@ offset = Vector2(15.0, 13.0)
 model = "npc_silas"
 scale = 1.0
 trades = true
-stops = PackedStringArray("homestead", "farm", "road", "homestead", "lake_cabin", "elder_oak", "homestead", "south_farm", "beacon_tower", "homestead", "trapper_cabin", "old_stones")
 look = "Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern."
 voice = "Warm, unhurried, a showman; swears every word is true and winks when it is not."
 greeting = "Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly."

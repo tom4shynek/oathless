@@ -123,8 +123,7 @@ NPCS = {
     # The wandering merchant: no quests, he sells looks for coins from the first day (scripts/cosmetics/merchant_3d.gd).
     "silas": dict(
         name="Silas Wick", title="Wandering merchant", home=("homestead", (15.0, 13.0)), model="npc_silas", trades=True,
-        # a stop for every day, over and over; near home every third
-        stops=["homestead", "farm", "road", "homestead", "lake_cabin", "elder_oak", "homestead", "south_farm", "beacon_tower", "homestead", "trapper_cabin", "old_stones"],
+        # he is nowhere but on the roads, now and then (MerchantRounds)
         look="Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern.",
         voice="Warm, unhurried, a showman; swears every word is true and winks when it is not.",
         greeting="Light for sale! Masks, wings, a moon or two. Come closer, it does not burn. Mostly.",
