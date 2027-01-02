@@ -114,7 +114,7 @@ Written by `tools/quests/quest_docs.py`. Pictures: `npc_<id>.jpg` (close), `npc_
 
 ![Silas Wick](npc_silas.jpg)
 
-- **Lives:** homestead (+15, +13 m)
+- **Lives:** on the roads, met now and then
 - **Model:** `npc_silas`
 - **Look:** Forty, dark-skinned, long black hair, a full beard, a plum-coloured wide hat, a green coat, a pack taller than he is and a lantern.
 - **Voice:** Warm, unhurried, a showman; swears every word is true and winks when it is not.

@@ -170,7 +170,7 @@ def npc(nid, n):
     if n.get("at_door"):
         out += "at_door = true\n"
     if n.get("trades"):
-        out += "trades = true\nstops = %s\n" % arr(n["stops"])
+        out += "trades = true\n"
     if n.get("oath"):
         out += "oath = %s\nteaches = %s\ntalk = %s\n" % (s(n["oath"]), arr(n["teaches"]), arr(n["talk"]))
     if nid == "lantern_man":

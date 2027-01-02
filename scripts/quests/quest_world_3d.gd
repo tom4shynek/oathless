@@ -45,6 +45,8 @@ var story: Story
 var stag: SpiritStag3D
 var talk: DialogueWindow
 var actors: Dictionary[String, NpcActor3D] = {}
+## Who is nowhere just now though he has a home (the merchant between two visits, MerchantRounds).
+var away: Dictionary[String, bool] = {}
 ## "<quest id>|<step>" -> {node, target, kind, label, pos}
 var things: Dictionary = {}
 ## What stands about since a quest of the story (its `dressing`): "<quest id>|<n>" -> node.
@@ -394,7 +396,7 @@ func _refresh_all() -> void:
 	var night: bool = clock != null and clock.is_night()
 	for id: String in actors:
 		var a: NpcActor3D = actors[id]
-		a.visible = (not a.npc.ghost or night or _ghost_wanted(id)) and (not _met_one_by_one(a.npc) or not (_stood.get(id, []) as Array).is_empty())
+		a.visible = not away.has(id) and (not a.npc.ghost or night or _ghost_wanted(id)) and (not _met_one_by_one(a.npc) or not (_stood.get(id, []) as Array).is_empty())
 		var m: Array = _mark(a.npc)
 		a.marker.main = m[1]
 		a.marker.kind = m[0]

@@ -14,6 +14,11 @@ static func _shot(s: Showcase, name: String, seconds: float = 0.7) -> void:
 static func run(s: Showcase) -> void:
 	var w: Wardrobe = s.player.wardrobe
 	var silas: NpcActor3D = s.main.rounds.actor
+	var road: PackedVector2Array = s.world.terrain.paths[0]
+	for k: int in range(road.size() / 3, road.size()):  # he comes along the road
+		s.player.global_position = s.main.quests._ground(road[k])
+		if s.main.rounds.appear_now():
+			break
 	var at: Vector2 = Vector2(silas.global_position.x, silas.global_position.z)
 	await s._go(at + Vector2(1.2, 2.0), 11.0)
 	await _shot(s, "merchant", 2.0)

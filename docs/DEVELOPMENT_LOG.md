@@ -1,6 +1,12 @@
 # OATHLESS – Development Log
 
 
+## 2027-01-02 – The wandering merchant wanders
+
+- Silas Wick no more stands at a stop a day (often the homestead): he comes along a road 45–80 m from the player now and then, as the White Stag does (`MerchantRounds`): about once in a quarter of an hour, for four minutes or as long as somebody is near. He walks along the road, stops for who comes to him, and goes only unseen. Never into a great place, near the homestead, a goblin camp or anything the player built; in both lands; not before Bram's wolves.
+- His wares still change every day. `stops` are gone from the people's data.
+
+
 ## 2027-01-02 – New people (branch `new-questing`)
 
 - All 18 people have new models: bodies and proportions from Meshy (made from our own pictures, `archive/hero_adventurer/meshy_people/`), on them clothes made the way of our sets, calmer faces and hair of our locks (`ours.py`, `wardrobe.py`). Each keeps an outfit of their own. Grimble stays the forest goblin he was, like the other goblins.

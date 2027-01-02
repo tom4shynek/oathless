@@ -385,16 +385,13 @@ func _add_life() -> void:
 	waystone.refused.connect(func() -> void: events.tell.call("The Waystone", "The old stone does not know you yet."))
 
 
-## The merchant stands at today's stop with today's wares; an old journey hears once what it was given.
+## The merchant has other wares every day and comes along the roads now and then; an old journey hears once what it was given.
 func _begin_trade() -> void:
 	stall.open_day(clock.day)
-	rounds.stand(clock.day)
-	clock.new_day.connect(func(day: int) -> void:
-		stall.open_day(day)
-		rounds.set_out(day))
-	rounds.moved.connect(func(_where: String) -> void:
-		if stall.met:
-			announcer.announce("Silas Wick moves on", "Today he trades at %s" % rounds.place()))
+	clock.new_day.connect(stall.open_day)
+	rounds.goblins = enemies
+	rounds.allowed = func() -> bool: return not story.enabled or quests.log.state("tale_stone") == "done"
+	rounds.appeared.connect(func() -> void: announcer.announce("Silas Wick is on the road", "His lantern sways between the trees, not far from here"))
 	if finds.caught > 0:
 		announcer.announce("Your deeds have a look now", "%d looks wait in your Cosmetics (I)" % finds.caught)
 
@@ -409,7 +406,7 @@ func _add_saver() -> void:
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
 		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "threshing": threshing, "stag": stag, "explored": explored, "building": base,
-		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "player": player,  # (what a set gives for good comes before the player's health)
+		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "rounds": rounds, "player": player,  # (what a set gives for good comes before the player's health)
 		"quests": quests, "clock": clock, "story": story, "map": world_map, "tips": tips}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()

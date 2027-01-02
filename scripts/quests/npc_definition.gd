@@ -23,9 +23,8 @@ extends Resource
 @export var greeting: String = ""
 ## Said in passing, now and then, when the player walks by.
 @export var idle_lines: PackedStringArray = []
-## Sells for coins (Merchant3D, ShopWindow), and where he is day by day.
+## Sells for coins (ShopWindow) and is met on the roads (MerchantRounds).
 @export var trades: bool = false
-@export var stops: PackedStringArray = []
 ## One of the camp's people: what the token that gives them a place there is called ("Smith's Oath"; item and piece `oath_<id>`), "" = stays at home.
 @export var oath: String = ""
 ## Crafting stations made with them (their "Craft": data/crafting/npc_<id>.tres).
