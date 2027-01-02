@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raw_meat.tres" id="i_raw_meat"]
+[ext_resource type="Resource" path="res://data/items/bull_horn.tres" id="i_bull_horn"]
+[ext_resource type="Resource" path="res://data/items/animal_hide.tres" id="i_animal_hide"]
+[ext_resource type="Resource" path="res://data/items/tallow.tres" id="i_tallow"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_raw_meat")
+min_amount = 2
+max_amount = 4
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_bull_horn")
+min_amount = 1
+max_amount = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_animal_hide")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_tallow")
+min_amount = 1
+max_amount = 2
+chance = 0.6
+
+[resource]
+script = ExtResource("1_def")
+id = "bramble_bull"
+display_name = "Bramble Bull"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/bramble_bull.gltf"
+max_health_3d = 59
+body_radius_3d = 0.62
+height_3d = 1.9
+body_length_3d = 0.8
+poise_3d = 0.75
+aggro_radius_3d = 9.0
+wander_speed_3d = 0.84
+chase_speed_3d = 4.9
+walk_anim_speed_3d = 0.67
+run_anim_speed_3d = 4.9
+attack_range_3d = 2.4
+attack_damage_3d = 8
+attack_time_3d = 1.15
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.4
+leash_radius_3d = 28.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])

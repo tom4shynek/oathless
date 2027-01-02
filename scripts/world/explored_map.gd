@@ -8,7 +8,7 @@ extends Node
 signal grown
 
 const CELL: float = 4.0
-const CELLS: int = int(ForestTerrain.SIZE / CELL)
+const CELLS: int = int((ForestTerrain.EAST + ForestTerrain.WIDE) / CELL)
 const ROWS: int = int(ForestTerrain.DEEP / CELL)
 const CORNER: Vector2 = Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP)
 ## He knows the land this far round him (m); marks and names appear a little nearer.
@@ -93,15 +93,21 @@ func save_state() -> Dictionary:
 	return {"cells": CELLS, "rows": ROWS, "near": Marshalls.raw_to_base64(_near.compress(FileAccess.COMPRESSION_ZSTD))}
 
 
-## The world has grown to the north since the first journeys: their map belongs at the southern end.
+## The world has grown to the north since the first journeys, and then to the east: their map belongs in the south-west.
 func load_state(state: Dictionary) -> void:
 	var rows: int = int(state.get("rows", state.get("cells", 0)))
-	if int(state.get("cells", 0)) != CELLS or rows > ROWS or rows <= 0:
+	var cells: int = int(state.get("cells", 0))
+	if cells <= 0 or cells > CELLS or rows > ROWS or rows <= 0:
 		return
-	var got: PackedByteArray = Marshalls.base64_to_raw(str(state.get("near", ""))).decompress(rows * CELLS, FileAccess.COMPRESSION_ZSTD)
-	if got.size() != rows * CELLS:
+	var got: PackedByteArray = Marshalls.base64_to_raw(str(state.get("near", ""))).decompress(rows * cells, FileAccess.COMPRESSION_ZSTD)
+	if got.size() != rows * cells:
 		return
 	_near.resize((ROWS - rows) * CELLS)
 	_near.fill(255)
-	_near.append_array(got)
+	var unseen: PackedByteArray = []
+	unseen.resize(CELLS - cells)
+	unseen.fill(255)
+	for z: int in rows:
+		_near.append_array(got.slice(z * cells, (z + 1) * cells))
+		_near.append_array(unseen)
 	_show()

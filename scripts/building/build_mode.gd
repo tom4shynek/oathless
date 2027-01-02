@@ -347,7 +347,8 @@ func _refresh() -> void:
 		if BaseBuilder.is_full(rec):
 			_say("Empty the chest first", false)
 		else:
-			_say(("Take down " + (rec["def"] as BuildPieceDefinition).item.display_name) if not rec.is_empty() else "", true)
+			var def: BuildPieceDefinition = rec.get("def")
+			_say("" if def == null else "Take down " + def.item.display_name if def.npc == "" else "%s  ·  take the oath back into the backpack" % NpcDefinition.by_id(def.npc).display_name, true)
 		_show_grid(false, ground)
 		return
 	if chosen == null:
@@ -380,9 +381,12 @@ func _set_hover(rec: Dictionary) -> void:
 		return
 	if not hover.is_empty() and is_instance_valid(hover.get("mesh")):
 		(hover["mesh"] as MeshInstance3D).material_override = null
+		if (hover["def"] as BuildPieceDefinition).npc != "":
+			(hover["mesh"] as MeshInstance3D).layers = 0
 	hover = rec
 	if not hover.is_empty():
 		(hover["mesh"] as MeshInstance3D).material_override = _take_mat
+		(hover["mesh"] as MeshInstance3D).layers = 1  # (one of the people: their piece is not seen otherwise)
 
 
 ## [from, dir] of the cursor's ray, or [] off the screen.

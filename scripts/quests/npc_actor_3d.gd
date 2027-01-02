@@ -33,6 +33,16 @@ var talking: bool = false:
 			_name.visible = false
 
 
+## Beasts that are all over them (Story): they turn from one to the next, fend them off and shout.
+var beset_by: Array = []
+const FENDS: PackedStringArray = ["Get off! OFF!", "Back! Get back!", "Not the coat!", "You there! Help an old man!"]
+var _fend: float = 0.0
+var _shout: int = 0
+
+## Which way they look while nobody is near (NAN = as they were left).
+var looks: float = NAN
+
+
 ## Walking along with the player (a quest's "follow" step): the walk clip, no turning toward them.
 var walking: bool = false:
 	set(v):
@@ -107,6 +117,10 @@ func _process(delta: float) -> void:
 			_say.visible = false
 	if _player == null or talking or walking:
 		return
+	if not beset_by.is_empty():
+		beset_by = beset_by.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy3D).is_dead())
+		_fend_off(delta)
+		return
 	var to: Vector3 = _player.global_position - global_position
 	to.y = 0.0
 	var d: float = to.length()
@@ -122,6 +136,26 @@ func _process(delta: float) -> void:
 			_anim.animation_finished.connect(func(_c: StringName) -> void: play("idle"), CONNECT_ONE_SHOT)
 	elif d > NEAR * 2.0:
 		_waved = false
+	if d >= NEAR and not is_nan(looks):
+		rotation.y = lerp_angle(rotation.y, looks, minf(1.0, delta * 2.0))
+
+
+func _fend_off(delta: float) -> void:
+	_name.visible = false
+	if beset_by.is_empty():
+		play("idle")
+		_fend = 0.0
+		return
+	_fend -= delta
+	if _fend <= 0.0:
+		_fend = 1.6
+		_shout += 1
+		play("wave" if _shout % 2 == 0 else "talk")
+		if _shout % 3 == 1 and global_position.distance_to(_player.global_position) < 40.0:
+			say(FENDS[_shout / 3 % FENDS.size()], 2.6)
+	var near: Enemy3D = beset_by[_shout % beset_by.size()]
+	var to: Vector3 = near.global_position - global_position
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(1.0, delta * 7.0))
 
 
 ## Now and then a line to himself, and one to whoever walks up.
@@ -141,6 +175,32 @@ func _word_in_passing(d: float, delta: float) -> void:
 		SoundPlayer.speak(npc.id, words, self)
 
 
+## Their figure as one mesh, standing at ease (what BuildMode carries about when a place for them is chosen).
+static func still(def: NpcDefinition, holder: Node) -> Mesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	var root: Node3D = (load(def.model_path()) as PackedScene).instantiate()
+	root.scale = Vector3.ONE * def.scale
+	holder.add_child(root)
+	root.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * def.scale), Vector3.ZERO)
+	var anim: AnimationPlayer = root.find_child("AnimationPlayer", true, false)
+	if anim != null and anim.has_animation("idle"):
+		anim.play("idle")
+		anim.advance(0.0)
+	for s: Node in root.find_children("*", "Skeleton3D", true, false):
+		(s as Skeleton3D).force_update_all_bone_transforms()
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		var baked: Mesh = mi.bake_mesh_from_current_skeleton_pose() if DisplayServer.get_name() != "headless" else null
+		if baked == null:
+			baked = mi.mesh
+		for i: int in baked.get_surface_count():
+			var st: SurfaceTool = SurfaceTool.new()
+			st.append_from(baked, i, mi.global_transform)
+			st.commit(out)
+	root.queue_free()
+	return out
+
+
 func can_talk() -> bool:
 	return _player != null and _player.global_position.distance_to(global_position) < TALK
 
@@ -153,12 +213,22 @@ static func make_ghostly(root: Node) -> void:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			var src: BaseMaterial3D = mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			m.albedo_texture = src.albedo_texture if src != null else null
-			m.albedo_color = Color(0.55, 0.8, 1.0, 0.5)
+			m.albedo_color = Color(0.55, 0.8, 1.0, 0.62)
 			m.emission_enabled = true
 			m.emission = Color(0.3, 0.6, 0.9)
-			m.emission_energy_multiplier = 0.6
+			m.emission_texture = m.albedo_texture  # so that the features of the face are seen in the dark
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+			m.emission_energy_multiplier = 0.9
 			m.rim_enabled = true
 			m.rim = 1.0
 			m.rim_tint = 0.2
 			m.cull_mode = BaseMaterial3D.CULL_BACK
-			mesh.set_surface_override_material(i, m)
+			var near: StandardMaterial3D = StandardMaterial3D.new()  # unseen, drawn first: only what is nearest shows, not every layer of clothes through the other
+			near.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			near.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			near.albedo_texture = m.albedo_texture
+			near.albedo_color = Color(1, 1, 1, 0)
+			near.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+			near.render_priority = -1
+			near.next_pass = m
+			mesh.set_surface_override_material(i, near)

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"joan": ["joan_house", 0.6, 0.9, 0, 2.62]}
+id = "tale_joan"
+giver = "bram"
+display_name = "Three Knocks"
+level = 2
+area = "Prologue"
+after = "tale_bench"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "joan_house", "count": 1, "place": "", "model": "", "label": "Follow the knocking, north-east past the ruins"}, {"kind": "kill", "target": "wild_boar", "count": 3, "place": "joan_house", "model": "", "label": "Drive the boars off", "raid": true, "waves": [1, 2], "lv": 2, "cry": [["A house with no way down", "“You there! Mind the pig! He took my ladder!”"], ["His family", "“There's more of him! There is ALWAYS more of him!”"]]}, {"kind": "use", "target": "joan_ladder", "count": 1, "place": "joan_house", "model": "story_ladder_01", "label": "Put the ladder back", "early": true, "stays": true, "left": "story_ladder_02", "at": [-1.0, 2.9]}, {"kind": "talk", "target": "joan", "count": 1, "place": "", "model": "", "label": "", "people": {"joan": ["joan_house", 0.6, 3.6, 0]}, "gives": {"oath_joan": 1}, "reply": "Come and build with us.", "says": ["A day and a night up there! I knocked for help. I also put in four rafters, so it wasn't wasted.", "First he ate my lunch. Then he ate the bag. Then he leaned on the ladder and LOOKED at me.", "My father roofed half this valley, and I've watched every one of those roofs fall in. I want to build one that stays. With somebody under it.", "Here. A builder's word, pegged and glued. Give me a spot with some room round it. A hammer, a bench for building: you'll have them from me."]}, {"kind": "settle", "target": "joan", "count": 1, "place": "", "model": "", "label": "", "gives": {"wood": 20, "stone": 10}}, {"kind": "station", "target": "builder_bench", "count": 1, "place": "", "model": "", "label": "Make the Builder's Bench with Joan", "with": "joan"}])
+xp = 380
+coins = 15
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Quiet. Hear that? Three knocks. Then nothing. Then three knocks. Since yesterday.", "That's Joan Thatcher. Builds houses. She's been at the same one for two years, out on the meadow. Every time it's done, she finds something wrong with it.", "But she never knocks at night. And last night she knocked.")
+questions = PackedStringArray("Is it far?", "A walk. North-east, through the old ruins. There's goblins sleeping there, small ones. Then down to the meadow.", "Do we need a builder?", "You slept on the ground. You tell me.")
+accept = "I'll follow the knocking."
+decline = "In a while."
+waiting = "Still knocking. North-east, past the ruins."
+done = PackedStringArray("(Joan Thatcher) Do you know what this ground is? LEVEL. It's LEVEL!", "She's happy. I think.", "(Joan Thatcher) And a bench that doesn't wobble. I checked. Twice. Now get yourself a hammer from me, and we'll talk about your roof.")
+journal = "Three knocks, over and over, from the meadow in the north-east. Bram says it is Joan Thatcher the builder, and that she never knocks at night."
+summary = "Find out why Joan the builder knocks"
+reads = {"joan_ladder": ["The ladder", "Two rungs are chewed. The rest will hold. You lean it back against the beam."]}
+dressing = [["story_frame_01", "joan_house", [0, 0], 0]]

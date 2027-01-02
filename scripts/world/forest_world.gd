@@ -11,6 +11,10 @@ extends Node3D
 ## and stumps get collision on layer 1 (world). Needs the Forward+ renderer.
 
 const TERRAIN_SHADER: Shader = preload("res://assets/shaders/world/terrain.gdshader")
+const GLOAM_SHADER: Shader = preload("res://assets/shaders/world/gloam_terrain.gdshader")
+## Its soils, in the order the shader knows them.
+const GLOAM_SOILS: Array[String] = ["fog_grass", "dark_grass", "pasture", "hedge_litter", "cart_track", "moss", "farmyard", "ploughed_weeds", "farm_mud", "grave_earth", "bog"]
+const GLOAM_GROUND_DIR: String = "res://assets/textures/ground_gloam/"
 const WATER_SHADER: Shader = preload("res://assets/shaders/world/water.gdshader")
 const STREAM_SHADER: Shader = preload("res://assets/shaders/world/stream.gdshader")
 const POST_SHADER: Shader = preload("res://assets/shaders/world/post.gdshader")
@@ -89,6 +93,8 @@ func _ready() -> void:
 		scatter.pack()
 		for name: String in scatter.plants:  # every model now, none on the way
 			var fam: String = name.substr(0, name.rfind("_"))
+			if scatter.is_gloam(name) and streamed:
+				continue  # GloamLoader brings them
 			scatter._mesh(name, scatter.is_small(fam), fam in ForestScatter.STILL)
 		splats = terrain.splat_images()
 		if kept:
@@ -107,6 +113,11 @@ func _ready() -> void:
 		instances = scatter.stock.size() / 12
 		chunks.setup(scatter, streamed)
 	lap.call("models")
+	if streamed and terrain.east != null:
+		var loader: GloamLoader = GloamLoader.new()
+		loader.name = "GloamLoader"
+		add_child(loader)
+		loader.setup(scatter)
 	await _tell(0.97)
 	colliders = ForestColliders.new()
 	colliders.name = "Obstacles"
@@ -198,7 +209,7 @@ func stand_height(x: float, z: float) -> float:
 
 ## Can a walker stand here? Not on cliffs, in a pond or outside the map.
 func is_walkable(x: float, z: float) -> bool:
-	if absf(x) > ForestTerrain.WIDE - 2.0 or z > ForestTerrain.BOTTOM - 2.0 or z < 2.0 - ForestTerrain.TOP:
+	if x < 2.0 - ForestTerrain.WIDE or x > ForestTerrain.EAST - 2.0 or z > ForestTerrain.BOTTOM - 2.0 or z < 2.0 - ForestTerrain.TOP:
 		return false
 	if terrain.pond_dist(Vector2(x, z)) < 1.0:
 		return false
@@ -243,9 +254,16 @@ func place_name(x: float, z: float) -> String:
 	for site: Dictionary in scatter.wild_sites:
 		if site["name"] != "" and p.distance_to(site["at"]) < float(site["radius"]) + 4.0:
 			return site["name"]
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		if ((p - pond["at"]) / pond["size"]).length() < 1.8:
 			return pond["name"]
+	if x > ForestTerrain.WIDE:
+		if terrain.east.ridge(p) > 0.3:
+			return "The Boundary Rocks"
+		for wood: Dictionary in GloamPlaces.WOODS:
+			if p.distance_to(wood["at"]) < float(wood["radius"]):
+				return wood["name"]
+		return "Gloamfields" if terrain.east.mist(p) > 0.5 else "The Misty Edge"
 	if p.distance_to(ForestTerrain.CLEARING_C) < ForestTerrain.CLEARING_R + 3.0:
 		return "The Clearing"
 	if terrain.opening_mask(p) > 0.5:
@@ -278,7 +296,7 @@ func _add_terrain(images: Array[Image]) -> void:
 		mat.set_shader_parameter("tex_" + t, load(GROUND_DIR + ("forest_floor" if t == "floor" else t) + ".png"))
 	mat.set_shader_parameter("tex_rock", load(MODELS_DIR + "textures/granite.png"))
 	var splats: Array[ImageTexture] = []
-	for img: Image in images:
+	for img: Image in images.slice(0, 2):
 		splats.append(ImageTexture.create_from_image(img))
 	splat_textures = splats
 	mat.set_shader_parameter("splat_a", splats[0])
@@ -291,14 +309,50 @@ func _add_terrain(images: Array[Image]) -> void:
 		mi.mesh = mesh
 		mi.material_override = mat
 		ground.add_child(mi)
+	if terrain.east != null:
+		_add_gloam_ground(ground, images)
+
+
+## The Gloamfields' ground: their own soils, and at the border the forest's.
+func _add_gloam_ground(ground: Node3D, images: Array[Image]) -> void:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = GLOAM_SHADER
+	for t: String in ["grass", "floor"]:
+		mat.set_shader_parameter("tex_" + t, load(GROUND_DIR + ("forest_floor" if t == "floor" else t) + ".png"))
+	mat.set_shader_parameter("tex_rock", load(MODELS_DIR + "textures/granite.png"))
+	var layers: Array[Image] = []
+	for t: String in GLOAM_SOILS:
+		var img: Image = (load(GLOAM_GROUND_DIR + t + ".png") as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGB8)
+		img.generate_mipmaps()
+		layers.append(img)
+	var soils: Texture2DArray = Texture2DArray.new()
+	soils.create_from_images(layers)
+	mat.set_shader_parameter("soils", soils)
+	for img: Image in images.slice(2):
+		splat_textures.append(ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("splat_a", splat_textures[2])
+	mat.set_shader_parameter("splat_b", splat_textures[3])
+	mat.set_shader_parameter("world_from", Vector2(ForestTerrain.WIDE, -ForestTerrain.TOP))
+	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
+	mat.set_shader_parameter("mist_tex", terrain.east.mist_texture())
+	for mesh: ArrayMesh in terrain.east.build_meshes():
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = mat
+		ground.add_child(mi)
 
 
 func _add_water() -> void:
 	var water: Node3D = Node3D.new()
 	water.name = "Ponds"
 	add_child(water)
-	for i: int in WorldPlaces.PONDS.size():
-		var pond: Dictionary = WorldPlaces.PONDS[i]
+	var ponds: Array[Dictionary] = GloamPlaces.all_ponds() if terrain.east != null else WorldPlaces.PONDS
+	var pond_levels: PackedFloat32Array = terrain.all_pond_levels()
+	for i: int in ponds.size():
+		var pond: Dictionary = ponds[i]
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		var plane: PlaneMesh = PlaneMesh.new()
 		plane.size = (pond["size"] as Vector2) * 3.2
@@ -308,7 +362,7 @@ func _add_water() -> void:
 		mat.shader = WATER_SHADER
 		plane.material = mat
 		mi.mesh = plane
-		mi.position = Vector3(pond["at"].x, terrain.pond_levels[i], pond["at"].y)
+		mi.position = Vector3(pond["at"].x, pond_levels[i], pond["at"].y)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		water.add_child(mi)
 	var stream_mat: ShaderMaterial = ShaderMaterial.new()
@@ -317,6 +371,14 @@ func _add_water() -> void:
 		var mi: MeshInstance3D = MeshInstance3D.new()
 		mi.name = "Brook%d" % i
 		mi.mesh = _stream_mesh(terrain.streams[i], terrain.stream_levels[i], stream_mat)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.add_child(mi)
+	if terrain.east == null:
+		return
+	for i: int in terrain.east.streams.size():
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.name = "GloamBrook%d" % i
+		mi.mesh = _stream_mesh(terrain.east.streams[i], terrain.east.stream_levels[i], stream_mat)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		water.add_child(mi)
 

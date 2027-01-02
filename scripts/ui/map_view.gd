@@ -29,7 +29,7 @@ const PLACES: Dictionary = {
 
 ## World point (x, z) in the middle of the view, and metres across its shorter side.
 var view_center: Vector2 = Vector2.ZERO
-var view_size: float = ForestTerrain.SIZE
+var view_size: float = ForestTerrain.DEEP
 ## Round view (minimap): markers outside the circle are hidden, the encampment
 ## sticks to the rim as a pointer.
 var circle: bool = false
@@ -112,7 +112,7 @@ func setup(p_world: ForestWorld, p_player: Player3D, p_camps: EnemyCamps3D, p_ex
 		_mist.shader = MIST
 		_mist.set_shader_parameter("near_tex", explored.texture)
 		_mist.set_shader_parameter("world_from", Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP))
-		_mist.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
+		_mist.set_shader_parameter("world_span", Vector2(ForestTerrain.EAST + ForestTerrain.WIDE, ForestTerrain.DEEP))
 		_mist.set_shader_parameter("sees", ExploredMap.SEES)
 		_mist.set_shader_parameter("circle", circle)
 		var over: ColorRect = ColorRect.new()
@@ -280,7 +280,7 @@ func _draw_marks() -> void:
 			chest_icon(_marks, p, k)
 			_hit(p, 9.0 * k, "Chest", "You found it – not opened yet", "", chest.ground())
 	if show_labels:
-		for pond: Dictionary in WorldPlaces.PONDS:
+		for pond: Dictionary in GloamPlaces.all_ponds():
 			if _known(pond["at"]) and _minor_shows():
 				_label(world_to_local(pond["at"]), pond["name"], 15, Color(0.12, 0.25, 0.3))
 		if view_size < _small_names():  # the small names once zoomed in
@@ -332,10 +332,12 @@ const PLACE_WORDS: Dictionary = {
 	"wolf": "Wolves' land – they hunt in packs", "bear": "Bears' land – slow, but they hit hard", "cave": "A cave – spiders in the dark",
 	"ruin": "Ancient ruins – the dead walk here", "shrine": "A corrupted shrine", "bandit": "Bandits' camp", "battle": "An old battlefield – restless dead",
 	"witch": "Witches' hollow", "hamlet": "Robbers' hamlet", "serpent": "Serpent Stones", "blight": "The Corrupted Forest – treants",
-	"guardian": "The Guardian's Hollow – the boss", "grove": "The Ancient Grove – its great chest", "mine": "A mine – ore to dig, and those who hold it"}
+	"guardian": "The Guardian's Hollow – the boss", "grove": "The Ancient Grove – its great chest", "mine": "A mine – ore to dig, and those who hold it",
+	"farm": "An abandoned farm – the hexed still work it", "pumpkin": "A pumpkin field – mind the lanterns", "mill": "A mill – somebody still grinds there", "kirk": "A kirk and its graves – the dead walk here",
+	"scarecrow": "Scarecrows – not all of them are straw", "hexed": "The camp of the hexed", "bull": "Bulls grown through with bramble", "howe": "An old barrow", "reeve": "The Threshing Floor – the Hollow Reeve"}
 const KEEPER_WORDS: Dictionary = {
 	"bandit": "Held by bandits", "dead": "The dead walk here", "spider": "Giant spiders", "slime": "Slimes", "treant": "Treants",
-	"goblin": "Goblins", "beast": "Wild beasts"}
+	"goblin": "Goblins", "beast": "Wild beasts", "hexed": "The hexed", "witch": "Hedge witches", "straw": "Walking straw"}
 
 
 ## Something under the mouse can tell about itself (tips).
@@ -676,7 +678,9 @@ static func badge(ci: CanvasItem, p: Vector2, r: float, tint: Color) -> Dictiona
 ## A parchment seal with a small drawing: the places of WorldPlaces.
 static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0) -> void:
 	var tint: Color = {"shrine": Color(0.42, 0.22, 0.5), "ruin": Color(0.3, 0.45, 0.42), "cave": Color(0.36, 0.34, 0.33),
-		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4), "guardian": Color(0.2, 0.34, 0.12), "grove": Color(0.5, 0.42, 0.14), "blight": Color(0.17, 0.26, 0.14), "mine": Color(0.4, 0.3, 0.24)}.get(kind, Color(0.55, 0.3, 0.16))
+		"bandit": Color(0.5, 0.36, 0.2), "battle": Color(0.48, 0.2, 0.16), "witch": Color(0.3, 0.38, 0.2), "hamlet": Color(0.46, 0.34, 0.22), "serpent": Color(0.2, 0.42, 0.4), "guardian": Color(0.2, 0.34, 0.12), "grove": Color(0.5, 0.42, 0.14), "blight": Color(0.17, 0.26, 0.14), "mine": Color(0.4, 0.3, 0.24),
+		"farm": Color(0.36, 0.38, 0.22), "pumpkin": Color(0.52, 0.34, 0.12), "mill": Color(0.38, 0.36, 0.3), "kirk": Color(0.3, 0.34, 0.42), "scarecrow": Color(0.44, 0.38, 0.16), "hexed": Color(0.46, 0.2, 0.14),
+		"bull": Color(0.4, 0.24, 0.18), "howe": Color(0.26, 0.36, 0.26), "reeve": Color(0.44, 0.34, 0.1)}.get(kind, Color(0.55, 0.3, 0.16))
 	var bd: Dictionary = badge(ci, p, 12.0 * k, tint)
 	var fg: Color = bd["fg"]
 	var hole: Color = bd["hole"]
@@ -738,6 +742,42 @@ static func place_icon(ci: CanvasItem, p: Vector2, kind: String, k: float = 1.0)
 			ci.draw_line(at.call(0, 8), at.call(0, 0), fg, 2.6 * k, true)
 			for q: Vector2 in [Vector2(0, -5), Vector2(-4, -1), Vector2(4, -1)]:
 				ci.draw_circle(at.call(q.x, q.y), 4.0 * k, fg)
+		"farm":  # a barn
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-6.5, 6), at.call(-6.5, -1), at.call(-3.5, -6), at.call(3.5, -6), at.call(6.5, -1), at.call(6.5, 6)]), fg)
+			ci.draw_rect(Rect2(at.call(-2.4, 0), Vector2(4.8, 6) * k), hole)
+		"pumpkin":
+			for x: float in [-3.6, 0.0, 3.6]:
+				ci.draw_circle(at.call(x, 1.4), 4.4 * k, fg)
+			ci.draw_line(at.call(0, -2.4), at.call(1.8, -7), fg, 2.0 * k, true)
+			for s: float in [-1.0, 1.0]:
+				ci.draw_colored_polygon(PackedVector2Array([at.call(s * 1.4, 0.6), at.call(s * 4.4, 0.6), at.call(s * 2.9, -2.0)]), hole)
+			ci.draw_line(at.call(-3.4, 3.4), at.call(3.4, 3.4), hole, 1.3 * k, true)
+		"mill", "reeve":  # its sails (the Reeve's with a crown of straw over them)
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-3.2, 7.5), at.call(-1.8, -1), at.call(1.8, -1), at.call(3.2, 7.5)]), fg)
+			for i: int in 4:
+				var d: Vector2 = Vector2.from_angle(PI * 0.25 + i * PI * 0.5) * 7.6
+				ci.draw_line(at.call(0, -1.4), at.call(d.x, d.y - 1.4), fg, 2.0 * k, true)
+			ci.draw_circle(at.call(0, -1.4), 1.3 * k, hole if kind == "mill" else Color(1.0, 0.82, 0.35))
+		"kirk":
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-5, 7), at.call(-5, 1), at.call(0, -3), at.call(5, 1), at.call(5, 7)]), fg)
+			ci.draw_line(at.call(0, -2), at.call(0, -9), fg, 1.6 * k, true)
+			ci.draw_line(at.call(-2.4, -6.6), at.call(2.4, -6.6), fg, 1.6 * k, true)
+			ci.draw_circle(at.call(0, 3.4), 1.5 * k, hole)
+		"scarecrow":
+			ci.draw_line(at.call(0, 8), at.call(0, -3), fg, 2.0 * k, true)
+			ci.draw_line(at.call(-7, -0.5), at.call(7, -0.5), fg, 2.4 * k, true)
+			ci.draw_circle(at.call(0, -4.6), 3.0 * k, fg)
+		"hexed":  # a hood with two eyes
+			ci.draw_colored_polygon(PackedVector2Array([at.call(0, -8), at.call(5.4, -1), at.call(4.6, 6), at.call(-4.6, 6), at.call(-5.4, -1)]), fg)
+			for s: float in [-1.0, 1.0]:
+				ci.draw_circle(at.call(s * 2.0, 0.4), 1.4 * k, hole)
+		"bull":  # a head with horns
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-3.6, -2), at.call(3.6, -2), at.call(2.2, 6.5), at.call(-2.2, 6.5)]), fg)
+			for s: float in [-1.0, 1.0]:
+				ci.draw_polyline(PackedVector2Array([at.call(s * 3.0, -1.4), at.call(s * 6.8, -2.6), at.call(s * 7.2, -7)]), fg, 1.9 * k, true)
+		"howe":  # a mound with its door
+			ci.draw_colored_polygon(PackedVector2Array([at.call(-8, 5.5), at.call(-6, 0), at.call(-2.5, -3.6), at.call(2.5, -3.6), at.call(6, 0), at.call(8, 5.5)]), fg)
+			ci.draw_rect(Rect2(at.call(-1.8, 0.6), Vector2(3.6, 4.9) * k), hole)
 		"serpent":
 			ci.draw_polyline(PackedVector2Array([at.call(-7, 5), at.call(-4, -1), at.call(-1, 1), at.call(1, 5), at.call(4, 4), at.call(4, -3), at.call(1, -7)]), fg, 2.4 * k, true)
 			ci.draw_circle(at.call(1, -7), 2.2 * k, fg)
@@ -812,9 +852,21 @@ static func keeper(site: Dictionary) -> String:
 				return "slime"
 			"corrupted_treant", "blighted_treant":
 				return "treant"
-			"forest_goblin", "goblin_mage":
+			"forest_goblin", "goblin_mage", "goblin_foreman":
 				return "goblin"
-			"wolf", "bear", "wild_boar":
+			"hexed_farmer", "hexed_reaper", "hexed_miller":
+				return "hexed"
+			"hedge_witch", "witch_matron":
+				return "witch"
+			"field_scarecrow", "harvest_effigy", "pumpkin_head":
+				return "straw"
+			"shroud_walker":
+				return "dead"
+			"gourd_crawler":
+				return "spider"
+			"mandrake":
+				return "slime"
+			"wolf", "bear", "wild_boar", "gaunt_hound", "black_shuck", "bramble_bull", "field_hog", "black_goat":
 				return "beast"
 	return ""
 
@@ -826,7 +878,8 @@ static func keep_icon(ci: CanvasItem, p: Vector2, kind: String, alive: bool, k: 
 		return
 	var r: float = 8.0 * k
 	var fill: Color = {"bandit": Color(0.58, 0.2, 0.08), "dead": Color(0.42, 0.18, 0.2), "spider": Color(0.36, 0.14, 0.24), "slime": Color(0.22, 0.4, 0.22),
-		"treant": Color(0.2, 0.36, 0.14), "beast": Color(0.55, 0.3, 0.1)}.get(kind, BLOOD)
+		"treant": Color(0.2, 0.36, 0.14), "beast": Color(0.55, 0.3, 0.1),
+		"hexed": Color(0.5, 0.4, 0.14), "witch": Color(0.3, 0.38, 0.2), "straw": Color(0.44, 0.38, 0.16)}.get(kind, BLOOD)
 	if alive and icons == "seal":
 		ci.draw_circle(p, r + 3.0 * k, Color(fill.r, fill.g, fill.b, 0.25))
 	if icons != "seal" and alive:
@@ -858,6 +911,16 @@ static func keep_icon(ci: CanvasItem, p: Vector2, kind: String, alive: bool, k: 
 		"slime":  # a drop
 			ci.draw_circle(at.call(0, 1.6), 3.8 * k, c)
 			ci.draw_colored_polygon(PackedVector2Array([at.call(0, -6), at.call(3.3, 0), at.call(-3.3, 0)]), c)
+		"hexed":  # a scythe
+			ci.draw_line(at.call(-3.0, 6), at.call(2.4, -5), c, 1.5 * k, true)
+			ci.draw_polyline(PackedVector2Array([at.call(2.4, -5), at.call(-1.0, -5.4), at.call(-5.4, -2.6)]), c, 1.9 * k, true)
+		"witch":  # a pointed hat
+			ci.draw_colored_polygon(PackedVector2Array([at.call(1.6, -6.5), at.call(3.2, 2.4), at.call(-3.2, 2.4)]), c)
+			ci.draw_line(at.call(-6, 3.2), at.call(6, 3.2), c, 1.8 * k, true)
+		"straw":  # a scarecrow
+			ci.draw_line(at.call(0, 6.4), at.call(0, -3), c, 1.6 * k, true)
+			ci.draw_line(at.call(-5.4, -0.4), at.call(5.4, -0.4), c, 1.8 * k, true)
+			ci.draw_circle(at.call(0, -4.2), 2.3 * k, c)
 		"treant":  # a forked branch
 			ci.draw_line(at.call(0, 6), at.call(0, -1), c, 2.0 * k, true)
 			ci.draw_polyline(PackedVector2Array([at.call(0, -1), at.call(-4, -4), at.call(-4.6, -7)]), c, 1.6 * k, true)

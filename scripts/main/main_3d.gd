@@ -23,6 +23,8 @@ const BOSS_VIEW: float = 9.0
 
 var world: ForestWorld
 var hollow: GuardianHollow3D
+## The boss of the Gloamfields and his mill.
+var threshing: ReeveFloor3D
 var stag: SpiritStag3D
 var stand_out: StandOut3D
 var life: AmbientLife
@@ -73,6 +75,8 @@ var waystone: WaystoneTravel
 var story: Story
 var storage_window: StorageWindow
 var sounds: GameSounds
+## The cards that tell how a thing works (asleep in the tours of screenshots).
+var tips: Tips
 
 
 func _ready() -> void:
@@ -115,6 +119,10 @@ func _ready() -> void:
 	hollow.name = "Hollow"
 	add_child(hollow)
 	hollow.setup(world, player)
+	threshing = ReeveFloor3D.new()
+	threshing.name = "Threshing"
+	add_child(threshing)
+	threshing.setup(world, player)
 	stand_out = StandOut3D.new()
 	stand_out.name = "StandOut"
 	add_child(stand_out)
@@ -150,6 +158,7 @@ func _ready() -> void:
 	camera.snap()
 	quests.game_camera = camera
 	_add_building()
+	TipWatch.wire(tips, self)
 	var wishes: WorldSettings = WorldSettings.new()
 	wishes.name = "WorldSettings"
 	add_child(wishes)
@@ -160,14 +169,17 @@ func _ready() -> void:
 	sounds.setup(self)
 	enemies.settle()  # where the journey goes on
 	wild.settle()
-	hollow.fight_began.connect(func() -> void:
-		camera.extra = BOSS_VIEW
-		camera.also = hollow.guardian)
-	hollow.fight_ended.connect(_on_boss_over)
+	for den: GuardianHollow3D in [hollow, threshing]:
+		den.fight_began.connect(func() -> void:
+			camera.extra = BOSS_VIEW
+			camera.also = den.guardian)
+		den.fight_ended.connect(_on_boss_over.bind(den))
 	# Let the first frames compile shaders behind the loading screen, then fade it out.
 	for i: int in 3:
 		await _loading.step([0.86, 0.96, 1.0][i], "Lighting the fires")
 	hint.visible = true
+	if tips.is_processing() and GameSettings.on(&"tips"):
+		hint.rest()
 	WorldAhead.release()
 	_loading.fade_out()
 	sounds.music.begin()
@@ -241,7 +253,7 @@ func _add_maps() -> void:
 
 ## Experience for what happens in the world; kills and talents that reach into it.
 func _add_progress() -> void:
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	rewards = ExperienceRewards.new()
 	rewards.name = "Rewards"
 	add_child(rewards)
@@ -293,20 +305,21 @@ func _add_quests() -> void:
 	story.name = "Story"
 	add_child(story)
 	story.setup(world, player, wild)
-	crafting.knows = story.knows_recipe
+	story.base = base
+	crafting.offers = story.offers
 	quests = QuestWorld3D.new()
 	quests.name = "Quests"
 	quests.story = story
 	add_child(quests)
 	quests.setup(world, player, clock, null)
 	quests.stag = stag
-	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
+	for b: EnemyBands3D in [enemies, wild, hollow, threshing, stag]:
 		b.enemy_died.connect(quests.on_enemy_died)
 	crafting.crafted.connect(quests.on_crafted)
 	collections = Collections.new()
 	collections.name = "Collections"
 	add_child(collections)
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	collections.setup(player, world, rewards, bands)
 	collections.rewarded.connect(quests._give)
 	journal = QuestJournal.new()
@@ -314,6 +327,11 @@ func _add_quests() -> void:
 	add_child(journal)
 	journal.setup(quests.log, collections, player.wardrobe)
 	journal.looks.grip = player.grip
+	tips = Tips.new()
+	tips.name = "Tips"
+	tips.set_process(not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--shots=")))  # the tours of pictures without them
+	add_child(tips)
+	journal.hints.setup(tips)
 	finds = CosmeticFinds.new()
 	finds.name = "CosmeticFinds"
 	add_child(finds)
@@ -331,6 +349,7 @@ func _add_quests() -> void:
 	add_child(shop_window)
 	shop_window.setup(stall)
 	quests.trade_wanted.connect(shop_window.open_at)
+	quests.craft_wanted.connect(func(n: NpcDefinition) -> void: crafting_window.open_at(n.craft()))
 	companion = Companion3D.new()
 	companion.name = "Companion"
 	add_child(companion)
@@ -361,8 +380,8 @@ func _add_life() -> void:
 	add_child(events)
 	events.setup(world, player, wild, chests, life)
 	events.tell = func(title: String, words: String) -> void: announcer.announce(title, words)
-	story.tell = events.tell
-	waystone.allowed = func() -> bool: return not story.enabled or quests.log.state("story_waystone") == "done"
+	story.tell = func(title: String, words: String) -> void: announcer.announce(title, words, true)
+	waystone.allowed = func() -> bool: return not story.enabled or quests.log.state("tale_chief") == "done"
 	waystone.refused.connect(func() -> void: events.tell.call("The Waystone", "The old stone does not know you yet."))
 
 
@@ -389,16 +408,21 @@ func _add_saver() -> void:
 	add_child(saver)
 	var parts: Dictionary[String, Object] = {"inventory": player.inventory, "tools": player.tools, "equipment": player.equipment,
 		"progression": player.progression, "talents": player.talents, "skills": player.skills, "rewards": rewards, "chests": chests,
-		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "stag": stag, "explored": explored, "building": base,
+		"harvest": world.harvest, "goblins": enemies, "wild": wild, "hollow": hollow, "threshing": threshing, "stag": stag, "explored": explored, "building": base,
 		"collections": collections, "wardrobe": player.wardrobe, "merchant": stall, "player": player,  # (what a set gives for good comes before the player's health)
-		"quests": quests, "clock": clock, "story": story, "map": world_map}
+		"quests": quests, "clock": clock, "story": story, "map": world_map, "tips": tips}
 	saver.setup(world, player, parts)
 	var fresh: bool = SaveGames.state.is_empty()
 	saver.restore(SaveGames.header, SaveGames.state)
+	if story.from_before_oaths:
+		quests.adopt()
+	if fresh:
+		world_map.kept_size = WorldMap.FIRST
 	collections.catch_up(quests.log)
 	finds.catch_up()
 	if fresh and not OS.get_cmdline_user_args().has("--unlock-all"):
 		story.begin()  # a new journey: the main story from the start
+		_wake_up()
 	elif fresh:
 		stations.stand_in_yard()
 	elif not base.knows_stations or not SaveGames.state.has("building"):  # saved when stations had their places: they stand there still, his to carry off now
@@ -420,9 +444,19 @@ func _add_saver() -> void:
 	collections.changed.connect(saver.want)
 	player.wardrobe.changed.connect(saver.want)
 	stall.changed.connect(saver.want)
+	tips.changed.connect(saver.want)
 	crafting.crafted.connect(want.unbind(1))
-	for b: EnemyBands3D in [enemies, wild, hollow, stag]:
+	for b: EnemyBands3D in [enemies, wild, hollow, threshing, stag]:
 		b.enemy_died.connect(want)
+
+
+## Night, and a broken stone in the trees: there the story begins.
+func _wake_up() -> void:
+	clock.time = WorldClock.DEEP
+	clock.load_state(clock.save_state())
+	var at: Vector2 = quests.free_spot(QuestDefinition.spot(world, "waking_stone") + Vector2(0.4, 0.8), 0.6)
+	player.global_position = Vector3(at.x, world.height_at(at.x, at.y) + 0.1, at.y)
+	explored.see(at)
 
 
 ## Building with the hammer: added last, so its clicks and keys come before the player's and the windows'.
@@ -442,6 +476,7 @@ func _add_building() -> void:
 	stand_out.houses = house_view
 	build_mode.placed.connect(story.on_placed)
 	build_mode.placed.connect(quests.on_built)
+	build_mode.taken_down.connect(quests.on_taken_down)
 	build_mode.shows = func(d: BuildPieceDefinition) -> bool: return d.station == "" or story.is_known(d.station) or build_mode.owned(d) > 0
 	character_window.build_wanted.connect(build_mode.start)
 	player.gatherer.build_wanted.connect(build_mode.start)
@@ -457,7 +492,7 @@ func _add_building() -> void:
 func _recall() -> void:
 	var start: Vector3 = world.spawn_point()
 	explored.see(Vector2(start.x, start.z))
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		if rewards.seen.has(pond["name"]):
 			explored.see(pond["at"])
 	for site: Dictionary in world.scatter.wild_sites:
@@ -475,7 +510,7 @@ func _add_hud() -> void:
 	var numbers: DamageNumbers = DamageNumbers.new()
 	_place(numbers, Control.PRESET_FULL_RECT, Rect2())
 	$HUD.move_child(numbers, 0)
-	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, stag]
+	var bands: Array[EnemyBands3D] = [enemies, wild, hollow, threshing, stag]
 	numbers.setup(player, bands)
 	var bar: HBoxContainer = HBoxContainer.new()  # no panel: the skills, the slots and the experience over them
 	bar.name = "Bar"
@@ -528,12 +563,39 @@ func _add_hud() -> void:
 	quest_tracker.offset_top = minimap.offset_bottom + 64.0
 	quest_tracker.setup(quests.log)
 	quests.told.connect(func(what: String, q: QuestDefinition) -> void:
-		announcer.announce("Quest Accepted" if what == "accepted" else "Quest Complete", q.display_name)
+		if what == "accepted":
+			announcer.announce("Quest Accepted", q.display_name)
+			return
+		var by_talk: String = quests.talk.npc.id if quests.talk.is_open and quests.talk.npc != null else ""
+		if by_talk == "":  # handed over in a talk, the reward was seen there
+			announcer.announce("Quest Complete", q.display_name, false, true)
 		for next: QuestDefinition in quests.log.leads():  # the story leads on at once
-			if what == "completed" and next.after == q.id and next.giver != q.handed_to():  # (the same person offers it in the same talk)
-				announcer.announce(next.display_name, "%s  ·  %s" % [next.lead_line(), next.giver_place()]))
-	quests.read.connect(announcer.announce)
+			if next.befores().has(q.id):
+				if next.giver != by_talk:  # (who asks for more himself says so in the same talk)
+					announcer.announce("The story goes on", "%s  ·  %s" % [next.lead_line(), next.giver_place()], false, true)
+				break)
+	announcer.no_places = func() -> bool: return story.enabled and quests.log.state("tale_stone") != "done"  # till the first talk with Bram
+	quests.log.completed.connect(func(q: QuestDefinition, _choice: String) -> void:
+		if q.id == "tale_stone" and story.enabled:  # the night he woke up in is over with the wolves
+			clock.break_day())
+	quests.talk.opened.connect(announcer.hush.bind(true))
+	quests.talk.closed.connect(announcer.hush.bind(false))
+	story.taught.connect(func(ids: PackedStringArray) -> void:
+		if Story.BY_HAND.has(ids[0]):  # (the quest and the tip card say it)
+			return
+		var names: String = ", ".join(Array(ids).map(func(id: String) -> String: return StationDefinition.load_all()[id].display_name))
+		announcer.announce.call_deferred("New recipe%s: %s" % ["s" if ids.size() > 1 else "", names], Story.made_with(ids[0], ids.size() > 1)))  # after who it is from
+	quests.read.connect(func(title: String, words: String) -> void: announcer.announce(title, words, true))
 	clock.nightfall.connect(func() -> void: announcer.announce("Night falls", "The wood grows quiet and cold"))
+	story.swore.connect(func(n: String) -> void:
+		var who: NpcDefinition = NpcDefinition.by_id(n)
+		(func() -> void:  # (their token is in the backpack, or they stay where they are, a moment later)
+			if story.place_of(n).is_empty():  # not who stays where he stands all the time (Bram)
+				announcer.announce("%s stands by you" % who.display_name, "%s has sworn to keep your camp" % who.display_name.get_slice(" ", 0))).call_deferred())
+	var card: TipCard = TipCard.new()
+	card.name = "TipCard"
+	$HUD.add_child(card)
+	card.setup(tips)
 	boss_bar = BossBar.new()
 	_place(boss_bar, Control.PRESET_CENTER_TOP, Rect2(-280, 34, 560, 62))
 	boss_bar.setup(player)
@@ -609,11 +671,14 @@ func _on_pause_chosen(id: StringName) -> void:
 	get_tree().change_scene_to_file(TitleScreen.SCENE)
 
 
-func _on_boss_over(won: bool) -> void:
+func _on_boss_over(won: bool, den: GuardianHollow3D) -> void:
 	camera.extra = 0.0
 	camera.also = null
 	if won:
-		announcer.announce("The Guardian has fallen", "The Ancient Grove lies open")
+		if den == threshing:
+			announcer.announce("The Hollow Reeve has fallen", "The Gloamfields may rest")
+		else:
+			announcer.announce("The Guardian has fallen", "The Ancient Grove lies open")
 
 
 func _on_player_fell() -> void:

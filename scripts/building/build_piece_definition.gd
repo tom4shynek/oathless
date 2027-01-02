@@ -33,6 +33,8 @@ const RISE: float = 2.0
 @export var collection: String = ""
 ## A crafting station (its StationDefinition's id): what stands there is a working station with its own model.
 @export var station: String = ""
+## The oath of one of the camp's people (NpcDefinition id): put up, it is the place where they stand from then on.
+@export var npc: String = ""
 ## A chest that keeps this many stacks of things (0 = keeps nothing).
 @export var storage: int = 0
 ## floor, wall, gable, pillar, roof, ridge, small, door, gate, fence, free, wall_mount

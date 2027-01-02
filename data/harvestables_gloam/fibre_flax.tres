@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/flax.tres" id="i_flax"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/bluewort.tres" id="i_bluewort"]
+
+[sub_resource type="Resource" id="extra_drops_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_bluewort")
+min_amount = 1
+max_amount = 1
+chance = 0.15
+
+[resource]
+script = ExtResource("1_def")
+id = "fibre_flax"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_flax")
+drop_min = 1
+drop_max = 3
+extra_drops = Array[ExtResource("2_loot")]([SubResource("extra_drops_0")])
+families_3d = PackedStringArray("fibre_flax")
+destroy_effect = "pick"
+chip_color = Color(0.35, 0.5, 0.25, 1)
+patches_per_hectare = 0.8
+patch_min = 3
+patch_max = 6
+regions = PackedStringArray("gloam_pasture", "gloam_copse", "gloam_orchard", "gloam_thorn")

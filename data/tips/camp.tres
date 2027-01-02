@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "camp"
+order = 7
+part = "The camp"
+title = "People of the Camp"
+words = "Everyone here knows a craft. Talk to them, choose Craft, and make their station together."
+picture = "builder_bench"
+keys = [[PackedStringArray("interact"), "Talk"]]
+stay = 60.0
+in_fight = false
+pressing = false

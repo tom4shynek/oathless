@@ -351,7 +351,7 @@ func _free(def: BuildPieceDefinition, ground: Vector3, turn: int, fine: float) -
 
 func _land(p: Vector2, def: BuildPieceDefinition) -> String:
 	var t: ForestTerrain = world.terrain
-	if absf(p.x) > ForestTerrain.WIDE - 6.0 or p.y > ForestTerrain.BOTTOM - 6.0 or p.y < 6.0 - ForestTerrain.TOP:
+	if p.x < 6.0 - ForestTerrain.WIDE or p.x > ForestTerrain.EAST - 6.0 or p.y > ForestTerrain.BOTTOM - 6.0 or p.y < 6.0 - ForestTerrain.TOP:
 		return "The edge of the world"
 	if t.taint(p) > 0.02:
 		return "The blight would eat it"

@@ -1,6 +1,46 @@
 # OATHLESS – Development Log
 
 
+## 2027-01-02 – New people (branch `new-questing`)
+
+- All 18 people have new models: bodies and proportions from Meshy (made from our own pictures, `archive/hero_adventurer/meshy_people/`), on them clothes made the way of our sets, calmer faces and hair of our locks (`ours.py`, `wardrobe.py`). Each keeps an outfit of their own. Grimble stays the forest goblin he was, like the other goblins.
+- One mesh `Body` (head and all) and `Prop` instead of eight parts: 205 drawn parts of everybody together → 82, triangles 881 000 → 931 000 (42 000–69 000 a person). Same clips (idle, talk, walk, wave), 19 bones.
+- `install.py` puts them into `assets/source_models/npcs`; pictures used by several are kept once in `npc_shared`, all compressed for the graphics card.
+- New small faces in the journal; `journal_art.gd` photographs people without what they hold, so nobody needs a cut-out of their own.
+- The Lantern Man: only his nearest surface is seen (`NpcActor3D.make_ghostly`, an unseen first pass), not all his clothes through each other, and his face can be read in the dark. In a talk a tall hat fits into the picture (`LiveStage.HAT`).
+- Measured: all 18 drawn at once 15.6 ms on the graphics card of the M1, as before (15.7), the processor's part 1.7 → 1.0 ms; pictures 307 → 249 MB.
+- `tools/blender/npcs.py` made the people before these (in git until 9c679a7b); it writes only where `out=` says now.
+
+
+## 2026-12-31 – The hitch every half a second is gone (branch `new-questing`)
+
+- Since the quest rework the game stood still for about 160 ms twice a second: `QuestWorld3D` looks where the camp's people are to stand, and `free_spot` went through all 151 000 obstacles of the world for every place it tried. It now looks only at the 8 m squares round it (`_is_free`) and finds the very same places.
+- Measured on the M1 with a journey of today: that work 162 → 1.1 ms; standing still the slowest frame 190 → 42 ms, the usual one stays 31 ms.
+- Anything that runs on a timer must not walk through `scatter.obstacles`. Tests: `_check_free_spots`.
+
+
+## 2026-12-30 – The quest rework: oaths (branch `new-questing`)
+
+- The main story is written anew: 14 quests instead of 31 (`tools/quests/main_story.py`). Each is a small adventure that ends with somebody new in the camp; nobody asks to gather, build or make things any more, and quests end by themselves.
+- Oaths: whoever is helped gives a token (`oath_*`, models `oath_tokens.py`), put up like any piece; the person stands there at once and for good, and can be moved. Eleven people: Bram, Joan, Edric, Maud, Tor, Grimble, Aldous, Wren, Ingrith, Cuthbert, Rook.
+- E on somebody in the camp: Talk (a story, whom to see next), Craft (the stations they teach). Bram: chest; Joan: hammer and Builder's Bench; Edric: tanning rack and Armor Station (from about level 4); Tor: furnace, weapon station; Maud: cooking station (stone instead of the iron ingot); Wren: alchemy table; Ingrith: enchanting table.
+- Joan Thatcher, the builder (new person, `npc_joan`): between Bram and Edric. She sits on her half-built house (`story_frame`, 100 m north-east, level 2), boars took her ladder (`story_ladder`). A person's place in a quest may have a height (`people`, fifth number).
+- New places of the story (`QuestDefinition.SPOTS`): the waking stone 50 m from the camp, Edric's camp 99 m and his trap 160 m, Maud's field 161 m, the Copper Mine 183 m on foot, no foe over the quest's level on the way.
+- New: waves with cries, stacks that burn till put out, a riddle that begins anew, somebody poisoned to be led out in time, a camp that gathers round a fire, the Goblin Foreman.
+- Recipes say where what is missing is to be had (`ItemSources`).
+- After the second play test: the five wolves are all over Bram before the player gets there (two at a time turn on him), the quest is handed in to Bram, who gives something and at once asks for a bench (`tale_bench`, the 15th main quest); once only a station or a place in the camp is missing, the giver says that. Five proposals of a hint for the key C: `docs/proposals/ui/crafting_hint.jpg`.
+- Tip cards: 17 of them (first steps, the camp, out in the wood) at the left of the screen, each once, gone when the thing is done, to be read again in the journal (its fourth part, Tips), switched off in Settings › Game. The great announcements tell events only, without instructions; new is "Bram stands by you". The list of keys no longer opens by itself while the cards are on (H still shows it).
+- After the third play test: no more piles of announcements (after Bram there were six in a row, 24 s; now Level 2 and Quest Accepted). They wait for a talk to end and small ones give way (`Announcer.hush`, `minor`). "New recipe" is now also said when somebody who swore teaches their stations.
+- The First Bench is handed in to Bram, who then goes on to Joan. In a new journey the full map opens near (`WorldMap.FIRST`, 180 m), then as the player leaves it.
+- Places found are not announced before the first talk with Bram is over (`Announcer.no_places`; they count, with their XP). The night he wakes up in gives way to the day once the wolves' quest is handed in, smoothly in 40 s (`WorldClock.break_day`).
+- The icon of the game (Dock, taskbar) is the golden OT emblem (`tools/render/app_icon.gd`), no more the little tree.
+- After the first play test: Bram simply stays where he stands (no token to put down); people are moved with the Building Hammer like any piece, not through the talk.
+- Added the same day: after somebody moves in, the quest asks for their station to be made and put up (Bram: workbench, Joan: Builder's Bench, Edric: tanning rack and Armor Station, Maud: Cooking Station, Tor: furnace, Wren: Alchemy Table, Ingrith: Enchanting Table). They bring what is hard to find for it. Still nothing else to gather or make; the weapon station (iron ingots) is up to the player.
+- Old journeys: what was done then counts for the new quests, the helpers' tokens are in the backpack.
+- Simpler than the proposal: Chapter II reuses the graves, the visions and the stag. Aldous's bounties, Cuthbert's marks on the map, Grimble's trades and Rook's stashes are not built. New words have no voices yet. The private Content Bible still describes the old story.
+- Showcase part `oaths` plays the whole story through; the old parts of the Prologue and the chapters are gone.
+
+
 ## 2026-12-29 – Flying cloaks, sets and people on the new body, six outfits
 
 - Cloaks: `CapeCloth` moves a net of 20 bones (`cape_<row>_<column>`) as cloth: they fly behind him at a run, swing in a turn and settle; a heel that flies up takes the cloth along (`KICKS`). All of them: his own, those of the sets, the cosmetic ones, also in the windows.
@@ -65,6 +105,45 @@
 - A finished quest shows whom to return to, also from afar; before, its mark vanished from the minimap's rim.
 - The minimap's pointers are bigger, clear blue for the main story and gold for side quests; two the same way stand side by side.
 - Showcase part `map_people`; `--lazy` for showcase runs (creatures only near the player, as in the game).
+
+## 2026-12-27 – The Gloamfields stand in the world, east of the forest
+
+- **As big as the forest**: 1056 × 1152 m, joined to its eastern side (x 528 to 1584; the world is now 2112 m wide). Levels rise eastwards from 16 to 28 at the boss.
+- **The border** is ragged: the Boundary Rocks wind along it, the mist and the other ground creep over it unevenly. Only three ways lead through (z about −135, 45 and 325; a test walks the whole line).
+- **27 great places** (farms, villages, pumpkin fields, camps of the Hexed, mills, kirks, witches, scarecrow fields, pits, lairs, the boss), at least twice as big as the forest's, 40 and more foes in each but the boss's, with scenes round them; roads, fields with crops and hedges, 13 ponds, brooks, woods of several kinds.
+- **774 small finds, 1569 bands with 5600 creatures of 21 kinds, 441 chests** (the forest: 754, 936 with 2651, 299). 32 new things to gather, the forest's ores there too; 44 new items with icons.
+- **The boss**: the Hollow Reeve on the Threshing Floor (cuts, slam, roots, whirl, calls his people).
+- Both maps show the new land; an old journey keeps what it has explored. Raiders, hunts and the robbed wagon stay in the forest.
+- **The forest is the same**: the new land is built after it, from random streams of its own. Compared thing by thing with the last commit: of 1.35 million only about 1330 differ, all on the three paths trodden to the passages; creatures and chests are the same; 120 pictures differ by at most 0.08 % of pixels.
+- **Speed and memory**: textures of the new kit are compressed for the graphics card; creatures ask only those close by when they push each other aside; in the Gloamfields those left more than 150 m behind become records again; saving asks how many of a band live instead of counting everybody. Measured on the 8 GB M1: 4.3 to 4.9 GB (the forest alone 3.4 to 3.7), mostly 30 to 45 fps in the new land, less right after a jump.
+- `world_look.gd` made every creature at once for its fingerprints and took over 10 GB; it now reads the records.
+- The new creatures borrow the forest's sounds at another pitch.
+- Tests: 615 passed, 0 failed.
+- Known: no recipes, quests, collections or gear from the new materials yet; a new world takes about 80 s to make (once, then it is kept); the name is a working one.
+
+## 2026-12-27 – Gloamfields: all models and textures of the new second biome
+
+- **Only the assets**; no world, no enemy data, no icons, no sounds, no footprints yet. The forest's and the lakes' kits were not touched. The name is a working one.
+- **The look**: a dark fairy tale in fog: abandoned farms and fields, small woods, pumpkin farms, scarecrows, possessed peasants and witches, in the forest's greens; no autumn colours. It comes between the forest and the lakes, so it is only a little stranger than the forest, and its raw materials are plain (lead, bog iron, salt, clay, peat, flax, hemp, barley ...).
+- **779 models** in 317 families in their own kit `assets/source_models/gloam`: 123 woods and rocks, 143 crops and wild plants, 104 farmyard and crofts, 70 village, kirk and graves, 69 pumpkin farm, scarecrows and the camp of the Hexed, 61 witches, 69 to gather, 83 lairs and the boss arena, 57 quarry, peat, clay and cellar. 12 ground textures.
+- **22 creatures** with skeletons and clips: 10 beasts, 6 folk (three Hexed, two witches, the shroud walker), 5 monsters and the boss, the Hollow Reeve (14 clips). 5 chests, 42 raw materials.
+- Generators `tools/blender/gloam*.py`, pictures in `docs/gloam`.
+- Checked on a temporary copy of the project: imports without errors, all new models load with materials and clips, tests 602 passed, 0 failed.
+- For whoever wires the creatures: move them at the speeds their clips were made for (m/s, walk / run): hexed_farmer 0.39 / 2.24, hexed_reaper 0.43 / 2.12, hexed_miller 0.41 / 1.72, hedge_witch 0.46 / 2.22, witch_matron 0.38 / 1.99, shroud_walker 0.49 / 2.45, field_scarecrow 0.57 / 2.81, harvest_effigy 0.73 / 2.29, pumpkin_head 0.80 / 3.14, gourd_crawler 0.73 / 2.67, mandrake 0.29 / 1.21, hollow_reeve 1.19 / 3.30.
+  `field_scarecrow` hangs in `lurk` until `wake`. The Reeve's blows land at: attack 1.00 s, backhand 0.95, whirl 1.17, slam 1.18, roots 1.10, summon 1.62, phase 2.27; roots, dust and summoned foes are the game's effects.
+- Known: seen straight from the front the depth of the pumpkin head's eyes stays dark (it glows from the game camera; a small light at the head would help); the reaper's eyes are faint from 12 m; the chests have 7 to 12 materials; `croft_house_02` has 9 300 triangles; the glowing materials (`glow_*`) must be told to the game's material list; big models need `bake_footprints`; open graves are painted, not dug.
+
+## 2026-12-27 – Windy Plains: all models and textures of a later biome
+
+- **Only the assets**; there is no plains world, no enemy data, no icons, no sounds and no footprints yet. The forest and its kit were not touched.
+- **The look**: lakes, streams, flowers and quiet magic, green to slightly blue, close to our forest (style C of the variants in `docs/plains/variants`). No yellow grass. The first version, a dry steppe, was rejected and lies in `archive/windy_plains_v1`.
+- **792 models** in their own kit `assets/source_models/plains` (the forest kit has 819, of which its world uses 597): 334 of nature, 63 ores, herbs and fibres, the Lakefolk's stilt village, the Moon People's ruins and wonders, the Croakers' camp and the reed witch, the Moon Court and a battlefield, drowned barrows, a mine and a crystal grotto, the Starfall, the boss arena, lairs and the bones of titans.
+- **22 creatures** with skeletons and clips (the forest has 21): 8 animals, 7 humanoids, 6 monsters and the boss, the Mere Wyrm. 5 chests and 46 raw materials.
+- Generators `tools/blender/plains*.py`, run through `blend.sh`; pictures in `docs/plains` (sheets, and scenes from `plains_vista.gd`).
+- Known: mine adits and rock faces have plain backs (put them into slopes); the skirts of the drowned mounds must be sunk; big lairs and titans need `bake_footprints`; the camp fire's flames are simple (use the game's effect); `croaker_seer` has 31 000 triangles, the lady's gown keeps its bell shape when she lies dead.
+- For whoever wires the creatures: move them at the speeds their clips were made for (Mere Wyrm walk 0.86, run 3.78 m/s; its feet do not slide then). The wyrm's `dive` ends and `rise` begins about 13 m below ground. `sky_heron` is raised and lowered by the game in `take_off` / `land`. `water_wisp.gltf.import` gives the wisp its water material: keep it.
+- Checked on a temporary copy of the project: everything imports without errors, all 955 models of the four folders load, tests 602 passed, 0 failed.
+- The lakes will come later in the game: another biome is to be placed between the forest and them (decided 2026-12-27; names still open).
 
 ## 2026-12-25 – A new head for the hero
 

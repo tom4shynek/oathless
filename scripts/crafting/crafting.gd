@@ -10,8 +10,8 @@ signal crafted(recipe: RecipeDefinition, times: int)
 var inventory: Inventory
 var equipment: Equipment
 var recipes: Array[RecipeDefinition] = []
-## func(recipe) -> bool: does the player know it yet? (Story keeps back the stations its quests teach.)
-var knows: Callable = func(_r: RecipeDefinition) -> bool: return true
+## func(recipe, station id) -> bool: does the player know it yet, and is it made here? (Story: some stations are made with the people of the camp.)
+var offers: Callable = func(_r: RecipeDefinition, at: String) -> bool: return not at.begins_with("npc_")
 
 
 func setup(p_inventory: Inventory, p_equipment: Equipment = null) -> void:
@@ -21,7 +21,7 @@ func setup(p_inventory: Inventory, p_equipment: Equipment = null) -> void:
 
 
 func at_station(station_id: String) -> Array[RecipeDefinition]:
-	return recipes.filter(func(r: RecipeDefinition) -> bool: return r.stations.has(station_id) and knows.call(r))
+	return recipes.filter(func(r: RecipeDefinition) -> bool: return r.stations.has(station_id) and offers.call(r, station_id))
 
 
 func recipe(id: String) -> RecipeDefinition:

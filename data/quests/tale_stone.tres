@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+auto = true
+people = {"bram": ["homestead", -4.3, 2.1, -47]}
+id = "tale_stone"
+giver = "bram"
+display_name = "The Broken Stone"
+level = 1
+area = "Prologue"
+after = ""
+needs = ""
+stays = "bram"
+receiver = "bram"
+objectives = Array[Dictionary]([{"kind": "use", "target": "old_blade", "count": 1, "place": "waking_stone", "model": "story_blade_01", "label": "Take the old sword", "at": [1.4, -0.6], "gives": {"short_sword": 1}}, {"kind": "go", "target": "homestead", "count": 1, "place": "", "model": "", "label": "Go to the light between the trees"}, {"kind": "kill", "target": "wolf", "count": 5, "place": "homestead", "model": "", "label": "Drive the wolves off", "raid": true, "ahead": true, "beset": "bram", "lv": 1, "cry": [["Wolves!", "They are all over the old man by the fire"]]}])
+xp = 270
+coins = 10
+items = Dictionary[String, int]({"minor_health_potion": 2, "roasted_meat": 2})
+offer = PackedStringArray("Cold ground. A broken stone. You do not know how you came here.")
+questions = PackedStringArray()
+accept = "Get up."
+decline = "Lie still."
+waiting = "Wolves first, talk after."
+done = PackedStringArray("Easy. Easy, now. They're gone. Sit before you fall. Here, eat something.", "You came from the old stone, didn't you? Nobody comes from there. It broke the night the wood burned, thirty years back.", "You don't know your name? No. They never do, the ones the wood spits out. I'm Bram. This was my home. Tonight you kept it standing.", "Folk here used to swear an oath, when they owed a life. Here's mine: I'm with you. I'll stay right here and keep the light. For good.")
+journal = "You woke in the night by a broken stone, without a name and without a memory. There is a light between the trees."
+summary = "Find out who keeps the light"
+reads = {"old_blade": ["A sword in the ground", "Somebody left it here for somebody. It comes out easily."]}
+dressing = [["story_oathstone_03", "waking_stone", [-2.4, -2.2], 25], ["camp_fire_01", "homestead", [-8.4, 5.6], 0, 1.0, true]]

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/peat.tres" id="i_peat"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "peat_cut"
+kind = "rock"
+max_health = 6
+drop_item = ExtResource("i_peat")
+drop_min = 2
+drop_max = 4
+families_3d = PackedStringArray("peat_stack")
+destroy_effect = "crumble"
+chip_color = Color(0.2, 0.15, 0.11, 1)
+patches_per_hectare = 0.0
+patch_min = 1
+patch_max = 1
+solid_radius = 0.0
+patch_radius = 3.5

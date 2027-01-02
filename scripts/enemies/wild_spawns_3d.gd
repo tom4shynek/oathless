@@ -4,6 +4,10 @@ extends EnemyBands3D
 ## SpawnGroup in data/spawns gets its bands, at its place or in its habitat.
 
 const DIR: String = "res://data/spawns/"
+## Who lives in the Gloamfields: placed after all the forest's, each group from a stream of its own.
+const GLOAM_DIR: String = "res://data/spawns_gloam/"
+## So many of the common folk of a great place there keep each scene round its heart.
+const GLOAM_WATCH: int = 5
 ## Wild bands keep this far from the named places and the encampment.
 const PLACE_MARGIN: float = 14.0
 ## A cleared camp or ruin stays empty this long.
@@ -30,6 +34,7 @@ const ROAM_TICK: float = 0.5
 
 func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = null) -> void:
 	_begin(p_world, p_player)
+	var _only_some: bool = not groups.is_empty()
 	if groups.is_empty():
 		groups = load_groups()
 	var keep_off: Array[Vector2] = []
@@ -60,25 +65,27 @@ func setup(p_world: ForestWorld, p_player: Player3D, goblins: EnemyCamps3D = nul
 	_rng = shared
 	_roam_rng.seed = seed_value + 77
 	_at_sites()
+	if world.terrain.east != null and not _only_some:
+		_settle_gloam()
 	for i: int in camps.size():
 		spawn_camp(i)
 	print("Wildlife: %d bands, %d creatures" % [camps.size(), total()])
 
 
-static func load_groups() -> Array[SpawnGroup]:
+static func load_groups(dir: String = DIR) -> Array[SpawnGroup]:
 	var out: Array[SpawnGroup] = []
-	for file: String in DirAccess.get_files_at(DIR):
+	for file: String in DirAccess.get_files_at(dir):
 		var f: String = file.trim_suffix(".remap")
 		if f.ends_with(".tres"):
-			out.append(load(DIR + f) as SpawnGroup)
+			out.append(load(dir + f) as SpawnGroup)
 	return out
 
 
 ## Who lives at the finds in the woods (WildSiteLayouts "bands"; goblins belong to EnemyCamps3D).
-func _at_sites() -> void:
+func _at_sites(east: bool = false) -> void:
 	for site: Dictionary in world.scatter.wild_sites:
 		var band: Array = site["band"]
-		if band.is_empty() or band == WildSiteLayouts.GOBLINS:
+		if (site["at"].x > ForestTerrain.WIDE) != east or band.is_empty() or band == WildSiteLayouts.GOBLINS:
 			continue
 		if world.terrain.taint(site["at"]) > 0.05:
 			band = ["blighted_treant"]  # nobody else stays in the Corrupted Forest
@@ -93,7 +100,7 @@ func _at_sites() -> void:
 
 func _at_place(g: SpawnGroup) -> void:
 	var c: Vector2 = WorldPlaces.centre(g.place)
-	var free: Array = (LocationLayouts.LAYOUTS[WorldPlaces.original(g.place)]["beings"] as Array).duplicate()
+	var free: Array = ((GloamLayouts.LAYOUTS if GloamPlaces.is_ours(g.place) else LocationLayouts.LAYOUTS)[WorldPlaces.original(g.place)]["beings"] as Array).duplicate()
 	var ordered: Array[EnemyDefinition] = []
 	var later: Array[EnemyDefinition] = []
 	var spots: Array = []
@@ -121,9 +128,105 @@ func _at_place(g: SpawnGroup) -> void:
 			common.append(def)
 	if common.is_empty():
 		common = g.members
+	var ours: bool = GloamPlaces.is_ours(g.place)
 	for at: Vector2 in world.scatter.outskirts.get(g.place, []):
-		_add_band(at, common, 4.5, g.respawn_time)
+		_add_band(at, _some_of(common, GLOAM_WATCH) if ours else common, 4.5, g.respawn_time)
 		band_group.append(g.id)
+
+
+func _some_of(all: Array[EnemyDefinition], n: int) -> Array[EnemyDefinition]:
+	var out: Array[EnemyDefinition] = []
+	for i: int in n:
+		out.append(all[_rng.randi() % all.size()])
+	return out
+
+
+# ---------------------------------------------------------------- the Gloamfields
+
+func _settle_gloam() -> void:
+	var shared: RandomNumberGenerator = _rng
+	_rng = RandomNumberGenerator.new()
+	var sites: Array[Vector2] = []
+	for site: Dictionary in world.scatter.wild_sites:
+		if site["at"].x > ForestTerrain.WIDE and float(site["radius"]) > 3.0:
+			sites.append(site["at"])
+	var near: Dictionary[Vector2i, Array] = {}  # squares of 32 m: who stands there already
+	for p: Vector2 in sites:
+		_note(near, p)
+	for g: SpawnGroup in load_groups(GLOAM_DIR):
+		_rng.seed = seed_value + hash(g.id)
+		if g.place != "":
+			_at_place(g)
+			continue
+		var room: float = 1.2
+		for def: EnemyDefinition in g.members:
+			room = maxf(room, def.body_radius_3d + 0.6)
+		var mine: Array[Vector2] = []
+		for i: int in g.bands:
+			var p: Vector2 = _find_gloam(g, mine, near, room)
+			if p == Vector2.INF:
+				push_warning("No room for %s" % g.id)
+				break
+			mine.append(p)
+			_note(near, p)
+			var band: int = _add_band(p, g.members, g.spread, g.respawn_time)
+			band_group.append(g.id)
+			if g.roam > 0.0:
+				roamers[band] = g.roam
+	_rng.seed = seed_value + 5151
+	_at_sites(true)
+	_rng = shared
+
+
+func _note(near: Dictionary[Vector2i, Array], p: Vector2) -> void:
+	var c: Vector2i = Vector2i((p / 32.0).floor())
+	if not near.has(c):
+		near[c] = []
+	near[c].append(p)
+
+
+func _find_gloam(g: SpawnGroup, mine: Array[Vector2], near: Dictionary[Vector2i, Array], room: float) -> Vector2:
+	var east: GloamTerrain = world.terrain.east
+	for t: int in 900:
+		var relax: float = 1.0 - t / 1400.0
+		var p: Vector2 = _gloam_spot(g.habitats[_rng.randi() % g.habitats.size()], east)
+		if p == Vector2.INF or p.x < GloamPlaces.FROM + 14.0 or p.x > ForestTerrain.EAST - 14.0 or absf(p.y) > ForestTerrain.TOP - 14.0:
+			continue
+		if _too_near(p, mine, g.apart * relax) or WorldPlaces.at(p, PLACE_MARGIN, true) != "" or east.ridge(p) > 0.0:
+			continue
+		var c: Vector2i = Vector2i((p / 32.0).floor())
+		var free: bool = true
+		for x: int in 3:
+			for z: int in 3:
+				var here: Array = near.get(c + Vector2i(x - 1, z - 1), [])
+				free = free and not here.any(func(o: Vector2) -> bool: return o.distance_to(p) < 17.0 * relax)
+		if free and _open_ground(p, room):
+			return p
+	return Vector2.INF
+
+
+## "pasture", "field", "wood", "road", "shore", or a kind of land (GloamTerrain.KINDS).
+func _gloam_spot(habitat: String, east: GloamTerrain) -> Vector2:
+	match habitat:
+		"field":
+			var f: Dictionary = east.fields[_rng.randi() % east.fields.size()]
+			var half: Vector2 = f["half"]
+			return (f["at"] as Vector2) + Vector2(_rng.randf_range(-half.x, half.x), _rng.randf_range(-half.y, half.y)).rotated(f["yaw"])
+		"shore":
+			var pond: Dictionary = GloamPlaces.PONDS[1 + _rng.randi() % (GloamPlaces.PONDS.size() - 1)]
+			return (pond["at"] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * (pond["size"] as Vector2) * _rng.randf_range(1.3, 1.7)
+	var any: Vector2 = GloamPlaces.any_spot(_rng, 14.0)
+	var kind: String = east.region(any)
+	var path: float = east.path_dist(any)
+	var fits: bool = kind == habitat
+	match habitat:
+		"pasture":
+			fits = kind in ["gloam_pasture", "gloam_copse", "gloam_orchard"]
+		"wood":
+			fits = path > 5.0 and east.density(any) > 0.1
+		"road":
+			fits = path > 2.5 and path < 7.0
+	return any if fits else Vector2.INF
 
 
 func _find(g: SpawnGroup, mine: Array[Vector2], keep_off: Array[Vector2]) -> Vector2:
@@ -267,6 +370,10 @@ func _next_heading(from: Vector2) -> Vector2:
 
 
 func _roamable(p: Vector2) -> bool:
+	if p.x > ForestTerrain.WIDE:  # the herds of the Gloamfields stay there
+		var east: GloamTerrain = world.terrain.east
+		return p.x > GloamPlaces.MIST_ALL - 30.0 and p.x < ForestTerrain.EAST - 20.0 and absf(p.y) < ForestTerrain.TOP - 20.0 and world.is_walkable(p.x, p.y) \
+			and east.pond_dist(p) > 1.5 and east.ridge(p) <= 0.0 and WorldPlaces.at(p, PLACE_MARGIN, true) == ""
 	return absf(p.x) < ForestTerrain.WIDE - 20.0 and p.y < ForestTerrain.BOTTOM - 20.0 and p.y > -ForestTerrain.TOP + 20.0 \
 		and world.is_walkable(p.x, p.y) and world.terrain.pond_dist(p) > 1.5 and world.terrain.taint(p) < 0.02 \
 		and WorldPlaces.at(p, PLACE_MARGIN, true) == "" and p.distance_to(ForestTerrain.ENCAMP_C) > ForestTerrain.ENCAMP_R + PLACE_MARGIN

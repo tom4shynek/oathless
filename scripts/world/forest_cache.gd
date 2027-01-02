@@ -8,10 +8,11 @@ extends RefCounted
 const FORMAT: int = 1
 static var folder: String = "user://world"
 ## What the world is made from. test_world3d.gd compares a kept world with one made anew.
-const SOURCE_DIRS: Array[String] = ["res://scripts/world/", "res://data/harvestables/", "res://data/stations/"]
+const SOURCE_DIRS: Array[String] = ["res://scripts/world/", "res://data/harvestables/", "res://data/harvestables_gloam/", "res://data/stations/"]
 const SOURCES: Array[String] = ["res://scripts/crafting/station_yard.gd", "res://scripts/crafting/station_definition.gd",
 	"res://scripts/treasure/world_chests_3d.gd", "res://scripts/enemies/guardian_hollow_3d.gd",
-	"res://assets/source_models/wildwood/catalog.json", "res://assets/source_models/wildwood/footprints.json"]
+	"res://assets/source_models/wildwood/catalog.json", "res://assets/source_models/wildwood/footprints.json",
+	"res://assets/source_models/gloam/catalog.json", "res://assets/source_models/gloam/footprints.json"]
 ## In scripts/world/, but only at work in the finished world.
 const NOT_SOURCES: Array[String] = ["ambient_life.gd", "blight_air.gd", "blight_healing.gd", "explored_map.gd", "forest_chunks.gd",
 	"forest_colliders.gd", "forest_fx.gd", "forest_harvest.gd", "forest_map_data.gd", "forest_viewer.gd", "loose_glints.gd",
@@ -19,8 +20,11 @@ const NOT_SOURCES: Array[String] = ["ambient_life.gd", "blight_air.gd", "blight_
 
 const TERRAIN_BLOCKS: Array[String] = ["heights", "_taint", "_path_field", "_open_field", "_pond_field", "_place_field", "_brook_field"]
 const TERRAIN_LISTS: Array[String] = ["streams", "stream_levels", "fords", "openings", "pond_levels", "paths"]
+## The same of the land in the east (GloamTerrain).
+const EAST_BLOCKS: Array[String] = ["heights", "_path", "_pond", "_brook", "_place", "_mist", "_farm", "_kind"]
+const EAST_LISTS: Array[String] = ["paths", "streams", "stream_levels", "pond_levels", "fords", "fields"]
 const SCATTER_LISTS: Array[String] = ["sites", "wild_sites", "outskirts", "trees", "built", "obstacles", "wells", "stations", "lamps",
-	"fire_spots", "small_fires", "glow_spots", "counts", "harvest_refs", "grid", "_top"]
+	"fire_spots", "small_fires", "glow_spots", "counts", "harvest_refs", "grid", "_top", "_east"]
 const SCATTER_STREAMS: Array[String] = ["rng", "srng", "grng"]
 
 ## The parts by name: PackedByteArray each.
@@ -126,6 +130,13 @@ static func of(terrain: ForestTerrain, scatter: ForestScatter, splats: Array[Ima
 		out.parts[name] = (terrain.get(name) as PackedFloat32Array).to_byte_array()
 	for i: int in terrain.splat.size():
 		out.parts["paint_%d" % i] = terrain.splat[i].to_byte_array()
+	if terrain.east != null:
+		for name: String in EAST_BLOCKS:
+			out.parts["east_" + name] = (terrain.east.get(name) as PackedFloat32Array).to_byte_array()
+		for i: int in terrain.east.splat.size():
+			out.parts["east_paint_%d" % i] = terrain.east.splat[i].to_byte_array()
+		for name: String in EAST_LISTS:
+			out.parts["list_east_" + name] = var_to_bytes(terrain.east.get(name))
 	for i: int in splats.size():
 		out.parts["splat_%d" % i] = splats[i].get_data()
 	out.parts["stock"] = scatter.stock.to_byte_array()
@@ -181,6 +192,15 @@ func fill_terrain(terrain: ForestTerrain) -> void:
 		terrain.splat.append(parts["paint_%d" % i].to_float32_array())
 	for name: String in TERRAIN_LISTS:
 		_give(terrain, name)
+	if not parts.has("east_heights"):
+		return
+	terrain.east = GloamTerrain.new(terrain, terrain.n_base.seed, true)
+	for name: String in EAST_BLOCKS:
+		terrain.east.set(name, parts["east_" + name].to_float32_array())
+	for i: int in GloamTerrain.CHANNELS:
+		terrain.east.splat.append(parts["east_paint_%d" % i].to_float32_array())
+	for name: String in EAST_LISTS:
+		_give(terrain.east, name, "list_east_")
 
 
 func fill_scatter(scatter: ForestScatter) -> void:
@@ -202,11 +222,14 @@ func splats() -> Array[Image]:
 	var out: Array[Image] = []
 	for i: int in 2:
 		out.append(Image.create_from_data(ForestTerrain.SPLAT_RES * 2, ForestTerrain.SPLAT_ROWS * 2, false, Image.FORMAT_RGBA8, parts["splat_%d" % i]))
+	for i: int in [2, 3]:
+		if parts.has("splat_%d" % i):
+			out.append(Image.create_from_data(GloamTerrain.RES, GloamTerrain.DEEP, false, Image.FORMAT_RGBA8, parts["splat_%d" % i]))
 	return out
 
 
-func _give(to: Object, name: String) -> void:
-	var value: Variant = bytes_to_var(parts["list_" + name])
+func _give(to: Object, name: String, under: String = "list_") -> void:
+	var value: Variant = bytes_to_var(parts[under + name])
 	if value is Array:
 		var typed: Array = to.get(name)  # keeps the kind of list it is
 		typed.assign(value)

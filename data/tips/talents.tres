@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "talents"
+order = 4
+part = "First steps"
+title = "Skill Points"
+words = "Each new level gives you two points. Spend them on what you want to be good at."
+picture = "talent_book"
+keys = [[PackedStringArray("toggle_talents"), "Open Talents"]]
+stay = 45.0
+in_fight = false
+pressing = false

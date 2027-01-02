@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="ChestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure/chest_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/witch_chest.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="i_coin"]
+[ext_resource type="Resource" path="res://data/items/witch_hair_charm.tres" id="i_witch_hair_charm"]
+[ext_resource type="Resource" path="res://data/items/ghost_pipe.tres" id="i_ghost_pipe"]
+[ext_resource type="Resource" path="res://data/items/henbane.tres" id="i_henbane"]
+[ext_resource type="Resource" path="res://data/items/spirit_essence.tres" id="i_spirit_essence"]
+[ext_resource type="Resource" path="res://data/items/ancient_elixir.tres" id="i_ancient_elixir"]
+[ext_resource type="Resource" path="res://data/items/ancient_staff.tres" id="i_ancient_staff"]
+[ext_resource type="Resource" path="res://data/items/storm_wand.tres" id="i_storm_wand"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_hood.tres" id="i_ancient_druid_hood"]
+[ext_resource type="Resource" path="res://data/items/ancient_druid_gloves.tres" id="i_ancient_druid_gloves"]
+[ext_resource type="Resource" path="res://data/items/ancient_ring.tres" id="i_ancient_ring"]
+[ext_resource type="Resource" path="res://data/items/forest_amulet.tres" id="i_forest_amulet"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_coin")
+min_amount = 18
+max_amount = 36
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_witch_hair_charm")
+min_amount = 1
+max_amount = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ghost_pipe")
+min_amount = 1
+max_amount = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_henbane")
+min_amount = 2
+max_amount = 4
+chance = 1.0
+
+[sub_resource type="Resource" id="loot_4"]
+script = ExtResource("2_loot")
+item = ExtResource("i_spirit_essence")
+min_amount = 1
+max_amount = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_5"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_elixir")
+min_amount = 1
+max_amount = 1
+chance = 0.2
+
+[sub_resource type="Resource" id="treasures_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_staff")
+min_amount = 1
+max_amount = 1
+chance = 0.8
+
+[sub_resource type="Resource" id="treasures_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_storm_wand")
+min_amount = 1
+max_amount = 1
+chance = 0.4
+
+[sub_resource type="Resource" id="treasures_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_druid_hood")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="treasures_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_druid_gloves")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="treasures_4"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_ring")
+min_amount = 1
+max_amount = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="treasures_5"]
+script = ExtResource("2_loot")
+item = ExtResource("i_forest_amulet")
+min_amount = 1
+max_amount = 1
+chance = 0.4
+
+[resource]
+script = ExtResource("1_def")
+id = "witch_chest"
+display_name = "Witch's Chest"
+icon = ExtResource("icon")
+model_3d = "res://assets/source_models/chests/witch_chest.gltf"
+half_size = Vector2(0.5, 0.36)
+glow = Color(0.7, 1, 0.62, 1)
+guard_radius = 6.0
+experience = 34
+refill_time = 1200.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3"), SubResource("loot_4"), SubResource("loot_5")])
+treasures = Array[ExtResource("2_loot")]([SubResource("treasures_0"), SubResource("treasures_1"), SubResource("treasures_2"), SubResource("treasures_3"), SubResource("treasures_4"), SubResource("treasures_5")])
+treasure_count = 1
+treasure_chance = 0.6

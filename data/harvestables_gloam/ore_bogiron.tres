@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/bog_iron.tres" id="i_bog_iron"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/jet.tres" id="i_jet"]
+
+[sub_resource type="Resource" id="extra_drops_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_jet")
+min_amount = 1
+max_amount = 1
+chance = 0.06
+
+[resource]
+script = ExtResource("1_def")
+id = "ore_bogiron"
+kind = "rock"
+max_health = 15
+drop_item = ExtResource("i_bog_iron")
+drop_min = 2
+drop_max = 3
+extra_drops = Array[ExtResource("2_loot")]([SubResource("extra_drops_0")])
+families_3d = PackedStringArray("ore_bogiron")
+destroy_effect = "crumble"
+chip_color = Color(0.38, 0.24, 0.16, 1)
+patches_per_hectare = 0.5
+patch_min = 1
+patch_max = 3
+solid_radius = 0.85
+patch_radius = 3.5
+near_water = true
+places = {"blackpeat_diggings": 5, "drownstone_kirk": 1}

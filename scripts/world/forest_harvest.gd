@@ -83,7 +83,7 @@ func setup(w: ForestWorld) -> void:
 
 
 func _load_defs() -> void:
-	for def: HarvestableDefinition in HarvestableDefinition.load_all():
+	for def: HarvestableDefinition in HarvestableDefinition.load_all() + HarvestableDefinition.load_all(HarvestableDefinition.GLOAM):
 		for fam: String in def.families_3d:
 			_defs[fam] = def
 

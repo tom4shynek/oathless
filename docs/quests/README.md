@@ -118,7 +118,7 @@ ukazuje šipka na okraji, když je cíl mimo ni.
 | obsah všech postav a úkolů (jediný zdroj, mění se jen tady) | `tools/quests/quest_plan.py` |
 | generátor dat → `data/npcs/*.tres`, `data/quests/*.tres` | `tools/quests/build_quests.py` |
 | generátor seznamů → `docs/quests/QUESTS.md`, `NPCS.md` | `tools/quests/quest_docs.py` |
-| modely postav (Blender, na hrdinově kostře) | `tools/blender/npcs.py` → `assets/source_models/npcs/` |
+| modely postav (Blender, na hrdinově kostře) | `archive/hero_adventurer/meshy_people/` (`ours.py`, `wardrobe.py`, `install.py`) → `assets/source_models/npcs/` |
 | data postavy a úkolu | `scripts/quests/npc_definition.gd`, `quest_definition.gd` |
 | logika úkolů: přijetí, kroky, odevzdání, odměny, sledování, ukládání | `scripts/quests/quest_log.gd` |
 | postava ve světě, značka nad hlavou | `scripts/quests/npc_actor_3d.gd`, `quest_marker_3d.gd` |

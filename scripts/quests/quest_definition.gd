@@ -17,11 +17,13 @@ extends Resource
 @export var giver: String = ""
 ## Who it is handed in to, if not its giver (NpcDefinition id; ask `handed_to()`).
 @export var receiver: String = ""
+## Who swears when it is handed in, and lives from then on just where they stand ("" = nobody).
+@export var stays: String = ""
 @export var display_name: String = ""
 @export var level: int = 1
 ## Its heading in the journal: the place or person it belongs to ("Hollow Farm", "Shrines" ...).
 @export var area: String = ""
-## Opens only after this quest is done ("" = from the start).
+## Opens only after this quest is done ("" = from the start); "a+b" = after all of these.
 @export var after: String = ""
 ## "night" = given (and some steps done) only between dusk and dawn; another quest's choice id = only after that choice.
 @export var needs: String = ""
@@ -49,9 +51,22 @@ extends Resource
 @export var visions: Dictionary = {}
 ## [[kit model, place, [x, z] from its middle, degrees], ...]: what stands about from this quest on, and stays.
 @export var dressing: Array = []
+## Who waits where while this quest is under way: person -> [place, x, z] (metres from its middle).
+@export var people: Dictionary = {}
+## It begins by itself as soon as the one before it is done.
+@export var auto: bool = false
 
 ## Spots of the story that are no great place, site or landmark: id -> [name, where].
 const SPOTS: Dictionary = {
+	"waking_stone": ["the broken stone", Vector2(-44.0, -6.0)],
+	"joan_house": ["Joan's half-built house", Vector2(85.0, -45.0)],
+	"edric_camp": ["Edric's camp", Vector2(-94.0, 0.0)],
+	"edric_trail_1": ["the blood trail", Vector2(-92.0, -34.0)],
+	"edric_trail_2": ["the blood trail", Vector2(-88.0, -66.0)],
+	"edric_trail_3": ["the blood trail", Vector2(-84.0, -94.0)],
+	"edric_trap": ["the old wolf run", Vector2(-80.0, -115.0)],
+	"maud_field": ["Maud's far field", Vector2(-130.0, 60.0)],
+	"hollow_edge": ["the edge of the Hollow", Vector2(-215.0, -165.0)],
 	"green_hollow": ["Green Hollow", Vector2(380.0, 160.0)],
 	"crooked_wood": ["the Crooked Wood", Vector2(-272.0, -196.0)],
 	"crows_edge": ["the edge of the Field of Crows", Vector2(-388.0, 230.0)],
@@ -86,6 +101,19 @@ static func wants_made(target: String, item: ItemDefinition) -> bool:
 	return target == item.id
 
 
+## The quests that come before it.
+func befores() -> PackedStringArray:
+	return after.split("+", false)
+
+
+## The people who have a place in the player's camp now, and where (QuestWorld3D keeps it).
+static var in_camp: Dictionary[String, Vector2] = {}
+## Stations made and waiting in the backpack to be put up (QuestWorld3D keeps it).
+static var to_put_up: Dictionary[String, bool] = {}
+## Seconds left of a step with a time, by the person it is about (QuestWorld3D keeps it).
+static var clocks: Dictionary[String, int] = {}
+
+
 static func by_id(quest_id: String) -> QuestDefinition:
 	return load_all().get(quest_id)
 
@@ -95,8 +123,10 @@ static func line(o: Dictionary) -> String:
 	var count: int = o.get("count", 1)
 	var target: String = o.get("target", "")
 	var place: String = QuestDefinition.place_name(o.get("place", ""))
+	if o.get("kind", "") == "station" and to_put_up.has(target):
+		return "Put up the %s" % StationDefinition.load_all()[target].display_name
 	if o.get("label", "") != "":
-		if (o.get("place", "") as String).begins_with("encampment_"):  # which hut or tower: the map shows it
+		if (o.get("place", "") as String).begins_with("encampment_") or o.has("beset"):  # which hut or tower: the map shows it
 			place = ""
 		return o["label"] + (("  ·  " + place) if place != "" and o["kind"] in ["kill", "find", "use", "gather"] else "")
 	match o.get("kind", ""):
@@ -128,9 +158,11 @@ static func line(o: Dictionary) -> String:
 		"station":
 			var st: StationDefinition = StationDefinition.load_all().get(target)
 			return "Make and place the %s" % (st.display_name if st != null else target.replace("_", " "))
+		"settle":
+			return "Give %s a place in your camp" % QuestWorld3D.e_npc(target)
 		"follow":
 			var who: NpcDefinition = NpcDefinition.by_id(target)
-			return "Walk with %s to %s" % [who.display_name if who != null else target.capitalize(), place]
+			return "Walk with %s to %s" % [who.display_name if who != null else target.capitalize(), place] + ("  ·  %d:%02d" % [clocks[target] / 60, clocks[target] % 60] if clocks.has(target) and o.has("within") else "")
 	return target
 
 
@@ -147,12 +179,14 @@ func lead_line() -> String:
 ## Where they live: "Trapper's Cabin".
 func giver_place() -> String:
 	var n: NpcDefinition = NpcDefinition.by_id(giver)
+	if in_camp.has(giver):
+		return "your camp"
 	return QuestDefinition.place_name(n.home) if n != null else ""
 
 
 ## A place id of the world as the map names it.
 static func place_name(place: String) -> String:
-	if place == "":
+	if place == "" or place.begins_with("by_"):
 		return ""
 	if SPOTS.has(place):
 		return SPOTS[place][0]
@@ -168,6 +202,9 @@ static func place_name(place: String) -> String:
 static func spot(world: ForestWorld, place: String) -> Vector2:
 	if world.scatter.sites.has(place):
 		return world.scatter.sites[place]
+	if place.begins_with("by_"):  # beside somebody of the camp, on the side to the middle of it
+		var at: Vector2 = in_camp.get(place.trim_prefix("by_"), ForestTerrain.CLEARING_C)
+		return at + (ForestTerrain.CLEARING_C - at).normalized() * 3.0
 	if SPOTS.has(place):
 		return SPOTS[place][1]
 	if WorldPlaces.PLACES.has(place):
@@ -176,7 +213,7 @@ static func spot(world: ForestWorld, place: String) -> Vector2:
 	for mark: Dictionary in WorldPlaces.LANDMARKS:
 		if mark["name"] == named:
 			return mark["at"]
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		if (pond["name"] as String).to_snake_case() == place:
 			return pond["at"]
 	if world.scatter.sites.has("homestead"):

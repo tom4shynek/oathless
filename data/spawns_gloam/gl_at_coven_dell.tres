@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/witch_matron.tres" id="witch_matron"]
+[ext_resource type="Resource" path="res://data/enemies/hedge_witch.tres" id="hedge_witch"]
+[ext_resource type="Resource" path="res://data/enemies/black_goat.tres" id="black_goat"]
+[ext_resource type="Resource" path="res://data/enemies/mandrake.tres" id="mandrake"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_at_coven_dell"
+members = Array[ExtResource("2_def")]([ExtResource("witch_matron"), ExtResource("hedge_witch"), ExtResource("hedge_witch"), ExtResource("hedge_witch"), ExtResource("black_goat"), ExtResource("mandrake"), ExtResource("mandrake")])
+place = "coven_dell"
+spread = 11.0
+respawn_time = 300.0

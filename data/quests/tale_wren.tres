@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"wren": ["witch_hollow", 0, 0]}
+id = "tale_wren"
+giver = "maud"
+display_name = "Poison in the Bog"
+level = 10
+area = "Chapter II"
+after = "tale_aldous"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "talk", "target": "wren", "count": 1, "place": "", "model": "", "label": "", "reply": "Lean on me. Out of here.", "says": ["Don't step on the - oh. Never mind. I can't see it anyway. Everything's a bit green.", "They caught me picking their nightshade. They made me drink something. It's very interesting. My hands are asleep.", "The air down here keeps it going. If I get out of the Hollow I can mix something. If I don't, well. I won't be taking notes.", "Walk in front. I'll follow the noise you make."]}, {"kind": "follow", "target": "wren", "count": 1, "place": "hollow_edge", "model": "", "label": "", "within": 150, "too_late": ["Wren sinks to the ground", "The witches drag her back. She is still breathing. Try again, faster."]}, {"kind": "talk", "target": "wren", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_wren": 1}, "people": {"wren": ["hollow_edge", 0, 0]}, "reply": "Come home with me.", "says": ["Air! Lovely, stupid, ordinary air. Give me that weed. No, the ugly one. ...There. Horrible. It works!", "You came all this way for somebody you've never met. That's either very kind or you're lost.", "I'm not going back to the lake alone. Here, this is for you. I pressed a flower in it. Rubra amara. I made that name up."]}, {"kind": "settle", "target": "wren", "count": 1, "place": "", "model": "", "label": "", "gives": {"crystal_shard": 2}}, {"kind": "station", "target": "alchemy_table", "count": 1, "place": "", "model": "", "label": "Make the Alchemy Table with Wren", "with": "wren"}])
+xp = 1000
+coins = 40
+items = Dictionary[String, int]({"health_potion": 3, "bloodroot": 6})
+offer = PackedStringArray("There's a girl by the lake. Wren. Picks weeds and talks to them. I've been selling her bread since she was so high.", "She went to the Witches' Hollow for some flower. In the west. Two days ago. On her OWN.", "I'd go myself, but I'd only shout at them. You go. And be quick once you've found her, they poison what they catch.")
+questions = PackedStringArray("What do the witches want with her?", "Company. Or soup. With them it's hard to say.", "What if I'm too slow?", "Then you go in again. And again. Until there's a girl standing in this yard.")
+accept = "I'll bring her."
+decline = "Not today, Maud."
+waiting = "Is she here? I don't see her here."
+done = PackedStringArray("She's thin. She's going to eat. (Wren) I'm fine! Maud, I'm - is that soup?")
+journal = "Wren, a herb-gatherer from the lake, went to the Witches' Hollow in the west and did not come back. The witches poison what they catch: once you find her, get her out fast."
+summary = "Lead Wren out of the Witches' Hollow"

@@ -12,6 +12,8 @@ signal ready_to_hand_in(quest: QuestDefinition)
 signal completed(quest: QuestDefinition, choice: String)
 signal rewarded(xp: int, coins: int, items: Dictionary)
 signal tracking_changed()
+## It ended by itself, without anybody to hand it in to.
+signal finished_by_itself(quest: QuestDefinition)
 
 ## How many quests the tracker shows at once.
 const TRACKED_MAX: int = 8
@@ -30,6 +32,19 @@ var has_enchanted: Callable = func() -> bool: return false
 ## Does the main story lead on by itself (`leads`)? Set by the game (Story).
 var story_on: Callable = func() -> bool: return false
 
+## Is this person where one can talk to them? Set by the game (people not met yet are nowhere).
+var is_about: Callable = func(_npc: String) -> bool: return true
+## Has this person a place in the player's camp? Set by the game.
+var is_settled: Callable = func(_npc: String) -> bool: return false
+
+## Quests that ended by themselves and whose thanks were not said yet (their givers say them at the next talk).
+var unsaid: Array[String] = []
+
+## The main story as it was till the end of 2026: which of today's quests an old one stands for.
+const OLD_STORY: Dictionary[String, String] = {"story_wake_up": "tale_stone", "story_hides": "tale_edric", "story_burnt": "tale_maud", "story_furnace": "tale_tor",
+	"story_back_way": "tale_back_way", "story_chief": "tale_chief", "story_roll_call": "tale_aldous", "story_herbs": "tale_wren", "story_stag": "tale_stag",
+	"story_stones": "tale_cuthbert", "story_camp": "tale_lantern", "story_scroll": "tale_rook", "story_shame": "tale_shame"}
+
 ## quest id -> {"state": "active"|"ready"|"done", "steps": [have, ...], "choice": ""}
 var quests: Dictionary = {}
 var tracked: Array[String] = []
@@ -39,7 +54,10 @@ var tracked: Array[String] = []
 func can_take(q: QuestDefinition) -> bool:
 	if quests.has(q.id):
 		return false
-	if q.after != "" and quests.get(q.after, {}).get("state", "") != "done":
+	for before: String in q.befores():
+		if state(before) != "done":
+			return false
+	if (not q.auto and not is_about.call(q.giver)) or (not q.main and q.objectives.any(func(o: Dictionary) -> bool: return o["kind"] in ["talk", "follow"] and not is_about.call(o["target"]))):
 		return false
 	if not Array(q.stations).all(func(id: String) -> bool: return has_station.call(id)):
 		return false
@@ -57,7 +75,7 @@ func leads() -> Array[QuestDefinition]:
 	if not story_on.call():
 		return out
 	for q: QuestDefinition in QuestDefinition.load_all().values():
-		if q.main and can_take(q):
+		if q.main and not q.auto and can_take(q):
 			out.append(q)
 	return out
 
@@ -115,20 +133,38 @@ func current_step(q: QuestDefinition) -> int:
 ## The steps something that happens may move on now: the current one, or with `any_order` every one not done.
 func open_steps(q: QuestDefinition) -> Array[int]:
 	var out: Array[int] = []
-	for i: int in range(current_step(q), q.objectives.size()):
+	var cur: int = current_step(q)
+	var together: Vector2i = group_of(q, cur)
+	for i: int in range(cur, together.y if together.y > cur else mini(cur + 1, q.objectives.size())):
 		if have(q, i) < int(q.objectives[i].get("count", 1)):
 			out.append(i)
-			if not q.any_order:
-				break
 	return out
+
+
+## Steps done together round step `i`, [first, end): the whole quest with `any_order`, else those next to one another
+## with the same "group"; [i, i] = it stands alone.
+static func group_of(q: QuestDefinition, i: int) -> Vector2i:
+	if q.any_order and i < q.objectives.size():
+		return Vector2i(0, q.objectives.size())
+	if i >= q.objectives.size() or q.objectives[i].get("group", "") == "":
+		return Vector2i(i, i)
+	var g: String = q.objectives[i]["group"]
+	var first: int = i
+	while first > 0 and q.objectives[first - 1].get("group", "") == g:
+		first -= 1
+	var end: int = i + 1
+	while end < q.objectives.size() and q.objectives[end].get("group", "") == g:
+		end += 1
+	return Vector2i(first, end)
 
 
 ## Steps that are worked on together: all of an `any_order` quest; gather steps that follow one another are one shopping list, all shown at once.
 ## Returns [first, end) round the current step (just the current step if it is not a gather).
 func step_span(q: QuestDefinition) -> Vector2i:
 	var cur: int = current_step(q) if quests.has(q.id) else 0  # not taken yet: from its first step
-	if q.any_order and cur < q.objectives.size():
-		return Vector2i(0, q.objectives.size())
+	var together: Vector2i = group_of(q, cur)
+	if together.y > cur:
+		return together
 	if cur >= q.objectives.size() or q.objectives[cur]["kind"] != "gather":
 		return Vector2i(cur, mini(cur + 1, q.objectives.size()))
 	var first: int = cur
@@ -155,7 +191,8 @@ func killed(enemy_id: String, at: Vector2) -> void:
 		if q == null or quests[id]["state"] != "active":
 			continue
 		var i: int = current_step(q)
-		while i < q.objectives.size() and (q.any_order or q.objectives[i]["kind"] == "kill"):
+		var together: Vector2i = group_of(q, i)
+		while i < q.objectives.size() and (i < together.y or q.objectives[i]["kind"] == "kill"):
 			var o: Dictionary = q.objectives[i]
 			if o["kind"] == "kill" and o["target"] == enemy_id and have(q, i) < int(o["count"]) and (o.get("place", "") == "" or near_place.call(o["place"], at)):
 				_set_step(q, i, have(q, i) + 1)
@@ -213,6 +250,8 @@ func refresh(only: QuestDefinition = null) -> void:
 				_set_step(q, i, 1)
 			elif o["kind"] == "enchant" and has_enchanted.call():
 				_set_step(q, i, 1)
+			elif o["kind"] == "settle" and is_settled.call(o["target"]):
+				_set_step(q, i, 1)
 			elif o["kind"] == "station" and has_station.call(o["target"]):
 				_set_step(q, i, 1)
 			if current_step(q) == i:
@@ -266,20 +305,40 @@ func _set_step(q: QuestDefinition, i: int, value: int) -> void:
 		step_done.emit(q, i)
 
 
+## Back to step `i`: it and all after it are to be done anew.
+func begin_again(q: QuestDefinition, i: int) -> void:
+	for k: int in range(i, q.objectives.size()):
+		quests[q.id]["steps"][k] = 0
+	tracking_changed.emit()
+
+
 func _check_ready(q: QuestDefinition) -> void:
 	if quests[q.id]["state"] == "active" and current_step(q) >= q.objectives.size():
 		quests[q.id]["state"] = "ready"
-		ready_to_hand_in.emit(q)
+		if ends_by_itself(q):
+			if not q.done.is_empty() and not unsaid.has(q.id):
+				unsaid.append(q.id)
+			hand_in(q)
+			finished_by_itself.emit(q)
+		else:
+			ready_to_hand_in.emit(q)
+
+
+## In the story nobody has to walk back to say it is done, unless he brings somebody things or has to choose.
+func ends_by_itself(q: QuestDefinition) -> bool:
+	return story_on.call() and q.choice.is_empty() and q.receiver == "" \
+		and (q.keep_items or not q.objectives.any(func(o: Dictionary) -> bool: return o["kind"] == "gather"))
 
 
 # ---------------------------------------------------------------- saving
 
 func save_state() -> Dictionary:
-	return {"quests": quests.duplicate(true), "tracked": tracked.duplicate()}
+	return {"quests": quests.duplicate(true), "tracked": tracked.duplicate(), "unsaid": unsaid.duplicate()}
 
 
 ## Quests written down before they were changed, as they are now: the war totems and the chief are one trip (their
-## quest was two), Chief Grimble and The Luck of Goblins no longer begin with going to the encampment.
+## quest was two), Chief Grimble and The Luck of Goblins no longer begin with going to the encampment. The errands of the
+## first story became few quests that each win somebody for the camp (OLD_STORY): what was done then is done now.
 static func _renewed(data: Dictionary) -> Dictionary:
 	var out: Dictionary = data.duplicate(true)
 	var had: Dictionary = out.get("quests", {})
@@ -298,6 +357,18 @@ static func _renewed(data: Dictionary) -> Dictionary:
 	for id: String in ["grimble_revenge", "hobb_lucky_coin"]:
 		if had.has(id) and (had[id].get("steps", []) as Array).size() == 3:
 			had[id]["steps"] = (had[id]["steps"] as Array).slice(1)
+	for old: String in OLD_STORY:
+		if had.has(old) and not had.has(OLD_STORY[old]) and (had[old].get("state", "") == "done" or old == "story_wake_up"):
+			had[OLD_STORY[old]] = {"state": "done", "steps": [], "choice": "rook_sworn" if old == "story_scroll" else ""}
+	# Bram's bench was the last step of the first quest (5 or 6 steps then), now it is a quest of its own.
+	var stone: Dictionary = had.get("tale_stone", {})
+	if not stone.is_empty() and not had.has("tale_bench") and (stone.get("steps", []) as Array).size() != 3:
+		var steps: Array = stone.get("steps", [])
+		if stone.get("state", "") == "done":
+			had["tale_bench"] = {"state": "done", "steps": [1], "choice": ""}
+		elif steps.size() > 3 and int(steps[3]) > 0:
+			stone["state"] = "done"
+			had["tale_bench"] = {"state": "active", "steps": [0], "choice": ""}
 	return out
 
 
@@ -314,6 +385,7 @@ func load_state(old_data: Dictionary) -> void:
 		quests[id] = {"state": s.get("state", "active"), "steps": steps.map(func(v: Variant) -> int: return int(v) if v != null else 0), "choice": s.get("choice", "")}
 		if quests[id]["state"] == "active" and current_step(q) >= q.objectives.size():  # a step it no longer has was all that was left
 			quests[id]["state"] = "ready"
+	unsaid.assign((data.get("unsaid", []) as Array).filter(func(id: Variant) -> bool: return QuestDefinition.by_id(str(id)) != null))
 	tracked.clear()
 	for id: String in data.get("tracked", []):
 		if quests.has(id) and quests[id]["state"] != "done":

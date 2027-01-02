@@ -22,7 +22,7 @@ func run(p_show: Showcase) -> void:
 	pages.log = log
 	s.main.explored.reveal_all()
 	log.quests["edric_moonfang"]["steps"] = [1, 1, 0]
-	for one: Array in [["variant_B_map", _map, "story_furnace"], ["variant_B_map_side", _map, "maud_sheep"], ["variant_C_board", _board, ""], ["variant_D_scene", _scene, "edric_moonfang"], ["variant_D_scene_story", _scene, "story_chief"]]:
+	for one: Array in [["variant_B_map", _map, "tale_edric"], ["variant_B_map_side", _map, "maud_sheep"], ["variant_C_board", _board, ""], ["variant_D_scene", _scene, "edric_moonfang"], ["variant_D_scene_story", _scene, "story_chief"]]:
 		_open()
 		(one[1] as Callable).call(QuestDefinition.by_id(one[2]))
 		await ShowcaseJournal._wait(s, 0.8)
@@ -181,8 +181,8 @@ func _map(q: QuestDefinition) -> void:
 # ---------------------------------------------------------------- C: everything at once
 
 func _board(_q: QuestDefinition) -> void:
-	var story: QuestDefinition = QuestDefinition.by_id("story_furnace")
-	var chain: Array[QuestDefinition] = [QuestDefinition.by_id("story_iron")]
+	var story: QuestDefinition = QuestDefinition.by_id("tale_edric")
+	var chain: Array[QuestDefinition] = [QuestDefinition.by_id("tale_stone")]
 	while true:
 		var next: QuestDefinition = null
 		for o: QuestDefinition in QuestDefinition.load_all().values():

@@ -16,6 +16,12 @@ const HELPERS: Array[Array] = [["giant_spider", "giant_spider"], ["giant_spider"
 const HELPERS_AT: float = 10.0
 const SEAL_SIZE: Vector3 = Vector3(8.4, 6.0, 1.6)
 
+## Another boss has another place and other friends (ReeveFloor3D).
+var place: String = PLACE
+var boss: String = BOSS
+var stands: Vector2 = GuardianLayouts.BOSS_AT
+var helpers: Array[Array] = HELPERS
+
 var fallen: bool = false
 var guardian: Guardian3D
 var _centre: Vector2
@@ -26,16 +32,21 @@ var _helpers: Array[Enemy3D] = []
 
 func setup(p_world: ForestWorld, p_player: Player3D) -> void:
 	_begin(p_world, p_player)
-	_centre = WorldPlaces.centre(PLACE)
-	var at: Vector2 = _centre + GuardianLayouts.BOSS_AT
-	_add_band(at, [load(BOSS)], 1.0, -1.0, [Vector3(at.x, at.y, 0.0)])
-	_close_gate()
-	_shine(_centre + Vector2(-3.0, 9.0), _centre + Vector2(0.0, -2.0), 21.0, Color(0.86, 1.0, 0.8), 15.0, 46.0)
-	_shine(WorldPlaces.centre("ancient_grove") + Vector2(4.0, 10.0), WorldPlaces.centre("ancient_grove"), 22.0, Color(1.0, 0.86, 0.55), 18.0, 44.0)
+	_centre = WorldPlaces.centre(place)
+	var at: Vector2 = _centre + stands
+	_add_band(at, [load(boss)], 1.0, -1.0, [Vector3(at.x, at.y, 0.0)])
+	_dress()
 	guardian = spawn_camp(0)[0] as Guardian3D
 	guardian.woke.connect(_on_woke)
 	guardian.calmed.connect(_on_calmed)
 	guardian.called.connect(_on_called)
+
+
+## The gate and the light of the place.
+func _dress() -> void:
+	_close_gate()
+	_shine(_centre + Vector2(-3.0, 9.0), _centre + Vector2(0.0, -2.0), 21.0, Color(0.86, 1.0, 0.8), 15.0, 46.0)
+	_shine(WorldPlaces.centre("ancient_grove") + Vector2(4.0, 10.0), WorldPlaces.centre("ancient_grove"), 22.0, Color(1.0, 0.86, 0.55), 18.0, 44.0)
 
 
 ## A pale shaft of light from above, so that what is big and dark stands out.
@@ -99,7 +110,7 @@ func _on_calmed() -> void:
 
 
 func _on_called(phase: int) -> void:
-	var who: Array = HELPERS[mini(phase, HELPERS.size()) - 1]
+	var who: Array = helpers[mini(phase, helpers.size()) - 1]
 	for i: int in who.size():
 		var def: EnemyDefinition = load("res://data/enemies/%s.tres" % who[i])
 		var p: Vector2 = _nearest_open(_centre + Vector2.from_angle(TAU * (i + 0.25 * phase) / who.size()) * HELPERS_AT, def.body_radius_3d + 0.2)

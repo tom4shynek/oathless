@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+id = "tale_bench"
+giver = "bram"
+display_name = "The First Bench"
+level = 1
+area = "Prologue"
+after = "tale_stone"
+needs = ""
+receiver = "bram"
+objectives = Array[Dictionary]([{"kind": "station", "target": "workbench", "count": 1, "place": "", "model": "", "label": "Make a Workbench by hand"}])
+xp = 60
+coins = 5
+items = Dictionary[String, int]({})
+offer = PackedStringArray("Now. You've a sword and a fire. That's a fight, not a home.", "A camp starts with a bench. Branches, stones, a bit of plant fiber: it all lies about the yard. You need nothing but your hands.")
+questions = PackedStringArray("How do I make it?", "With your hands. Everybody knows more than they think. Look at what you've picked up, and it'll come to you.")
+accept = "I'll make a bench."
+decline = "Let me catch my breath."
+waiting = "Branches, stones, plant fiber. Then your two hands. Put it anywhere you like."
+done = PackedStringArray("A bench. Good. It even stands straight. For a chest to keep it all in, come to me.", "And there are people out there who won't last the winter alone. One of them I can hear from here.")
+journal = "Bram says a camp starts with a bench. It can be made by hand, out of what lies about the homestead."
+summary = "Make the first bench of the camp"

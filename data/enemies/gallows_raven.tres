@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/raven_feather.tres" id="i_raven_feather"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_raven_feather")
+min_amount = 1
+max_amount = 3
+chance = 1.0
+
+[resource]
+script = ExtResource("1_def")
+id = "gallows_raven"
+display_name = "Gallows Raven"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/gallows_raven.gltf"
+max_health_3d = 13
+body_radius_3d = 0.25
+height_3d = 0.7
+body_length_3d = 0.2
+poise_3d = 0.0
+aggro_radius_3d = 0.0
+wander_speed_3d = 0.5
+chase_speed_3d = 2.6
+walk_anim_speed_3d = 0.34
+run_anim_speed_3d = 1.4
+attack_range_3d = 1.2
+attack_damage_3d = 4
+attack_time_3d = 0.85
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.2
+leash_radius_3d = 20.0
+temper = "neutral"
+pastime = &"graze"
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0")])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gear"
+order = 11
+part = "Out in the wood"
+title = "Something to Wear"
+words = "Right click it in the backpack and choose Wear. The card beside it says what it changes."
+picture = "forest_stalker_tunic"
+keys = [[PackedStringArray("toggle_backpack"), "Open the backpack"]]
+stay = 45.0
+in_fight = false
+pressing = false

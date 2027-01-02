@@ -9,6 +9,8 @@ extends RefCounted
 ## of the world.
 
 const KIT_DIR: String = "res://assets/source_models/wildwood/"
+## The kit of the Gloamfields, in the same lists (no family is in both).
+const GLOAM_DIR: String = "res://assets/source_models/gloam/"
 ## Models of single items lying on the ground: family "item:<item id>".
 const ITEM_DIR: String = "res://assets/source_models/items/"
 const ITEM_PREFIX: String = "item:"
@@ -60,6 +62,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var n_species: FastNoiseLite
 var n_density: FastNoiseLite
 var families: Dictionary = {}  # family -> Array[String] of model names
+var _gloam: Dictionary = {}  # families of the Gloamfields' kit
 var kinds: Dictionary = {}  # family -> what the catalog calls it (herb, ore, tree …)
 var meshes: Dictionary = {}  # name -> Mesh
 ## [name, small, still] of every model in the order they were first asked for: the first one to ask decides how it is
@@ -121,6 +124,14 @@ func _init(t: ForestTerrain, seed_value: int, dir: String = KIT_DIR) -> void:
 		if not families.has(fam):
 			families[fam] = []
 		(families[fam] as Array).append(name)
+	var far: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GLOAM_DIR + "catalog.json"))
+	for name: String in far:
+		var fam: String = name.substr(0, name.rfind("_"))
+		kinds[fam] = far[name]
+		if not families.has(fam):
+			families[fam] = []
+		(families[fam] as Array).append(name)
+		_gloam[fam] = true
 	extras = families.has("hut")
 	grng.seed = seed_value + 333
 	_home_seed = seed_value + 4711
@@ -163,10 +174,12 @@ func _reserve(x: float, z: float, r: float, layer: String = "solid") -> void:
 
 ## How far north things may be placed now: the first passes keep to the old square, ForestBlight opens the rest.
 var _top: float = ForestTerrain.HALF
+## ... and how far east: GloamLand opens the land beyond the forest.
+var _east: float = ForestTerrain.WIDE
 
 
 func _inside(x: float, z: float, margin: float = 1.0) -> bool:
-	return absf(x) < terrain.WIDE - margin and z < terrain.BOTTOM - margin and z > margin - _top
+	return x < _east - margin and x > margin - terrain.WIDE and z < terrain.BOTTOM - margin and z > margin - _top
 
 
 ## Adds one instance. tilt: 0 = upright, 1 = follow the ground normal.
@@ -211,6 +224,8 @@ func _harvestable(ref: Array, x: float, z: float, obstacle: int) -> void:
 ## Which part of the forest a point is in.
 func region(x: float, z: float) -> String:
 	var p: Vector2 = Vector2(x, z)
+	if x > terrain.WIDE and terrain.east != null:
+		return terrain.east.region(p)
 	if terrain.plateau_mask(p) > 0.5:
 		return "plateau"
 	if terrain.on_hill(p, 0.85):
@@ -230,6 +245,8 @@ func region(x: float, z: float) -> String:
 
 func density(x: float, z: float) -> float:
 	var p: Vector2 = Vector2(x, z)
+	if x > terrain.WIDE and terrain.east != null:
+		return terrain.east.density(p)
 	var d: float = 0.4 + 0.6 * smoothstep(-0.3, 0.3, n_density.get_noise_2d(x, z))
 	d *= smoothstep(0.9, 1.45, p.distance_to(terrain.CLEARING_C) / terrain.CLEARING_R
 		+ n_density.get_noise_2d(z, x) * 0.25)
@@ -396,6 +413,11 @@ func run() -> void:
 	terrain.tread_streams()
 	await _on_all_cores(terrain.paint_row, ForestTerrain.SPLAT_ROWS, 0.86, 1.0)
 	lap.call("splat")
+	if extras:
+		await _tell(1.0, "Drawing the mist over the fields")
+		terrain.open_east(rng.seed)
+		await GloamLand.new(self).build()
+		lap.call("gloam")
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--timings"):
 		print("Scatter ms: ", ", ".join(times))
 
@@ -1076,10 +1098,10 @@ func _gatherables() -> void:
 const OPENED: Array[Array] = [[Vector2(-346.0, 184.0), 12.0, 5.0]]
 
 
-func _open_ground() -> void:
-	for o: Array in OPENED:
+func _open_ground(spots: Array[Array] = OPENED) -> void:
+	var gone: Dictionary = {}
+	for o: Array in spots:
 		var c: Vector2 = o[0]
-		var gone: Dictionary = {}
 		for name: String in buckets:
 			var small: bool = is_small(name.substr(0, name.rfind("_")))
 			var reach: float = o[2] if small else o[1]
@@ -1093,12 +1115,12 @@ func _open_ground() -> void:
 						if Vector2(at.x, at.z).distance_to(c) < reach:
 							all[i] = Transform3D(Basis().scaled(Vector3.ZERO), at)
 							gone["%s|%s|%d" % [name, Vector2i(x, y), i]] = true
-		harvest_refs = harvest_refs.filter(func(r: Dictionary) -> bool: return not gone.has("%s|%s|%d" % [r["name"], r["chunk"], r["index"]]))
 		for i: int in obstacles.size():
 			if Vector2(obstacles[i].x, obstacles[i].y).distance_to(c) < float(o[1]):
 				obstacles[i].z = 0.0
 		trees = trees.filter(func(tree: Vector3) -> bool: return Vector2(tree.x, tree.y).distance_to(c) >= float(o[1]))
 		terrain.paint(c, float(o[2]) + 2.0, ForestTerrain.CH_DIRT, 0.8, 0.45)
+	harvest_refs = harvest_refs.filter(func(r: Dictionary) -> bool: return not gone.has("%s|%s|%d" % [r["name"], r["chunk"], r["index"]]))
 
 
 ## Gatherables added later (HarvestableDefinition.own_stream), each from a stream of its own.
@@ -1275,8 +1297,9 @@ func _gather_model(fam: String) -> String:
 
 # ---------------------------------------------------------------- drawing
 
-func _material(src: Material, small: bool, still: bool, house: bool = false) -> Material:
-	var key: String = (src.resource_name if src else "none") + ("_small" if small else "") + ("_still" if still else "") + ("_house" if house else "")
+## `stiff` = built things: their timbers don't sway as living trunks do.
+func _material(src: Material, small: bool, still: bool, stiff: bool = false, house: bool = false) -> Material:
+	var key: String = (src.resource_name if src else "none") + ("_small" if small else "") + ("_still" if still else "") + ("_stiff" if stiff else "") + ("_house" if house else "")
 	if materials.has(key):
 		return materials[key]
 	if key.contains("glow") or key.contains("metal") or key.contains("gloss"):
@@ -1291,7 +1314,7 @@ func _material(src: Material, small: bool, still: bool, house: bool = false) -> 
 	else:
 		m.shader = HOUSE_SHADER if house else SURFACE_SHADER
 		m.set_shader_parameter("roughness", 0.85 if key.contains("granite") else 0.92)
-		m.set_shader_parameter("wind_strength", 1.0 if key.contains("bark") else 0.0)
+		m.set_shader_parameter("wind_strength", 1.0 if key.contains("bark") and not stiff else 0.0)
 	m.set_shader_parameter("albedo_tex", tex)
 	materials[key] = m
 	return m
@@ -1300,19 +1323,26 @@ func _material(src: Material, small: bool, still: bool, house: bool = false) -> 
 func _mesh(name: String, small: bool, still: bool) -> Mesh:
 	if meshes.has(name):
 		return meshes[name]
-	var path: String = kit_dir + name + ".gltf"
+	var path: String = (GLOAM_DIR if is_gloam(name) else kit_dir) + name + ".gltf"
 	if name.begins_with(ITEM_PREFIX):
 		path = ITEM_DIR + name.trim_prefix(ITEM_PREFIX).trim_suffix("_01") + ".gltf"
 	var scene: PackedScene = load(path)
 	var root: Node = scene.instantiate()
 	var mi: MeshInstance3D = _find_mesh(root)
 	var mesh: Mesh = mi.mesh
+	var stiff: bool = is_gloam(name) and not kinds[name.substr(0, name.rfind("_"))] in ["tree", "bush"]
 	for i: int in mesh.get_surface_count():
-		mesh.surface_set_material(i, _material(mesh.surface_get_material(i), small, still, is_house(name)))
+		mesh.surface_set_material(i, _material(mesh.surface_get_material(i), small, still, stiff, is_house(name)))
 	root.free()
 	meshes[name] = mesh
-	asked.append([name, small, still])
+	if not is_gloam(name):  # those are brought when somebody comes near (GloamLoader)
+		asked.append([name, small, still])
 	return mesh
+
+
+## A model of the Gloamfields' kit?
+func is_gloam(name: String) -> bool:
+	return _gloam.has(name.substr(0, name.rfind("_")))
 
 
 ## Of a house (HOUSES), or a piece of the player's own?
@@ -1356,7 +1386,7 @@ func _find_mesh(n: Node) -> MeshInstance3D:
 
 ## Families drawn only near the camera and without a shadow.
 func is_small(fam: String) -> bool:
-	return fam in SMALL or fam.begins_with(ITEM_PREFIX) or kinds.get(fam, "") == "herb"
+	return fam in SMALL or fam in GloamLand.SMALL or fam.begins_with(ITEM_PREFIX) or kinds.get(fam, "") == "herb"
 
 
 # ---------------------------------------------------------------- where everything stands

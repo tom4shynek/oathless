@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildPieceDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/build_piece_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/oath_edric.tres" id="item"]
+
+[resource]
+script = ExtResource("1")
+id = "oath_edric"
+item = ExtResource("item")
+model = ""
+tab = ""
+snap = "free"
+menu_order = 955
+npc = "edric"

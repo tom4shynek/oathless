@@ -106,7 +106,7 @@ func _typing() -> bool:
 # ---------------------------------------------------------------- pages
 
 ## Greeting: who they are, and what they have for the player. quests: [[QuestDefinition, state]] – state "", active, ready.
-func greet(who: NpcDefinition, quests: Array, trades: bool = false) -> void:
+func greet(who: NpcDefinition, quests: Array, trades: bool = false, camp: bool = false, crafts: bool = false) -> void:
 	var begins: bool = not is_open
 	_open(who)
 	options = []
@@ -116,6 +116,10 @@ func greet(who: NpcDefinition, quests: Array, trades: bool = false) -> void:
 		options.append([q.display_name, q.id, kind])
 	if trades:
 		options.append(["Show me what you carry.", "trade", "trade"])
+	if camp:  # one of the player's own people
+		options.append(["Talk", "talk", "talk"])
+		if crafts:
+			options.append(["Craft", "craft", "craft"])
 	options.append(["Farewell.", "bye", "bye"])
 	_show_card(null)
 	_speak(PackedStringArray([who.greeting]))
@@ -134,16 +138,24 @@ func offer(who: NpcDefinition, q: QuestDefinition) -> void:
 	_speak(q.offer)
 
 
+## Words that ask for nothing: line after line, then one answer.
+func tell(who: NpcDefinition, lines: PackedStringArray, reply: String) -> void:
+	_open(who)
+	options = [[reply, "bye", "told"]]
+	_show_card(null)
+	_speak(lines)
+
+
 func answer(q: QuestDefinition, index: int) -> void:
 	options = options.filter(func(o: Array) -> bool: return o[1] != "ask:%d" % index)
 	_speak(PackedStringArray([q.questions[index * 2 + 1]]))
 
 
-func waiting(who: NpcDefinition, q: QuestDefinition) -> void:
+func waiting(who: NpcDefinition, q: QuestDefinition, words: String = "") -> void:
 	_open(who)
 	options = [["I'm working on it.", "bye", "back"]]
 	_show_card(q)
-	_speak(PackedStringArray([q.waiting]))
+	_speak(PackedStringArray([words if words != "" else q.waiting]))
 
 
 ## Handing it in: their thanks, and the rewards on the card.
@@ -350,7 +362,8 @@ func _paint_card(p: BookPage, c: Rect2) -> void:
 
 
 ## What the right end of an answer says about it.
-const NOTES: Dictionary[String, String] = {"accept": "Take the quest", "decline": "Leave", "trade": "Trade", "bye": "Leave", "ask": "Ask", "quest": "New quest", "hand_in": "Hand in", "waiting": "Under way", "complete": "Take the reward"}
+const NOTES: Dictionary[String, String] = {"accept": "Take the quest", "decline": "Leave", "trade": "Trade", "bye": "Leave", "ask": "Ask", "quest": "New quest", "hand_in": "Hand in", "waiting": "Under way", "complete": "Take the reward",
+	"talk": "Hear them out", "craft": "Make things with them", "told": "Go on"}
 
 
 func _paint_answers(p: BookPage) -> void:

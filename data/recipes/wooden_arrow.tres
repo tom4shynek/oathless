@@ -10,7 +10,7 @@
 script = ExtResource("1")
 id = "wooden_arrow"
 order = 44
-stations = PackedStringArray("workbench")
+stations = PackedStringArray("workbench", "npc_edric")
 result = ExtResource("wooden_arrow")
 amount = 10
 ingredients = Dictionary[ExtResource("2"), int]({

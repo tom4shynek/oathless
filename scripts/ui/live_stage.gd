@@ -6,6 +6,8 @@ extends SubViewportContainer
 const FOV: float = 14.0
 ## A person's height is measured by where the bone of the head sits; the hero's kin have it here (m).
 const HEAD: float = 1.6
+## So much above that bone is seen of somebody shown by show_person (m).
+const HAT: float = 0.28
 
 var still: bool = false
 var figure: Node3D
@@ -94,6 +96,9 @@ func show_person(who: NpcDefinition) -> void:
 	if bone >= 0:
 		head = figure.global_transform.affine_inverse() * bones.global_transform * bones.get_bone_global_rest(bone).origin
 	var k: float = head.y / HEAD * (1.0 if who.model.begins_with("npc_") else 1.7)  # beasts and goblins have big heads
+	var body: MeshInstance3D = figure.find_child("Body", true, false) as MeshInstance3D
+	if body != null and who.model.begins_with("npc_"):  # a tall hat fits in too, on a bent back as well
+		k = maxf(k, (body.mesh.get_aabb().end.y - head.y) / HAT)
 	_camera.fov = 27.0
 	_camera.look_at_from_position(head + Vector3(0.45, 0.02, 2.1) * k, head + Vector3(0.0, -0.22, 0.0) * k)
 	play("idle")

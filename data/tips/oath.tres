@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "oath"
+order = 6
+part = "The camp"
+title = "An Oath in Your Hands"
+words = "Whoever swore to you lives where you put their token down. Right click it in the backpack and choose Build."
+picture = "oath_joan"
+keys = [[PackedStringArray("toggle_backpack"), "Open the backpack"]]
+stay = 90.0
+in_fight = false
+pressing = true

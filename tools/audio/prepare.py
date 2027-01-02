@@ -44,13 +44,26 @@ CREATURES = {
     "deer": {"notice": "deer_alarm", "death": "deer_death"}, "white_stag": {"death": "stag_vanish"},
     "rabbit": {"hurt": "rabbit_hurt", "death": "rabbit_hurt"},
     "giant_spider": {"notice": "spider_notice", "attack": "spider_attack", "death": "spider_death"},
-    "forest_goblin": G, "goblin_mage": dict(G, attack="goblin_cast"), "goblin_shaman": dict(G, attack="goblin_cast", pitch=0.92),
+    "forest_goblin": G, "goblin_mage": dict(G, attack="goblin_cast"), "goblin_shaman": dict(G, attack="goblin_cast", pitch=0.92), "goblin_foreman": dict(G, pitch=0.84),
     "goblin_chief": {"notice": "chief_roar", "attack": "goblin_attack", "hurt": "goblin_hurt", "death": "chief_death", "pitch": 0.75, "own": ["chief_roar", "chief_death"]},
     "forest_bandit": R, "bandit_captain": dict(R, pitch=0.88), "garrick_vane": dict(R, pitch=0.84),
     "forest_skeleton": {"notice": "skeleton_notice", "attack": "skeleton_attack", "death": "skeleton_death", "body": "bone"},
     "forest_slime": {"notice": "slime_move", "attack": "slime_attack", "hurt": "slime_move", "death": "slime_death"},
     "blighted_treant": dict(T, pitch=1.12), "corrupted_treant": T, "elder_treant": dict(T, pitch=0.82),
-    "ancient_guardian": dict(K, pitch=1.15), "corrupted_guardian": K}
+    "ancient_guardian": dict(K, pitch=1.15), "corrupted_guardian": K,
+    # the Gloamfields borrow the forest's voices, at their own pitch, until they get theirs
+    "hexed_farmer": dict(R, pitch=0.86), "hexed_reaper": dict(R, pitch=0.76), "hexed_miller": dict(R, pitch=0.62),
+    "hedge_witch": dict(G, attack="goblin_cast", pitch=0.86), "witch_matron": dict(G, attack="goblin_cast", pitch=0.74),
+    "shroud_walker": {"notice": "skeleton_notice", "attack": "skeleton_attack", "death": "skeleton_death", "body": "bone", "pitch": 0.88},
+    "field_scarecrow": dict(T, pitch=1.3), "harvest_effigy": dict(T, pitch=0.86), "pumpkin_head": dict(T, pitch=1.18),
+    "gourd_crawler": {"notice": "spider_notice", "attack": "spider_attack", "death": "spider_death", "pitch": 0.88},
+    "mandrake": {"notice": "rabbit_hurt", "attack": "goblin_attack", "hurt": "rabbit_hurt", "death": "goblin_death", "pitch": 1.35},
+    "gaunt_hound": dict(W, pitch=1.08), "black_shuck": dict(W, pitch=0.74), "bramble_bull": dict(B, pitch=0.9),
+    "field_hog": {"notice": "boar_attack", "attack": "boar_attack", "hurt": "boar_hurt", "death": "boar_death", "pitch": 0.94},
+    "black_goat": {"notice": "deer_alarm", "attack": "boar_attack", "hurt": "boar_hurt", "death": "deer_death", "pitch": 1.15},
+    "fallow_deer": {"notice": "deer_alarm", "death": "deer_death", "pitch": 1.06}, "stray_sheep": {"notice": "deer_alarm", "death": "deer_death", "pitch": 1.25},
+    "black_hare": {"hurt": "rabbit_hurt", "death": "rabbit_hurt", "pitch": 0.92}, "fog_fox": {"death": "stag_vanish", "pitch": 1.2},
+    "gallows_raven": {"notice": "crow_call", "hurt": "crow_call", "death": "wing_burst"}, "hollow_reeve": dict(K, pitch=0.86)}
 STATIONS = {"hand": "craft_wood", "workbench": "craft_wood", "builder_bench": "craft_wood", "furnace": "craft_furnace", "weapon_station": "craft_metal",
             "armor_station": "craft_metal", "campfire": "craft_cook", "cooking_station": "craft_cook", "alchemy_table": "craft_alchemy",
             "tanning_rack": "craft_leather", "enchanting_table": "enchant_ok", "arcane_station": "enchant_ok"}

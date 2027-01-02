@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/animal_bone.tres" id="i_animal_bone"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="i_coin"]
+[ext_resource type="Resource" path="res://data/items/ancient_fragment.tres" id="i_ancient_fragment"]
+[ext_resource type="Resource" path="res://data/items/lead_ore.tres" id="i_lead_ore"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_animal_bone")
+min_amount = 1
+max_amount = 2
+chance = 0.8
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_coin")
+min_amount = 3
+max_amount = 8
+chance = 0.5
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_ancient_fragment")
+min_amount = 1
+max_amount = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="loot_3"]
+script = ExtResource("2_loot")
+item = ExtResource("i_lead_ore")
+min_amount = 1
+max_amount = 1
+chance = 0.2
+
+[resource]
+script = ExtResource("1_def")
+id = "shroud_walker"
+display_name = "Shroud Walker"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/shroud_walker.gltf"
+max_health_3d = 26
+body_radius_3d = 0.34
+height_3d = 1.9
+body_length_3d = 0.0
+poise_3d = 0.1
+aggro_radius_3d = 10.0
+wander_speed_3d = 0.61
+chase_speed_3d = 3.5
+walk_anim_speed_3d = 0.49
+run_anim_speed_3d = 2.45
+attack_range_3d = 1.9
+attack_damage_3d = 5
+attack_time_3d = 0.95
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.2
+leash_radius_3d = 28.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2"), SubResource("loot_3")])

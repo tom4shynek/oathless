@@ -7,6 +7,7 @@ extends RefCounted
 ## into footprints.json (circles at body height, in the model's own space).
 
 const FOOTPRINTS: String = "res://assets/source_models/wildwood/footprints.json"
+const GLOAM_FOOTPRINTS: String = "res://assets/source_models/gloam/footprints.json"
 ## Ground of each place: channel, radius as a share of the clearing, strength.
 const GROUND: Dictionary = {
 	"wolf_territory": [[ForestTerrain.CH_DIRT, 0.8, 0.6], [ForestTerrain.CH_FLOOR, 1.2, 0.8]],
@@ -46,6 +47,7 @@ func _init(scatter: ForestScatter) -> void:
 	s = scatter
 	t = scatter.terrain
 	_footprints = JSON.parse_string(FileAccess.get_file_as_string(FOOTPRINTS))
+	_footprints.merge(JSON.parse_string(FileAccess.get_file_as_string(GLOAM_FOOTPRINTS)))
 
 
 ## The places of the old square.
@@ -63,7 +65,7 @@ func build_north() -> void:
 func build_late() -> void:
 	var keep: Array[int] = [s.srng.state, s.grng.state]
 	for id: String in WorldPlaces.PLACES:
-		if WorldPlaces.PLACES[id].get("late", false):
+		if WorldPlaces.PLACES[id].get("late", false) and not GloamPlaces.is_ours(id):  # those are GloamBuilder's
 			var c: Vector2 = WorldPlaces.centre(id)
 			var r: float = WorldPlaces.PLACES[id]["radius"]
 			t.flatten(c, r - 2.0, 6.0)
@@ -196,6 +198,13 @@ func _set_up(o: Array, c: Vector2, turn: float = 0.0, flip: bool = false, tilt: 
 	var scale: float = o[4] if o.size() > 4 else 1.0
 	var ref: Array = s.place(o[0], p.x, p.y, scale, tilt, -float(o[5]) if o.size() > 5 else 0.0, yaw)
 	var kind: String = s.kinds.get(String(o[0]).substr(0, String(o[0]).rfind("_")), "")
+	if s.is_gloam(o[0]):
+		_shine(o[0], p, scale)
+		if kind == "tree":
+			GloamLand.stand_tree(s, ref, o[0], p, scale)
+			return
+		if String(o[0]).begins_with("ore_") or BROKEN_UP.has(String(o[0]).substr(0, String(o[0]).rfind("_"))):
+			kind = "ore"
 	if kind == "ore" or kind == "herb":
 		_gatherable(ref, p, scale, kind == "ore")
 		return
@@ -206,6 +215,20 @@ func _set_up(o: Array, c: Vector2, turn: float = 0.0, flip: bool = false, tilt: 
 	if String(o[0]).begins_with("gob_firepit"):
 		s.fire_spots.append(p)
 	_block(o[0], p, yaw, scale)
+
+
+## Field stones and peat of the Gloamfields that a pickaxe takes apart.
+const BROKEN_UP: PackedStringArray = ["fieldrock", "mossrock", "rockheap", "peat_stack"]
+
+
+## Lanterns, candles and fires of the Gloamfields' kit bring their own light (GloamLayouts.LIGHTS, FIRES).
+func _shine(model: String, p: Vector2, scale: float) -> void:
+	var fam: String = model.substr(0, model.rfind("_"))
+	if GloamLayouts.FIRES.has(fam):
+		s.small_fires.append(Vector3(p.x, GloamLayouts.FIRES[fam], p.y))
+	elif GloamLayouts.LIGHTS.has(fam):
+		var l: Array = GloamLayouts.LIGHTS[fam]
+		s.lamps.append({"pos": Vector3(p.x, t.height(p.x, p.y) + float(l[0]) * scale, p.y + 0.3), "color": l[1], "energy": l[2], "range": l[3]})
 
 
 func _lamp(l: Array, c: Vector2, turn: float = 0.0, flip: bool = false) -> void:

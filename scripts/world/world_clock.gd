@@ -16,6 +16,8 @@ const DUSK: float = 0.69
 const DEEP: float = 0.75
 const DAWN: float = 0.92
 const MORNING: float = 0.98
+## Seconds of a dawn that is called for (`break_day`).
+const CALLED_DAWN: float = 40.0
 
 var world: ForestWorld
 ## 0 .. 1 through the day; a new journey starts in the morning.
@@ -23,6 +25,7 @@ var time: float = 0.05
 var running: bool = true
 var day: int = 0
 var _was_night: bool = false
+var _dawning: bool = false  # the day was called for and is on its way
 
 
 func setup(p_world: ForestWorld) -> void:
@@ -36,6 +39,9 @@ func _process(delta: float) -> void:
 	if not running:
 		return
 	var next: float = time + delta / (DAY_MINUTES * 60.0)
+	if _dawning:
+		next = time + delta * (MORNING - DAWN) / CALLED_DAWN
+		_dawning = next < MORNING
 	time = fmod(next, 1.0)
 	if next >= 1.0:
 		day += 1
@@ -67,6 +73,17 @@ func skip_to_night() -> void:
 	_apply()
 
 
+## The night is over: the day breaks from now on, smoothly and sooner than by itself. By day nothing happens.
+func break_day() -> void:
+	if time < DUSK or time >= MORNING:
+		return
+	if time < DEEP:  # still falling: from the same twilight back to the light
+		time = lerpf(MORNING, DAWN, inverse_lerp(DUSK, DEEP, time))
+	time = maxf(time, DAWN)
+	_dawning = true
+	_apply()
+
+
 func _apply() -> void:
 	if world != null and world.air != null:
 		world.air.night = darkness()
@@ -86,4 +103,5 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary) -> void:
 	time = clampf(float(data.get("time", time)), 0.0, 1.0)
 	day = maxi(int(data.get("day", 0)), 0)
+	_dawning = false
 	_apply()

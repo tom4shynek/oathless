@@ -51,12 +51,13 @@ func setup(p_main: Node) -> void:
 	music.setup(main.player, main.clock)
 	_hear_player(main.player)
 	_hear_gathering(main.player, main.world.harvest)
-	for band: EnemyBands3D in [main.enemies, main.wild, main.hollow, main.stag]:
+	for band: EnemyBands3D in [main.enemies, main.wild, main.hollow, main.threshing, main.stag]:
 		band.enemy_spawned.connect(watch)
 		for e: Enemy3D in band.present():
 			watch(e)
-	if main.hollow.guardian != null:
-		watch(main.hollow.guardian)
+	for den: GuardianHollow3D in [main.hollow, main.threshing]:
+		if den.guardian != null:
+			watch(den.guardian)
 	_hear_making()
 	_hear_story()
 	_hear_windows()
@@ -155,9 +156,9 @@ func ground_at(at: Vector3) -> String:
 	if world.terrain.path_dist(p) < 1.3:
 		return "dirt"
 	match world.scatter.region(p.x, p.y):
-		"meadow", "plateau":
+		"meadow", "plateau", "gloam_pasture", "gloam_copse", "gloam_orchard", "gloam_thorn":
 			return "grass"
-		"wet":
+		"wet", "gloam_wet", "gloam_field":
 			return "dirt"
 	return "leaves"
 
@@ -252,10 +253,10 @@ func _process(_delta: float) -> void:
 	var stag: Enemy3D = main.stag.stag()
 	if stag != null:
 		_stag_at = stag.global_position
-	var g: Guardian3D = main.hollow.guardian
+	var g: Guardian3D = (main.threshing if main.player.global_position.x > ForestTerrain.WIDE else main.hollow).guardian
 	if g == null or not is_instance_valid(g) or g.is_dead():
 		return
-	if _guardian_at != Vector3.INF:
+	if _guardian_at != Vector3.INF and _guardian_at.distance_to(g.global_position) < 4.0:  # (not from one boss to the other)
 		_walked += _guardian_at.distance_to(g.global_position)
 	_guardian_at = g.global_position
 	if _walked > BIG_STRIDE:
@@ -288,7 +289,7 @@ func _hear_story() -> void:
 	main.quests.used.connect(func(target: String, reads: bool, at: Vector3) -> void:
 		var id: String = sounds.bank.of_thing(target)
 		SoundPlayer.at(id if id != "" else "page_read" if reads else "drop_land", at))
-	main.story.taught.connect(func(_id: String) -> void: SoundPlayer.tell("recipe_new"))
+	main.story.taught.connect(func(_ids: PackedStringArray) -> void: SoundPlayer.tell("recipe_new"))
 	main.rewards.discovered.connect(func(_p: String) -> void: SoundPlayer.tell("discover"))
 	main.collections.set_done.connect(func(_s: CollectionSet) -> void: SoundPlayer.tell("collection_done"))
 	main.waystone.started.connect(func() -> void: SoundPlayer.at("waystone_gather", main.player.global_position))

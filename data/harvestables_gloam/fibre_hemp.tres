@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HarvestableDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/harvestable_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/items/hemp.tres" id="i_hemp"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "fibre_hemp"
+kind = "plant"
+max_health = 1
+drop_item = ExtResource("i_hemp")
+drop_min = 1
+drop_max = 3
+families_3d = PackedStringArray("fibre_hemp")
+destroy_effect = "pick"
+chip_color = Color(0.35, 0.5, 0.25, 1)
+patches_per_hectare = 0.6
+patch_min = 2
+patch_max = 5
+regions = PackedStringArray("gloam_pasture", "gloam_copse", "gloam_orchard", "gloam_thorn")

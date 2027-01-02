@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/harvest_effigy.tres" id="harvest_effigy"]
+[ext_resource type="Resource" path="res://data/enemies/pumpkin_head.tres" id="pumpkin_head"]
+[ext_resource type="Resource" path="res://data/enemies/gourd_crawler.tres" id="gourd_crawler"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_at_old_gourd_farm"
+members = Array[ExtResource("2_def")]([ExtResource("harvest_effigy"), ExtResource("pumpkin_head"), ExtResource("pumpkin_head"), ExtResource("gourd_crawler"), ExtResource("gourd_crawler"), ExtResource("gourd_crawler")])
+place = "old_gourd_farm"
+spread = 11.0
+respawn_time = 300.0

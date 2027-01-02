@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = true
+people = {"tor": ["copper_mine", 4.5, 4.5]}
+id = "tale_tor"
+giver = "bram"
+display_name = "Hammer in the Dark"
+level = 6
+area = "Chapter I"
+after = "tale_joan"
+needs = ""
+objectives = Array[Dictionary]([{"kind": "go", "target": "copper_mine", "count": 1, "place": "", "model": "", "label": "Follow the hammering to the Copper Mine"}, {"kind": "kill", "target": "goblin_foreman", "count": 1, "place": "copper_mine", "model": "", "label": "Beat the foreman, take his key", "raid": true, "waits": true, "lv": 6, "cry": [["The foreman", "The biggest of them has a ring of keys on his belt"]]}, {"kind": "use", "target": "tor_cage", "count": 1, "place": "copper_mine", "model": "camp_cage_01", "label": "Unlock the cage", "early": true, "at": [4.5, 4.5]}, {"kind": "talk", "target": "tor", "count": 1, "place": "", "model": "", "label": "", "gives": {"oath_tor": 1}, "reply": "We could use a smith.", "says": ["Hm.", "Three weeks. They wanted blades. I made spoons.", "They never had a smith before. Never wanted one. Somebody told them to want one.", "You broke the lock. Bad lock. Still. Here. My word's in it. Put me where there's room to swing."]}, {"kind": "settle", "target": "tor", "count": 1, "place": "", "model": "", "label": "", "gives": {"coal": 6}}, {"kind": "station", "target": "furnace", "count": 1, "place": "", "model": "", "label": "Make the Furnace with Tor", "with": "tor"}])
+xp = 800
+coins = 30
+items = Dictionary[String, int]({"iron_ore": 6, "copper_ore": 6})
+offer = PackedStringArray("Quiet a moment. Hear it? South. When the wind's right.", "Hammering. In the old copper mine. Nobody has worked it since I was young.", "There was a smith lived out that way. Tor Ashby. Says one word an hour. Three weeks I haven't heard even that.", "It isn't goblins hammering. Goblins don't keep time.")
+questions = PackedStringArray("How strong are they?", "Stronger than wolves. Get some leather on you first, if you've found Edric.", "Why do you need a smith?", "You need a smith. I've a stick.")
+accept = "I'll look into the mine."
+decline = "Not yet."
+waiting = "Still hammering. Good. Means he's alive."
+done = PackedStringArray("(Tor Ashby) Hm.", "He says thank you.")
+journal = "At night there is hammering in the old Copper Mine in the south. Tor Ashby the smith has been missing for three weeks."
+summary = "Find who hammers in the Copper Mine"
+reads = {"tor_cage": ["The key turns", "The big man inside looks at you, then at the lock, and shakes his head at the lock."]}

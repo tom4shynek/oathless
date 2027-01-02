@@ -96,6 +96,7 @@ const ELITES: Dictionary = {
 const CHESTS: Dictionary = {
 	"wooden_chest": ["Wooden Chest", 24.0, 20.0], "bandit_chest": ["Bandit Chest", 24.0, 20.0], "ancient_chest": ["Ancient Chest", 24.0, 20.0], "boss_chest": ["Boss Chest", 24.0, 20.0],
 	"wardens_chest": ["Wardens' Chest", 24.0, 14.0],
+	"farm_chest": ["Farmer's Chest", 24.0, 20.0], "hexed_chest": ["Hexed Chest", 24.0, 20.0], "witch_chest": ["Witch's Chest", 24.0, 20.0], "kirk_chest": ["Kirk Chest", 24.0, 20.0], "reeve_chest": ["The Reeve's Tithe", 24.0, 20.0],
 }
 const LID_OPEN: float = -105.0
 const FINDS: Dictionary = {
@@ -103,9 +104,23 @@ const FINDS: Dictionary = {
 	"goblins_lucky_coin": ["Goblin's Lucky Coin", 0.0, 62.0], "guardians_heart": ["Guardian's Heart", 15.0, 12.0], "explorers_map": ["Explorer's Map", 12.0, 50.0],
 }
 const MATERIALS: Dictionary = {
+	"oath_bram": ["Keeper's Oath", 0.0, 66.0], "oath_joan": ["Builder's Oath", 0.0, 66.0], "oath_edric": ["Trapper's Oath", 0.0, 66.0], "oath_tor": ["Smith's Oath", 0.0, 66.0], "oath_maud": ["Farmer's Oath", 0.0, 66.0], "oath_grimble": ["Goblin's Oath", 0.0, 66.0],
+	"oath_aldous": ["Captain's Oath", 0.0, 66.0], "oath_wren": ["Herbalist's Oath", 0.0, 66.0], "oath_ingrith": ["Rune-reader's Oath", 0.0, 66.0], "oath_cuthbert": ["Monk's Oath", 0.0, 66.0], "oath_rook": ["Deserter's Oath", 0.0, 66.0],
 	"leather": ["Leather", 24.0, 28.0], "copper_ingot": ["Copper Ingot", 24.0, 30.0], "iron_ingot": ["Iron Ingot", 24.0, 30.0], "wood_plank": ["Wood Plank", 28.0, 28.0], "monster_glue": ["Monster Glue", 15.0, 22.0],
 	"hardwood": ["Hardwood", 28.0, 24.0], "mooncap": ["Mooncap", 10.0, 12.0], "forest_bloom": ["Forest Bloom", 0.0, 44.0], "primal_essence": ["Primal Essence", 15.0, 10.0], "enchanting_stone": ["Enchanting Stone", 12.0, 30.0],
 	"forest_heart": ["Forest Heart", 10.0, 12.0], "guardian_seed": ["Guardian Seed", 8.0, 8.0], "forest_guardian_trophy": ["Forest Guardian Trophy", 12.0, 4.0],
+}
+## Raw things of the Gloamfields.
+const GLOAM: Dictionary = {
+	"bog_iron": ["Bog Iron", 24.0, 28.0], "lead_ore": ["Lead Ore", 24.0, 28.0], "slate": ["Slate", 24.0, 38.0], "chalk": ["Chalk", 24.0, 28.0], "rock_salt": ["Rock Salt", 24.0, 28.0],
+	"clay": ["Clay", 24.0, 28.0], "jet": ["Jet", 24.0, 28.0], "peat": ["Peat", 24.0, 28.0], "brick": ["Brick", 24.0, 28.0], "bog_iron_ingot": ["Bog Iron Ingot", 24.0, 28.0],
+	"lead_ingot": ["Lead Ingot", 24.0, 28.0], "yew_wood": ["Yew Wood", 24.0, 28.0], "hawthorn_wood": ["Hawthorn Wood", 24.0, 28.0], "apple_wood": ["Apple Wood", 24.0, 28.0], "henbane": ["Henbane", 24.0, 28.0],
+	"wormwood": ["Wormwood", 24.0, 28.0], "yarrow": ["Yarrow", 24.0, 28.0], "nettle": ["Nettle", 24.0, 28.0], "comfrey": ["Comfrey", 24.0, 28.0], "mandrake_root": ["Mandrake Root", 24.0, 28.0],
+	"wild_garlic": ["Wild Garlic", 24.0, 28.0], "ghost_pipe": ["Ghost Pipe", 24.0, 28.0], "bluewort": ["Bluewort", 24.0, 28.0], "flax": ["Flax", 20.0, 45.0], "hemp": ["Hemp", 20.0, 45.0],
+	"burlap": ["Burlap", 24.0, 28.0], "barley": ["Barley", 20.0, 45.0], "hops": ["Hops", 24.0, 28.0], "pumpkin": ["Pumpkin", 24.0, 28.0], "cabbage": ["Cabbage", 24.0, 28.0],
+	"turnip": ["Turnip", 24.0, 28.0], "crab_apple": ["Crab Apple", 24.0, 28.0], "deer_hide": ["Fallow Hide", 24.0, 28.0], "fallow_antler": ["Fallow Antler", 24.0, 28.0], "hog_hide": ["Hog Hide", 24.0, 28.0],
+	"hound_pelt": ["Hound Pelt", 24.0, 28.0], "bull_horn": ["Bull Horn", 24.0, 28.0], "wool": ["Matted Wool", 24.0, 28.0], "tallow": ["Tallow", 24.0, 28.0], "raven_feather": ["Raven Feather", 10.0, 50.0],
+	"hexed_sack": ["Hexed Sack", 24.0, 28.0], "straw_heart": ["Straw Heart", 24.0, 28.0], "witch_hair_charm": ["Witch-hair Charm", 24.0, 28.0], "last_sheaf": ["The Last Sheaf", 24.0, 28.0],
 }
 ## Potions, meals and what else is made by hand.
 const PROVISIONS: Dictionary = {
@@ -260,7 +275,7 @@ func _model(id: String) -> Node3D:
 				node.get_parent().remove_child(node)
 				node.free()
 		return all
-	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) and not STORY_CH1.has(id) and not STORY_CH2.has(id) else id))
+	var path: String = MODELS + ("npcs/%s.gltf" % id if id.begins_with("npc_") else "creatures/%s.gltf" % id if CREATURES.has(id) or ELITES.has(id) else "items/%s.gltf" % id if ITEMS.has(id) or FINDS.has(id) or MATERIALS.has(id) or GLOAM.has(id) or PROVISIONS.has(id) else "chests/%s.gltf" % id if CHESTS.has(id) else "stations/%s.gltf" % id if STATIONS.has(id) else "weapons/%s.gltf" % id if WEAPONS.has(id) else "wildwood/%s.gltf" % (id + "_01" if models.has(id) and not BUILD_HALF.has(id) and not STORY_CH1.has(id) and not STORY_CH2.has(id) else id))
 	var model: Node3D = (load(path) as PackedScene).instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = node as MeshInstance3D

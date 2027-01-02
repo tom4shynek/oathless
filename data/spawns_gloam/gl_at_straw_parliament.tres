@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/harvest_effigy.tres" id="harvest_effigy"]
+[ext_resource type="Resource" path="res://data/enemies/field_scarecrow.tres" id="field_scarecrow"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_at_straw_parliament"
+members = Array[ExtResource("2_def")]([ExtResource("harvest_effigy"), ExtResource("field_scarecrow"), ExtResource("field_scarecrow"), ExtResource("field_scarecrow"), ExtResource("field_scarecrow"), ExtResource("field_scarecrow")])
+place = "straw_parliament"
+spread = 11.0
+respawn_time = 300.0

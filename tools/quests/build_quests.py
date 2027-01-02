@@ -14,7 +14,7 @@ SCALE = {"tansy": 0.74, "mother_elm": 1.14, "grimble": 1.0, "hobb": 0.97}
 # ---------------------------------------------------------------- which stations a side quest needs
 # A side quest is offered only once the stations its things are made at stand (in the main story they are built one by
 # one), and its level is at least the level at which the story builds them. The stations' levels come from the story's
-# own steps ("station" objectives); stations the story does not build yet stand at LATER.
+# people (the level of the quest that wins the one who teaches them); stations the story does not build yet stand at LATER.
 LATER = {"arcane_station": 20}
 FIRST = ("campfire", "workbench", "builder_bench")
 
@@ -39,13 +39,20 @@ def _recipes():
     return rec, raw
 
 
+def met_at(nid):
+    """The level at which one of the camp's people is won (0 = at home from the start)."""
+    for q in Q.QUESTS.values():
+        gives = [o[-1].get("gives", {}) for o in q["objectives"] if isinstance(o[-1], dict)] + [rw.get("items", {}) for _a, _b, rw in q.get("choice", {}).get("options", [])]
+        if any("oath_" + nid in g for g in gives):
+            return q["level"]
+    return 0
+
+
 def station_levels():
     lv = {sid: 1 for sid in FIRST}
-    for q in Q.QUESTS.values():
-        if q.get("main"):
-            for o in q["objectives"]:
-                if o[0] == "station":
-                    lv[o[1]] = min(lv.get(o[1], 99), q["level"])
+    for nid, n in Q.NPCS.items():  # what they teach is known from the day they swear
+        for sid in n.get("teaches", ()):
+            lv[sid] = min(lv.get(sid, 99), met_at(nid))
     for sid, l in LATER.items():
         lv.setdefault(sid, l)
     return lv
@@ -107,7 +114,7 @@ def gd(v):
 PLURAL = {"wolf": "Wolves", "alpha_wolf": "Alpha Wolves", "wild_boar": "Wild Boars", "forest_goblin": "Goblins", "goblin_shaman": "Goblin Shamans",
           "goblin_chief": "Goblin Chief", "forest_skeleton": "Skeletons", "forest_slime": "Slimes", "giant_spider": "Giant Spiders", "forest_bandit": "Bandits",
           "corrupted_treant": "Corrupted Treants", "blighted_treant": "Blighted Treants", "elder_treant": "Elder Treant", "giant_bear": "Giant Bear",
-          "corrupted_guardian": "Corrupted Guardian", "bandit_captain": "Garrick Vane"}
+          "corrupted_guardian": "Corrupted Guardian", "bandit_captain": "Garrick Vane", "goblin_foreman": "the Foreman"}
 THINGS = {"banner": "the torn war banner", "biscuit": "Biscuit the dog", "black_seed": "the black seed", "broken_blade": "the broken blade",
           "cub": "the lost bear cub", "fenwick_lines": "Fenwick's fishing lines", "gideon_box": "Gideon's tin box", "grimble_goat": "Grimble's goat",
           "hobb_strongbox": "Hobb's strongbox", "lissa_ribbon": "Lissa's ribbon", "maud_ring": "Maud's wedding ring", "moonfang_skull": "the skull of Moonfang",
@@ -123,6 +130,9 @@ USES = {"acorn_bed": "Plant acorns", "bram_chest": "Open Bram's old chest", "add
         "war_totem": "Bring down a war totem", "waystone_tune": "Tune the Waystone with Bram",
         "company_grave": "Read a grave of the Company", "oath_stone": "Listen to an oath stone", "watch_fire": "Light the watch fire, wait for the dark",
         "vision_fire": "Touch the cold ashes", "vision_tent": "Look into the captain's tent", "vision_table": "Touch the map table",
+        "old_blade": "Take the old sword", "edric_fire": "Look over Edric's camp", "blood": "Look at the trail", "field_fire": "Put out a burning haystack",
+        "tor_cage": "Unlock the cage", "joan_ladder": "Put the ladder back", "stag_track": "Look at the shining tracks", "oath_leaf": "Touch the stone with the leaf", "oath_hand": "Touch the stone with the hand",
+        "oath_flame": "Touch the stone with the flame", "camp_evening": "Light a fire by Aldous, wait for the dark", "grimble_notice": "Put up Grimble's notice",
         "company_colours": "Raise the Company's colours", "company_beacon": "Light the beacon for the forty-one"}
 MAKES = {"any_armor": "Make any pieces of armour", "any_rare": "Make a rare weapon or piece of armour"}
 BUILDS = {"fence_rail": "a fence", "gate_rail": "a gate", "pillar_stone": "a stone pillar", "stone_steps": "stone steps"}
@@ -161,6 +171,8 @@ def npc(nid, n):
         out += "at_door = true\n"
     if n.get("trades"):
         out += "trades = true\nstops = %s\n" % arr(n["stops"])
+    if n.get("oath"):
+        out += "oath = %s\nteaches = %s\ntalk = %s\n" % (s(n["oath"]), arr(n["teaches"]), arr(n["talk"]))
     if nid == "lantern_man":
         out += "ghost = true\n"
     out += "look = %s\nvoice = %s\ngreeting = %s\nidle_lines = %s\nquests = %s\n" % (s(n["look"]), s(n["voice"]), s(n["greeting"]), arr(n["idle"]), arr(n["quests"]))
@@ -201,10 +213,16 @@ def quest(qid, q, stations=()):
         out += "keep_items = true\n"
     if q.get("any_order"):
         out += "any_order = true\n"
+    if q.get("auto"):
+        out += "auto = true\n"
+    if q.get("people"):
+        out += "people = %s\n" % gd(q["people"])
     if q.get("shares"):
         out += "shares = %s\n" % s(q["shares"])
     out += "id = %s\ngiver = %s\ndisplay_name = %s\nlevel = %d\narea = %s\nafter = %s\nneeds = %s\n" % (
         s(qid), s(q["giver"]), s(q["name"]), q["level"], s(q["kind"]), s(q.get("chain", "")), s(q.get("needs", "")))
+    if q.get("stays"):
+        out += "stays = %s\n" % s(q["stays"])
     if q.get("receiver"):
         out += "receiver = %s\n" % s(q["receiver"])
     if stations:
@@ -227,6 +245,9 @@ def quest(qid, q, stations=()):
 def main():
     for sub in ("npcs", "quests"):
         os.makedirs(os.path.join(ROOT, "data", sub), exist_ok=True)
+    for f in os.listdir(os.path.join(ROOT, "data", "quests")):  # quests that are no more
+        if f.endswith(".tres") and f[:-5] not in Q.QUESTS:
+            os.remove(os.path.join(ROOT, "data", "quests", f))
     for nid, n in Q.NPCS.items():
         open(os.path.join(ROOT, "data", "npcs", nid + ".tres"), "w").write(npc(nid, n))
     rec, raw = _recipes()
@@ -238,8 +259,8 @@ def main():
             q = Q.QUESTS[qid]
             levels[qid] = q["level"]
             if not q.get("main"):
-                before = level_of(q["chain"]) if q.get("chain") else 0
-                levels[qid] = max(q["level"], needed_stations(q, rec, raw, lv)[1], before)
+                before = max(level_of(c) for c in q["chain"].split("+")) if q.get("chain") else 0
+                levels[qid] = max(q["level"], met_at(q["giver"]), needed_stations(q, rec, raw, lv)[1], before)
         return levels[qid]
     for qid, q in Q.QUESTS.items():
         stations = []

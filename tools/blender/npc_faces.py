@@ -12,6 +12,7 @@ SHE = dict(woman=True, nose=0.78, brow=0.0, jaw=0.80, chin=0.80, wide=0.93, chee
 # Skin, hair colour and hat come from npcs.LOOKS; here is what the face adds. child = how much bigger the head is for its body.
 FACES = {
     "bram": dict(hairs="swept", beard="long", age=1.0, iris="#6b7c86", lean=0.7, cheek=1.1, brow=1.15, nose=1.05, lid=0.0008),
+    "joan": dict(SHE, hairs="bun", age=0.15, iris="#4a3220", jaw=0.90, wide=1.02, cheek=1.02, lip="#7a4238", freckles=False),
     "maud": dict(SHE, hairs="bun", age=0.4, iris="#6a5a3a", jaw=0.88, wide=1.00),
     "tor": dict(hairs="bald", beard="short", age=0.35, iris="#5a4630", jaw=1.12, chin=1.12, brow=1.35, wide=1.06, lean=0.1, nose=1.08, neck=1.14),
     "wren": dict(SHE, hairs="braid", hair="#5e3020", loose=1, age=0.0, iris="#5f8258", freckles=True),

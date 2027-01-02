@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TipDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/tips/tip_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fight"
+order = 1
+part = "First steps"
+title = "Steel and Feet"
+words = "Strike, then get out of the way. While you roll, nothing can bite you."
+picture = "crossed_shields"
+keys = [[PackedStringArray("attack"), "Strike, or hold"], [PackedStringArray("dodge"), "Roll aside"]]
+stay = 60.0
+in_fight = true
+pressing = true

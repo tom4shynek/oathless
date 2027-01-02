@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spawn_group.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/enemies/gourd_crawler.tres" id="gourd_crawler"]
+
+
+[resource]
+script = ExtResource("1_def")
+id = "gl_crawlers"
+members = Array[ExtResource("2_def")]([ExtResource("gourd_crawler"), ExtResource("gourd_crawler"), ExtResource("gourd_crawler")])
+habitats = PackedStringArray("wood", "field")
+bands = 34
+spread = 4.0
+apart = 45.0
+roam = 0.0
+respawn_time = 200.0
+own_stream = true
+max_from_spawn = 9999.0

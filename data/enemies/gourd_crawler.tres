@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/items/loot_entry.gd" id="2_loot"]
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="i_pumpkin"]
+[ext_resource type="Resource" path="res://data/items/venom_sac.tres" id="i_venom_sac"]
+[ext_resource type="Resource" path="res://data/items/monster_essence.tres" id="i_monster_essence"]
+
+[sub_resource type="Resource" id="loot_0"]
+script = ExtResource("2_loot")
+item = ExtResource("i_pumpkin")
+min_amount = 1
+max_amount = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("2_loot")
+item = ExtResource("i_venom_sac")
+min_amount = 1
+max_amount = 1
+chance = 0.3
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("2_loot")
+item = ExtResource("i_monster_essence")
+min_amount = 1
+max_amount = 1
+chance = 0.15
+
+[resource]
+script = ExtResource("1_def")
+id = "gourd_crawler"
+display_name = "Gourd Crawler"
+base_level = 16
+model_3d = "res://assets/source_models/creatures/gourd_crawler.gltf"
+max_health_3d = 46
+body_radius_3d = 0.55
+height_3d = 1.15
+body_length_3d = 0.45
+poise_3d = 0.35
+aggro_radius_3d = 10.0
+wander_speed_3d = 0.91
+chase_speed_3d = 3.8
+walk_anim_speed_3d = 0.73
+run_anim_speed_3d = 2.67
+attack_range_3d = 1.9
+attack_damage_3d = 5
+attack_time_3d = 0.9
+attack_hit_at_3d = 0.5
+attack_cooldown_3d = 1.4
+leash_radius_3d = 28.0
+attack_poison = 5
+projectile_speed_3d = 11.0
+special = "bolt"
+special_anim = &"cast"
+special_min = 3.5
+special_max = 9.5
+special_damage = 3
+special_time = 1.1
+special_cooldown = 6.0
+special_style = "venom"
+special_count = 1
+special_slow = 0.5
+special_slow_time = 2.0
+loot = Array[ExtResource("2_loot")]([SubResource("loot_0"), SubResource("loot_1"), SubResource("loot_2")])

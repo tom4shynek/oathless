@@ -11,7 +11,7 @@
 script = ExtResource("1")
 id = "enchanting_table"
 order = 29
-stations = PackedStringArray("workbench")
+stations = PackedStringArray("npc_ingrith", "workbench")
 result = ExtResource("result")
 amount = 1
 ingredients = Dictionary[ExtResource("2"), int]({

@@ -27,7 +27,7 @@ signal pastime_began(what: StringName)
 
 const GROUP: StringName = &"enemies_3d"
 const AWAKE: StringName = &"enemies_awake"
-enum State { IDLE, WANDER, CHASE, ATTACK, HURT, RETURN, FLEE, DEAD }
+enum State { IDLE, WANDER, CHASE, ATTACK, HURT, RETURN, FLEE, DEAD, BESET }
 
 const OUTLINE_SHADER: Shader = preload("res://assets/shaders/outline_3d.gdshader")
 ## Fleeing: until this far away, and at least this long.
@@ -50,6 +50,9 @@ var home: Vector3
 var hurry: bool = false
 ## Farther than this from its home it goes after it at once.
 const FOLLOW: float = 7.0
+## Somebody of the story it goes for instead of the player (Story, a step's "beset"), and from which side.
+var prey: Node3D
+var _side: float = 0.0
 ## Band it belongs to (mates are alerted together) and the spawner it came from.
 var camp: int = -1
 ## Which of the band it is.
@@ -262,8 +265,16 @@ func provoke(by: Player3D) -> void:
 		return
 	target = by
 	_fear = 0.0
-	if state in [State.IDLE, State.WANDER, State.RETURN, State.FLEE]:
+	if state in [State.IDLE, State.WANDER, State.RETURN, State.FLEE, State.BESET]:
 		_set_state(State.CHASE)
+
+
+## Goes for `who` and keeps snapping at him (he takes no harm) till the player strikes it or it is provoked.
+func beset(who: Node3D, side: float) -> void:
+	prey = who
+	_side = side
+	if state in [State.IDLE, State.WANDER, State.RETURN]:
+		_set_state(State.BESET)
 
 
 ## Scared (War Cry): turns and runs for `time` seconds, then comes back.
@@ -345,6 +356,10 @@ func _physics_process(delta: float) -> void:
 				var r: Array = _chase(me)
 				desired = r[0]
 				speed = float(r[1]) * (1.3 if _rage > 0.0 else 1.0)
+		State.BESET:
+			var b: Array = _harry(me, delta)
+			desired = b[0]
+			speed = b[1]
 		State.ATTACK:
 			_attack(me, delta)
 		State.HURT:
@@ -384,6 +399,24 @@ func _chase(me: Vector2) -> Array:
 			_start_attack(false)
 		return [Vector2.ZERO, 0.0]
 	return [dir, definition.chase_speed_3d]
+
+
+## Round its prey, each from its own side: up to him, a snap, a breath.
+func _harry(me: Vector2, delta: float) -> Array:
+	if not is_instance_valid(prey) or not prey.is_visible_in_tree():
+		_set_state(State.RETURN)
+		return [Vector2.ZERO, 0.0]
+	var at: Vector2 = Vector2(prey.global_position.x, prey.global_position.z)
+	var spot: Vector2 = at + Vector2.from_angle(_side) * (definition.attack_range_3d + 0.1)
+	if me.distance_to(spot) > 0.6 and _pastime_left <= 0.0:
+		return [me.direction_to(spot), definition.chase_speed_3d if me.distance_to(spot) > 3.0 else definition.wander_speed_3d * 1.5]
+	_face(at - me, delta, 9.0)
+	if _cooldown <= 0.0:
+		_cooldown = definition.attack_cooldown_3d * _rng.randf_range(1.0, 2.0)
+		_pastime_left = definition.attack_time_3d
+		_play(definition.attack_anim_3d, definition.attack_time_3d)
+		attacked.emit(self)
+	return [Vector2.ZERO, 0.0]
 
 
 func _start_attack(second: bool) -> void:
@@ -624,8 +657,7 @@ func _move(desired: Vector2, speed: float, delta: float) -> void:
 	var want: Vector2 = desired * speed
 	# Keep off mates and the player.
 	var me: Vector2 = ground()
-	for n: Node in get_tree().get_nodes_in_group(AWAKE):
-		var e: Enemy3D = n as Enemy3D
+	for e: Enemy3D in _close_by(me):
 		if e != self:
 			want += _elbow(me - e.ground(), 0.28 + definition.body_radius_3d + e.definition.body_radius_3d, 4.0)
 	if _target_ok():
@@ -652,6 +684,33 @@ func _move(desired: Vector2, speed: float, delta: float) -> void:
 		_face(_planar, delta, 8.0)
 
 
+## Who is awake, by squares of CROWD metres; written down anew once a physics frame for all (nobody elbows farther than a square).
+const CROWD: float = 4.0
+static var _crowd: Dictionary[Vector2i, Array] = {}
+static var _crowd_at: int = -1
+
+
+func _close_by(me: Vector2) -> Array[Enemy3D]:
+	var now: int = Engine.get_physics_frames()
+	if _crowd_at != now:
+		_crowd_at = now
+		_crowd.clear()
+		for n: Node in get_tree().get_nodes_in_group(AWAKE):
+			var e: Enemy3D = n as Enemy3D
+			var c: Vector2i = Vector2i((e.ground() / CROWD).floor())
+			if not _crowd.has(c):
+				_crowd[c] = []
+			_crowd[c].append(e)
+	var out: Array[Enemy3D] = []
+	var mine: Vector2i = Vector2i((me / CROWD).floor())
+	for x: int in range(mine.x - 1, mine.x + 2):
+		for z: int in range(mine.y - 1, mine.y + 2):
+			for e: Variant in _crowd.get(Vector2i(x, z), []):
+				if is_instance_valid(e):
+					out.append(e)
+	return out
+
+
 func _elbow(away: Vector2, room: float, force: float) -> Vector2:
 	var d: float = away.length()
 	return away / d * (room - d) * force if d < room and d > 0.001 else Vector2.ZERO
@@ -672,7 +731,7 @@ func _update_anim(delta: float) -> void:
 	var speed: float = _planar.length()
 	if _pastime_left > 0.0:
 		_pastime_left -= delta
-		if state == State.IDLE and speed < 0.6:
+		if state in [State.IDLE, State.BESET] and speed < 0.6:
 			return
 		_pastime_left = 0.0
 	var want: StringName = &"idle"
@@ -700,7 +759,7 @@ func _face(dir: Vector2, delta: float, rate: float) -> void:
 
 ## It knows of the player and comes for him: a fine red edge round it (StandOut3D).
 func stands_out() -> bool:
-	return is_hostile() and not definition.spirit
+	return (is_hostile() or state == State.BESET) and not definition.spirit
 
 
 ## What is drawn over the model when nothing happens to it: the target's outline, the red edge while it fights, or nothing.

@@ -97,11 +97,11 @@ static func pages(s: Showcase) -> void:
 	_under_way(log)
 	book.set_open(true)
 	await _wait(s, 0.8)
-	for id: String in ["story_furnace", "story_hides", "maud_sheep", "edric_moonfang", "ingrith_serpent", "story_chief"]:
+	for id: String in ["tale_edric", "tale_maud", "maud_sheep", "edric_moonfang", "ingrith_serpent", "tale_chief"]:
 		book.quests.open_quest(QuestDefinition.by_id(id))
 		await _wait(s, 0.4)
 		await s._save("journal_quest_" + id)
-	for step: Array in [["story_furnace", 0], ["story_chief", 3]]:
+	for step: Array in [["tale_edric", 0], ["tale_chief", 3]]:
 		book.quests.open_quest(QuestDefinition.by_id(step[0]))
 		book.quests.open_step(step[1])
 		await _wait(s, 0.4)
@@ -161,17 +161,17 @@ static func variants(s: Showcase) -> void:
 ## Quests of all three kinds.
 static func _under_way(log: QuestLog) -> void:
 	for q: QuestDefinition in QuestDefinition.load_all().values():
-		if q.main and (q.area == "Prologue" or q.id in ["story_iron", "story_ore"]) or q.id in ["bram_letter", "bram_firewood", "rook_choice"]:
+		if q.main and (q.area == "Prologue" or q.id == "tale_tor") or q.id in ["bram_letter", "rook_choice"]:
 			var full: Array = q.objectives.map(func(o: Dictionary) -> int: return int(o.get("count", 1)))
 			log.quests[q.id] = {"state": "done", "steps": full, "choice": q.choice["options"][0][1] if not q.choice.is_empty() else ""}
-	log.quests["story_furnace"] = {"state": "active", "steps": [1, 3, 0], "choice": ""}
-	log.quests["story_hides"] = {"state": "active", "steps": [0, 0], "choice": ""}
+	log.quests["tale_edric"] = {"state": "active", "steps": [1, 1, 0, 0, 0, 0, 0], "choice": ""}
+	log.quests["tale_maud"] = {"state": "active", "steps": [1, 1, 0, 0, 0, 2, 0, 0], "choice": ""}
 	log.quests["maud_sheep"] = {"state": "active", "steps": _steps("maud_sheep", 1), "choice": ""}
 	log.quests["edric_moonfang"] = {"state": "active", "steps": _steps("edric_moonfang", 0), "choice": ""}
 	log.quests["ingrith_serpent"] = {"state": "active", "steps": _steps("ingrith_serpent", 1), "choice": ""}
 	log.quests["wren_bloodroot"] = {"state": "ready", "steps": _steps("wren_bloodroot", 9), "choice": ""}
-	log.quests["story_chief"] = {"state": "active", "steps": [1, 1, 0, 0, 0], "choice": ""}
-	log.tracked.assign(["story_furnace", "maud_sheep"])
+	log.quests["tale_chief"] = {"state": "active", "steps": [1, 1, 0, 0, 0, 0, 0, 0], "choice": ""}
+	log.tracked.assign(["tale_edric", "maud_sheep"])
 	log.tracking_changed.emit()
 
 

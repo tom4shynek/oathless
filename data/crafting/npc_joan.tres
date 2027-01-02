@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StationDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/station_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/oath_joan.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "npc_joan"
+display_name = "Joan Thatcher"
+description = "Measure twice. Then hit it."
+verb = "Make"
+icon = ExtResource("icon")

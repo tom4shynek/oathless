@@ -13,6 +13,10 @@ var splat_b: Texture2D
 var canopy: ImageTexture
 var taint: ImageTexture
 var pond_levels: PackedFloat32Array = []
+## The same of the Gloamfields (none in a world without them).
+var heights_east: ImageTexture
+var canopy_east: ImageTexture
+var splat_east: Array[Texture2D] = []
 
 
 func _init(world: ForestWorld) -> void:
@@ -27,20 +31,25 @@ func _init(world: ForestWorld) -> void:
 		var blank: Image = Image.create(4, 4, false, Image.FORMAT_RGBA8)
 		splat_a = ImageTexture.create_from_image(blank)
 		splat_b = splat_a
-	pond_levels = t.pond_levels
+	pond_levels = t.all_pond_levels()
 	taint = t.taint_texture()
-	canopy = ImageTexture.create_from_image(_bake_canopy(world.scatter))
+	canopy = ImageTexture.create_from_image(_bake_canopy(world.scatter, 0.0))
+	if t.east != null and world.splat_textures.size() >= 4:
+		heights_east = ImageTexture.create_from_image(Image.create_from_data(GloamTerrain.COLS, GloamTerrain.ROWS, false, Image.FORMAT_RF, t.east.heights.to_byte_array()))
+		canopy_east = ImageTexture.create_from_image(_bake_canopy(world.scatter, ForestTerrain.SIZE))
+		splat_east = [world.splat_textures[2], world.splat_textures[3]]
 
 
-static func _bake_canopy(s: ForestScatter) -> Image:
+## `from` = metres east of the forest's western edge.
+static func _bake_canopy(s: ForestScatter, from: float) -> Image:
 	var n: int = CANOPY_RES
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(n * int(ForestTerrain.DEEP) * 2)
 	data.fill(0)
 	for tr: Vector3 in s.trees:
-		_disc(data, n, 0, Vector2(tr.x, tr.y), tr.z * 0.85, 1.2)
+		_disc(data, n, 0, Vector2(tr.x - from, tr.y), tr.z * 0.85, 1.2)
 	for b: Vector3 in s.built:
-		_disc(data, n, 1, Vector2(b.x, b.y), b.z * 0.75, 0.6)
+		_disc(data, n, 1, Vector2(b.x - from, b.y), b.z * 0.75, 0.6)
 	return Image.create_from_data(n, int(ForestTerrain.DEEP), false, Image.FORMAT_RG8, data)
 
 
@@ -68,12 +77,18 @@ func apply(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("world_from", Vector2(-ForestTerrain.WIDE, -ForestTerrain.TOP))
 	mat.set_shader_parameter("world_span", Vector2(ForestTerrain.SIZE, ForestTerrain.DEEP))
 	mat.set_shader_parameter("blight_tex", taint)
+	mat.set_shader_parameter("has_east", heights_east != null)
+	if heights_east != null:
+		mat.set_shader_parameter("height_east", heights_east)
+		mat.set_shader_parameter("canopy_east", canopy_east)
+		mat.set_shader_parameter("splat_a_east", splat_east[0])
+		mat.set_shader_parameter("splat_b_east", splat_east[1])
 	var ponds: PackedVector4Array = []
-	for pond: Dictionary in WorldPlaces.PONDS:
+	for pond: Dictionary in GloamPlaces.all_ponds():
 		ponds.append(Vector4(pond["at"].x, pond["at"].y, pond["size"].x, pond["size"].y))
 	mat.set_shader_parameter("ponds", ponds)
 	mat.set_shader_parameter("pond_levels", pond_levels)
-	mat.set_shader_parameter("pond_count", mini(ponds.size(), 12))
+	mat.set_shader_parameter("pond_count", mini(pond_levels.size(), 26))
 	mat.set_shader_parameter("encamp_c", ForestTerrain.ENCAMP_C)
 	mat.set_shader_parameter("encamp_r", ForestTerrain.ENCAMP_R)
 	mat.set_shader_parameter("encamp_gate", (ForestTerrain.encamp_gate() - ForestTerrain.ENCAMP_C).normalized())

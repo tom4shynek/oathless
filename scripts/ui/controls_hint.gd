@@ -43,6 +43,11 @@ func _process(delta: float) -> void:
 		line.modulate.a = clampf(_left, 0.0, 1.0)
 
 
+## Out of the way till it is asked for (the tip cards tell the keys one by one).
+func rest() -> void:
+	_left = 0.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ACTION, false):
 		_left = 0.0 if _left > 0.0 else 100000.0

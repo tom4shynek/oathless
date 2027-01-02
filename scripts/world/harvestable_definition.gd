@@ -66,14 +66,16 @@ extends Resource
 
 
 const DIR: String = "res://data/harvestables/"
+## What grows in the Gloamfields (placed by GloamLand, not by the forest's passes).
+const GLOAM: String = "res://data/harvestables_gloam/"
 
 
-static func load_all() -> Array[HarvestableDefinition]:
+static func load_all(dir: String = DIR) -> Array[HarvestableDefinition]:
 	var out: Array[HarvestableDefinition] = []
-	for file: String in DirAccess.get_files_at(DIR):
+	for file: String in DirAccess.get_files_at(dir):
 		file = file.trim_suffix(".remap")
 		if file.ends_with(".tres"):
-			var def: HarvestableDefinition = load(DIR + file) as HarvestableDefinition
+			var def: HarvestableDefinition = load(dir + file) as HarvestableDefinition
 			if def != null:
 				out.append(def)
 	return out

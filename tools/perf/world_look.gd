@@ -165,7 +165,11 @@ func _data() -> void:
 		add.call("model " + name, all)
 	for b: EnemyBands3D in [main.enemies, main.wild, main.hollow]:
 		var who: Array = []
-		for e: Enemy3D in b.enemies():
+		for band: int in b._waiting:  # those far away stay records: making thousands of them takes 10 GB
+			for w: EnemyBands3D.Waiting in b._waiting[band]:
+				if not w.made:
+					who.append("%s %d %d lv%d %.2f %.2f %.2f" % [w.definition.id, band, w.member, w.level, w.home.x, w.home.y, w.home.z])
+		for e: Enemy3D in b.present():
 			who.append("%s %d %d lv%d %.2f %.2f %.2f" % [e.definition.id, e.camp, e.member, e.level, e.home.x, e.home.y, e.home.z])
 		who.sort()
 		add.call("creatures %s %d" % [b.name, who.size()], "\n".join(who).to_utf8_buffer())

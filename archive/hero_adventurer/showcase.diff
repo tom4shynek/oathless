@@ -1,0 +1,35 @@
+diff --git a/scripts/main/showcase.gd b/scripts/main/showcase.gd
+index a26533db..31cc3b01 100644
+--- a/scripts/main/showcase.gd
++++ b/scripts/main/showcase.gd
+@@ -2411,7 +2411,7 @@ func _hero() -> void:
+ 	var away: Vector2 = -player.facing()  # towards the bare path: no grass before the camera
+ 	player.face(away)
+ 	await _physics(60)
+-	for v: Array in [["front", -24.0, 4.2, 0.95], ["side", 75.0, 4.2, 0.95], ["back", 158.0, 4.2, 0.95], ["close", -20.0, 2.1, 1.35], ["legs", -28.0, 2.1, 0.45]]:
++	for v: Array in [["front", -24.0, 4.2, 0.95], ["side", 75.0, 4.2, 0.95], ["back", 158.0, 4.2, 0.95], ["close", -20.0, 2.1, 1.35], ["legs", -28.0, 2.1, 0.45], ["face", -22.0, 1.15, 1.64], ["three", 32.0, 3.4, 1.1]]:
+ 		await _of_hero("hero_" + v[0], v[1], v[2], v[3])
+ 	for step: Array in [["walk", 0.45], ["run", 1.0]]:
+ 		await _go(at, 14.0)
+@@ -2434,21 +2434,6 @@ func _hero() -> void:
+ 	player.face(away)
+ 	await _frames(20)
+ 	await _save("hero_as_played")
+-	for set_id: String in ["iron_armor", "guardian_iron", "scout_armor", "shadow_scout", "druid_armor", "ancient_druid"]:
+-		for id: String in HeroOutfit.SETS[set_id]:
+-			var item: ItemDefinition = ItemDefinition.by_id("%s_%s" % [set_id, id])
+-			player.equipment.remake(item.equipment.slot, item)
+-		await _physics(20)
+-		await _of_hero("hero_in_" + set_id, -24.0, 4.2, 0.95)
+-	for slot: String in ["head", "legs", "feet", "hands"]:  # a body armour only: the rest is his own
+-		player.equipment.unequip(slot)
+-	await _physics(20)
+-	await _of_hero("hero_in_robe_only", -24.0, 4.2, 0.95)
+-	player.equipment.unequip(ItemDefinition.by_id("ancient_druid_robe").equipment.slot)
+-	main.character_window.set_open(true)
+-	await _frames(40)
+-	await _save("hero_window")
+-	main.character_window.set_open(false)
+ 
+ 
+ ## A picture of the hero from `yaw` degrees round his front, `far` metres away, looking at `height` over the ground.

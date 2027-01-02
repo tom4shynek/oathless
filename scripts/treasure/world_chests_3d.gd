@@ -28,6 +28,17 @@ const IN_THE_WOODS: int = 60
 ## What the clusters round a great place keep (PlaceOutskirts), by its map icon; two of its clusters have one.
 const OUTSKIRT_CHESTS: Dictionary = {"bandit": "bandit_chest", "hamlet": "bandit_chest", "ruin": "ancient_chest", "serpent": "ancient_chest",
 	"shrine": "ancient_chest", "battle": "ancient_chest", "witch": "ancient_chest"}
+## The Gloamfields' own (placed after all the forest's, from a random stream of their own): by the hearts of the great places ...
+const GLOAM_SPOTS: Array[Array] = [
+	["reeve_chest", "threshing_floor", Vector2(0.0, -17.0)],
+	["farm_chest", "fallow_croft", Vector2(5.0, 4.0)], ["farm_chest", "fallow_croft", Vector2(-7.0, -4.0)], ["farm_chest", "lanternpatch", Vector2(-5.0, 5.0)], ["hexed_chest", "lanternpatch", Vector2(6.0, -5.0)],
+	["kirk_chest", "orlas_kirk", Vector2(5.0, 6.0)], ["kirk_chest", "orlas_kirk", Vector2(-7.0, 3.0)], ["witch_chest", "bramblewitch_hollow", Vector2(4.0, 5.0)], ["witch_chest", "bramblewitch_hollow", Vector2(-6.0, -3.0)],
+	["hexed_chest", "hollowthorpe", Vector2(5.0, 5.0)], ["farm_chest", "hollowthorpe", Vector2(-8.0, 6.0)], ["farm_chest", "grindbone_mill", Vector2(6.0, 5.0)], ["hexed_chest", "grindbone_mill", Vector2(-6.0, 4.0)],
+]
+## ... the rest by what the map calls a place: two in its heart, one by every second scene round it.
+const GLOAM_KINDS: Dictionary = {"farm": "farm_chest", "pumpkin": "farm_chest", "mill": "farm_chest", "witch": "witch_chest", "kirk": "kirk_chest", "howe": "kirk_chest", "hexed": "hexed_chest", "hamlet": "hexed_chest",
+	"scarecrow": "hexed_chest", "mine": "farm_chest", "bull": "farm_chest", "wolf": "farm_chest"}
+const IN_THE_FIELDS: int = 60
 const APART: float = 34.0
 const FOUND_AT: float = 16.0
 const CHECK: float = 0.5
@@ -64,7 +75,7 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 			continue
 		_add(kinds[spot[0]], p)
 	for site: Dictionary in world.scatter.wild_sites:
-		if site["chest"] == "":
+		if site["chest"] == "" or site["at"].x > ForestTerrain.WIDE:
 			continue
 		var p: Vector2 = _free_near(site["chest_at"], kinds[site["chest"]])
 		if p == Vector2.INF:
@@ -72,6 +83,8 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 			continue
 		_add(kinds[site["chest"]], p)
 	for id: String in world.scatter.outskirts:
+		if GloamPlaces.is_ours(id):
+			continue
 		var spots: Array = world.scatter.outskirts[id]
 		for k: int in range(0, spots.size(), 2):
 			var at: Vector2 = spots[k]
@@ -83,7 +96,52 @@ func setup(world: ForestWorld, player: Player3D) -> void:
 		var p: Vector2 = _in_the_woods(kinds["wooden_chest"])
 		if p != Vector2.INF:
 			_add(kinds["wooden_chest"], p)
+	if world.terrain.east != null:
+		_in_the_gloam(kinds)
 	print("Treasure chests: %d, placed in %d ms" % [chests.size(), Time.get_ticks_msec() - t0])
+
+
+func _in_the_gloam(kinds: Dictionary[String, ChestDefinition]) -> void:
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = seed_value + 77
+	var scatter: ForestScatter = _world.scatter
+	var full: Dictionary[String, bool] = {}
+	for spot: Array in GLOAM_SPOTS:
+		full[spot[1]] = true
+		for id: String in GloamPlaces.ids():
+			if WorldPlaces.original(id) == spot[1]:
+				full[id] = true
+				var c: Vector2 = WorldPlaces.centre(id)
+				_add_near(kinds[spot[0]], c + (spot[2] if id == spot[1] else WorldPlaces.offset(id, spot[2])), c)
+	for id: String in GloamPlaces.ids():
+		var c: Vector2 = WorldPlaces.centre(id)
+		var def: ChestDefinition = kinds[GLOAM_KINDS.get(WorldPlaces.PLACES[id]["icon"], "farm_chest")]
+		if not full.has(id):
+			for k: int in 2:
+				_add_near(def, c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(5.0, 9.0), c)
+		var spots: Array = scatter.outskirts.get(id, [])
+		for k: int in range(0, spots.size(), 2):
+			_add_near(def, (spots[k] as Vector2) + (spots[k] as Vector2).direction_to(c) * 3.0, c)
+	for site: Dictionary in scatter.wild_sites:
+		if site["chest"] != "" and site["at"].x > ForestTerrain.WIDE:
+			_add_near(kinds[site["chest"]], site["chest_at"], site["at"])
+	for k: int in IN_THE_FIELDS:
+		for t: int in 400:
+			var p: Vector2 = GloamPlaces.any_spot(_rng, 16.0)
+			if _world.terrain.path_dist(p) < 7.0 or WorldPlaces.at(p, 12.0, true) != "" or _world.terrain.east.ridge(p) > 0.0 or not _fits(p, kinds["farm_chest"]) \
+					or chests.any(func(c: TreasureChest3D) -> bool: return c.ground().distance_to(p) < APART) or not _in_sight(p, kinds["farm_chest"]):
+				continue
+			_add(kinds["farm_chest"], p)
+			break
+
+
+func _add_near(def: ChestDefinition, wanted: Vector2, middle: Vector2) -> void:
+	var p: Vector2 = wanted if def.grand else _free_near(wanted, def)
+	for turn: float in [PI * 0.5, PI, PI * 1.5]:
+		if p == Vector2.INF:
+			p = _free_near(middle + (wanted - middle).rotated(turn), def)
+	if p != Vector2.INF:
+		_add(def, p)
 
 
 ## SPOTS, and the same again in every copy of a great place (mirrored with it; no second boss chest).
@@ -91,7 +149,7 @@ static func all_spots() -> Array[Array]:
 	var out: Array[Array] = SPOTS.duplicate()
 	for id: String in WorldPlaces.PLACES:
 		var original: String = WorldPlaces.original(id)
-		if original == id:
+		if original == id or GloamPlaces.is_ours(id):
 			continue
 		for spot: Array in SPOTS:
 			if spot[1] == original:
@@ -204,7 +262,8 @@ func _clear_plants(p: Vector2, radius: float) -> void:
 			if not squares.has(Vector2i(x, z)):
 				squares.append(Vector2i(x, z))
 	for name: String in scatter.plants:
-		if not name.substr(0, name.rfind("_")) in ForestScatter.SMALL:
+		var fam: String = name.substr(0, name.rfind("_"))
+		if not (fam in ForestScatter.SMALL or fam in GloamLand.SMALL and not fam.get_slice("_", 0) in ["herb", "fibre", "food"]):  # what can be gathered stays
 			continue
 		for c: Vector2i in squares:
 			for i: int in scatter.count_in(name, c):

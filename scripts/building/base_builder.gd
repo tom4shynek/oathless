@@ -208,6 +208,10 @@ func add(def: BuildPieceDefinition, pos: Vector3, yaw: float, key: String, open:
 
 ## The model of a piece: of the kit, or a station's or a wonder's own.
 func mesh_of(def: BuildPieceDefinition) -> Mesh:
+	if def.npc != "":
+		if not _own_meshes.has(def.id):
+			_own_meshes[def.id] = NpcActor3D.still(NpcDefinition.by_id(def.npc), self)
+		return _own_meshes[def.id]
 	if def.station == "" and def.scene == "":
 		return world.scatter.kit_mesh(def.model)
 	if not _own_meshes.has(def.id):
@@ -358,6 +362,8 @@ func _make(rec: Dictionary) -> void:
 	else:
 		mi = MeshInstance3D.new()
 		mi.mesh = mesh_of(def)
+		if def.npc != "":
+			mi.layers = 0  # he stands there himself (QuestWorld3D)
 		holder.add_child(mi)
 	rec["mesh"] = mi
 	if def.storage > 0:
