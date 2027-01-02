@@ -213,12 +213,22 @@ static func make_ghostly(root: Node) -> void:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			var src: BaseMaterial3D = mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			m.albedo_texture = src.albedo_texture if src != null else null
-			m.albedo_color = Color(0.55, 0.8, 1.0, 0.5)
+			m.albedo_color = Color(0.55, 0.8, 1.0, 0.62)
 			m.emission_enabled = true
 			m.emission = Color(0.3, 0.6, 0.9)
-			m.emission_energy_multiplier = 0.6
+			m.emission_texture = m.albedo_texture  # so that the features of the face are seen in the dark
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+			m.emission_energy_multiplier = 0.9
 			m.rim_enabled = true
 			m.rim = 1.0
 			m.rim_tint = 0.2
 			m.cull_mode = BaseMaterial3D.CULL_BACK
-			mesh.set_surface_override_material(i, m)
+			var near: StandardMaterial3D = StandardMaterial3D.new()  # unseen, drawn first: only what is nearest shows, not every layer of clothes through the other
+			near.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			near.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			near.albedo_texture = m.albedo_texture
+			near.albedo_color = Color(1, 1, 1, 0)
+			near.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+			near.render_priority = -1
+			near.next_pass = m
+			mesh.set_surface_override_material(i, near)

@@ -1,6 +1,17 @@
 # OATHLESS – Development Log
 
 
+## 2027-01-02 – New people (branch `new-questing`)
+
+- All 18 people have new models: bodies and proportions from Meshy (made from our own pictures, `archive/hero_adventurer/meshy_people/`), on them clothes made the way of our sets, calmer faces and hair of our locks (`ours.py`, `wardrobe.py`). Each keeps an outfit of their own. Grimble stays the forest goblin he was, like the other goblins.
+- One mesh `Body` (head and all) and `Prop` instead of eight parts: 205 drawn parts of everybody together → 82, triangles 881 000 → 931 000 (42 000–69 000 a person). Same clips (idle, talk, walk, wave), 19 bones.
+- `install.py` puts them into `assets/source_models/npcs`; pictures used by several are kept once in `npc_shared`, all compressed for the graphics card.
+- New small faces in the journal; `journal_art.gd` photographs people without what they hold, so nobody needs a cut-out of their own.
+- The Lantern Man: only his nearest surface is seen (`NpcActor3D.make_ghostly`, an unseen first pass), not all his clothes through each other, and his face can be read in the dark. In a talk a tall hat fits into the picture (`LiveStage.HAT`).
+- Measured: all 18 drawn at once 15.6 ms on the graphics card of the M1, as before (15.7), the processor's part 1.7 → 1.0 ms; pictures 307 → 249 MB.
+- `tools/blender/npcs.py` made the people before these (in git until 9c679a7b); it writes only where `out=` says now.
+
+
 ## 2026-12-31 – The hitch every half a second is gone (branch `new-questing`)
 
 - Since the quest rework the game stood still for about 160 ms twice a second: `QuestWorld3D` looks where the camp's people are to stand, and `free_spot` went through all 151 000 obstacles of the world for every place it tried. It now looks only at the 8 m squares round it (`_is_free`) and finds the very same places.

@@ -4748,7 +4748,7 @@ func _test_quests(world: ForestWorld) -> void:
 		if not npcs[id].model.begins_with("npc_"):
 			continue
 		var person: Node3D = (load(npcs[id].model_path()) as PackedScene).instantiate()
-		var face: MeshInstance3D = person.find_child("Head", true, false)
+		var face: MeshInstance3D = person.find_child("Body", true, false)  # one mesh, head and all
 		var clips: AnimationPlayer = person.find_child("AnimationPlayer", true, false)
 		if face == null or clips == null or not ["idle", "walk", "talk", "wave"].all(func(c: String) -> bool: return clips.has_animation(c)):
 			faceless.append(id)

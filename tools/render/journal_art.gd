@@ -16,9 +16,9 @@ const CREATURE_VIEWS: Dictionary = {
 }
 const BIG: int = 640
 const SMALL: int = 160
-## A person's face in the upper half of their figure (left, top, side as shares of it); some hold something taller than they are.
+## A person's face in the upper half of their figure (left, top, side as shares of it), without what they hold.
 const FACE: Rect2 = Rect2(0.22, 0.0, 0.56, 0.56)
-const FACES: Dictionary = {"npc_fenwick": Rect2(0.3, 0.38, 0.42, 0.42), "npc_grimble": Rect2(0.1, 0.1, 0.8, 0.8), "npc_nan": Rect2(0.29, 0.08, 0.56, 0.56)}
+const FACES: Dictionary = {"npc_grimble": Rect2(0.1, 0.1, 0.8, 0.8)}
 
 
 func _run() -> void:
@@ -100,6 +100,9 @@ func _model(id: String) -> Node3D:
 	if id.begins_with("npc_"):
 		var npc: NpcDefinition = NpcDefinition.by_id(id.trim_prefix("npc_"))
 		var person: Node3D = (load(npc.model_path()) as PackedScene).instantiate()
+		var held: Node = person.find_child("Prop", true, false)  # a rod or a staff would be taller than the head
+		if held != null:
+			held.free()
 		if npc.ghost:
 			NpcActor3D.make_ghostly(person)
 		var moves: AnimationPlayer = person.find_child("AnimationPlayer", true, false)

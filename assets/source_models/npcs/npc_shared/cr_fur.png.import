@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx2j8w8271c8x"
-path="res://.godot/imported/cr_fur.png-ff33e5fbfec1bebabcbee8e302fdaeee.ctex"
+uid="uid://dtoqjq8ch21c0"
+path.s3tc="res://.godot/imported/cr_fur.png-ff33e5fbfec1bebabcbee8e302fdaeee.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/source_models/npcs/npc_shared/cr_fur.png"
-dest_files=["res://.godot/imported/cr_fur.png-ff33e5fbfec1bebabcbee8e302fdaeee.ctex"]
+dest_files=["res://.godot/imported/cr_fur.png-ff33e5fbfec1bebabcbee8e302fdaeee.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

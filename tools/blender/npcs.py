@@ -4,7 +4,9 @@ Each has a look of its own: face, hair and headwear (npc_faces.py), a figure (br
 clothes tailored like the hero's (npc_body.py over hero_body.py: real folds, trims, stitches), a hat and a thing in
 the hand. Made light by lighten.py. Same bones as the hero, so HeroAnimator-style clips work; clips: idle, walk, talk, wave.
 
-Run:
+The game's people until 2027-01-02; those of today: archive/hero_adventurer/meshy_people (ours.py, install.py).
+
+Run (out=/dir is a must, never into the game):
   Blender -b --factory-startup --python tools/blender/npcs.py [-- only=bram,maud] [look=/dir [rough=1.4]]
     -> assets/source_models/npcs/npc_<id>.gltf (+ npc_<id>_textures/, npc_shared/); look = pictures of the detailed person only
 """
@@ -330,6 +332,8 @@ def picture(name, made, folder, views):
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     opt = dict(a.split("=", 1) for a in argv if "=" in a)
+    if "out" not in opt and "look" not in opt:
+        sys.exit("The people in the game are made by archive/hero_adventurer/meshy_people since 2027-01-02; the old ones only go elsewhere: out=/dir")
     for name in opt.get("only", ",".join(LOOKS)).split(","):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         look_of(name)
